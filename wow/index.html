@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex,nofollow">
+<title>用自我进化做一个玩魔兽世界的 agent：阶段分享（2026-12-03）</title>
+<style>
+:root{--bg:#0b0d10;--panel:#12151a;--box:#181c22;--line:#232830;--fg:#e9e8e4;--fg2:#b4b3ab;--fg3:#7d7c76;
+--red:#e66767;--green:#3ecf8e;--purple:#a99ff0;--blue:#3987e5;--mark:rgba(169,159,240,.22);--grid:rgba(255,255,255,.025);
+--sans:Inter,"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif;
+--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+html.light{--bg:#f4f3ef;--panel:#ffffff;--box:#f6f5f1;--line:#dedcd5;--fg:#1b1c1f;--fg2:#46464a;--fg3:#7a7973;
+--red:#c94a4a;--green:#178a5a;--purple:#5e51c9;--blue:#2564b8;--mark:rgba(94,81,201,.16);--grid:rgba(0,0,0,.035)}
+*{box-sizing:border-box}
+body{margin:0;background-color:var(--bg);color:var(--fg);font:14px/1.75 var(--sans);
+background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+background-size:24px 24px}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+nav{position:fixed;top:0;left:0;bottom:0;width:260px;overflow-y:auto;padding:22px 16px 40px;background:var(--panel);
+border-right:1px solid var(--line);font-size:13px}
+nav .brand{font-weight:600;font-size:15px;margin-bottom:2px}
+nav .sub{color:var(--fg3);font-size:12px;margin-bottom:16px}
+nav a{display:block;color:var(--fg2);padding:3px 8px;border-radius:6px;line-height:1.45}
+nav a:hover{background:var(--box);color:var(--fg);text-decoration:none}
+nav a.l3{padding-left:22px;font-size:12.5px;color:var(--fg3)}
+nav a.on{color:var(--fg);background:var(--box);box-shadow:inset 2px 0 0 var(--purple)}
+#theme{margin-top:18px;width:100%;background:var(--box);color:var(--fg2);border:1px solid var(--line);border-radius:8px;
+padding:6px 8px;font:12px var(--sans);cursor:pointer}
+main{margin-left:260px;padding:32px 44px 80px;max-width:1080px}
+h1{font-size:26px;margin:0 0 6px;letter-spacing:.2px}
+h2{font-size:20px;margin:44px 0 12px;padding-top:12px;border-top:1px solid var(--line)}
+h3{font-size:15.5px;margin:28px 0 8px;color:var(--fg)}
+p,li{color:var(--fg2)}p{margin:8px 0}
+ul,ol{margin:6px 0 10px;padding-left:22px}li{margin:3px 0}
+p.meta{color:var(--fg3);font-size:13px}
+strong{color:var(--fg);font-weight:600}
+mark{background:var(--mark);color:var(--fg);padding:0 3px;border-radius:3px}
+code{font:12.5px var(--mono);background:var(--box);border:1px solid var(--line);border-radius:4px;padding:0 4px;color:var(--fg)}
+pre{font:12.5px var(--mono);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;overflow:auto}
+.src{font:11.5px var(--mono);color:var(--purple);background:var(--box);border:1px solid var(--line);border-radius:4px;
+padding:0 4px;white-space:nowrap}
+.figref{font-weight:600;color:var(--blue);white-space:nowrap}
+.ref{border-bottom:1px dotted var(--fg3)}
+.key,.legend{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--green);border-radius:8px;
+padding:10px 16px 8px;margin:12px 0 18px}
+.legend{border-left-color:var(--blue)}
+.boxt{font-size:12px;font-weight:600;letter-spacing:1px;color:var(--green);text-transform:uppercase}
+.legend .boxt{color:var(--blue)}
+.key ul,.legend ul{margin:4px 0 4px}
+figure{margin:20px 0 26px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+figure svg{display:block;width:100%;height:auto}
+figcaption{color:var(--fg3);font-size:12.5px;margin-top:8px}
+figcaption .figref,figcaption a{color:var(--fg2)}
+.tbl{overflow:auto}table{border-collapse:collapse;font-size:13px;margin:10px 0}
+th,td{border:1px solid var(--line);padding:5px 9px;text-align:left;vertical-align:top}th{background:var(--panel);color:var(--fg)}
+.missing{color:var(--red)}
+footer{margin-top:50px;color:var(--fg3);font-size:12px;border-top:1px solid var(--line);padding-top:10px}
+footer .num{font-family:var(--mono)}
+@media (max-width:900px){nav{position:static;width:auto;border-right:0;border-bottom:1px solid var(--line)}main{margin-left:0;padding:20px}}
+</style>
+</head>
+<body>
+<nav>
+<div class="brand">阶段分享</div>
+<div class="sub">WoW agent · 自我进化</div>
+<a class="l2" href="#h2">一页摘要</a><a class="l2" href="#h3">1. 整体架构</a><a class="l2" href="#h4">2. 过程里的几个关键转折</a><a class="l2" href="#h5">3. 进化到底学到了什么（例子）</a><a class="l2" href="#h6">4. 现状（2026-12-03）</a><a class="l2" href="#h7">5. 我们的判断</a><a class="l2" href="#h8">附：相关文档</a>
+<button id="theme" type="button">切换到浅色</button>
+</nav>
+<main>
+<h1 id="h1">用自我进化做一个玩魔兽世界的 agent：阶段分享（2026-12-03）</h1>
+<p class="meta">给团队同事的分享。内容来自这个仓库的决策日志（<code>docs/EVOLVE.md</code>，<span class="src">B-1</span> … <span class="src">B-158</span>）和实测记录。时间都是 UTC+8。完整的过程见 <code>docs/STORY.md</code>。</p>
+<h2 id="h2">一页摘要</h2>
+<ul><li><strong>问题</strong>：agentic-WoW 比赛：每个参赛者通过 MCP 接口控制魔兽世界 1.12 的角色，比赛当天用新账号、新建 1 级角色，<mark>2 小时内</mark>排行榜分数最高者获胜（等级、任务、装备、金币按固定权重算分）。平时还有一个一直开着的排行榜，可以长期练。</li><li><strong>做法</strong>：<mark>policy 只靠自我进化来改，人只改框架</mark>。框架包括模拟器、评分和晋升门、观察内容、种子知识、线上的反射动作。<ul><li>进化：OpenEvolve；大模型读程序和诊断、写新程序（先是 Opus 5.5，现在是 Kiro）；</li><li>评测：在我们自己写的、对着线上校准过的离线模拟器里，用 AgentCore Runtime 上千个会话并行；</li><li>线上：进化出来的是普通 Python 程序，<mark>玩的时候不调用大模型</mark>，几乎不花钱。</li></ul></li><li><strong>到现在为止</strong>：<ul><li>比赛线：2 小时彩排的线上结果和模拟器预测<mark>只差 −4.6%</mark>（每个角色 11,395 分对 11,940 分）；</li><li>排行榜线：从每小时约 230 分提高到 800–1,500 分，但任务分占比只有 41%（前 10 名是 63–78%），排名在 45 名左右（共 67 个参赛者）；</li><li>闭环已经自动化：进化 → 本地重测 → 线上 A/B 测试 → 自动换冠军 → 下一轮进化，24 小时不停。</li></ul></li><li><strong>最大的教训</strong>：<mark>进化会利用模拟器的每一个错误</mark>。模拟器里没有的东西，进化学不到；模拟器比线上宽松的地方，进化就会钻空子。所以真正决定效果的，是知识库和模拟器有多接近真实。</li></ul>
+<h2 id="h3">1. 整体架构</h2>
+<pre> 知识库（cmangos 1.12.1 数据库 + 线上实测 + 攻略）
+        │ 生成地图、任务、怪、NPC
+        ▼
+ 离线模拟器（Python，按线上校准；一局 2 小时约 7–13 秒）
+        │ 评分 = 排行榜算法；比赛模式 5 个角色 + 3 个对手；留出地图防&quot;背答案&quot;
+        ▼
+ Argus 上的 OpenEvolve（8 条进化线 × 10 代 × 每代 20 个新程序；评测跑在 AgentCore Runtime 上）
+        │ 冠军
+        ▼
+ 闭环服务（autopilot）：本地重测 → 线上 A/B（置换检验）→ 自动晋升 → 开下一轮
+        │                                  ▲
+        ▼                                  │ 线上和预测差得多 → 校准需求
+ 线上 runtime（policy + 框架反射动作）── 记录每一步、每 5 秒的&quot;世界&quot; ──┘</pre>
+<ul><li><strong>模拟器</strong>：自己写的"假魔兽世界"，地图、任务、战斗、走路、死亡、背包、装备耐久都照着真游戏做，观察格式和工具名和线上一样，同一个 policy 两边都能跑。</li><li><strong>晋升门</strong>：新程序要在"留出地图"上赢过旧冠军（地图旋转、名字全改、任务和物品重新编号），并且死亡不能明显变多。</li><li><mark>线上反射动作</mark>（框架层，人写的）：修装备、买更好的武器、卡住回城、鬼魂自救、任务日志满了腾位置、按攻略的路线规划等。</li></ul>
+<h2 id="h4">2. 过程里的几个关键转折</h2>
+<div class="tbl"><table><thead><tr><th>阶段</th><th>发现</th><th>怎么改的</th><th>效果</th></tr></thead><tbody><tr><td>第一版模拟器</td><td>进化很快变强，线上却不行</td><td>逐项对着线上校准（打怪时间、伤害、走路、复活……）</td><td>同一 policy 60 分钟，差距从 +57% 降到 +10%</td></tr><tr><td>评测时长</td><td>30 / 60 分钟的评测会淘汰"先投入、后收获"的改进</td><td>评测时长和比赛一样</td><td>120 分钟才开始晋升</td></tr><tr><td>第 1 次彩排</td><td>新角色 1.5 小时死了约 40 次</td><td>线上看不到北郡的训练师，2 级就跑去高级区 → 观察里补上知识库的训练师</td><td>修后第一块 0 次死亡</td></tr><tr><td>排行榜角色在西部荒野一直死</td><td>模拟器死亡少算了 8–25 倍；武器耐久 0 = 没有属性</td><td>模拟器加上耐久、修理、"武器坏了、没钱"的真实起点，按线上数据校准死亡</td><td>新冠军线上每小时 182 分 vs 旧冠军 82 分（p = 0.0095）</td></tr><tr><td>第 2 次彩排</td><td>—</td><td>5 个新的 1 级角色，真服务器跑满</td><td>和预测只差 −4.6%</td></tr><tr><td>人手动接每一步</td><td>一晚上空等 7 小时</td><td>闭环自动化</td><td>第一次完整闭环全自动完成</td></tr><tr><td>排行榜任务比例低</td><td>附近任务做完了，进化不会换区域</td><td>加"按攻略的路线规划"（框架的种子知识）</td><td>角色到了赤脊山，15–16 级</td></tr></tbody></table></div>
+<p><mark>也踩过不少坑</mark>，都照实记在决策日志里，例如：</p>
+<ul><li>在冠军程序开头加一行注释，评分器就认为程序被改过，所有候选都得 0 分；</li><li>账号空了 10 小时没人发现；</li><li>新加的"路线照料"把角色从任务点一次次拉回城镇，12 小时一个任务也没交成，今天刚修好。</li></ul>
+<h2 id="h5">3. 进化到底学到了什么（例子）</h2>
+<p>10–20 级一轮进化里的 4 次晋升（留出分 0.0157 → 0.0434，2.8 倍），都是它看诊断自己想出来的，没有人教：</p>
+<ul><li>交任务比打怪值钱：同一个任务 NPC 15 分钟内不反复去找；</li><li>只打比自己低 0–3 级的怪；</li><li>被打时先用技能晕住怪，再加血，加血就不会被打断；</li><li>边走边回血，不站着等；</li><li>读共享记忆，避开队友死过的地方。</li></ul>
+<p>同时也要注意：大模型给自己改动写的解释可能是错的，比如它以为 10 级是满级。但冠军是按分数挑的，错误的解释只有在线上真的吃亏时才有害。</p>
+<h2 id="h6">4. 现状（2026-12-03）</h2>
+<ul><li><mark>比赛线（2 小时，1 级起步）</mark>：冠军 v1204（线上 A/B 测试赢了上一个冠军）；两轮 Kiro 进化在跑。</li><li><mark>排行榜线（5 个人类圣骑士，长期练）</mark>：冠军 v1502；两轮 Kiro 进化在跑；今天修了路线照料的问题，观察任务比例能不能上去。</li><li><strong>规模</strong>：Argus 上同时 4 个进化运行；评测会话上限约 2,000（AgentCore 账号默认 2,500，已申请提高）。</li><li><strong>成本</strong>：前 7 天 Bedrock 约 $17,800，其中进化约 $11,600。之后做了几件事：<ul><li>提示词加缓存（输入费用约少 40%）；</li><li>每次提示里的程序从 7 个减到 4 个；</li><li>写新程序改用 Kiro（每轮约 3,500 积分）。</li></ul></li></ul>
+<h2 id="h7">5. 我们的判断</h2>
+<ul><li><strong>适合自我进化的场景</strong>：目标短、规则清楚、能做出很像的模拟器，比如 2 小时比赛。这时进化能稳定变强，还能想出人没想到的打法；线上执行几乎不花钱。</li><li><strong>不太适合的场景</strong>：长期、不断进入新区域的任务，比如排行榜长跑。模拟器总是落后于游戏；一些"看攻略就知道"的常识（附近任务做完了就换区域），进化要花很多钱慢慢试。</li><li><strong>更好的组合</strong>：<mark>知识和攻略定方向，进化管执行</mark>。按等级去哪、做哪些任务，用知识库和攻略写成路线规划；怎么打、怎么少死、怎么分配时间，交给进化。</li><li><strong>方法上的三条经验</strong>：<ol><li><strong>线上是侦察兵</strong>：每发现一个"线上和模拟器不一样"的地方，就变成模拟器规则加一条校准测试；</li><li><strong>评测要和真实目标一致</strong>：时长、起点、地图都要一致，还要有留出地图；</li><li><strong>等人是最大的浪费</strong>：把"进化 → 验证 → 上线"做成自动闭环。</li></ol></li></ul>
+<h2 id="h8">附：相关文档</h2>
+<ul><li>思路和过程（完整版）：<code>docs/STORY.md</code></li><li>决策日志：<code>docs/EVOLVE.md</code>；按主题的索引：<code>docs/IMPROVEMENTS.md</code></li><li>模拟器：<code>docs/SIMULATOR.md</code>；校准：<code>docs/SIM_CALIBRATION.md</code></li><li>评估方法：<code>docs/EVALUATION.md</code>；闭环：<code>docs/AUTOPILOT.md</code></li><li>每次给 Argus 的需求原文：<code>docs/briefs/</code></li></ul>
+<footer>由 <code>tools/story_page.py</code> 从 <code>docs/STORY.md</code> 生成；STORY.md 最后修改 <span class="num">2026-12-03 18:00</span>（UTC+8）。</footer>
+</main>
+<script>
+(function(){
+var root=document.documentElement,b=document.getElementById('theme');
+function set(t){root.classList.toggle('light',t==='light');b.textContent=t==='light'?'切换到深色':'切换到浅色';
+try{localStorage.setItem('story-theme',t)}catch(e){}}
+var t='dark';try{t=localStorage.getItem('story-theme')||'dark'}catch(e){}
+set(t);b.addEventListener('click',function(){set(root.classList.contains('light')?'dark':'light')});
+var links=[].slice.call(document.querySelectorAll('nav a[href^="#h"]'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1))});
+function spy(){var y=window.scrollY+200,k=0;for(var i=0;i<heads.length;i++){if(heads[i]&&heads[i].offsetTop<=y)k=i}
+links.forEach(function(a,i){a.classList.toggle('on',i===k)})}
+window.addEventListener('scroll',spy,{passive:true});spy();
+})();
+</script>
+</body>
+</html>
