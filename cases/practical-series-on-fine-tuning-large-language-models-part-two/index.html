@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>炼石成丹：大语言模型微调实战系列（二）模型微调篇 · 我的案例 · liucao.me</title>
+<meta content="讲大语言模型微调怎么选框架、方法和算力，以及如何用 SageMaker 和 ModelHub 完成微调。" name="description"/>
+<link href="../../assets/site.css" rel="stylesheet"/>
+<style>
+.hero h1.t{font-size:clamp(1.9rem,4.4vw,3rem);line-height:1.2;letter-spacing:-.02em}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.one{margin-top:18px;font-size:1.15rem;color:#c5d0e6;max-width:820px}
+.btn{display:inline-flex;align-items:center;gap:8px;margin-top:26px;padding:10px 20px;border-radius:12px;font-weight:600;color:#05070d;background:linear-gradient(90deg,#a3e635,#22d3ee);box-shadow:0 0 26px rgba(34,211,238,.3);transition:transform .2s}
+.btn:hover{transform:translateY(-2px)}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:40px}
+.r{padding:18px 20px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.r b{display:block;font-family:"Fira Code",ui-monospace,monospace;font-size:2rem;line-height:1.15;color:var(--lime);text-shadow:0 0 20px rgba(163,230,53,.3)}
+.r:nth-child(2) b{color:#67e8f9}.r:nth-child(3) b{color:#fdba74}
+.r span{display:block;margin-top:6px;font-size:.9rem;color:#c5d0e6}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:40px}
+.box{padding:22px 24px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.box h3{font-family:"Fira Code",ui-monospace,monospace;font-size:.8rem;letter-spacing:2px;color:var(--lime);margin-bottom:10px}
+.box.cy h3{color:#67e8f9}.box.or h3{color:#fdba74}
+.box p,.box li{color:#c5d0e6;font-size:.96rem}
+.box ul{padding-left:1.2em}.box li{margin:.35em 0}
+.box.wide{grid-column:1/-1}
+.svc{display:flex;flex-wrap:wrap;gap:8px}
+.take{padding:20px 24px;border-radius:16px;border:1px solid rgba(255,153,0,.45);background:rgba(255,153,0,.07);margin-bottom:40px;color:#fde7c7}
+.take b{color:#fdba74;margin-right:8px}
+.src{padding:20px 24px;border-radius:16px;background:var(--card);border:1px solid var(--line);margin-bottom:30px}
+.src a.o{color:#67e8f9;border-bottom:1px dotted rgba(103,232,249,.5)}
+.src .n{color:var(--dim);font-size:.82rem;margin-top:8px}
+.pn{display:flex;justify-content:space-between;gap:14px;margin-bottom:40px}
+.pn a{flex:1;padding:14px 18px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:.9rem;transition:border-color .2s}
+.pn a:hover{border-color:var(--cyan)}.pn a.nx{text-align:right}
+.pn span{display:block;font-family:"Fira Code",ui-monospace,monospace;font-size:.72rem;color:var(--dim);margin-bottom:4px}
+@media (max-width:760px){.cols{grid-template-columns:1fr}.pn{flex-direction:column}.pn a.nx{text-align:left}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top">
+<a class="brand" href="../../">liucao<b>.me</b></a>
+<a class="status" href="../">← 我的案例</a>
+</div>
+<section class="hero" style="padding:7vh 0 5vh">
+<div class="kicker">liucao.me / cases<span class="cursor"></span></div>
+<h1 class="t">炼石成丹：大语言模型微调实战系列（二）模型微调篇</h1>
+<div class="meta"><span class="chip c">模型微调</span><span class="chip">技术实践</span><span class="chip">2024-12-23</span></div>
+<p class="one">讲大语言模型微调怎么选框架、方法和算力，以及如何用 SageMaker 和 ModelHub 完成微调。</p>
+<a class="btn" href="https://aws.amazon.com/cn/blogs/china/practical-series-on-fine-tuning-large-language-models-part-two/" rel="noopener" target="_blank">读原文 ↗</a>
+</section>
+<div class="label">结果</div>
+<div class="res"><div class="r"><b>5%</b><span>LoRA 相比全参数微调，性能损失较小，差别大致不超过 5%。</span></div><div class="r"><b>3</b><span>SageMaker Training Job 使用 Spot 实例训练，价格可低至正常列表价的 3 折。</span></div></div>
+<div class="cols">
+<div class="box"><h3>背景</h3><p>这是大语言模型微调实战系列的第二篇。数据准备好之后，就进入最耗算力的模型微调环节。</p></div>
+<div class="box cy"><h3>要解决的问题</h3><ul><li>开源微调工具和框架很多，不知道该选哪个。</li><li>全参数微调、PEFT、LoRA 等方法各有优缺点，需要在计算资源和期望性能之间权衡。</li><li>模型参数越多、方法越复杂，所需算力越高，一张卡可能不够，需要多卡甚至多台机器。</li><li>超参数不好调，需要持续监控指标，并对比多次微调的结果。</li></ul></div>
+<div class="box wide or"><h3>怎么做</h3><ul><li>选用目前较受欢迎的 LLaMA-Factory 作为微调框架，它支持多种训练阶段、微调方法和主流模型。</li><li>大部分场景先用 LoRA 微调，它比全参数微调需要的计算资源少很多。</li><li>用 Jupyter Notebook 调用 SageMaker Python SDK，启动 SageMaker Training Job。用 BYOC 方式集成 LLaMA-Factory，训练时还可以用 Spot 实例。</li><li>用基于 LLaMA-Factory on SageMaker 的 ModelHub 无代码平台，一站式完成微调、部署和调试。</li><li>用 CloudWatch Logs 实时查看 loss 等指标，用 Weights &amp; Biases 对比多次实验，并据此调整数据和超参数。</li></ul></div>
+<div class="box wide"><h3>用到的服务</h3><div class="svc"><span class="chip c">Amazon SageMaker</span><span class="chip c">SageMaker Training Job</span><span class="chip c">SageMaker Python SDK</span><span class="chip c">CloudWatch Logs</span><span class="chip c">CloudFormation</span><span class="chip c">EC2</span></div></div>
+</div>
+<div class="take"><b>可借鉴</b>先用默认超参数和 LoRA 做一次试训练，再根据 loss 等指标逐步调整，把微调当作循环迭代的过程。</div>
+<div class="src">原文：<a class="o" href="https://aws.amazon.com/cn/blogs/china/practical-series-on-fine-tuning-large-language-models-part-two/" rel="noopener" target="_blank">炼石成丹：大语言模型微调实战系列（二）模型微调篇</a> · AWS 中国博客 · 2024-12-23
+<div class="n">本页由 AI 根据原文整理，结果数字都对照过原文；细节以原文为准。</div></div>
+<div class="pn"><a href="../practical-series-on-fine-tuning-large-language-models-part-one/"><span>← 更新的一篇</span>炼石成丹：大语言模型微调实战系列（一）数据准备篇</a><a class="nx" href="../practical-series-on-fine-tuning-large-language-models-part-three/"><span>更早的一篇 →</span>炼石成丹：大语言模型微调实战系列（三）模型评估篇</a></div>
+<footer><a href="../">← 我的案例</a> · <a href="../../">liucao.me</a></footer>
+</div>
+<a data-cur="zh" data-to="en" href="../../en/cases/practical-series-on-fine-tuning-large-language-models-part-two/" id="lang-toggle" lang="en" style="position:fixed;right:16px;bottom:16px;z-index:2147483000;padding:6px 12px;border-radius:999px;background:rgba(20,24,32,.82);color:#fff;font:600 12px/1.2 -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;text-decoration:none;border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(6px)">English</a><script id="lang-toggle-js">(function(){var a=document.getElementById('lang-toggle');if(!a)return;a.addEventListener('click',function(){try{localStorage.setItem('lang',a.dataset.to)}catch(e){}});try{var p=localStorage.getItem('lang');if(p&&p===a.dataset.to)location.replace(a.href)}catch(e){}})();</script></body>
+</html>

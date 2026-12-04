@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Using Spot Instances to Boost LLM Inference Efficiency in the Cloud · My Case Studies · liucao.me</title>
+<meta content="Run LLM inference on EC2 Spot Instances with the GSS tool to reduce inference costs, provided interruptions are handled properly." name="description"/>
+<link href="../../../assets/site.css" rel="stylesheet"/>
+<style>
+.hero h1.t{font-size:clamp(1.9rem,4.4vw,3rem);line-height:1.2;letter-spacing:-.02em}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.one{margin-top:18px;font-size:1.15rem;color:#c5d0e6;max-width:820px}
+.btn{display:inline-flex;align-items:center;gap:8px;margin-top:26px;padding:10px 20px;border-radius:12px;font-weight:600;color:#05070d;background:linear-gradient(90deg,#a3e635,#22d3ee);box-shadow:0 0 26px rgba(34,211,238,.3);transition:transform .2s}
+.btn:hover{transform:translateY(-2px)}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:40px}
+.r{padding:18px 20px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.r b{display:block;font-family:"Fira Code",ui-monospace,monospace;font-size:2rem;line-height:1.15;color:var(--lime);text-shadow:0 0 20px rgba(163,230,53,.3)}
+.r:nth-child(2) b{color:#67e8f9}.r:nth-child(3) b{color:#fdba74}
+.r span{display:block;margin-top:6px;font-size:.9rem;color:#c5d0e6}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:40px}
+.box{padding:22px 24px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.box h3{font-family:"Fira Code",ui-monospace,monospace;font-size:.8rem;letter-spacing:2px;color:var(--lime);margin-bottom:10px}
+.box.cy h3{color:#67e8f9}.box.or h3{color:#fdba74}
+.box p,.box li{color:#c5d0e6;font-size:.96rem}
+.box ul{padding-left:1.2em}.box li{margin:.35em 0}
+.box.wide{grid-column:1/-1}
+.svc{display:flex;flex-wrap:wrap;gap:8px}
+.take{padding:20px 24px;border-radius:16px;border:1px solid rgba(255,153,0,.45);background:rgba(255,153,0,.07);margin-bottom:40px;color:#fde7c7}
+.take b{color:#fdba74;margin-right:8px}
+.src{padding:20px 24px;border-radius:16px;background:var(--card);border:1px solid var(--line);margin-bottom:30px}
+.src a.o{color:#67e8f9;border-bottom:1px dotted rgba(103,232,249,.5)}
+.src .n{color:var(--dim);font-size:.82rem;margin-top:8px}
+.pn{display:flex;justify-content:space-between;gap:14px;margin-bottom:40px}
+.pn a{flex:1;padding:14px 18px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:.9rem;transition:border-color .2s}
+.pn a:hover{border-color:var(--cyan)}.pn a.nx{text-align:right}
+.pn span{display:block;font-family:"Fira Code",ui-monospace,monospace;font-size:.72rem;color:var(--dim);margin-bottom:4px}
+@media (max-width:760px){.cols{grid-template-columns:1fr}.pn{flex-direction:column}.pn a.nx{text-align:left}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top">
+<a class="brand" href="../../">liucao<b>.me</b></a>
+<a class="status" href="../">← My Case Studies</a>
+</div>
+<section class="hero" style="padding:7vh 0 5vh">
+<div class="kicker">liucao.me / cases<span class="cursor"></span></div>
+<h1 class="t">Riding the Spot Wave – Using Spot Instances to Boost LLM Inference Efficiency in the Cloud</h1>
+<div class="meta"><span class="chip c">Inference Optimization</span><span class="chip"> Technical Practice</span><span class="chip">2024-08-22</span></div>
+<p class="one">Run LLM inference on EC2 Spot Instances with the GSS tool to reduce inference costs, provided interruptions are handled properly.</p>
+<a class="btn" href="https://aws.amazon.com/cn/blogs/china/improve-the-cloud-based-reasoning-performance-of-large-language-models-with-spot-instances/" rel="noopener" target="_blank">Read the original ↗</a>
+</section>
+<div class="label">Results</div>
+<div class="res"><div class="r"><b>63%</b><span>Compared with On-Demand Instances, Spot offers historical average discounts of up to 63%.</span></div><div class="r"><b>-6x</b><span> The solution delivers 3-6x cost savings while keeping jobs running reliably.</span></div><div class="r"><b>2</b><span> After the cluster had run for 2 days, the auto-incremented instance ID had reached 36.</span></div></div>
+<div class="cols">
+<div class="box"><h3>Background</h3><p> Many companies integrate large language models into their products, and inference requires a lot of compute and GPU memory. Consumer-facing apps like role-playing have many users and many conversation turns, and they also need fast inference, so inference costs are high.</p></div>
+<div class="box cy"><h3>Problems to solve</h3><ul><li> Spot Instances can be reclaimed, which affects the continuity of inference services.</li><li>Inference request volume has peaks and troughs, so the number of instances needs to scale automatically with load.</li><li>There are many GPU instance types (G4, G5, G6, P4, P5, etc.), so you need to pick a cost-effective type based on your workload.</li><li>High inference costs hold back the application's ability to scale.</li></ul></div>
+<div class="box wide or"><h3>How it works</h3><ul><li> Use GPU Smart Scheduler (GSS) to manage and schedule Amazon EC2 Spot Instances for running LLM inference services.</li><li>In the YAML file, configure the replica count, readiness probe, GPU type (such as A10G, which maps to G5 instances), CPU, disk, and port, and set use_spot so the service runs on Spot Instances.</li><li>Use the sky serve up command to launch a cluster of Spot Instances. Once the replicas are ready, you can access the service through the web UI.</li><li>Spot Instances send a notice 2 minutes before interruption. Amazon EventBridge detects this event, and a Lambda function tells the load balancer to remove the instance ahead of time and launches a new instance.</li><li>Check the Spot pricing history in the EC2 console, and use the pricing calculator to compare it with On-Demand Instance prices.</li></ul></div>
+<div class="box wide"><h3>Services used</h3><div class="svc"><span class="chip c">Amazon EC2</span><span class="chip c"> Spot Instances</span><span class="chip c">Amazon EventBridge</span><span class="chip c">Lambda</span><span class="chip c">IAM</span><span class="chip c">AWS CLI</span></div></div>
+</div>
+<div class="take"><b>Takeaways</b> When running inference on Spot, you can use the 2-minute interruption notice to remove the instance from the load balancer and bring up a replacement, so the service rides through the interruption smoothly.</div>
+<div class="src">Original: <a class="o" href="https://aws.amazon.com/cn/blogs/china/improve-the-cloud-based-reasoning-performance-of-large-language-models-with-spot-instances/" rel="noopener" target="_blank">Riding the Spot Wave – Using Spot Instances to Boost LLM Inference Efficiency in the Cloud</a> · AWS China Blog · 2024-08-22
+<div class="n">This page was compiled by AI from the original article, and all result figures were checked against it. Refer to the original for details.</div></div>
+<div class="pn"><a href="../yxt-innovative-practice-of-fine-tuning-large-models-and-enabling-code-generation-based-on-amazon-sagemaker/"><span>← Newer post</span> Yunxuetang: 44% Better at Business Code with LLM Fine-tuning on Amazon SageMaker for Code Generation</a><a class="nx" href="../accelerating-llama-3-70b-inference-with-fp8-quantization/"><span> Older post →</span>Accelerating Llama-3-70B Inference with FP8 Quantization</a></div>
+<footer><a href="../">← My Case Studies</a> · <a href="../../">liucao.me</a></footer>
+</div>
+<a data-cur="en" data-to="zh" href="../../../cases/improve-the-cloud-based-reasoning-performance-of-large-language-models-with-spot-instances/" id="lang-toggle" lang="zh" style="position:fixed;right:16px;bottom:16px;z-index:2147483000;padding:6px 12px;border-radius:999px;background:rgba(20,24,32,.82);color:#fff;font:600 12px/1.2 -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;text-decoration:none;border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(6px)">中文</a><script id="lang-toggle-js">(function(){var a=document.getElementById('lang-toggle');if(!a)return;a.addEventListener('click',function(){try{localStorage.setItem('lang',a.dataset.to)}catch(e){}});try{var p=localStorage.getItem('lang');if(p&&p===a.dataset.to)location.replace(a.href)}catch(e){}})();</script></body>
+</html>

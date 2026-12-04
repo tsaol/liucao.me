@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>VideoSearch: A Video Content Search Engine Built Entirely on AWS · My Case Studies · liucao.me</title>
+<meta content="Introduces a training video search solution built entirely on AWS services. It locates video clips from natural language queries, provides bilingual subtitles, and can automatically generate quiz questions." name="description"/>
+<link href="../../../assets/site.css" rel="stylesheet"/>
+<style>
+.hero h1.t{font-size:clamp(1.9rem,4.4vw,3rem);line-height:1.2;letter-spacing:-.02em}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.one{margin-top:18px;font-size:1.15rem;color:#c5d0e6;max-width:820px}
+.btn{display:inline-flex;align-items:center;gap:8px;margin-top:26px;padding:10px 20px;border-radius:12px;font-weight:600;color:#05070d;background:linear-gradient(90deg,#a3e635,#22d3ee);box-shadow:0 0 26px rgba(34,211,238,.3);transition:transform .2s}
+.btn:hover{transform:translateY(-2px)}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:40px}
+.r{padding:18px 20px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.r b{display:block;font-family:"Fira Code",ui-monospace,monospace;font-size:2rem;line-height:1.15;color:var(--lime);text-shadow:0 0 20px rgba(163,230,53,.3)}
+.r:nth-child(2) b{color:#67e8f9}.r:nth-child(3) b{color:#fdba74}
+.r span{display:block;margin-top:6px;font-size:.9rem;color:#c5d0e6}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:40px}
+.box{padding:22px 24px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.box h3{font-family:"Fira Code",ui-monospace,monospace;font-size:.8rem;letter-spacing:2px;color:var(--lime);margin-bottom:10px}
+.box.cy h3{color:#67e8f9}.box.or h3{color:#fdba74}
+.box p,.box li{color:#c5d0e6;font-size:.96rem}
+.box ul{padding-left:1.2em}.box li{margin:.35em 0}
+.box.wide{grid-column:1/-1}
+.svc{display:flex;flex-wrap:wrap;gap:8px}
+.take{padding:20px 24px;border-radius:16px;border:1px solid rgba(255,153,0,.45);background:rgba(255,153,0,.07);margin-bottom:40px;color:#fde7c7}
+.take b{color:#fdba74;margin-right:8px}
+.src{padding:20px 24px;border-radius:16px;background:var(--card);border:1px solid var(--line);margin-bottom:30px}
+.src a.o{color:#67e8f9;border-bottom:1px dotted rgba(103,232,249,.5)}
+.src .n{color:var(--dim);font-size:.82rem;margin-top:8px}
+.pn{display:flex;justify-content:space-between;gap:14px;margin-bottom:40px}
+.pn a{flex:1;padding:14px 18px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:.9rem;transition:border-color .2s}
+.pn a:hover{border-color:var(--cyan)}.pn a.nx{text-align:right}
+.pn span{display:block;font-family:"Fira Code",ui-monospace,monospace;font-size:.72rem;color:var(--dim);margin-bottom:4px}
+@media (max-width:760px){.cols{grid-template-columns:1fr}.pn{flex-direction:column}.pn a.nx{text-align:left}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top">
+<a class="brand" href="../../">liucao<b>.me</b></a>
+<a class="status" href="../">← My Case Studies</a>
+</div>
+<section class="hero" style="padding:7vh 0 5vh">
+<div class="kicker">liucao.me / cases<span class="cursor"></span></div>
+<h1 class="t">VideoSearch: A Video Content Search Engine Built Entirely on AWS</h1>
+<div class="meta"><span class="chip c">Search</span><span class="chip"> Technical Practice</span><span class="chip">2024-11-26</span></div>
+<p class="one">Introduces a training video search solution built entirely on AWS services. It locates video clips from natural language queries, provides bilingual subtitles, and can automatically generate quiz questions.</p>
+<a class="btn" href="https://aws.amazon.com/cn/blogs/china/videosearch-video-content-search-engine-based-entirely-on-aws/" rel="noopener" target="_blank">Read the original ↗</a>
+</section>
+<div class="label">Results</div>
+<div class="res"><div class="r"><b>15</b><span> The average latency of frontend requests is 15 seconds.</span></div></div>
+<div class="cols">
+<div class="box"><h3>Background</h3><p> After launching new finance, supply chain, and sales systems, the company runs online training for employees worldwide. Training managers can't support employees around the clock, so employees' problems are resolved slowly.</p></div>
+<div class="box cy"><h3>Problems to solve</h3><ul><li> Employees need to quickly find relevant content and timestamps across a large number of training videos.</li><li>The company needs to evaluate training effectiveness and check what employees have learned.</li><li>Amazon Transcribe's native subtitles aren't in JSON format, offer only one segmentation method, have unclear sentence boundaries, and don't include translation.</li><li>Sending a long video directly to the LLM takes too long, and the output token limit prevents complete output.</li></ul></div>
+<div class="box wide or"><h3>How it works</h3><ul><li> After a video is uploaded to S3, an event notification triggers Lambda, which calls Amazon Transcribe to generate timestamped SRT subtitles. Multiple videos can be processed concurrently.</li><li>Use Amazon Bedrock Prompt Flows to convert SRT to JSON, then use Lambda and prompts to pick suitable split points and re-chunk the subtitles.</li><li>Use Step Functions and Amazon Bedrock to process each chunk in parallel, handling subtitle reassembly, rewriting, and Chinese translation, and generating a video summary and quiz.</li><li>Amazon SQS triggers AWS Lambda, which uses Cohere Embed v3 on Amazon Bedrock to convert subtitles into vectors and writes them to Amazon OpenSearch Serverless.</li><li>When a user submits a query, an LLM on Amazon Bedrock first rewrites the question, and then vector retrieval is performed. Claude on Amazon Bedrock then filters and ranks the results using the subtitle context and returns the top three. The Streamlit frontend plays the video with synchronized subtitles.</li></ul></div>
+<div class="box wide"><h3>Services used</h3><div class="svc"><span class="chip c">Amazon Transcribe</span><span class="chip c">Amazon S3</span><span class="chip c">AWS Lambda</span><span class="chip c">Amazon SQS</span><span class="chip c">AWS Step Functions</span><span class="chip c">Amazon Bedrock</span><span class="chip c">Amazon OpenSearch Serverless</span><span class="chip c">Amazon Bedrock Prompt Flows</span></div></div>
+</div>
+<div class="take"><b>Takeaways</b> Splitting long subtitles into small semantic chunks and processing them in parallel with the LLM avoids the output token limit and ensures complete output.</div>
+<div class="src">Original: <a class="o" href="https://aws.amazon.com/cn/blogs/china/videosearch-video-content-search-engine-based-entirely-on-aws/" rel="noopener" target="_blank">VideoSearch: A Video Content Search Engine Built Entirely on AWS</a> · AWS China Blog · 2024-11-26
+<div class="n">This page was compiled by AI from the original article, and all result figures were checked against it. Refer to the original for details.</div></div>
+<div class="pn"><a href="../one-click-deployment-of-multi-model-gateways-to-support-role-play-best-practices/"><span>← Newer post</span> Keep It Simple: One-Click Deployment of a Multi-Model Gateway: Best Practices for Role-Play Apps</a><a class="nx" href="../using-generative-ai-to-create-intelligent-npcs-for-role-play-games-chatarena-plus-solution/"><span> Older post →</span>Reverse Turing: Building Engaging Intelligent NPCs for Role-Play Games with Generative AI – the ChatArena-Plus Solution</a></div>
+<footer><a href="../">← My Case Studies</a> · <a href="../../">liucao.me</a></footer>
+</div>
+<a data-cur="en" data-to="zh" href="../../../cases/videosearch-video-content-search-engine-based-entirely-on-aws/" id="lang-toggle" lang="zh" style="position:fixed;right:16px;bottom:16px;z-index:2147483000;padding:6px 12px;border-radius:999px;background:rgba(20,24,32,.82);color:#fff;font:600 12px/1.2 -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;text-decoration:none;border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(6px)">中文</a><script id="lang-toggle-js">(function(){var a=document.getElementById('lang-toggle');if(!a)return;a.addEventListener('click',function(){try{localStorage.setItem('lang',a.dataset.to)}catch(e){}});try{var p=localStorage.getItem('lang');if(p&&p===a.dataset.to)location.replace(a.href)}catch(e){}})();</script></body>
+</html>

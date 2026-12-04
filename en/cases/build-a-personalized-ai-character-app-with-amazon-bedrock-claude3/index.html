@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Building a Personalized AI Character App with Claude 3 on Amazon Bedrock · My Case Studies · liucao.me</title>
+<meta content="This post shows how to build an AI chat app with customizable characters using Claude 3 on Amazon Bedrock, SillyTavern, and AI Character Editor." name="description"/>
+<link href="../../../assets/site.css" rel="stylesheet"/>
+<style>
+.hero h1.t{font-size:clamp(1.9rem,4.4vw,3rem);line-height:1.2;letter-spacing:-.02em}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.one{margin-top:18px;font-size:1.15rem;color:#c5d0e6;max-width:820px}
+.btn{display:inline-flex;align-items:center;gap:8px;margin-top:26px;padding:10px 20px;border-radius:12px;font-weight:600;color:#05070d;background:linear-gradient(90deg,#a3e635,#22d3ee);box-shadow:0 0 26px rgba(34,211,238,.3);transition:transform .2s}
+.btn:hover{transform:translateY(-2px)}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:40px}
+.r{padding:18px 20px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.r b{display:block;font-family:"Fira Code",ui-monospace,monospace;font-size:2rem;line-height:1.15;color:var(--lime);text-shadow:0 0 20px rgba(163,230,53,.3)}
+.r:nth-child(2) b{color:#67e8f9}.r:nth-child(3) b{color:#fdba74}
+.r span{display:block;margin-top:6px;font-size:.9rem;color:#c5d0e6}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:40px}
+.box{padding:22px 24px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.box h3{font-family:"Fira Code",ui-monospace,monospace;font-size:.8rem;letter-spacing:2px;color:var(--lime);margin-bottom:10px}
+.box.cy h3{color:#67e8f9}.box.or h3{color:#fdba74}
+.box p,.box li{color:#c5d0e6;font-size:.96rem}
+.box ul{padding-left:1.2em}.box li{margin:.35em 0}
+.box.wide{grid-column:1/-1}
+.svc{display:flex;flex-wrap:wrap;gap:8px}
+.take{padding:20px 24px;border-radius:16px;border:1px solid rgba(255,153,0,.45);background:rgba(255,153,0,.07);margin-bottom:40px;color:#fde7c7}
+.take b{color:#fdba74;margin-right:8px}
+.src{padding:20px 24px;border-radius:16px;background:var(--card);border:1px solid var(--line);margin-bottom:30px}
+.src a.o{color:#67e8f9;border-bottom:1px dotted rgba(103,232,249,.5)}
+.src .n{color:var(--dim);font-size:.82rem;margin-top:8px}
+.pn{display:flex;justify-content:space-between;gap:14px;margin-bottom:40px}
+.pn a{flex:1;padding:14px 18px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:.9rem;transition:border-color .2s}
+.pn a:hover{border-color:var(--cyan)}.pn a.nx{text-align:right}
+.pn span{display:block;font-family:"Fira Code",ui-monospace,monospace;font-size:.72rem;color:var(--dim);margin-bottom:4px}
+@media (max-width:760px){.cols{grid-template-columns:1fr}.pn{flex-direction:column}.pn a.nx{text-align:left}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top">
+<a class="brand" href="../../">liucao<b>.me</b></a>
+<a class="status" href="../">← My Case Studies</a>
+</div>
+<section class="hero" style="padding:7vh 0 5vh">
+<div class="kicker">liucao.me / cases<span class="cursor"></span></div>
+<h1 class="t">Building Personalized AI Character Apps with Claude 3 on Amazon Bedrock</h1>
+<div class="meta"><span class="chip c">AI Character</span><span class="chip"> Technical Practice</span><span class="chip">2024-04-16</span></div>
+<p class="one">This post shows how to build an AI chat app with customizable characters using Claude 3 on Amazon Bedrock, SillyTavern, and AI Character Editor.</p>
+<a class="btn" href="https://aws.amazon.com/cn/blogs/china/build-a-personalized-ai-character-app-with-amazon-bedrock-claude3/" rel="noopener" target="_blank">Read the original ↗</a>
+</section>
+<div class="cols">
+<div class="box"><h3>Background</h3><p> AI Character is an application area of generative AI where you give an AI a personality and behavior so users can chat with it. Anthropic's Claude 3 models are now available on Amazon Bedrock, and this post walks through a hands-on build.</p></div>
+<div class="box cy"><h3>Problems to solve</h3><ul><li> Developers want to quickly build an app for chatting with AI characters.</li><li>An off-the-shelf chat interface is needed that can load characters and connect to the backend LLM.</li><li>An intuitive way is needed to define your own characters, including background, personality, and behavior style.</li><li>The chat interface needs secure access to models on Bedrock.</li></ul></div>
+<div class="box wide or"><h3>How it works</h3><ul><li> In the Amazon Bedrock console, request model access for Claude 3 Sonnet, then create an IAM user and an access key.</li><li>Install Node.js 20.x on an Amazon EC2 instance (t3.medium, Ubuntu Server 22.04), deploy the open-source chat frontend SillyTavern, and open port 8000.</li><li>In SillyTavern, select Chat Completion, choose Amazon Bedrock as the backend, and enter your access key and secret key, or attach an IAM role to the EC2 instance, to connect to Claude 3 Sonnet.</li><li>On the same EC2 instance, start AI Character Editor with http-server and open port 8080 for writing character cards.</li><li>Import the exported character card into SillyTavern to chat with your custom character.</li></ul></div>
+<div class="box wide"><h3>Services used</h3><div class="svc"><span class="chip c">Amazon Bedrock</span><span class="chip c">Amazon EC2</span><span class="chip c">IAM</span></div></div>
+</div>
+<div class="take"><b>Takeaways</b> With an open-source frontend and Bedrock-hosted models, you can build a working AI character app prototype on a single EC2 instance, lowering the barrier to development.</div>
+<div class="src">Original: <a class="o" href="https://aws.amazon.com/cn/blogs/china/build-a-personalized-ai-character-app-with-amazon-bedrock-claude3/" rel="noopener" target="_blank">Building Personalized AI Character Apps with Claude 3 on Amazon Bedrock</a> · AWS China Blog · 2024-04-16
+<div class="n">This page was compiled by AI from the original article, and all result figures were checked against it. Refer to the original for details.</div></div>
+<div class="pn"><a href="../monitor-generative-ai-applications-for-multi-iam-user-scenarios-using-amazon-bedrock-and-amazon-cloudwatch/"><span>← Newer post</span> Cost Tracking and Control for Multiple IAM Users on Amazon Bedrock: Best Practices for AI Character</a><a class="nx" href="../amazon-bedrock-claude3-combines-multi-agent-to-help-altrubook-ai-define-a-new-paradigm-of-consumer-ai/"><span> Older post →</span>Claude 3 on Amazon Bedrock and Multi-agent Systems Help Altrubook.AI Define a New Paradigm for Consumer AI</a></div>
+<footer><a href="../">← My Case Studies</a> · <a href="../../">liucao.me</a></footer>
+</div>
+<a data-cur="en" data-to="zh" href="../../../cases/build-a-personalized-ai-character-app-with-amazon-bedrock-claude3/" id="lang-toggle" lang="zh" style="position:fixed;right:16px;bottom:16px;z-index:2147483000;padding:6px 12px;border-radius:999px;background:rgba(20,24,32,.82);color:#fff;font:600 12px/1.2 -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;text-decoration:none;border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(6px)">中文</a><script id="lang-toggle-js">(function(){var a=document.getElementById('lang-toggle');if(!a)return;a.addEventListener('click',function(){try{localStorage.setItem('lang',a.dataset.to)}catch(e){}});try{var p=localStorage.getItem('lang');if(p&&p===a.dataset.to)location.replace(a.href)}catch(e){}})();</script></body>
+</html>

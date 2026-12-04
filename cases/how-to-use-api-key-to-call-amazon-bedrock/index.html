@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>手把手教你使用 API Key 调用 Amazon Bedrock · 我的案例 · liucao.me</title>
+<meta content="本文介绍如何用 API Gateway 和 Lambda，把调用 Amazon Bedrock 的 IAM 认证换成 API Key 认证。" name="description"/>
+<link href="../../assets/site.css" rel="stylesheet"/>
+<style>
+.hero h1.t{font-size:clamp(1.9rem,4.4vw,3rem);line-height:1.2;letter-spacing:-.02em}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.one{margin-top:18px;font-size:1.15rem;color:#c5d0e6;max-width:820px}
+.btn{display:inline-flex;align-items:center;gap:8px;margin-top:26px;padding:10px 20px;border-radius:12px;font-weight:600;color:#05070d;background:linear-gradient(90deg,#a3e635,#22d3ee);box-shadow:0 0 26px rgba(34,211,238,.3);transition:transform .2s}
+.btn:hover{transform:translateY(-2px)}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:40px}
+.r{padding:18px 20px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.r b{display:block;font-family:"Fira Code",ui-monospace,monospace;font-size:2rem;line-height:1.15;color:var(--lime);text-shadow:0 0 20px rgba(163,230,53,.3)}
+.r:nth-child(2) b{color:#67e8f9}.r:nth-child(3) b{color:#fdba74}
+.r span{display:block;margin-top:6px;font-size:.9rem;color:#c5d0e6}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:40px}
+.box{padding:22px 24px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.box h3{font-family:"Fira Code",ui-monospace,monospace;font-size:.8rem;letter-spacing:2px;color:var(--lime);margin-bottom:10px}
+.box.cy h3{color:#67e8f9}.box.or h3{color:#fdba74}
+.box p,.box li{color:#c5d0e6;font-size:.96rem}
+.box ul{padding-left:1.2em}.box li{margin:.35em 0}
+.box.wide{grid-column:1/-1}
+.svc{display:flex;flex-wrap:wrap;gap:8px}
+.take{padding:20px 24px;border-radius:16px;border:1px solid rgba(255,153,0,.45);background:rgba(255,153,0,.07);margin-bottom:40px;color:#fde7c7}
+.take b{color:#fdba74;margin-right:8px}
+.src{padding:20px 24px;border-radius:16px;background:var(--card);border:1px solid var(--line);margin-bottom:30px}
+.src a.o{color:#67e8f9;border-bottom:1px dotted rgba(103,232,249,.5)}
+.src .n{color:var(--dim);font-size:.82rem;margin-top:8px}
+.pn{display:flex;justify-content:space-between;gap:14px;margin-bottom:40px}
+.pn a{flex:1;padding:14px 18px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:.9rem;transition:border-color .2s}
+.pn a:hover{border-color:var(--cyan)}.pn a.nx{text-align:right}
+.pn span{display:block;font-family:"Fira Code",ui-monospace,monospace;font-size:.72rem;color:var(--dim);margin-bottom:4px}
+@media (max-width:760px){.cols{grid-template-columns:1fr}.pn{flex-direction:column}.pn a.nx{text-align:left}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top">
+<a class="brand" href="../../">liucao<b>.me</b></a>
+<a class="status" href="../">← 我的案例</a>
+</div>
+<section class="hero" style="padding:7vh 0 5vh">
+<div class="kicker">liucao.me / cases<span class="cursor"></span></div>
+<h1 class="t">手把手教你使用 API Key 调用 Amazon Bedrock</h1>
+<div class="meta"><span class="chip c">上手指南</span><span class="chip">技术实践</span><span class="chip">2023-08-16</span></div>
+<p class="one">本文介绍如何用 API Gateway 和 Lambda，把调用 Amazon Bedrock 的 IAM 认证换成 API Key 认证。</p>
+<a class="btn" href="https://aws.amazon.com/cn/blogs/china/how-to-use-api-key-to-call-amazon-bedrock/" rel="noopener" target="_blank">读原文 ↗</a>
+</section>
+<div class="cols">
+<div class="box"><h3>背景</h3><p>Amazon Bedrock 通过 IAM 做权限验证。本文面向用户多、需要分别管理每个用户调用的场景，以 Claude2 模型为例给出方案。</p></div>
+<div class="box cy"><h3>要解决的问题</h3><ul><li>调用 Bedrock 需要创建 IAM Role/User，并用 Access Key 和 Secret Access Key 对每次调用做 SigV4 签名。</li><li>用户多、要精细管理每个用户的调用时，更常用的做法是用 API Key 认证用户。</li><li>当时 Lambda 默认的 Boto3 还不支持 Bedrock 相关功能。</li><li>Chalice 不能自动识别 Bedrock 所需的权限，也不支持设置 API Key 认证。</li></ul></div>
+<div class="box wide or"><h3>怎么做</h3><ul><li>API Gateway 负责管理和验证 API Key，并根据请求调用 Lambda 函数。</li><li>Lambda 负责调用 Bedrock 时的验证，以及请求体和响应体的转换。</li><li>开发环境用 Cloud9，机型选 X86_64。用 Chalice 框架开发和部署 API Gateway、Lambda、Lambda Layer 和相应权限。</li><li>把 Boto3 放进 vendor 目录，Chalice 会自动把它打包成 Lambda Layer；用 bedrock-policy.json 指定 Lambda 需要的权限。</li><li>在 Console 中把 API Key Required 设为 true，创建 Usage Plan 和 API Key，再用 Postman 测试。</li></ul></div>
+<div class="box wide"><h3>用到的服务</h3><div class="svc"><span class="chip c">Amazon Bedrock</span><span class="chip c">API Gateway</span><span class="chip c">Lambda</span><span class="chip c">IAM</span><span class="chip c">AWS Cloud9</span><span class="chip c">AWS Chalice</span><span class="chip c">EC2</span></div></div>
+</div>
+<div class="take"><b>可借鉴</b>在模型调用前加一层 API Gateway + Lambda，可以把 IAM 认证换成 API Key 认证，并通过 Usage Plan 控制用户的调用频率。</div>
+<div class="src">原文：<a class="o" href="https://aws.amazon.com/cn/blogs/china/how-to-use-api-key-to-call-amazon-bedrock/" rel="noopener" target="_blank">手把手教你使用 API Key 调用 Amazon Bedrock</a> · AWS 中国博客 · 2023-08-16
+<div class="n">本页由 AI 根据原文整理，结果数字都对照过原文；细节以原文为准。</div></div>
+<div class="pn"><a href="../amazon-bedrock-claude3-combines-multi-agent-to-help-altrubook-ai-define-a-new-paradigm-of-consumer-ai/"><span>← 更新的一篇</span>Amazon Bedrock Claude3 结合多智能体 Multi-agent 助力 Altrubook.AI 定义消费者 AI 新范式</a><a class="nx" href="../deploy-llama-2-through-sagemaker-jumpstart-to-quickly-build-exclusive-llm-applications/"><span>更早的一篇 →</span>通过 SageMaker JumpStart 部署 Llama 2 快速构建专属 LLM 应用</a></div>
+<footer><a href="../">← 我的案例</a> · <a href="../../">liucao.me</a></footer>
+</div>
+<a data-cur="zh" data-to="en" href="../../en/cases/how-to-use-api-key-to-call-amazon-bedrock/" id="lang-toggle" lang="en" style="position:fixed;right:16px;bottom:16px;z-index:2147483000;padding:6px 12px;border-radius:999px;background:rgba(20,24,32,.82);color:#fff;font:600 12px/1.2 -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;text-decoration:none;border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(6px)">English</a><script id="lang-toggle-js">(function(){var a=document.getElementById('lang-toggle');if(!a)return;a.addEventListener('click',function(){try{localStorage.setItem('lang',a.dataset.to)}catch(e){}});try{var p=localStorage.getItem('lang');if(p&&p===a.dataset.to)location.replace(a.href)}catch(e){}})();</script></body>
+</html>

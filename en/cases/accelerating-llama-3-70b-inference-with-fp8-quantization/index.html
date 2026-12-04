@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Accelerating Llama-3-70B Inference with FP8 Quantization · My Case Studies · liucao.me</title>
+<meta content="Apply FP8 quantization to Llama-3-70B with TensorRT-LLM on Amazon EC2 P5, and compare two deployment options: Triton and LMI." name="description"/>
+<link href="../../../assets/site.css" rel="stylesheet"/>
+<style>
+.hero h1.t{font-size:clamp(1.9rem,4.4vw,3rem);line-height:1.2;letter-spacing:-.02em}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.one{margin-top:18px;font-size:1.15rem;color:#c5d0e6;max-width:820px}
+.btn{display:inline-flex;align-items:center;gap:8px;margin-top:26px;padding:10px 20px;border-radius:12px;font-weight:600;color:#05070d;background:linear-gradient(90deg,#a3e635,#22d3ee);box-shadow:0 0 26px rgba(34,211,238,.3);transition:transform .2s}
+.btn:hover{transform:translateY(-2px)}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:40px}
+.r{padding:18px 20px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.r b{display:block;font-family:"Fira Code",ui-monospace,monospace;font-size:2rem;line-height:1.15;color:var(--lime);text-shadow:0 0 20px rgba(163,230,53,.3)}
+.r:nth-child(2) b{color:#67e8f9}.r:nth-child(3) b{color:#fdba74}
+.r span{display:block;margin-top:6px;font-size:.9rem;color:#c5d0e6}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:40px}
+.box{padding:22px 24px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.box h3{font-family:"Fira Code",ui-monospace,monospace;font-size:.8rem;letter-spacing:2px;color:var(--lime);margin-bottom:10px}
+.box.cy h3{color:#67e8f9}.box.or h3{color:#fdba74}
+.box p,.box li{color:#c5d0e6;font-size:.96rem}
+.box ul{padding-left:1.2em}.box li{margin:.35em 0}
+.box.wide{grid-column:1/-1}
+.svc{display:flex;flex-wrap:wrap;gap:8px}
+.take{padding:20px 24px;border-radius:16px;border:1px solid rgba(255,153,0,.45);background:rgba(255,153,0,.07);margin-bottom:40px;color:#fde7c7}
+.take b{color:#fdba74;margin-right:8px}
+.src{padding:20px 24px;border-radius:16px;background:var(--card);border:1px solid var(--line);margin-bottom:30px}
+.src a.o{color:#67e8f9;border-bottom:1px dotted rgba(103,232,249,.5)}
+.src .n{color:var(--dim);font-size:.82rem;margin-top:8px}
+.pn{display:flex;justify-content:space-between;gap:14px;margin-bottom:40px}
+.pn a{flex:1;padding:14px 18px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:.9rem;transition:border-color .2s}
+.pn a:hover{border-color:var(--cyan)}.pn a.nx{text-align:right}
+.pn span{display:block;font-family:"Fira Code",ui-monospace,monospace;font-size:.72rem;color:var(--dim);margin-bottom:4px}
+@media (max-width:760px){.cols{grid-template-columns:1fr}.pn{flex-direction:column}.pn a.nx{text-align:left}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top">
+<a class="brand" href="../../">liucao<b>.me</b></a>
+<a class="status" href="../">← My Case Studies</a>
+</div>
+<section class="hero" style="padding:7vh 0 5vh">
+<div class="kicker">liucao.me / cases<span class="cursor"></span></div>
+<h1 class="t">Accelerating Llama-3-70B Inference with FP8 Quantization</h1>
+<div class="meta"><span class="chip c">Inference Optimization</span><span class="chip"> Technical Practice</span><span class="chip">2024-08-13</span></div>
+<p class="one">Apply FP8 quantization to Llama-3-70B with TensorRT-LLM on Amazon EC2 P5, and compare two deployment options: Triton and LMI.</p>
+<a class="btn" href="https://aws.amazon.com/cn/blogs/china/accelerating-llama-3-70b-inference-with-fp8-quantization/" rel="noopener" target="_blank">Read the original ↗</a>
+</section>
+<div class="cols">
+<div class="box"><h3>Background</h3><p> This is a hands-on technical post. The scenario is deploying Llama-3-70B at FP8 precision on an Amazon EC2 P5 (H100 GPU) instance and building a production-ready inference service.</p></div>
+<div class="box cy"><h3>Problems to solve</h3><ul><li> Large models in FP16/BF16 precision use a lot of GPU memory and need high communication bandwidth.</li><li>A choice needs to be made between two deployment options: Triton and LMI containers.</li><li>Production environments must deal with unauthorized access and sudden traffic spikes, requiring mechanisms such as authentication, retries, and queues.</li><li>Performance can vary widely across inference environments and contexts, so evaluate with real traffic.</li></ul></div>
+<div class="box wide or"><h3>How it works</h3><ul><li> Use TensorRT-LLM to quantize the model to FP8, and build the engine with compile options such as use_fp8_context_fmha, enable_xqa, and use_fused_mlp enabled.</li><li>Option 1: Set up the environment on a P5 instance with the Deep Learning AMI with PyTorch, then deploy with the tritonserver container and tensorrtllm_backend.</li><li>Option 2: Deploy on a SageMaker inference endpoint (ml.p5.48xlarge) with the LMI container. You only need to configure serving.properties.</li><li>Call the endpoint through the AWS SDK. The SDK provides built-in SigV4 signing, HTTPS/TLS encryption, and exponential backoff retries, and integrates with AWS CloudTrail for auditing. Then use SageMaker for auto-scaling and canary releases.</li><li>Run load tests with FMBench and a custom dataset, and use profiling to analyze GPU kernel execution time.</li></ul></div>
+<div class="box wide"><h3>Services used</h3><div class="svc"><span class="chip c">Amazon EC2 P5</span><span class="chip c">Amazon SageMaker</span><span class="chip c">Deep Learning AMI with PyTorch</span><span class="chip c"> LMI containers</span><span class="chip c">AWS SDK</span><span class="chip c">AWS CloudTrail</span><span class="chip c">SageMaker JumpStart</span><span class="chip c">Amazon Bedrock</span></div></div>
+</div>
+<div class="take"><b>Takeaways</b> When choosing an inference engine, first load-test against real business scenarios (prompt/completion length, concurrency, latency limits, etc.), then validate different optimization combinations. For quick prototyping, SageMaker hosted inference with LMI containers can shorten development time.</div>
+<div class="src">Original: <a class="o" href="https://aws.amazon.com/cn/blogs/china/accelerating-llama-3-70b-inference-with-fp8-quantization/" rel="noopener" target="_blank">Accelerating Llama-3-70B Inference with FP8 Quantization</a> · AWS China Blog · 2024-08-13
+<div class="n">This page was compiled by AI from the original article, and all result figures were checked against it. Refer to the original for details.</div></div>
+<div class="pn"><a href="../improve-the-cloud-based-reasoning-performance-of-large-language-models-with-spot-instances/"><span>← Newer post</span> Riding the Spot Wave – Using Spot Instances to Boost LLM Inference Efficiency in the Cloud</a><a class="nx" href="../monitor-generative-ai-applications-for-multi-iam-user-scenarios-using-amazon-bedrock-and-amazon-cloudwatch/"><span> Older post →</span>Cost Tracking and Control for Multiple IAM Users on Amazon Bedrock: Best Practices for AI Character</a></div>
+<footer><a href="../">← My Case Studies</a> · <a href="../../">liucao.me</a></footer>
+</div>
+<a data-cur="en" data-to="zh" href="../../../cases/accelerating-llama-3-70b-inference-with-fp8-quantization/" id="lang-toggle" lang="zh" style="position:fixed;right:16px;bottom:16px;z-index:2147483000;padding:6px 12px;border-radius:999px;background:rgba(20,24,32,.82);color:#fff;font:600 12px/1.2 -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;text-decoration:none;border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(6px)">中文</a><script id="lang-toggle-js">(function(){var a=document.getElementById('lang-toggle');if(!a)return;a.addEventListener('click',function(){try{localStorage.setItem('lang',a.dataset.to)}catch(e){}});try{var p=localStorage.getItem('lang');if(p&&p===a.dataset.to)location.replace(a.href)}catch(e){}})();</script></body>
+</html>

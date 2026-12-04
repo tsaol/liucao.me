@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>完全基于 AWS 的视频内容搜索引擎 VideoSearch · 我的案例 · liucao.me</title>
+<meta content="介绍一套全部基于 AWS 服务构建的培训视频搜索方案，支持用自然语言定位视频片段，提供双语字幕，还能自动出题。" name="description"/>
+<link href="../../assets/site.css" rel="stylesheet"/>
+<style>
+.hero h1.t{font-size:clamp(1.9rem,4.4vw,3rem);line-height:1.2;letter-spacing:-.02em}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.one{margin-top:18px;font-size:1.15rem;color:#c5d0e6;max-width:820px}
+.btn{display:inline-flex;align-items:center;gap:8px;margin-top:26px;padding:10px 20px;border-radius:12px;font-weight:600;color:#05070d;background:linear-gradient(90deg,#a3e635,#22d3ee);box-shadow:0 0 26px rgba(34,211,238,.3);transition:transform .2s}
+.btn:hover{transform:translateY(-2px)}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:40px}
+.r{padding:18px 20px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.r b{display:block;font-family:"Fira Code",ui-monospace,monospace;font-size:2rem;line-height:1.15;color:var(--lime);text-shadow:0 0 20px rgba(163,230,53,.3)}
+.r:nth-child(2) b{color:#67e8f9}.r:nth-child(3) b{color:#fdba74}
+.r span{display:block;margin-top:6px;font-size:.9rem;color:#c5d0e6}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:40px}
+.box{padding:22px 24px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.box h3{font-family:"Fira Code",ui-monospace,monospace;font-size:.8rem;letter-spacing:2px;color:var(--lime);margin-bottom:10px}
+.box.cy h3{color:#67e8f9}.box.or h3{color:#fdba74}
+.box p,.box li{color:#c5d0e6;font-size:.96rem}
+.box ul{padding-left:1.2em}.box li{margin:.35em 0}
+.box.wide{grid-column:1/-1}
+.svc{display:flex;flex-wrap:wrap;gap:8px}
+.take{padding:20px 24px;border-radius:16px;border:1px solid rgba(255,153,0,.45);background:rgba(255,153,0,.07);margin-bottom:40px;color:#fde7c7}
+.take b{color:#fdba74;margin-right:8px}
+.src{padding:20px 24px;border-radius:16px;background:var(--card);border:1px solid var(--line);margin-bottom:30px}
+.src a.o{color:#67e8f9;border-bottom:1px dotted rgba(103,232,249,.5)}
+.src .n{color:var(--dim);font-size:.82rem;margin-top:8px}
+.pn{display:flex;justify-content:space-between;gap:14px;margin-bottom:40px}
+.pn a{flex:1;padding:14px 18px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:.9rem;transition:border-color .2s}
+.pn a:hover{border-color:var(--cyan)}.pn a.nx{text-align:right}
+.pn span{display:block;font-family:"Fira Code",ui-monospace,monospace;font-size:.72rem;color:var(--dim);margin-bottom:4px}
+@media (max-width:760px){.cols{grid-template-columns:1fr}.pn{flex-direction:column}.pn a.nx{text-align:left}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top">
+<a class="brand" href="../../">liucao<b>.me</b></a>
+<a class="status" href="../">← 我的案例</a>
+</div>
+<section class="hero" style="padding:7vh 0 5vh">
+<div class="kicker">liucao.me / cases<span class="cursor"></span></div>
+<h1 class="t">完全基于 AWS 的视频内容搜索引擎 VideoSearch</h1>
+<div class="meta"><span class="chip c">搜索</span><span class="chip">技术实践</span><span class="chip">2024-11-26</span></div>
+<p class="one">介绍一套全部基于 AWS 服务构建的培训视频搜索方案，支持用自然语言定位视频片段，提供双语字幕，还能自动出题。</p>
+<a class="btn" href="https://aws.amazon.com/cn/blogs/china/videosearch-video-content-search-engine-based-entirely-on-aws/" rel="noopener" target="_blank">读原文 ↗</a>
+</section>
+<div class="label">结果</div>
+<div class="res"><div class="r"><b>15</b><span>前端请求的平均延时为 15 秒。</span></div></div>
+<div class="cols">
+<div class="box"><h3>背景</h3><p>企业上线新的财务、供应链和销售系统后，会给全球员工做线上培训。培训经理无法 24 小时支持员工，员工遇到问题时解决得慢。</p></div>
+<div class="box cy"><h3>要解决的问题</h3><ul><li>员工需要在大量培训视频中快速找到相关内容和时间点。</li><li>企业需要评估培训效果，检查员工的学习成果。</li><li>Transcribe 原生字幕不是 JSON 格式，分段方式单一，句子之间的边界不清楚，也不提供翻译。</li><li>长视频直接交给大模型处理，耗时过长，而且受 output window 限制，无法完整输出。</li></ul></div>
+<div class="box wide or"><h3>怎么做</h3><ul><li>视频上传到 S3 后，事件通知会触发 Lambda，调用 Amazon Transcribe 生成带时间戳的 SRT 字幕。多个视频可以并发处理。</li><li>用 Amazon Bedrock Prompt Flows 把 SRT 转成 JSON，再结合 Lambda 和提示词选出合适的分块点，对字幕重新分块。</li><li>用 Step Functions 和 Amazon Bedrock 并行处理各个分块，完成字幕重组、改写和中文翻译，并生成视频总结和考卷。</li><li>通过 SQS 触发 Lambda，用 Bedrock Cohere Embed v3 把字幕转成向量，写入 OpenSearch Serverless。</li><li>用户查询时，先用 Bedrock 上的大模型改写问题，再做向量召回。然后用 Bedrock Claude 结合字幕上下文筛选、排序，返回前三个结果。前端用 Streamlit 播放视频，同步显示字幕。</li></ul></div>
+<div class="box wide"><h3>用到的服务</h3><div class="svc"><span class="chip c">Amazon Transcribe</span><span class="chip c">Amazon S3</span><span class="chip c">AWS Lambda</span><span class="chip c">Amazon SQS</span><span class="chip c">AWS Step Functions</span><span class="chip c">Amazon Bedrock</span><span class="chip c">Amazon OpenSearch Serverless</span><span class="chip c">Amazon Bedrock Prompt Flows</span></div></div>
+</div>
+<div class="take"><b>可借鉴</b>长字幕先按语义切成小块，再交给大模型并行处理，可以避开 output window 的限制，保证输出完整。</div>
+<div class="src">原文：<a class="o" href="https://aws.amazon.com/cn/blogs/china/videosearch-video-content-search-engine-based-entirely-on-aws/" rel="noopener" target="_blank">完全基于 AWS 的视频内容搜索引擎 VideoSearch</a> · AWS 中国博客 · 2024-11-26
+<div class="n">本页由 AI 根据原文整理，结果数字都对照过原文；细节以原文为准。</div></div>
+<div class="pn"><a href="../one-click-deployment-of-multi-model-gateways-to-support-role-play-best-practices/"><span>← 更新的一篇</span>化繁为简：一键部署多模型网关，助力 Role-play 最佳实践</a><a class="nx" href="../using-generative-ai-to-create-intelligent-npcs-for-role-play-games-chatarena-plus-solution/"><span>更早的一篇 →</span>逆向图灵，借助生成式 AI 技术打造激动人心的 Role-play 游戏智能 NPC：ChatArena-Plus 解决方案</a></div>
+<footer><a href="../">← 我的案例</a> · <a href="../../">liucao.me</a></footer>
+</div>
+<a data-cur="zh" data-to="en" href="../../en/cases/videosearch-video-content-search-engine-based-entirely-on-aws/" id="lang-toggle" lang="en" style="position:fixed;right:16px;bottom:16px;z-index:2147483000;padding:6px 12px;border-radius:999px;background:rgba(20,24,32,.82);color:#fff;font:600 12px/1.2 -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;text-decoration:none;border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(6px)">English</a><script id="lang-toggle-js">(function(){var a=document.getElementById('lang-toggle');if(!a)return;a.addEventListener('click',function(){try{localStorage.setItem('lang',a.dataset.to)}catch(e){}});try{var p=localStorage.getItem('lang');if(p&&p===a.dataset.to)location.replace(a.href)}catch(e){}})();</script></body>
+</html>

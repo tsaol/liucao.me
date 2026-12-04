@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Refining Stone into Elixir: LLM Fine-Tuning in Practice (Part 1): Data Preparation · My Case Studies · liucao.me</title>
+<meta content="This article covers the data preparation process before fine-tuning an LLM, including data collection, cleaning, quality control, formatting, and augmentation." name="description"/>
+<link href="../../../assets/site.css" rel="stylesheet"/>
+<style>
+.hero h1.t{font-size:clamp(1.9rem,4.4vw,3rem);line-height:1.2;letter-spacing:-.02em}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.one{margin-top:18px;font-size:1.15rem;color:#c5d0e6;max-width:820px}
+.btn{display:inline-flex;align-items:center;gap:8px;margin-top:26px;padding:10px 20px;border-radius:12px;font-weight:600;color:#05070d;background:linear-gradient(90deg,#a3e635,#22d3ee);box-shadow:0 0 26px rgba(34,211,238,.3);transition:transform .2s}
+.btn:hover{transform:translateY(-2px)}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:40px}
+.r{padding:18px 20px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.r b{display:block;font-family:"Fira Code",ui-monospace,monospace;font-size:2rem;line-height:1.15;color:var(--lime);text-shadow:0 0 20px rgba(163,230,53,.3)}
+.r:nth-child(2) b{color:#67e8f9}.r:nth-child(3) b{color:#fdba74}
+.r span{display:block;margin-top:6px;font-size:.9rem;color:#c5d0e6}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:40px}
+.box{padding:22px 24px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.box h3{font-family:"Fira Code",ui-monospace,monospace;font-size:.8rem;letter-spacing:2px;color:var(--lime);margin-bottom:10px}
+.box.cy h3{color:#67e8f9}.box.or h3{color:#fdba74}
+.box p,.box li{color:#c5d0e6;font-size:.96rem}
+.box ul{padding-left:1.2em}.box li{margin:.35em 0}
+.box.wide{grid-column:1/-1}
+.svc{display:flex;flex-wrap:wrap;gap:8px}
+.take{padding:20px 24px;border-radius:16px;border:1px solid rgba(255,153,0,.45);background:rgba(255,153,0,.07);margin-bottom:40px;color:#fde7c7}
+.take b{color:#fdba74;margin-right:8px}
+.src{padding:20px 24px;border-radius:16px;background:var(--card);border:1px solid var(--line);margin-bottom:30px}
+.src a.o{color:#67e8f9;border-bottom:1px dotted rgba(103,232,249,.5)}
+.src .n{color:var(--dim);font-size:.82rem;margin-top:8px}
+.pn{display:flex;justify-content:space-between;gap:14px;margin-bottom:40px}
+.pn a{flex:1;padding:14px 18px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:.9rem;transition:border-color .2s}
+.pn a:hover{border-color:var(--cyan)}.pn a.nx{text-align:right}
+.pn span{display:block;font-family:"Fira Code",ui-monospace,monospace;font-size:.72rem;color:var(--dim);margin-bottom:4px}
+@media (max-width:760px){.cols{grid-template-columns:1fr}.pn{flex-direction:column}.pn a.nx{text-align:left}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top">
+<a class="brand" href="../../">liucao<b>.me</b></a>
+<a class="status" href="../">← My Case Studies</a>
+</div>
+<section class="hero" style="padding:7vh 0 5vh">
+<div class="kicker">liucao.me / cases<span class="cursor"></span></div>
+<h1 class="t">Refining Stone into Elixir: Hands-On LLM Fine-Tuning Series (Part 1) – Data Preparation</h1>
+<div class="meta"><span class="chip c">Model Fine-Tuning</span><span class="chip"> Technical Practice</span><span class="chip">2024-12-23</span></div>
+<p class="one">This article covers the data preparation process before fine-tuning an LLM, including data collection, cleaning, quality control, formatting, and augmentation.</p>
+<a class="btn" href="https://aws.amazon.com/cn/blogs/china/practical-series-on-fine-tuning-large-language-models-part-one/" rel="noopener" target="_blank">Read the original ↗</a>
+</section>
+<div class="cols">
+<div class="box"><h3>Background</h3><p> Enterprises and developers want to use fine-tuning to adapt general-purpose LLMs to specific domains or tasks, such as healthcare, law, and finance, or scenarios like emotional companionship, virtual teachers, and game NPCs. Whether fine-tuning succeeds depends on having a high-quality dataset.</p></div>
+<div class="box cy"><h3>Problems to solve</h3><ul><li> Where to get data suitable for fine-tuning.</li><li>The raw data contains PII, HTML tags, ads, and duplicate content that need to be cleaned.</li><li>Online data may come from closed-source LLMs and lack the characteristics of real human conversation. Some of it is even content the model refused to answer.</li><li>High-quality domain-specific data is often scarce, and fine-tuning formats differ across models.</li></ul></div>
+<div class="box wide or"><h3>How it works</h3><ul><li> There are four ways to get data: scrape web pages with Python's requests and BeautifulSoup, then rewrite them manually; rewrite live production data; migrate social platform chat histories with tools like WeChatMsg; or use public datasets such as Kaggle, the Registry of Open Data on AWS, UCI, and CAMEL.</li><li>Clean the data with Python regular expressions: remove URLs and extra whitespace, correct spelling errors, and remove or anonymize PII.</li><li>For quality control, data is checked with random sampling, statistical analysis (pandas and matplotlib), small-scale tests, and cross-validation.</li><li>Use tools such as LLaMA-Factory to convert data into standard formats such as Alpaca and ShareGPT.</li><li>Augment data with methods such as synonym replacement, back-translation, and LLM generation. The whole process can be orchestrated with a Dify workflow.</li></ul></div>
+<div class="box wide"><h3>Services used</h3><div class="svc"><span class="chip c"> Registry of Open Data on AWS</span></div></div>
+</div>
+<div class="take"><b>Takeaways</b> Data preparation takes repeated iteration: you need to balance quantity and quality and keep adjusting the dataset based on the results of the first fine-tuning run.</div>
+<div class="src">Original: <a class="o" href="https://aws.amazon.com/cn/blogs/china/practical-series-on-fine-tuning-large-language-models-part-one/" rel="noopener" target="_blank">Refining Stone into Elixir: Hands-On LLM Fine-Tuning Series (Part 1) – Data Preparation</a> · AWS China Blog · 2024-12-23
+<div class="n">This page was compiled by AI from the original article, and all result figures were checked against it. Refer to the original for details.</div></div>
+<div class="pn"><a href="../smartions-use-amazon-nova-to-create-a-big-model-of-chinese-laws/"><span>← Newer post</span> Simansen partners with AWS to build a Chinese legal LLM with Amazon Nova</a><a class="nx" href="../practical-series-on-fine-tuning-large-language-models-part-two/"><span> Older post →</span>Refining Stone into Elixir: Hands-On LLM Fine-Tuning Series (Part 2) – Model Fine-Tuning</a></div>
+<footer><a href="../">← My Case Studies</a> · <a href="../../">liucao.me</a></footer>
+</div>
+<a data-cur="en" data-to="zh" href="../../../cases/practical-series-on-fine-tuning-large-language-models-part-one/" id="lang-toggle" lang="zh" style="position:fixed;right:16px;bottom:16px;z-index:2147483000;padding:6px 12px;border-radius:999px;background:rgba(20,24,32,.82);color:#fff;font:600 12px/1.2 -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;text-decoration:none;border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(6px)">中文</a><script id="lang-toggle-js">(function(){var a=document.getElementById('lang-toggle');if(!a)return;a.addEventListener('click',function(){try{localStorage.setItem('lang',a.dataset.to)}catch(e){}});try{var p=localStorage.getItem('lang');if(p&&p===a.dataset.to)location.replace(a.href)}catch(e){}})();</script></body>
+</html>
