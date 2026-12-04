@@ -101,22 +101,22 @@ main.rs-wrap ol{margin:0 0 1em;padding-left:1.4em}
 <a href="#s5">Middle</a>
 <a href="#s6">Code Mode</a>
 <a href="#s7">Growing more alike</a>
-<a href="#s8">and RSI</a>
+<a href="#s8">Relation to RSI</a>
 <a href="#faq">Q&amp;A</a>
-<a href="#refs">Reference</a>
+<a href="#refs">References</a>
 </div>
 <main class="rs-wrap">
 <section class="head">
 <h1>The harness spectrum: ways to build the "shell" of an AI agent</h1>
 <p class="dim">Plain-language explainer · Compiled on 2026-12-04 · Based only on public sources (open-source projects, papers, official blogs); sources listed at the end.</p>
-<p class="lead">In short:<mark>The same model works differently depending on the layer of program wrapped around it (the harness).</mark>This layer can be "loose" (give it a computer and let it write any code) or "tight" (give it only a fixed row of buttons). Line up different agents from loose to tight, and you get the harness spectrum.</p>
+<p class="lead"><mark>The same model works differently depending on the layer of program wrapped around it (the harness).</mark>This layer can be "loose" (give it a computer and let it write any code) or "tight" (give it only a fixed row of buttons). Line up different agents from loose to tight, and you get the harness spectrum.</p>
 <p class="legend">Notes:<span class="key" style="display:inline;padding:0 .4em;margin:0;border-left-width:3px">Key points</span> Key points at the start of each section · <mark>Highlight</mark> Core conclusion · <span class="src">Source</span> Sources (see References at the end) · <span class="src op">Interpretation</span> My interpretation, not the original text.</p>
 </section>
 <section id="s1">
 <h2>1. First, what is a harness?</h2>
-<div class="key"><span class="kl">Key points</span><ul><li><mark> agent = model + harness.</mark>A harness is the layer of software around the model.<span class="src">[2]</span></li><li>Same model, different harness, different results.</li></ul></div>
+<div class="key"><span class="kl">Key points</span><ul><li><mark> An agent is a model plus a harness.</mark>A harness is the layer of software around the model.<span class="src">[2]</span></li><li>Same model, different harness, different results.</li></ul></div>
 <p>On its own, a model does only one thing: read some text and write some text. It can't open files or run commands by itself.</p>
-<p>To make it actually "do work," you need an outer layer of software: give the task to the model → the model says "I want to run this command" → the software runs it → the result is passed back to the model → the model decides the next step. This loop repeats until the job is done. This layer of software is called the <b>harness</b>(originally meaning horse tack or harness).<span class="src">[2]</span></p>
+<p>To make it actually "do work," you need an outer layer of software: give the task to the model → the model says "I want to run this command" → the software runs it → the result is passed back to the model → the model decides the next step. This loop repeats until the job is done. This layer of software is called the <b>harness</b>. The original meaning of "harness" is the gear used to hitch up a horse.<span class="src">[2]</span></p>
 <p>An analogy:</p>
 <ul>
 <li><b>Model</b> = a very smart new employee.</li>
@@ -126,7 +126,7 @@ main.rs-wrap ol{margin:0 0 1em;padding-left:1.4em}
 </section>
 <section id="s2">
 <h2>2. The spectrum in one diagram</h2>
-<div class="key"><span class="kl">Key points</span><ul><li> Left end:<b>Free-form code</b>, gives the model a computer with minimal rules.</li><li>Right end:<b>All-plugin</b>, and every capability is a well-defined plugin.</li><li><mark>What's used most in production sits in the middle.</mark><span class="src op">Interpretation</span></li></ul></div>
+<div class="key"><span class="kl">Key points</span><ul><li> Left end:<b>Free-form code</b>, gives the model a computer with minimal rules.</li><li>Right end:<b>All-plugin</b>. Each capability is a well-defined plugin.</li><li><mark>What's used most in production sits in the middle.</mark><span class="src op">Interpretation</span></li></ul></div>
 <div aria-label="Harness spectrum diagram: from free-form code on the left to all plugins on the right" class="spec" role="img">
 <div class="spec-ends"><div class="l"><b>Free-form code end</b><span> Model + a computer + run any code</span></div><div class="r"><b> All-plugin end</b><span> All capabilities go through defined interfaces</span></div></div>
 <div class="spec-bar"></div>
@@ -135,7 +135,7 @@ main.rs-wrap ol{margin:0 0 1em;padding-left:1.4em}
 <div class="z"><div class="zt">② Thin core + your own extensions</div><div class="zx"> Small core; capabilities come from code</div><ul><li> pi (just 4 tools)</li><li>CodeAct (actions are code)</li></ul></div>
 <div class="z mid"><div class="zt">③ Hybrid (mainstream in production)</div><div class="zx">Can write code + has rules</div><ul><li>Claude Code</li><li>Codex CLI</li><li>Gemini CLI</li><li>OpenHands</li></ul></div>
 <div class="z"><div class="zt">④ Plugin-heavy</div><div class="zx"> Many hooks and extension points</div><ul><li>OpenCode</li><li> goose (all capabilities via MCP)</li></ul></div>
-<div class="z"><div class="zt">⑤ All plugins</div><div class="zx"> Even the loop can be swapped</div><ul><li>DeepSeek Harness(dsh)</li><li>HarnessX (composable parts)</li></ul></div>
+<div class="z"><div class="zt">⑤ All plugins</div><div class="zx"> Even the loop can be swapped</div><ul><li>DeepSeek Harness (dsh)</li><li>HarnessX (composable components)</li></ul></div>
 </div>
 <div class="spec-mid">↑ Both ends have costs; in 2026 everyone is moving toward the middle (Section 7)</div>
 </div>
@@ -171,9 +171,9 @@ main.rs-wrap ol{margin:0 0 1em;padding-left:1.4em}
 <div class="key"><span class="kl">Key points</span><ul><li><mark> dsh turns the model interface, tools, sessions, sandbox, and even the default agent loop into plugins.</mark><span class="src">[9]</span></li><li>Pros: easy to manage, easy to swap. Cons: tool descriptions take up a lot of context, and back-and-forth calls are slow and expensive.<span class="src">[3]</span></li></ul></div>
 <p>The idea at this end is the opposite: every capability is built as a clearly defined "plugin." Each plugin states its name, the parameters it takes, and what it returns. The model can only act through these plugins.</p>
 <ul>
-<li><b>goose</b>(Block, open source): tools and data all plug in through MCP (Model Context Protocol, a universal interface between models and tools).<span class="src">[10]</span></li>
-<li><b>DeepSeek Harness(dsh)</b>: DeepSeek open-sourced it on 2026-08-13 with the slogan "Everything is a Plugin". The model interface is a plugin, the tool registry is a plugin, and so are sessions, sandboxes, monitoring, and the UI<b> even the default agent loop</b> are all plugins.<span class="src">[9]</span></li>
-<li><b>HarnessX</b>(paper): breaks the harness into small typed components that can be swapped, combined, and automatically tuned based on run logs.<span class="src">[11]</span></li>
+<li><b>goose</b>: open-sourced by Block; tools and data connect through MCP (Model Context Protocol, a common interface between models and tools).<span class="src">[10]</span></li>
+<li><b>DeepSeek Harness (dsh)</b>: DeepSeek open-sourced it on 2026-08-13 with the slogan "Everything is a Plugin". The model interface is a plugin, the tool registry is a plugin, and so are sessions, sandboxes, monitoring, and the UI<b> even the default agent loop</b> are all plugins.<span class="src">[9]</span></li>
+<li><b>HarnessX</b>: a paper that breaks the harness into small typed components that can be swapped, combined, and automatically tuned based on run logs.<span class="src">[11]</span></li>
 </ul>
 <h3>Pros and cons</h3>
 <ul>
@@ -195,7 +195,7 @@ main.rs-wrap ol{margin:0 0 1em;padding-left:1.4em}
 </section>
 <section id="s6">
 <h2>6. Combining both ends: Code Mode</h2>
-<div class="key"><span class="kl">Key points</span><ul><li> Use an interface to tell the model "what tools are available," then let the model<b> Writing code</b> to call tools.</li><li><mark>Anthropic's example: tokens dropped from 150,000 to 2,000, a 98.7% saving.</mark><span class="src">[3]</span></li></ul></div>
+<div class="key"><span class="kl">Key points</span><ul><li> Use an interface to tell the model "what tools are available," then have the model write code to call those tools.</li><li><mark>Anthropic's example: tokens dropped from 150,000 to 2,000, a 98.7% saving.</mark><span class="src">[3]</span></li></ul></div>
 <p>Code Mode combines the strengths of both ends:</p>
 <ol>
 <li>Tools are still defined through interfaces like MCP (the right end's strength: clear and easy to manage).</li>
@@ -210,11 +210,11 @@ main.rs-wrap ol{margin:0 0 1em;padding-left:1.4em}
 <div class="key"><span class="kl">Key points</span><ul><li> Three harnesses with opposite starting points,<mark>all ended up converging on the same middle form</mark>.<span class="src">[1]</span></li><li>This form has 5 shared components (see below).<span class="src">[1]</span></li></ul></div>
 <p>The paper "The Empire, Long Divided, Must Unite" (the title comes from the Chinese saying "what is long divided must unite") examines three open-source harnesses with completely different approaches:<span class="src">[1]</span></p>
 <ul>
-<li><b>deepagents</b>(LangChain): large and all-inclusive, with a lot built in.</li>
+<li><b>deepagents</b>: from LangChain; large and comprehensive, with a lot built in.</li>
 <li><b>pi</b>: minimalist.</li>
-<li><b>dsh</b>(DeepSeek): everything is a plugin.</li>
+<li><b>dsh</b>: from DeepSeek; everything is a plugin.</li>
 </ul>
-<p>It found that deepagents keeps<b> removing</b> its own framework code; pi keeps<b> plus</b> infrastructure. The two started from opposite directions and ended up in the same place. The 5 shared components are:<span class="src">[1]</span></p>
+<p>It found that deepagents keeps deleting framework code it wrote, while pi keeps adding infrastructure. Starting from opposite directions, the two ended up in the same place. The 5 shared components are:<span class="src">[1]</span></p>
 <ol>
 <li>The loop itself has become a “standard part”, much the same everywhere;</li>
 <li>an append-only, replayable session log;</li>
@@ -228,7 +228,7 @@ main.rs-wrap ol{margin:0 0 1em;padding-left:1.4em}
 <section id="s8">
 <h2>8. What this has to do with RSI (AI self-improvement)</h2>
 <div class="key"><span class="kl">Key points</span><ul><li><mark> You can make an agent better without touching the model weights: you change the harness.</mark></li><li>The more a harness looks like a set of replaceable parts, the easier it is for AI to modify it on its own.<span class="src">[11]</span></li></ul></div>
-<p>In the RSI resource pack <a href="../demo/play/">Play demo</a> does exactly this: the model stays fixed, and the model itself rewrites the retrieval code wrapped around it, scored generation after generation.</p>
+<p>There's already a working example of this. The model stays fixed, and it rewrites the retrieval code around it, with each generation scored in turn. See <a href="../demo/play/">Play demo</a>.</p>
 <p>The spectrum helps us think clearly about “what AI can change”:</p>
 <ul>
 <li>At the left end, what can be changed is mainly the prompt and the code the model writes itself. There's a lot of freedom, but it's hard to check whether the changes are correct.</li>
