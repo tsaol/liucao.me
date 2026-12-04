@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head><script>(function(){var B="";function p(u){return typeof u==='string'&&u[0]==='/'&&u[1]!=='/'&&u!==B&&u.indexOf(B+'/')!==0?B+u:u}window.__p=p;var f=window.fetch;window.fetch=function(i,o){return f.call(this,p(i),o)};var x=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){arguments[1]=p(u);return x.apply(this,arguments)}})();</script>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>流量与 CPU：容量规划的研究方法 · Capacity</title>
+<meta content="研究电商系统里流量和 CPU 关系的方法：四层问题、三类指标、四个公式、七种分析模式、研究流程、常见陷阱和大促容量规划示例。" name="description"/>
+<link href="../../rsi/assets/style.css" rel="stylesheet"/>
+<style>
+:root{--rs-bg:#0B0D12;--rs-bg2:#12151d;--rs-ink:#E6EAF2;--rs-dim:#8A94A6;--rs-cold:#4CC2FF;--rs-warm:#FFB020;--rs-ok:#38D39F;--rs-line:#232a36;
+--rs-sans:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+--rs-mono:'SF Mono',ui-monospace,Menlo,Consolas,monospace}
+body{background:var(--rs-bg)}
+main.rs-wrap{color:var(--rs-ink);font-family:var(--rs-sans);font-size:17px;line-height:1.8;max-width:980px;margin:0 auto;padding:4vh 5vw 12vh}
+main.rs-wrap h1{font-size:36px;line-height:1.25;margin:0 0 .3em}
+main.rs-wrap h2{font-size:24px;margin:0 0 .9em;color:var(--rs-cold)}
+main.rs-wrap h3{font-size:18px;margin:1.6em 0 .6em;color:var(--rs-ink)}
+main.rs-wrap section{border-top:1px solid var(--rs-line);padding:2.4em 0;scroll-margin-top:56px}
+main.rs-wrap section.head{border-top:none;padding-top:0}
+main.rs-wrap p{margin:0 0 1em}
+main.rs-wrap b{color:var(--rs-warm);font-weight:600}
+main.rs-wrap a{color:var(--rs-cold);text-decoration:none;border-bottom:1px dotted rgba(76,194,255,.5)}
+main.rs-wrap a:hover{border-bottom-style:solid}
+main.rs-wrap .dim{color:var(--rs-dim)}
+main.rs-wrap .small{font-size:14px}
+main.rs-wrap code{font-family:var(--rs-mono);font-size:.86em;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:4px;padding:0 .3em}
+main.rs-wrap ul{margin:0 0 1em;padding-left:1.3em}
+main.rs-wrap li{margin:.35em 0}
+main.rs-wrap .lead{font-size:21px;line-height:1.6;padding:1em 1.2em;border-left:3px solid var(--rs-warm);background:var(--rs-bg2);border-radius:0 8px 8px 0;margin:1.2em 0}
+main.rs-wrap .note{font-size:14px;color:var(--rs-dim);background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:8px;padding:.7em 1em;margin:1em 0}
+.rs-toc{position:sticky;top:0;z-index:5;background:rgba(11,13,18,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--rs-line);display:flex;gap:1.2em;justify-content:center;flex-wrap:wrap;padding:.55em 1em;font-size:14px}
+.rs-toc a{color:var(--rs-dim);text-decoration:none}
+.rs-toc a:hover{color:var(--rs-cold)}
+.rs-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:1.2em 0}
+.rs-card{display:block;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:1em 1.1em;color:var(--rs-ink)!important;border-bottom:1px solid var(--rs-line)!important;transition:border-color .2s}
+.rs-card:hover{border-color:var(--rs-cold)!important}
+.rs-card .k{font-size:13px;color:var(--rs-dim)}
+.rs-card .t{font-size:18px;font-weight:600;margin:.2em 0}
+.rs-card .d{font-size:14px;color:var(--rs-dim);line-height:1.6}
+.rs-q{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:.2em 1.1em;margin:.8em 0}
+.rs-q summary{cursor:pointer;font-weight:600;padding:.7em 0;list-style:none}
+.rs-q summary::-webkit-details-marker{display:none}
+.rs-q summary::before{content:"+ ";color:var(--rs-warm)}
+.rs-q[open] summary::before{content:"− "}
+.rs-q > div{padding:0 0 .8em}
+table.rs-t{width:100%;border-collapse:collapse;font-size:15px;margin:.6em 0 1.2em}
+table.rs-t th,table.rs-t td{border-bottom:1px solid var(--rs-line);padding:.55em .5em;text-align:left;vertical-align:top}
+table.rs-t th{color:var(--rs-dim);font-weight:500;font-size:13px}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--rs-line);border-radius:999px;padding:0 .6em;color:var(--rs-dim);margin-right:.3em;white-space:nowrap}
+.tag.top{color:var(--rs-warm);border-color:rgba(255,176,32,.5)}
+.tag.ok{color:var(--rs-ok);border-color:rgba(56,211,159,.5)}
+pre.rs-f{font-family:var(--rs-mono);font-size:14px;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:8px;padding:.9em 1.1em;overflow-x:auto;line-height:1.7;color:var(--rs-ink)}
+@media (max-width:640px){.rs-cards{grid-template-columns:1fr}main.rs-wrap{font-size:16px}main.rs-wrap h1{font-size:28px}table.rs-t{font-size:14px}}
+@media print{body{background:#fff}.rs-toc,nav{display:none}main.rs-wrap{color:#111}main.rs-wrap b{color:#b35f00}main.rs-wrap h2{color:#0a5c8a}
+.rs-card,.rs-q,pre.rs-f,main.rs-wrap .note,main.rs-wrap .lead{background:#f6f6f6;border-color:#ddd;color:#111!important}}
+    .rs-fig{margin:1em 0 1.6em}.rs-fig img{display:block;width:100%;height:auto;border-radius:8px;background:#fff;border:1px solid var(--rs-line)}.rs-fig figcaption{font-size:13px;color:var(--rs-dim);line-height:1.65;margin-top:.6em}.rs-fig a{border-bottom:none}
+.rs-tl{border-left:2px solid var(--rs-line);margin:1em 0 1.4em;padding-left:1em}.rs-tl>div{margin:.55em 0;font-size:15px}.rs-tl .y{display:inline-block;min-width:6.5em;color:var(--rs-cold);font-family:var(--rs-mono);font-size:13px}
+main.rs-wrap a{overflow-wrap:anywhere}
+.key{background:rgba(255,176,32,.08);border:1px solid rgba(255,176,32,.35);border-left:4px solid var(--rs-warm);border-radius:0 8px 8px 0;padding:.7em 1em;margin:.2em 0 1.2em}
+.key .kl{display:inline-block;font-size:12px;font-weight:700;color:#111;background:var(--rs-warm);border-radius:4px;padding:0 .45em;margin-right:.5em}
+.key ul{margin:.4em 0 0;padding-left:1.2em}.key li{margin:.25em 0}
+main.rs-wrap mark{background:rgba(255,176,32,.22);color:var(--rs-ink);padding:0 .15em;border-radius:3px}
+.src{display:inline-block;font-family:var(--rs-mono);font-size:11.5px;color:var(--rs-cold);border:1px solid rgba(76,194,255,.4);border-radius:4px;padding:0 .35em;margin-left:.3em;vertical-align:1px;white-space:nowrap}
+.legend{font-size:13px;color:var(--rs-dim);margin:.6em 0 0}
+@media print{.key{background:#fff8ec}main.rs-wrap mark{background:#ffe9b8;color:#111}}
+
+.src.op{color:var(--rs-dim);border-color:var(--rs-line)}
+.spec{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1.1em 1.1em 1em;margin:1em 0 .6em}
+.spec-ends{display:flex;justify-content:space-between;gap:1em;font-size:14px}
+.spec-ends b{display:block;font-size:16px}.spec-ends .l b{color:#22d3ee}.spec-ends .r{text-align:right}.spec-ends .r b{color:#a78bfa}
+.spec-ends span{color:var(--rs-dim);font-size:13px}
+.spec-bar{height:10px;border-radius:999px;margin:.8em 0 .9em;background:linear-gradient(90deg,#22d3ee,#34d399 50%,#a78bfa)}
+.spec-zones{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.spec-zones .z{border:1px solid var(--rs-line);border-radius:8px;padding:.55em .6em;font-size:13px;line-height:1.55;background:rgba(255,255,255,.02)}
+.spec-zones .z.mid{border-color:rgba(255,176,32,.6);background:rgba(255,176,32,.07)}
+.spec-zones .zt{font-weight:600;font-size:14px;color:var(--rs-ink)}
+.spec-zones .zx{color:var(--rs-dim);font-size:12px;margin-bottom:.3em}
+.spec-zones ul{margin:0;padding-left:1.05em}.spec-zones li{margin:.15em 0}
+.spec-mid{text-align:center;color:var(--rs-warm);font-size:13px;margin-top:.7em}
+main.rs-wrap ol{margin:0 0 1em;padding-left:1.4em}
+@media (max-width:760px){.spec-zones{grid-template-columns:1fr 1fr}}
+@media (max-width:460px){.spec-zones{grid-template-columns:1fr}}
+
+main.rs-wrap table{border-collapse:collapse;width:100%;margin:.6em 0 1.2em;font-size:15px;line-height:1.6}
+main.rs-wrap th,main.rs-wrap td{border:1px solid var(--rs-line);padding:.45em .65em;text-align:left;vertical-align:top}
+main.rs-wrap th{background:var(--rs-bg2);color:var(--rs-cold);font-weight:600}
+main.rs-wrap pre{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:8px;padding:.9em 1em;overflow-x:auto;font-size:14px;line-height:1.6}
+main.rs-wrap pre code{border:none;background:none;padding:0}
+main.rs-wrap ol{margin:0 0 1em;padding-left:1.4em}
+main.rs-wrap ul ul,main.rs-wrap ol ul{margin:.2em 0}
+.tblw{overflow-x:auto}
+</style>
+</head>
+<body>
+<nav class="nav">
+<div class="brand"><a href="../../" style="color:inherit;">liucao<span>.me</span></a></div>
+<div class="links">
+<a href="../">← Capacity</a>
+<a href="../../ec2/gpu-capacity/">GPU 容量</a>
+<a href="../../ec2/graviton/saturation/">Graviton 饱和</a>
+</div>
+</nav>
+<div class="rs-toc">
+<a href="#s1">先确定研究问题</a>
+<a href="#s2">指标体系</a>
+<a href="#s3">基础定律</a>
+<a href="#s4">七种分析模式</a>
+<a href="#s5">研究流程</a>
+<a href="#s6">验证方法与常见陷阱</a>
+<a href="#s7">研究报告模板</a>
+<a href="#s8">完整示例</a>
+<a href="#s9">进阶理论与分析</a>
+<a href="#s10">工具清单</a>
+</div>
+<main class="rs-wrap">
+<section class="head">
+<h1>电商流量与 CPU 关系：深度研究方法与分析模式</h1>
+<p class="dim">研究方法 · 整理于 2026-09-30 · 容量规划、性能诊断、外部研究 · 只用公开的方法和文献，例子里的数字都是假设的。</p>
+<p class="lead">研究一个电商系统里“流量”和“CPU”之间的关系，用来做容量规划、成本分析、性能诊断，或者从外部推算一家公司的业务规模。</p>
+</section>
+<section id="s1">
+<h2>一、先确定研究问题：四个层次</h2>
+<p>不同的问题需要不同的数据和方法。开始之前，先确定你在回答哪一层。</p>
+<div class="tblw"><table>
+<thead>
+<tr>
+<th>层次</th>
+<th>核心问题</th>
+<th>典型产出</th>
+<th>需要的方法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. 描述</td>
+<td>流量涨 10%，CPU 涨多少？</td>
+<td>相关系数、散点图、弹性系数</td>
+<td>探索性分析、回归</td>
+</tr>
+<tr>
+<td>2. 解释</td>
+<td>为什么会这样涨？是哪些请求在消耗 CPU？</td>
+<td>每类请求的单位 CPU 成本、瓶颈位置</td>
+<td>分解模型、链路追踪</td>
+</tr>
+<tr>
+<td>3. 预测</td>
+<td>大促流量是平时的 5 倍，需要多少机器？系统在哪里会撑不住？</td>
+<td>容量曲线、拐点、扩容计划</td>
+<td>排队模型、USL、压测</td>
+</tr>
+<tr>
+<td>4. 决策</td>
+<td>优化哪里最省钱？扩容还是优化代码？</td>
+<td>成本收益排序、优化清单</td>
+<td>单位成本 × 流量结构 × 价格</td>
+</tr>
+</tbody>
+</table></div>
+<p><b>原则：</b> 层次越高，越要依赖前面层次的结论。不要跳过“解释”直接做“预测”，否则流量结构一变，预测就不准。</p>
+</section>
+<section id="s2">
+<h2>二、指标体系：三类指标，缺一不可</h2>
+<h3>2.1 流量侧（输入）</h3>
+<div class="tblw"><table>
+<thead>
+<tr>
+<th>指标</th>
+<th>说明</th>
+<th>注意</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RPS / QPS（每秒请求数）</td>
+<td>最直接的负载</td>
+<td>必须按接口拆分，只看总数没有意义</td>
+</tr>
+<tr>
+<td>流量结构</td>
+<td>浏览 / 搜索 / 推荐 / 加购 / 下单 / 支付的比例</td>
+<td>这是 CPU 变化的主要原因</td>
+</tr>
+<tr>
+<td>会话数、PV、UV</td>
+<td>业务视角的流量</td>
+<td>和 RPS 不是一回事：一个页面可能触发 30 个请求</td>
+</tr>
+<tr>
+<td>订单数、GMV</td>
+<td>业务结果</td>
+<td>用来算“每单 CPU 成本”</td>
+</tr>
+<tr>
+<td>机器人比例</td>
+<td>爬虫、刷单、比价工具</td>
+<td>消耗 CPU 但不产生订单</td>
+</tr>
+<tr>
+<td>缓存命中率（CDN、应用缓存、数据库缓存）</td>
+<td>决定有多少请求真正打到 CPU</td>
+<td>命中率小幅下降，CPU 就可能大涨</td>
+</tr>
+</tbody>
+</table></div>
+<h3>2.2 资源侧（消耗）</h3>
+<div class="tblw"><table>
+<thead>
+<tr>
+<th>指标</th>
+<th>说明</th>
+<th>注意</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CPU 使用率（%）</td>
+<td>最常见</td>
+<td>有自动扩容时，单机使用率会被“拉平”，看不出流量变化</td>
+</tr>
+<tr>
+<td>CPU 秒（CPU-seconds）或 vCPU 小时</td>
+<td>实际消耗的 CPU 总量</td>
+<td>做研究时优先用这个，不受机器数量影响</td>
+</tr>
+<tr>
+<td>机器数 / Pod 数</td>
+<td>扩容规模</td>
+<td>自动扩容时，它比使用率更能反映负载</td>
+</tr>
+<tr>
+<td>CPU 限流（throttling）、steal time</td>
+<td>容器被限流、虚拟机被抢占</td>
+<td>使用率不高，但请求变慢，常常是这个原因</td>
+</tr>
+<tr>
+<td>GC 时间、上下文切换</td>
+<td>运行时开销</td>
+<td>高负载下会非线性上升</td>
+</tr>
+</tbody>
+</table></div>
+<h3>2.3 结果侧（影响）</h3>
+<div class="tblw"><table>
+<thead>
+<tr>
+<th>指标</th>
+<th>说明</th>
+<th>注意</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>延迟 p50 / p95 / p99</td>
+<td>用户体验</td>
+<td>看 p99，不要只看平均值；拐点先出现在 p99</td>
+</tr>
+<tr>
+<td>错误率、超时率</td>
+<td>系统稳定性</td>
+<td>超时会引发重试，重试又会放大流量</td>
+</tr>
+<tr>
+<td>转化率</td>
+<td>业务影响</td>
+<td>延迟每多 100ms，转化率一般会下降（各家数据不同，要自己测）</td>
+</tr>
+<tr>
+<td>成本</td>
+<td>云账单</td>
+<td>用来算“每千次请求成本”“每单成本”</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="s3">
+<h2>三、基础定律：四个公式</h2>
+<p>研究时要反复用到这四个公式，它们不依赖具体系统。</p>
+<h3>3.1 利用率定律（Utilization Law）</h3>
+<p><b>U = X × S</b></p>
+<ul>
+<li>U：CPU 使用率；X：吞吐量（每秒请求数）；S：每个请求消耗的 CPU 时间（服务时间）</li>
+<li>例子：每个请求用 20ms CPU，1 个核每秒最多处理 50 个请求（100%）；如果目标使用率是 60%，每个核只能分到 30 个请求。</li>
+<li><b>用途：</b> 从 CPU 和 RPS 反推每个请求的 CPU 成本 S = U / X。</li>
+</ul>
+<h3>3.2 利特尔法则（Little's Law）</h3>
+<p><b>L = λ × W</b></p>
+<ul>
+<li>L：系统中同时处理的请求数；λ：到达速率；W：平均停留时间</li>
+<li><b>用途：</b> 估算需要多少线程和连接。延迟变长时，同时在处理的请求会变多，内存和连接池会先被撑满。</li>
+</ul>
+<h3>3.3 排队延迟（M/M/1 近似）</h3>
+<p><b>响应时间 R ≈ S / (1 − U)</b></p>
+<div class="tblw"><table>
+<thead>
+<tr>
+<th>U</th>
+<th>50%</th>
+<th>70%</th>
+<th>80%</th>
+<th>90%</th>
+<th>95%</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R / S</td>
+<td>2</td>
+<td>3.3</td>
+<td>5</td>
+<td>10</td>
+<td>20</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><b>用途：</b> 说明为什么 CPU 不能用到 100%，以及拐点大概在哪里。多核系统（M/M/c）的拐点会更晚、更陡，但形状相同。</li>
+</ul>
+<h3>3.4 通用扩展定律（USL，Universal Scalability Law）</h3>
+<p><b>C(N) = N / (1 + α(N − 1) + βN(N − 1))</b></p>
+<ul>
+<li>N：并发数或机器数；α：竞争（锁、共享资源）；β：一致性开销（节点之间的协调）</li>
+<li>α = β = 0 时是完美的线性扩展；β &gt; 0 时会有一个峰值，过了峰值再加机器，吞吐反而下降。</li>
+<li><b>用途：</b> 回答“加机器能不能一直解决问题”。用 5–8 个压测点就能拟合出 α 和 β。</li>
+</ul>
+</section>
+<section id="s4">
+<h2>四、七种分析模式</h2>
+<p>每种模式都写明：适合什么问题、怎么做、会得到什么、有什么局限。</p>
+<h3>模式 1：弹性分析（描述层）</h3>
+<ul>
+<li><b>问题：</b> 流量变化 1%，CPU 变化多少？</li>
+<li><b>做法：</b>
+  1. 取同一时间粒度（建议 1–5 分钟）的总 RPS 和总 CPU 秒。
+  2. 取对数后做回归：log(CPU) = a + b × log(RPS)。
+  3. b 就是弹性系数。</li>
+<li><b>怎么解读：</b></li>
+<li>b ≈ 1：大致同比例变化，正常。</li>
+<li>b &lt; 1：有规模效应（缓存变热、批处理）或者固定底数占比很大。</li>
+<li>b &gt; 1：有放大效应（缓存失效、锁竞争、重试、GC），要警惕。</li>
+<li><b>局限：</b> 只能说明“是什么”，不能说明“为什么”。</li>
+</ul>
+<h3>模式 2：流量结构分解（解释层，最重要）</h3>
+<ul>
+<li><b>问题：</b> CPU 花在哪里？流量结构变了以后 CPU 会怎么变？</li>
+<li><b>模型：</b> CPU_total(t) = C₀ + Σᵢ RPSᵢ(t) × cᵢ</li>
+<li>C₀：固定底数；RPSᵢ：第 i 类接口的请求数；cᵢ：第 i 类接口的单位 CPU 成本</li>
+<li><b>两种算法：</b>
+  1. <b>直接测量</b>（首选）：用 APM 或链路追踪（OpenTelemetry、pprof、eBPF）直接拿到每个接口的 CPU 时间。
+  2. <b>回归反推</b>（没有追踪数据时）：用多个时间点的数据做非负最小二乘回归（NNLS），反推出 cᵢ。要求不同时间段的流量结构有足够的变化，否则各类接口的系数分不开（共线性）。</li>
+<li><b>产出：</b> 一张“单位成本表”，例如（只列 4 类接口，“占 CPU”按这 4 类计算）：</li>
+</ul>
+<div class="tblw"><table>
+<thead>
+<tr>
+<th>接口</th>
+<th>占请求量</th>
+<th>单位 CPU（ms）</th>
+<th>占 CPU</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>商品详情</td>
+<td>45%</td>
+<td>4</td>
+<td>18%</td>
+</tr>
+<tr>
+<td>搜索</td>
+<td>15%</td>
+<td>35</td>
+<td>52%</td>
+</tr>
+<tr>
+<td>推荐</td>
+<td>20%</td>
+<td>10</td>
+<td>20%</td>
+</tr>
+<tr>
+<td>下单 / 支付</td>
+<td>2%</td>
+<td>50</td>
+<td>10%</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><b>洞察：</b> 常常会发现 10%–20% 的接口消耗了 50% 以上的 CPU。优化和扩容都应该先看这些接口。</li>
+</ul>
+<h3>模式 3：饱和与拐点分析（预测层）</h3>
+<ul>
+<li><b>问题：</b> 系统在什么负载下会变慢？最多能撑多少流量？</li>
+<li><b>做法：</b>
+  1. 画“CPU 使用率 → p99 延迟”的散点图。
+  2. 用分段回归或拐点检测找出延迟开始快速上升的点。
+  3. 用 USL 拟合“并发 → 吞吐”曲线，找到峰值。</li>
+<li><b>产出：</b> 安全水位（例如 CPU 65%）、单机最大 RPS、集群最大 RPS。</li>
+<li><b>局限：</b> 线上很少跑到拐点附近，数据不够时要用压测补充（见模式 6）。</li>
+</ul>
+<h3>模式 4：时间序列分析（描述 + 预测层）</h3>
+<ul>
+<li><b>问题：</b> 流量和 CPU 有什么周期？有没有时间差？</li>
+<li><b>做法：</b>
+  1. <b>季节性分解</b>（STL）：拆成趋势、日周期、周周期、残差。
+  2. 互相关：看 CPU 是不是比流量滞后（例如异步任务、队列消费会让 CPU 晚几分钟上升）。
+  3. 变点检测：找出 CPU 和流量关系突然改变的时间点，再对照发布记录、配置变更和大促日历。</li>
+<li><b>产出：</b> 容量预测（下周、下个大促）、“发布导致单位成本上升”的证据。</li>
+</ul>
+<h3>模式 5：残差与异常归因（诊断层）</h3>
+<ul>
+<li><b>问题：</b> 流量没怎么变，CPU 为什么涨了？</li>
+<li><b>做法：</b>
+  1. 用模式 2 的模型算出“应有的 CPU”。
+  2. 残差 = 实际 CPU − 应有 CPU。
+  3. 残差持续为正时，按下面的清单排查：</li>
+</ul>
+<div class="tblw"><table>
+<thead>
+<tr>
+<th>可能原因</th>
+<th>怎么验证</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>缓存命中率下降</td>
+<td>看缓存命中率和数据库 QPS</td>
+</tr>
+<tr>
+<td>代码发布导致性能下降</td>
+<td>对照发布时间，看单个接口的单位成本</td>
+</tr>
+<tr>
+<td>机器人或爬虫增加</td>
+<td>看 UA、IP 分布、没有下单的会话比例</td>
+</tr>
+<tr>
+<td>重试风暴</td>
+<td>看错误率、下游超时、同一请求的重复次数</td>
+</tr>
+<tr>
+<td>GC 或内存问题</td>
+<td>看 GC 时间、堆内存</td>
+</tr>
+<tr>
+<td>邻居干扰或限流</td>
+<td>看 steal time、CPU throttling</td>
+</tr>
+<tr>
+<td>数据量变大（商品数、用户数）</td>
+<td>看单次查询扫描的行数</td>
+</tr>
+</tbody>
+</table></div>
+<h3>模式 6：实验与压测（验证层）</h3>
+<ul>
+<li><b>问题：</b> 模型的预测对不对？拐点到底在哪里？</li>
+<li><b>几种压测：</b></li>
+</ul>
+<div class="tblw"><table>
+<thead>
+<tr>
+<th>类型</th>
+<th>做法</th>
+<th>回答的问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>阶梯压测</td>
+<td>每 5 分钟加 10% 负载</td>
+<td>拐点、单机上限</td>
+</tr>
+<tr>
+<td>稳定性压测</td>
+<td>在目标负载下跑几个小时</td>
+<td>内存泄漏、GC、缓存过期</td>
+</tr>
+<tr>
+<td>突刺压测</td>
+<td>几秒内把负载涨到 5 倍</td>
+<td>自动扩容来不来得及、限流是否生效</td>
+</tr>
+<tr>
+<td>影子流量</td>
+<td>把线上流量复制一份到测试环境</td>
+<td>用真实的流量结构测试</td>
+</tr>
+<tr>
+<td>灰度对比</td>
+<td>新旧版本各分一部分流量</td>
+<td>新版本的单位成本有没有上升</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><b>原则：</b> 压测一定要用真实的流量结构（模式 2 的比例），只压单个接口会高估容量。</li>
+</ul>
+<h3>模式 7：由外向内推断（外部研究）</h3>
+<ul>
+<li><b>问题：</b> 拿不到内部数据，想从外部估算一家公司的流量或业务规模（比如研究一家竞争对手或潜在客户）。</li>
+<li><b>可用的外部信号：</b></li>
+</ul>
+<div class="tblw"><table>
+<thead>
+<tr>
+<th>信号</th>
+<th>反映什么</th>
+<th>局限</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Similarweb、Semrush</td>
+<td>网站访问量</td>
+<td>基于样本，App 流量不全</td>
+</tr>
+<tr>
+<td>Sensor Tower、Apptopia、data.ai</td>
+<td>App 下载量、活跃用户、使用时长</td>
+<td>基于样本，不同工具差别很大</td>
+</tr>
+<tr>
+<td>信用卡、消费面板（Second Measure、Joko）</td>
+<td>实际消费金额</td>
+<td>覆盖人群有偏差</td>
+</tr>
+<tr>
+<td>法定披露（欧盟 DSA 月活）</td>
+<td>官方用户数</td>
+<td>半年一次，口径宽</td>
+</tr>
+<tr>
+<td>招聘信息、技术博客、云厂商案例</td>
+<td>技术规模、架构变化</td>
+<td>只能定性</td>
+</tr>
+<tr>
+<td>物流、海关数据</td>
+<td>包裹量</td>
+<td>和订单有时间差</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><b>做法：</b> 用多个信号交叉验证。不同信号指向同一个方向时才下结论，只有一个来源的数据只作参考。</li>
+<li><b>注意：</b> CPU 和服务器数据从外部基本拿不到；云账单、机器数量都不公开，不要编造。</li>
+</ul>
+</section>
+<section id="s5">
+<h2>五、研究流程：七步</h2>
+<pre><code>1. 定问题     → 选层次（描述 / 解释 / 预测 / 决策），写下要回答的 1–3 个问题
+2. 提假设     → 例如"CPU 上涨主要来自搜索""拐点在 70% 左右"
+3. 收数据     → 流量、资源、结果三类指标，同一时间粒度，至少覆盖 2–4 周和一次大促
+4. 探索分析   → 画图：时间序列、散点图、按接口拆分的堆叠图
+5. 建模       → 按问题选模式（第四章），先用简单模型，再用复杂模型
+6. 验证       → 留出一段时间做回测；用压测验证拐点；检查残差
+7. 应用       → 容量计划、成本优化清单、告警阈值
+</code></pre>
+<p><b>数据准备的检查清单：</b></p>
+<ul>
+<li>☐ 所有指标的时间对齐（同一时区、同一粒度）</li>
+<li>☐ 区分“流量为零”和“数据缺失”</li>
+<li>☐ 标记发布、配置变更、大促、故障的时间</li>
+<li>☐ 去掉或单独标记机器人流量</li>
+<li>☐ 确认 CPU 指标的口径：使用率还是 CPU 秒，单机还是集群</li>
+</ul>
+</section>
+<section id="s6">
+<h2>六、验证方法与常见陷阱</h2>
+<h3>6.1 怎么验证结论</h3>
+<div class="tblw"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th>做法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>回测</td>
+<td>用前 3 周的数据建模，预测第 4 周，看误差（MAPE 小于 10% 算好）</td>
+</tr>
+<tr>
+<td>大促回测</td>
+<td>用平时的数据预测上一次大促的 CPU，看模型在高负载下还准不准</td>
+</tr>
+<tr>
+<td>交叉验证</td>
+<td>回归反推的单位成本和链路追踪直接测到的是否一致</td>
+</tr>
+<tr>
+<td>压测对照</td>
+<td>模型预测的拐点和压测测到的拐点是否一致</td>
+</tr>
+</tbody>
+</table></div>
+<h3>6.2 常见陷阱</h3>
+<ol>
+<li><b>只看平均值：</b> 平均延迟正常，p99 可能已经超时了。</li>
+<li><b>自动扩容掩盖信号：</b> 看到单机 CPU 一直是 60%，就得出“CPU 和流量没关系”的结论。应该看总 CPU 秒或机器数。</li>
+<li><b>把相关当因果：</b> 流量和 CPU 一起涨，可能都是因为大促，而真正耗 CPU 的是大促时的一个定时任务。</li>
+<li><b>辛普森悖论：</b> 每类接口的单位成本都下降了，但因为流量结构转向了更贵的接口，总的单位成本反而上升了。</li>
+<li><b>CPU 不是唯一瓶颈：</b> 数据库 IO、锁、连接池、网络带宽、下游服务都可能先达到上限，CPU 只有 40%，系统就变慢了。</li>
+<li><b>粒度太粗：</b> 用 1 小时粒度的数据会把 1 分钟的突刺平均掉，而系统往往就是在这 1 分钟里出问题。</li>
+<li><b>压测流量不真实：</b> 只压一个接口，或者缓存全部命中，会高估容量。</li>
+<li><b>忽略重试放大：</b> 超时 → 重试 → 流量翻倍 → 更多超时，这是一个正反馈循环，线性模型完全预测不到。</li>
+</ol>
+</section>
+<section id="s7">
+<h2>七、研究报告模板</h2>
+<pre><code>1. 一页结论：3–5 条关键发现 + 建议
+2. 研究问题与范围：系统、时间段、数据来源
+3. 数据与指标：口径说明、数据质量问题
+4. 现状描述：弹性系数、周期、流量结构（模式 1、4）
+5. CPU 去向：单位成本表、Top 接口（模式 2）
+6. 容量与拐点：安全水位、单机和集群上限（模式 3、6）
+7. 异常与风险：残差分析、放大效应（模式 5）
+8. 预测：下一次大促需要的资源、不同情景
+9. 建议：按"节省的 CPU ÷ 投入的工作量"排序
+10. 局限与待补数据
+</code></pre>
+<p><b>必备图表：</b></p>
+<ul>
+<li>流量与 CPU 秒的双轴时间序列图（标出发布和大促）</li>
+<li>RPS 对 CPU 的散点图（按接口着色）</li>
+<li>CPU 使用率对 p99 延迟的曲线（标出拐点）</li>
+<li>按接口拆分的 CPU 堆叠图</li>
+<li>USL 拟合曲线（压测点 + 拟合线）</li>
+</ul>
+</section>
+<section id="s8">
+<h2>八、完整示例：大促容量规划</h2>
+<p><b>背景：</b> 平时峰值 10,000 RPS，预计大促峰值是平时的 5 倍，而且搜索和下单的比例会上升。</p>
+<p><b>第 1 步：流量结构（模式 2）</b></p>
+<div class="tblw"><table>
+<thead>
+<tr>
+<th>接口</th>
+<th>平时占比</th>
+<th>大促占比</th>
+<th>单位 CPU（ms）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>商品详情</td>
+<td>45%</td>
+<td>35%</td>
+<td>4</td>
+</tr>
+<tr>
+<td>搜索</td>
+<td>15%</td>
+<td>25%</td>
+<td>35</td>
+</tr>
+<tr>
+<td>推荐</td>
+<td>20%</td>
+<td>15%</td>
+<td>10</td>
+</tr>
+<tr>
+<td>购物车</td>
+<td>18%</td>
+<td>20%</td>
+<td>8</td>
+</tr>
+<tr>
+<td>下单 / 支付</td>
+<td>2%</td>
+<td>5%</td>
+<td>50</td>
+</tr>
+<tr>
+<td>加权平均</td>
+<td>—</td>
+<td>—</td>
+<td>平时 11.5ms → 大促 15.8ms</td>
+</tr>
+</tbody>
+</table></div>
+<p><b>第 2 步：算 CPU 需求（利用率定律）</b></p>
+<ul>
+<li>平时：10,000 × 11.5ms ≈ 115 核秒/秒 ≈ 115 个核（100% 使用率时）</li>
+<li>大促：50,000 × 15.75ms ≈ 788 个核</li>
+<li>流量是 5 倍，CPU 却是约 6.9 倍，因为流量结构变了。只按流量算（115 × 5 = 575 个核），会少准备约 27% 的资源。</li>
+</ul>
+<p><b>第 3 步：留出安全水位（模式 3）</b></p>
+<ul>
+<li>压测显示 p99 延迟在 CPU 65% 时开始快速上升。</li>
+<li>需要的核数 = 788 ÷ 0.65 ≈ 1,210 个核。</li>
+<li>再加上固定底数（C₀，例如 50 个核），然后留 20% 的突刺缓冲：(1,210 + 50) × 1.2 ≈ 1,510 个核。</li>
+</ul>
+<p><b>第 4 步：检查其他瓶颈（陷阱 5）</b></p>
+<ul>
+<li>搜索集群、数据库连接池、支付下游的限流是否跟得上？</li>
+<li>用 USL 检查：加到 1,510 个核时，吞吐还在线性增长吗？</li>
+</ul>
+<p><b>第 5 步：决策（第四层）</b></p>
+<ul>
+<li>大促时搜索用了约 55% 的 CPU。如果能把搜索的单位 CPU 从 35ms 降到 25ms，大促就能少用约 230 个核（50,000 × 25% × 10ms ÷ 0.65 × 1.2）。这可能比直接扩容更便宜。</li>
+</ul>
+</section>
+<section id="s9">
+<h2>九、进阶理论与分析</h2>
+<p>第三章的四个公式够用来做大部分分析。这一章讲更深一层的理论：它们解释了为什么“简单公式算出来够了，线上还是出问题”。每一节都写明：公式、例子、怎么用。</p>
+<h3>9.1 进阶排队论：波动让拐点提前</h3>
+<p><b>Kingman 公式（G/G/1）</b></p>
+<p><b>Wq ≈ ρ / (1 − ρ) × (cₐ² + cₛ²) / 2 × S</b></p>
+<ul>
+<li>ρ：使用率；S：平均服务时间；Wq：平均排队时间</li>
+<li>cₐ：到达间隔的变异系数（标准差 ÷ 平均值），反映流量有多“突发”</li>
+<li>cₛ：服务时间的变异系数，反映请求之间的成本差别有多大</li>
+<li>cₐ = cₛ = 1 时就是 M/M/1；流量越突发、请求成本差别越大，排队越长。</li>
+<li>例子：S = 20ms，ρ = 70%。</li>
+<li>按 M/M/1 算：Wq ≈ 0.7 / 0.3 × 1 × 20 ≈ 47ms。</li>
+<li>如果流量很突发（cₐ² = 5，cₛ² = 1）：Wq ≈ 0.7 / 0.3 × 3 × 20 = 140ms，是原来的 3 倍。</li>
+<li>要把排队时间压回 47ms，使用率要降到约 44%。</li>
+<li><b>用途：</b> 解释“同样是 70% CPU，为什么有的服务很快、有的服务很慢”。秒杀、推送、整点活动的流量 cₐ 很大，安全水位要定得更低。</li>
+</ul>
+<p><b>Pollaczek–Khinchine 公式（M/G/1）</b></p>
+<p><b>Wq = ρ / (1 − ρ) × (1 + cₛ²) / 2 × S</b></p>
+<ul>
+<li>这是 Kingman 在“到达是泊松分布”时的精确形式，重点是服务时间的方差。</li>
+<li>例子：99% 的请求用 10ms，1% 的请求用 1,010ms（比如导出大订单）。平均值还是 20ms，但 cₛ² ≈ 24.75。</li>
+<li>ρ = 50% 时，Wq ≈ 1 × 12.9 × 20 ≈ 258ms；如果所有请求都是 20ms（M/M/1 算法），只有 20ms。</li>
+<li><b>用途：</b> 慢请求会让快请求一起排队。把慢请求分到单独的线程池或集群（隔离），常常比加机器更有效。</li>
+</ul>
+<p><b>Erlang C 公式（M/M/c，多核或多实例）</b></p>
+<ul>
+<li>回答“有 c 个核（或 c 个实例）时，请求需要排队的概率是多少”。</li>
+<li>例子：负载 a = 8（例如 400 RPS × 20ms），S = 20ms：</li>
+</ul>
+<div class="tblw"><table>
+<thead>
+<tr>
+<th>核数 c</th>
+<th>使用率</th>
+<th>需要排队的概率</th>
+<th>平均排队时间</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>9</td>
+<td>89%</td>
+<td>65%</td>
+<td>13.1ms</td>
+</tr>
+<tr>
+<td>10</td>
+<td>80%</td>
+<td>41%</td>
+<td>4.1ms</td>
+</tr>
+<tr>
+<td>11</td>
+<td>73%</td>
+<td>25%</td>
+<td>1.6ms</td>
+</tr>
+<tr>
+<td>12</td>
+<td>67%</td>
+<td>14%</td>
+<td>0.7ms</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><b>用途：</b> 核数越多，同样的使用率下排队越少，所以大机器、大集群可以用到更高的水位；但小服务（只有 2–4 个核）要留更多余量。</li>
+</ul>
+<p><b>排队网络与 MVA（均值分析）</b></p>
+<ul>
+<li>真实请求会经过多个资源：Web → 缓存 → 数据库 → 下游服务。每个资源都是一个队列，合起来是一个排队网络。</li>
+<li>MVA（Mean Value Analysis）是一种迭代算法：输入每个资源的服务需求和用户数，算出每个资源的使用率、排队长度和总响应时间。</li>
+<li><b>用途：</b> 回答“数据库变慢 20%，整体响应时间会变多少”这类问题，不用真的压测。</li>
+</ul>
+<h3>9.2 运营分析定律：只用测量值，不需要分布假设</h3>
+<p>这组定律（Denning &amp; Buzen）只依赖可以直接测量的数，不需要假设流量服从什么分布，所以在实际工作中最可靠。</p>
+<div class="tblw"><table>
+<thead>
+<tr>
+<th>定律</th>
+<th>公式</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>服务需求定律</td>
+<td>Dₖ = Uₖ / X</td>
+<td>每个请求在资源 k 上消耗的总时间</td>
+</tr>
+<tr>
+<td>强制流定律</td>
+<td>Xₖ = Vₖ × X</td>
+<td>Vₖ：每个请求访问资源 k 的次数</td>
+</tr>
+<tr>
+<td>瓶颈定律</td>
+<td>X ≤ 1 / D_max</td>
+<td>服务需求最大的资源决定吞吐上限</td>
+</tr>
+<tr>
+<td>交互响应时间定律</td>
+<td>R = N / X − Z</td>
+<td>N：在线用户数；Z：用户的思考时间</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>例子：</li>
+<li>整体吞吐 X = 1,000 请求/秒，数据库 CPU 使用率 60%，所以 D_db = 0.6 ÷ 1,000 = 0.6ms。</li>
+<li>每个请求查 3 次数据库（V_db = 3），所以每次查询 0.2ms。</li>
+<li>如果 D_web = 0.5ms、D_cache = 0.2ms，数据库的 D 最大，是瓶颈。吞吐上限 X ≤ 1 ÷ 0.6ms ≈ 1,667 请求/秒。<b>加 Web 机器没有用。</b></li>
+<li>5,000 个在线用户，每人平均思考 10 秒，测到 X = 480 请求/秒，那么 R = 5,000 ÷ 480 − 10 ≈ 0.42 秒。</li>
+</ul>
+<p><b>渐近界分析（Asymptotic Bounds）</b></p>
+<ul>
+<li>X(N) ≤ min( N / (D + Z), 1 / D_max )</li>
+<li>R(N) ≥ max( D, N × D_max − Z )</li>
+<li>D：所有资源的服务需求之和。两条线的交点 N* = (D + Z) / D_max 是“饱和用户数”。</li>
+<li>例子：D = 0.5 + 0.6 + 0.2 = 1.3ms，Z = 10 秒，D_max = 0.6ms，N* ≈ 16,700 个在线用户。超过这个数，每多一个用户，响应时间就线性变长。</li>
+<li><b>用途：</b> 只用几个测量值，就能快速画出“用户数 → 吞吐 / 响应时间”的上下界，判断压测结果是否合理。</li>
+</ul>
+<h3>9.3 尾延迟与分布式系统</h3>
+<p><b>扇出放大（Dean &amp; Barroso, The Tail at Scale）</b></p>
+<ul>
+<li>一个页面要调用 n 个后端，只要有一个慢，整个页面就慢。</li>
+<li>每个后端有 1% 的请求超过 p99 时，页面变慢的概率 = 1 − 0.99ⁿ。</li>
+<li>n = 100：1 − 0.99¹⁰⁰ ≈ 63%，也就是大部分页面都会碰到至少一个慢请求。</li>
+<li>要让页面只有约 10% 变慢，每个后端要做到 p99.9（1 − 0.999¹⁰⁰ ≈ 9.5%）。</li>
+<li><b>对策：</b> 对冲请求（hedged requests，慢了就再发一份）、减少扇出、结果降级（部分结果先返回）。</li>
+<li><b>用途：</b> 电商首页、商品详情页常常扇出几十个服务。看单个服务的 p99 不够，要看页面级的 p99。</li>
+</ul>
+<p><b>亚稳态故障（Metastable Failures, Bronson et al., HotOS 2021）</b></p>
+<ul>
+<li>一个短暂的触发因素（突刺、缓存清空、一台机器挂掉）把系统推到过载，触发因素消失后，系统还是恢复不了。</li>
+<li>原因是有一个“维持循环”：超时 → 重试 → 负载更高 → 更多超时。例如每个请求最多重试 3 次，出问题时负载最多会变成 4 倍。</li>
+<li>常见的维持循环：重试、缓存失效后的回源、连接重建、GC 抖动。</li>
+<li><b>对策：</b> 重试预算（例如重试不超过总请求的 10%）、指数退避加随机抖动、熔断、负载削减（load shedding）、缓存预热。</li>
+<li><b>用途：</b> 解释第六章陷阱 8，也说明为什么线性模型和 USL 都预测不到这类故障：它们描述的是稳态，而这是两个稳态之间的跳变。</li>
+</ul>
+<p><b>开放模型、封闭模型与协同遗漏（Coordinated Omission）</b></p>
+<ul>
+<li><b>开放模型：</b> 用户按自己的节奏到达，系统变慢了，请求也不会变少。线上电商流量基本是开放的。</li>
+<li><b>封闭模型：</b> 固定数量的用户，每人等上一个请求返回后才发下一个。很多压测工具默认是这种。</li>
+<li>协同遗漏（Gil Tene）：封闭模型的压测里，系统一变慢，压测工具就少发请求，慢的那段时间采样少了，测出来的 p99 比真实情况好很多。</li>
+<li><b>对策：</b> 用固定到达速率的压测（k6 的 constant-arrival-rate、wrk2、Gatling 的开放注入），并用 HdrHistogram 记录延迟。</li>
+</ul>
+<h3>9.4 硬件层：CPU 使用率不是线性的</h3>
+<div class="tblw"><table>
+<thead>
+<tr>
+<th>现象</th>
+<th>对“CPU 使用率”的影响</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>超线程（SMT）</td>
+<td>x86 上一个物理核有 2 个逻辑核。使用率显示 50% 时，可能已经用掉了约 70% 的真实能力（经验值，和负载有关）。Graviton 没有 SMT，使用率和真实能力的关系更接近线性。</td>
+</tr>
+<tr>
+<td>睿频与降频</td>
+<td>低负载时 CPU 频率高，高负载时频率下降，同一个请求的 S 会随使用率变大。</td>
+</tr>
+<tr>
+<td>IPC（每周期指令数）</td>
+<td>缓存未命中、分支预测失败会让 IPC 下降，CPU 使用率“满了”但没做多少事。用 Top-down 分析（前端受限、后端受限、错误推测、指令退役）找原因。</td>
+</tr>
+<tr>
+<td>NUMA</td>
+<td>跨 NUMA 节点访问内存更慢。大机器上加核不一定线性加吞吐。</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>相关指南：<a href="../../ec2/graviton/">Graviton 迁移与性能</a>、<a href="../../ec2/numa/">NUMA 性能调优</a>。</li>
+</ul>
+<p><b>三种监控方法</b></p>
+<div class="tblw"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th>看什么</th>
+<th>适合</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>USE（Brendan Gregg）</td>
+<td>每个资源的使用率（Utilization）、饱和度（Saturation）、错误（Errors）</td>
+<td>找资源瓶颈</td>
+</tr>
+<tr>
+<td>RED</td>
+<td>每个服务的请求速率（Rate）、错误（Errors）、耗时（Duration）</td>
+<td>看服务健康</td>
+</tr>
+<tr>
+<td>四个黄金信号（Google SRE）</td>
+<td>延迟、流量、错误、饱和度</td>
+<td>告警和大盘</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><b>用途：</b> USE 从资源出发，RED 从请求出发，两者合起来正好对应第二章的“资源侧”和“流量侧 + 结果侧”。</li>
+</ul>
+<h3>9.5 自动扩容的控制论</h3>
+<ul>
+<li>自动扩容是一个反馈控制系统：测量（CPU）→ 比较（目标值）→ 调整（加减机器）。</li>
+<li><b>滞后：</b> 发现问题 1–3 分钟 + 启动机器 + 预热，总共常常要 3–10 分钟。流量每分钟涨 2%，扩容要 5 分钟，就要多留至少 10% 的余量。</li>
+<li><b>振荡：</b> 冷却时间太短、步长太大，会反复“扩了缩、缩了扩”。</li>
+<li>三种扩容方式：</li>
+</ul>
+<div class="tblw"><table>
+<thead>
+<tr>
+<th>方式</th>
+<th>做法</th>
+<th>适合</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>目标跟踪</td>
+<td>让 CPU 保持在目标值（例如 60%）</td>
+<td>日常平缓变化</td>
+</tr>
+<tr>
+<td>定时扩容</td>
+<td>按日历提前扩</td>
+<td>已知的大促、整点活动</td>
+</tr>
+<tr>
+<td>预测扩容</td>
+<td>用历史周期预测，提前扩</td>
+<td>有明显日周期、周周期的业务</td>
+</tr>
+</tbody>
+</table></div>
+<p><b>多可用区的冗余上限</b></p>
+<ul>
+<li>部署在 3 个可用区（AZ），要能承受 1 个 AZ 故障（N+1），剩下 2 个 AZ 要能扛住全部流量。</li>
+<li>所以平时的使用率上限 = 安全水位 × 2/3。安全水位是 65% 时，平时最多只能用到约 43%。</li>
+<li><b>用途：</b> 解释“为什么 CPU 平时只有 40%，却不能缩容”。这不是浪费，是为可用区故障买的保险。</li>
+</ul>
+<h3>9.6 统计与因果分析</h3>
+<div class="tblw"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th>回答的问题</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>分位数回归</td>
+<td>负载对 p99 的影响（而不是对平均值）</td>
+<td>负载每增加 10%，p99 增加多少 ms</td>
+</tr>
+<tr>
+<td>极值理论（EVT）</td>
+<td>很少出现的极端峰值有多高</td>
+<td>用超阈值峰值（POT）拟合广义帕累托分布，估算“一年一遇”的流量峰值</td>
+</tr>
+<tr>
+<td>格兰杰因果</td>
+<td>一个序列是否能提前预测另一个</td>
+<td>队列长度是否领先 CPU 几分钟</td>
+</tr>
+<tr>
+<td>双重差分（DiD）</td>
+<td>某次发布到底让单位成本变了多少</td>
+<td>灰度组和对照组，在发布前后的差值之差</td>
+</tr>
+<tr>
+<td>合成控制</td>
+<td>没有对照组时，怎么估计影响</td>
+<td>用其他地区、其他服务加权“合成”一个对照组</td>
+</tr>
+<tr>
+<td>离散事件仿真（SimPy）</td>
+<td>公式算不了的复杂场景</td>
+<td>模拟重试、限流、扩容滞后一起发生时的情况</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><b>原则：</b> 能用运营分析定律和排队公式回答的问题，先用公式；公式假设不成立时，再用仿真；要回答“是不是它造成的”，用因果方法，不要只看相关。</li>
+</ul>
+<h3>9.7 漏斗模型：把流量和业务连起来</h3>
+<p><b>GMV = 访问量 × 转化率 × 客单价</b></p>
+<ul>
+<li>CPU 主要跟着访问量和流量结构走；收入还取决于转化率和客单价。所以“每单 CPU 成本”会随转化率变化。</li>
+<li>例子（假设的情景）：访问量降到原来的 60%，GMV 只降到 85%，客单价不变。</li>
+<li>转化率 = 0.85 ÷ 0.60 ≈ 1.42 倍，也就是上升了约 42%。</li>
+<li>如果 CPU 和访问量成正比，每单 CPU 成本会降到原来的约 70%（1 ÷ 1.42）。</li>
+<li><b>用途：</b> 外部研究时（模式 7），流量下降不等于业务同比例下降，要同时看转化率和客单价。内部研究时，用“每单 CPU”而不是“每请求 CPU”来衡量业务效率。</li>
+</ul>
+<h3>9.8 参考文献</h3>
+<ul>
+<li>Kingman, J. F. C. (1961). <em>The single server queue in heavy traffic.</em> Mathematical Proceedings of the Cambridge Philosophical Society.</li>
+<li>Denning, P. J. &amp; Buzen, J. P. (1978). <em>The Operational Analysis of Queueing Network Models.</em> ACM Computing Surveys.</li>
+<li>Lazowska, E. D. et al. (1984). <em>Quantitative System Performance.</em> Prentice Hall.（MVA 和渐近界分析）</li>
+<li>Harchol-Balter, M. (2013). <em>Performance Modeling and Design of Computer Systems.</em> Cambridge University Press.</li>
+<li>Dean, J. &amp; Barroso, L. A. (2013). <em>The Tail at Scale.</em> Communications of the ACM.</li>
+<li>Bronson, N. et al. (2021). <em>Metastable Failures in Distributed Systems.</em> HotOS '21.</li>
+<li>Gunther, N. J. (2007). <em>Guerrilla Capacity Planning.</em> Springer.（USL）</li>
+<li>Gregg, B. (2020). <em>Systems Performance</em>, 2nd ed. Addison-Wesley.（USE 方法）</li>
+<li>Beyer, B. et al. (2016). <em>Site Reliability Engineering.</em> O'Reilly.（四个黄金信号）</li>
+<li>Tene, G. <em>How NOT to Measure Latency.</em>（协同遗漏，演讲）</li>
+<li>Yasin, A. (2014). <em>A Top-Down Method for Performance Analysis and Counters Architecture.</em> ISPASS.</li>
+</ul>
+</section>
+<section id="s10">
+<h2>附：工具清单</h2>
+<div class="tblw"><table>
+<thead>
+<tr>
+<th>用途</th>
+<th>工具</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>指标</td>
+<td>Prometheus、CloudWatch、Datadog</td>
+</tr>
+<tr>
+<td>链路追踪和性能剖析</td>
+<td>OpenTelemetry、Jaeger、pprof、async-profiler、eBPF（Parca、Pyroscope）</td>
+</tr>
+<tr>
+<td>压测</td>
+<td>k6、Locust、Gatling、JMeter</td>
+</tr>
+<tr>
+<td>分析</td>
+<td>Python（pandas、statsmodels、scipy.optimize.nnls）、Jupyter</td>
+</tr>
+<tr>
+<td>时间序列</td>
+<td>STL 分解、Prophet、ruptures（变点检测）</td>
+</tr>
+<tr>
+<td>外部研究</td>
+<td>Similarweb、Sensor Tower、Apptopia、公司财报和法定披露</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<p class="dim small">AI 整理：根据公开的排队论和性能工程方法写成，参考文献见第九章。例子里的数字都是假设的，用的时候请换成你自己测到的数据。</p>
+</main>
+<a data-cur="zh" data-to="en" href="../../en/capacity/traffic-cpu/" id="lang-toggle" lang="en" style="position:fixed;right:16px;bottom:16px;z-index:2147483000;padding:6px 12px;border-radius:999px;background:rgba(20,24,32,.82);color:#fff;font:600 12px/1.2 -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;text-decoration:none;border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(6px)">English</a><script id="lang-toggle-js">(function(){var a=document.getElementById('lang-toggle');if(!a)return;a.addEventListener('click',function(){try{localStorage.setItem('lang',a.dataset.to)}catch(e){}});try{var p=localStorage.getItem('lang');if(p&&p===a.dataset.to)location.replace(a.href)}catch(e){}})();</script></body>
+</html>

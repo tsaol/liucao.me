@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head><script>(function(){var B="";function p(u){return typeof u==='string'&&u[0]==='/'&&u[1]!=='/'&&u!==B&&u.indexOf(B+'/')!==0?B+u:u}window.__p=p;var f=window.fetch;window.fetch=function(i,o){return f.call(this,p(i),o)};var x=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){arguments[1]=p(u);return x.apply(this,arguments)}})();</script>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Traffic and CPU: Research methods for capacity planning · Capacity</title>
+<meta content="Methods for studying the relationship between traffic and CPU in e-commerce systems: four levels of questions, three types of metrics, four formulas, seven analysis patterns, a research process, common pitfalls, and a capacity planning example for a major sales event." name="description"/>
+<link href="../../../rsi/assets/style.css" rel="stylesheet"/>
+<style>
+:root{--rs-bg:#0B0D12;--rs-bg2:#12151d;--rs-ink:#E6EAF2;--rs-dim:#8A94A6;--rs-cold:#4CC2FF;--rs-warm:#FFB020;--rs-ok:#38D39F;--rs-line:#232a36;
+--rs-sans:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+--rs-mono:'SF Mono',ui-monospace,Menlo,Consolas,monospace}
+body{background:var(--rs-bg)}
+main.rs-wrap{color:var(--rs-ink);font-family:var(--rs-sans);font-size:17px;line-height:1.8;max-width:980px;margin:0 auto;padding:4vh 5vw 12vh}
+main.rs-wrap h1{font-size:36px;line-height:1.25;margin:0 0 .3em}
+main.rs-wrap h2{font-size:24px;margin:0 0 .9em;color:var(--rs-cold)}
+main.rs-wrap h3{font-size:18px;margin:1.6em 0 .6em;color:var(--rs-ink)}
+main.rs-wrap section{border-top:1px solid var(--rs-line);padding:2.4em 0;scroll-margin-top:56px}
+main.rs-wrap section.head{border-top:none;padding-top:0}
+main.rs-wrap p{margin:0 0 1em}
+main.rs-wrap b{color:var(--rs-warm);font-weight:600}
+main.rs-wrap a{color:var(--rs-cold);text-decoration:none;border-bottom:1px dotted rgba(76,194,255,.5)}
+main.rs-wrap a:hover{border-bottom-style:solid}
+main.rs-wrap .dim{color:var(--rs-dim)}
+main.rs-wrap .small{font-size:14px}
+main.rs-wrap code{font-family:var(--rs-mono);font-size:.86em;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:4px;padding:0 .3em}
+main.rs-wrap ul{margin:0 0 1em;padding-left:1.3em}
+main.rs-wrap li{margin:.35em 0}
+main.rs-wrap .lead{font-size:21px;line-height:1.6;padding:1em 1.2em;border-left:3px solid var(--rs-warm);background:var(--rs-bg2);border-radius:0 8px 8px 0;margin:1.2em 0}
+main.rs-wrap .note{font-size:14px;color:var(--rs-dim);background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:8px;padding:.7em 1em;margin:1em 0}
+.rs-toc{position:sticky;top:0;z-index:5;background:rgba(11,13,18,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--rs-line);display:flex;gap:1.2em;justify-content:center;flex-wrap:wrap;padding:.55em 1em;font-size:14px}
+.rs-toc a{color:var(--rs-dim);text-decoration:none}
+.rs-toc a:hover{color:var(--rs-cold)}
+.rs-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:1.2em 0}
+.rs-card{display:block;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:1em 1.1em;color:var(--rs-ink)!important;border-bottom:1px solid var(--rs-line)!important;transition:border-color .2s}
+.rs-card:hover{border-color:var(--rs-cold)!important}
+.rs-card .k{font-size:13px;color:var(--rs-dim)}
+.rs-card .t{font-size:18px;font-weight:600;margin:.2em 0}
+.rs-card .d{font-size:14px;color:var(--rs-dim);line-height:1.6}
+.rs-q{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:.2em 1.1em;margin:.8em 0}
+.rs-q summary{cursor:pointer;font-weight:600;padding:.7em 0;list-style:none}
+.rs-q summary::-webkit-details-marker{display:none}
+.rs-q summary::before{content:"+ ";color:var(--rs-warm)}
+.rs-q[open] summary::before{content:"− "}
+.rs-q > div{padding:0 0 .8em}
+table.rs-t{width:100%;border-collapse:collapse;font-size:15px;margin:.6em 0 1.2em}
+table.rs-t th,table.rs-t td{border-bottom:1px solid var(--rs-line);padding:.55em .5em;text-align:left;vertical-align:top}
+table.rs-t th{color:var(--rs-dim);font-weight:500;font-size:13px}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--rs-line);border-radius:999px;padding:0 .6em;color:var(--rs-dim);margin-right:.3em;white-space:nowrap}
+.tag.top{color:var(--rs-warm);border-color:rgba(255,176,32,.5)}
+.tag.ok{color:var(--rs-ok);border-color:rgba(56,211,159,.5)}
+pre.rs-f{font-family:var(--rs-mono);font-size:14px;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:8px;padding:.9em 1.1em;overflow-x:auto;line-height:1.7;color:var(--rs-ink)}
+@media (max-width:640px){.rs-cards{grid-template-columns:1fr}main.rs-wrap{font-size:16px}main.rs-wrap h1{font-size:28px}table.rs-t{font-size:14px}}
+@media print{body{background:#fff}.rs-toc,nav{display:none}main.rs-wrap{color:#111}main.rs-wrap b{color:#b35f00}main.rs-wrap h2{color:#0a5c8a}
+.rs-card,.rs-q,pre.rs-f,main.rs-wrap .note,main.rs-wrap .lead{background:#f6f6f6;border-color:#ddd;color:#111!important}}
+    .rs-fig{margin:1em 0 1.6em}.rs-fig img{display:block;width:100%;height:auto;border-radius:8px;background:#fff;border:1px solid var(--rs-line)}.rs-fig figcaption{font-size:13px;color:var(--rs-dim);line-height:1.65;margin-top:.6em}.rs-fig a{border-bottom:none}
+.rs-tl{border-left:2px solid var(--rs-line);margin:1em 0 1.4em;padding-left:1em}.rs-tl>div{margin:.55em 0;font-size:15px}.rs-tl .y{display:inline-block;min-width:6.5em;color:var(--rs-cold);font-family:var(--rs-mono);font-size:13px}
+main.rs-wrap a{overflow-wrap:anywhere}
+.key{background:rgba(255,176,32,.08);border:1px solid rgba(255,176,32,.35);border-left:4px solid var(--rs-warm);border-radius:0 8px 8px 0;padding:.7em 1em;margin:.2em 0 1.2em}
+.key .kl{display:inline-block;font-size:12px;font-weight:700;color:#111;background:var(--rs-warm);border-radius:4px;padding:0 .45em;margin-right:.5em}
+.key ul{margin:.4em 0 0;padding-left:1.2em}.key li{margin:.25em 0}
+main.rs-wrap mark{background:rgba(255,176,32,.22);color:var(--rs-ink);padding:0 .15em;border-radius:3px}
+.src{display:inline-block;font-family:var(--rs-mono);font-size:11.5px;color:var(--rs-cold);border:1px solid rgba(76,194,255,.4);border-radius:4px;padding:0 .35em;margin-left:.3em;vertical-align:1px;white-space:nowrap}
+.legend{font-size:13px;color:var(--rs-dim);margin:.6em 0 0}
+@media print{.key{background:#fff8ec}main.rs-wrap mark{background:#ffe9b8;color:#111}}
+
+.src.op{color:var(--rs-dim);border-color:var(--rs-line)}
+.spec{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1.1em 1.1em 1em;margin:1em 0 .6em}
+.spec-ends{display:flex;justify-content:space-between;gap:1em;font-size:14px}
+.spec-ends b{display:block;font-size:16px}.spec-ends .l b{color:#22d3ee}.spec-ends .r{text-align:right}.spec-ends .r b{color:#a78bfa}
+.spec-ends span{color:var(--rs-dim);font-size:13px}
+.spec-bar{height:10px;border-radius:999px;margin:.8em 0 .9em;background:linear-gradient(90deg,#22d3ee,#34d399 50%,#a78bfa)}
+.spec-zones{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.spec-zones .z{border:1px solid var(--rs-line);border-radius:8px;padding:.55em .6em;font-size:13px;line-height:1.55;background:rgba(255,255,255,.02)}
+.spec-zones .z.mid{border-color:rgba(255,176,32,.6);background:rgba(255,176,32,.07)}
+.spec-zones .zt{font-weight:600;font-size:14px;color:var(--rs-ink)}
+.spec-zones .zx{color:var(--rs-dim);font-size:12px;margin-bottom:.3em}
+.spec-zones ul{margin:0;padding-left:1.05em}.spec-zones li{margin:.15em 0}
+.spec-mid{text-align:center;color:var(--rs-warm);font-size:13px;margin-top:.7em}
+main.rs-wrap ol{margin:0 0 1em;padding-left:1.4em}
+@media (max-width:760px){.spec-zones{grid-template-columns:1fr 1fr}}
+@media (max-width:460px){.spec-zones{grid-template-columns:1fr}}
+
+main.rs-wrap table{border-collapse:collapse;width:100%;margin:.6em 0 1.2em;font-size:15px;line-height:1.6}
+main.rs-wrap th,main.rs-wrap td{border:1px solid var(--rs-line);padding:.45em .65em;text-align:left;vertical-align:top}
+main.rs-wrap th{background:var(--rs-bg2);color:var(--rs-cold);font-weight:600}
+main.rs-wrap pre{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:8px;padding:.9em 1em;overflow-x:auto;font-size:14px;line-height:1.6}
+main.rs-wrap pre code{border:none;background:none;padding:0}
+main.rs-wrap ol{margin:0 0 1em;padding-left:1.4em}
+main.rs-wrap ul ul,main.rs-wrap ol ul{margin:.2em 0}
+.tblw{overflow-x:auto}
+</style>
+</head>
+<body>
+<nav class="nav">
+<div class="brand"><a href="../../" style="color:inherit;">liucao<span>.me</span></a></div>
+<div class="links">
+<a href="../">← Capacity</a>
+<a href="../../ec2/gpu-capacity/">GPU capacity</a>
+<a href="../../ec2/graviton/saturation/">Graviton saturation</a>
+</div>
+</nav>
+<div class="rs-toc">
+<a href="#s1">Start by defining the research question</a>
+<a href="#s2">Metrics framework</a>
+<a href="#s3">Fundamental laws</a>
+<a href="#s4">Seven analysis patterns</a>
+<a href="#s5">Research process</a>
+<a href="#s6">Validation methods and common pitfalls</a>
+<a href="#s7">Research report template</a>
+<a href="#s8">Full example</a>
+<a href="#s9">Advanced theory and analysis</a>
+<a href="#s10">Tool list</a>
+</div>
+<main class="rs-wrap">
+<section class="head">
+<h1>E-commerce Traffic vs. CPU: In-Depth Research Methods and Analysis Patterns</h1>
+<p class="dim">Research methods · Compiled 2026-09-30 · Capacity planning, performance diagnosis, external research · Uses only public methods and literature; all numbers in examples are hypothetical.</p>
+<p class="lead">Study the relationship between “traffic” and “CPU” in an e-commerce system, for capacity planning, cost analysis, performance diagnosis, or estimating a company's business scale from the outside.</p>
+</section>
+<section id="s1">
+<h2>1. Start by defining the research question: four levels</h2>
+<p>Different questions need different data and methods. Before you start, decide which level you are answering.</p>
+<div class="tblw"><table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Core question</th>
+<th>Typical output</th>
+<th>Method needed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Description</td>
+<td>If traffic rises 10%, how much does CPU rise?</td>
+<td>Correlation coefficient, scatter plot, elasticity</td>
+<td>Exploratory analysis, regression</td>
+</tr>
+<tr>
+<td>2. Explanation</td>
+<td>Why is it growing like this? Which requests are consuming CPU?</td>
+<td>Unit CPU cost and bottleneck location for each request type</td>
+<td>Decomposition models, distributed tracing</td>
+</tr>
+<tr>
+<td>3. Prediction</td>
+<td>Promotion traffic is 5× normal. How many machines do we need, and where will the system break?</td>
+<td>Capacity curves, inflection points, scaling plan</td>
+<td>Queueing models, USL, load testing</td>
+</tr>
+<tr>
+<td>4. Decision</td>
+<td>Where does optimization save the most money? Scale out or optimize code?</td>
+<td>Cost-benefit ranking, optimization checklist</td>
+<td>Unit cost × traffic mix × price</td>
+</tr>
+</tbody>
+</table></div>
+<p><b>Principle:</b> Higher levels depend more on conclusions from the levels below. Don't skip “explain” and jump straight to “predict”, or your predictions will be off as soon as the traffic mix changes.</p>
+</section>
+<section id="s2">
+<h2>2. Metrics framework: three types of metrics, all required</h2>
+<h3>2.1 Traffic side (input)</h3>
+<div class="tblw"><table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Notes</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RPS / QPS (requests per second)</td>
+<td>Most direct measure of load</td>
+<td>Must be broken down by endpoint; totals alone are meaningless</td>
+</tr>
+<tr>
+<td>Traffic mix</td>
+<td>Ratio of browse / search / recommendation / add-to-cart / order / payment</td>
+<td>This is the main driver of CPU changes</td>
+</tr>
+<tr>
+<td>Sessions, page views (PV), unique visitors (UV)</td>
+<td>Traffic from a business perspective</td>
+<td>Not the same as RPS: one page may trigger 30 requests</td>
+</tr>
+<tr>
+<td>Order count, GMV</td>
+<td>Business outcomes</td>
+<td>Used to calculate “CPU cost per order”</td>
+</tr>
+<tr>
+<td>Bot share</td>
+<td>Crawlers, fake orders, price-comparison tools</td>
+<td>Consumes CPU but produces no orders</td>
+</tr>
+<tr>
+<td>Cache hit rate (CDN, application cache, database cache)</td>
+<td>Determines how many requests actually hit the CPU</td>
+<td>A small drop in hit rate can cause a big jump in CPU</td>
+</tr>
+</tbody>
+</table></div>
+<h3>2.2 Resource side (consumption)</h3>
+<div class="tblw"><table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Notes</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CPU utilization (%)</td>
+<td>Most common</td>
+<td>With autoscaling, per-machine utilization gets "flattened," hiding changes in traffic</td>
+</tr>
+<tr>
+<td>CPU-seconds or vCPU-hours</td>
+<td>Total CPU actually consumed</td>
+<td>Prefer this for research; it's unaffected by the number of machines</td>
+</tr>
+<tr>
+<td>Machine count / Pod count</td>
+<td>Scale-out size</td>
+<td>Under autoscaling, it reflects load better than utilization does</td>
+</tr>
+<tr>
+<td>CPU throttling, steal time</td>
+<td>Containers throttled, VMs preempted</td>
+<td>This is often why requests slow down even when utilization isn't high</td>
+</tr>
+<tr>
+<td>GC time, context switches</td>
+<td>Runtime overhead</td>
+<td>Rises nonlinearly under high load</td>
+</tr>
+</tbody>
+</table></div>
+<h3>2.3 Outcome side (impact)</h3>
+<div class="tblw"><table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Notes</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Latency p50 / p95 / p99</td>
+<td>User experience</td>
+<td>Watch p99, not just the average; the knee shows up in p99 first</td>
+</tr>
+<tr>
+<td>Error rate, timeout rate</td>
+<td>System stability</td>
+<td>Timeouts trigger retries, and retries amplify traffic</td>
+</tr>
+<tr>
+<td>Conversion rate</td>
+<td>Business impact</td>
+<td>Each additional 100ms of latency usually lowers conversion rate (numbers vary by company, so measure your own)</td>
+</tr>
+<tr>
+<td>Cost</td>
+<td>Cloud bill</td>
+<td>Used to calculate “cost per thousand requests” and “cost per order”</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="s3">
+<h2>3. Fundamental laws: four formulas</h2>
+<p>You'll use these four formulas again and again in research; they don't depend on any specific system.</p>
+<h3>3.1 Utilization Law</h3>
+<p><b>U = X × S</b></p>
+<ul>
+<li>U: CPU utilization; X: throughput (requests per second); S: CPU time consumed per request (service time)</li>
+<li>Example: each request uses 20ms of CPU, so 1 core can handle at most 50 requests per second (100%). If the target utilization is 60%, each core can only take 30 requests.</li>
+<li><b>Purpose:</b> Derive the CPU cost per request from CPU and RPS: S = U / X.</li>
+</ul>
+<h3>3.2 Little's Law</h3>
+<p><b>L = λ × W</b></p>
+<ul>
+<li>L: number of requests being processed in the system at once; λ: arrival rate; W: average time spent in the system</li>
+<li><b>Purpose:</b> Estimate how many threads and connections you need. When latency increases, more requests are in flight at once, and memory and connection pools fill up first.</li>
+</ul>
+<h3>3.3 Queueing delay (M/M/1 approximation)</h3>
+<p><b>Response time R ≈ S / (1 − U)</b></p>
+<div class="tblw"><table>
+<thead>
+<tr>
+<th>U</th>
+<th>50%</th>
+<th>70%</th>
+<th>80%</th>
+<th>90%</th>
+<th>95%</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R / S</td>
+<td>2</td>
+<td>3.3</td>
+<td>5</td>
+<td>10</td>
+<td>20</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><b>Purpose:</b> Explains why CPU can't be run at 100%, and roughly where the knee is. In multi-core systems (M/M/c), the knee comes later and is steeper, but the shape is the same.</li>
+</ul>
+<h3>3.4 Universal Scalability Law (USL)</h3>
+<p><b>C(N) = N / (1 + α(N − 1) + βN(N − 1))</b></p>
+<ul>
+<li>N: concurrency or number of machines; α: contention (locks, shared resources); β: coherency overhead (coordination between nodes)</li>
+<li>α = β = 0 means perfectly linear scaling; with β &gt; 0 there is a peak, and adding machines past the peak actually lowers throughput.</li>
+<li><b>Purpose:</b> Answers "can adding machines keep solving the problem?" You can fit α and β with 5–8 load test points.</li>
+</ul>
+</section>
+<section id="s4">
+<h2>4. Seven analysis patterns</h2>
+<p>Each pattern covers what problems it suits, how to do it, what you get, and its limitations.</p>
+<h3>Pattern 1: Elasticity analysis (descriptive level)</h3>
+<ul>
+<li><b>Problem:</b> If traffic changes by 1%, how much does CPU change?</li>
+<li><b>Approach:</b>
+  1. Take total RPS and total CPU-seconds at the same time granularity (1–5 minutes recommended).
+  2. Take the logarithm of both and run a regression: log(CPU) = a + b × log(RPS).
+  3. b is the elasticity coefficient.</li>
+<li><b>How to read it:</b></li>
+<li>b ≈ 1: roughly proportional change; normal.</li>
+<li>b &lt; 1: economies of scale (warming caches, batching) or a large fixed baseline share.</li>
+<li>b &gt; 1: amplification effects (cache misses, lock contention, retries, GC); watch out.</li>
+<li><b>Limitations:</b> Only shows "what", not "why".</li>
+</ul>
+<h3>Pattern 2: Traffic mix decomposition (explanatory level, most important)</h3>
+<ul>
+<li><b>Problem:</b> Where does CPU go? How will CPU change when the traffic mix changes?</li>
+<li><b>Model:</b> CPU_total(t) = C₀ + Σᵢ RPSᵢ(t) × cᵢ</li>
+<li>C₀: fixed baseline; RPSᵢ: number of requests for endpoint type i; cᵢ: unit CPU cost of endpoint type i</li>
+<li><b>Two methods:</b>
+  1. <b>Direct measurement</b>(preferred): use APM or distributed tracing (OpenTelemetry, pprof, eBPF) to get the CPU time of each endpoint directly.
+  2. <b>Regression-based estimation</b>(when there's no tracing data): run non-negative least squares (NNLS) regression on data from multiple points in time to back out cᵢ. The traffic mix needs to vary enough across time periods; otherwise the coefficients for different endpoint types can't be separated (collinearity).</li>
+<li><b>Output:</b> A “unit cost table”, for example (only 4 endpoint types listed; “CPU share” is calculated across these 4 types):</li>
+</ul>
+<div class="tblw"><table>
+<thead>
+<tr>
+<th>Endpoint</th>
+<th>Share of requests</th>
+<th>Unit CPU (ms)</th>
+<th>Share of CPU</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Product details</td>
+<td>45%</td>
+<td>4</td>
+<td>18%</td>
+</tr>
+<tr>
+<td>Search</td>
+<td>15%</td>
+<td>35</td>
+<td>52%</td>
+</tr>
+<tr>
+<td>Recommendation</td>
+<td>20%</td>
+<td>10</td>
+<td>20%</td>
+</tr>
+<tr>
+<td>Order placement / payment</td>
+<td>2%</td>
+<td>50</td>
+<td>10%</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><b>Insight:</b> You'll often find that 10%–20% of endpoints consume more than 50% of CPU. Look at these endpoints first, for both optimization and scaling.</li>
+</ul>
+<h3>Pattern 3: Saturation and knee analysis (predictive level)</h3>
+<ul>
+<li><b>Problem:</b> At what load does the system slow down? How much traffic can it handle at most?</li>
+<li><b>Approach:</b>
+  1. Plot a scatter chart of “CPU utilization → p99 latency”.
+  2. Use piecewise regression or change-point detection to find the point where latency starts rising sharply.
+  3. Fit the “concurrency → throughput” curve with USL and find the peak.</li>
+<li><b>Output:</b> Safe utilization level (e.g., CPU 65%), max RPS per machine, max RPS per cluster.</li>
+<li><b>Limitations:</b> Production rarely runs near the knee, so when data is lacking, supplement it with load tests (see Pattern 6).</li>
+</ul>
+<h3>Pattern 4: Time series analysis (descriptive + predictive level)</h3>
+<ul>
+<li><b>Problem:</b> What cycles do traffic and CPU follow? Is there a time lag?</li>
+<li><b>Approach:</b>
+  1. <b>Seasonal decomposition</b>(STL): split into trend, daily seasonality, weekly seasonality, and residual.
+  2. Cross-correlation: check whether CPU lags traffic (for example, async jobs and queue consumers can make CPU rise a few minutes later).
+  3. Change-point detection: find the points in time where the relationship between CPU and traffic suddenly changes, then cross-check them against release records, config changes, and the big-sale calendar.</li>
+<li><b>Output:</b> Capacity forecasts (next week, next big promotion) and evidence that “a release increased unit cost”.</li>
+</ul>
+<h3>Pattern 5: Residual and anomaly attribution (diagnostic level)</h3>
+<ul>
+<li><b>Problem:</b> Traffic barely changed, so why did CPU go up?</li>
+<li><b>Approach:</b>
+  1. Use the Pattern 2 model to calculate the “expected CPU”.
+  2. Residual = actual CPU − expected CPU.
+  3. When the residual stays positive, check the following list:</li>
+</ul>
+<div class="tblw"><table>
+<thead>
+<tr>
+<th>Possible causes</th>
+<th>How to verify</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cache hit rate drops</td>
+<td>Check cache hit rate and database QPS</td>
+</tr>
+<tr>
+<td>Performance regression caused by a code release</td>
+<td>Compare per-endpoint unit cost against release times</td>
+</tr>
+<tr>
+<td>More bots or crawlers</td>
+<td>Check UA and IP distribution, and the share of sessions with no orders</td>
+</tr>
+<tr>
+<td>Retry storms</td>
+<td>Check error rate, downstream timeouts, and how often the same request is repeated</td>
+</tr>
+<tr>
+<td>GC or memory issues</td>
+<td>Check GC time and heap memory</td>
+</tr>
+<tr>
+<td>Noisy neighbors or throttling</td>
+<td>Check steal time and CPU throttling</td>
+</tr>
+<tr>
+<td>Data volume grows (number of products, users)</td>
+<td>Check rows scanned per query</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Pattern 6: Experiments and load testing (validation level)</h3>
+<ul>
+<li><b>Problem:</b> Is the model's prediction right? Where exactly is the knee?</li>
+<li><b>Types of load tests:</b></li>
+</ul>
+<div class="tblw"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Approach</th>
+<th>Question answered</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Step load test</td>
+<td>Add 10% load every 5 minutes</td>
+<td>The knee, single-machine limit</td>
+</tr>
+<tr>
+<td>Stability load test</td>
+<td>Run for several hours at the target load</td>
+<td>Memory leaks, GC, cache expiration</td>
+</tr>
+<tr>
+<td>Spike load test</td>
+<td>Ramp load up to 5× within seconds</td>
+<td>Whether autoscaling can react in time and whether rate limiting takes effect</td>
+</tr>
+<tr>
+<td>Shadow traffic</td>
+<td>Copy production traffic to a test environment</td>
+<td>Test with a real traffic mix</td>
+</tr>
+<tr>
+<td>Canary comparison</td>
+<td>Split traffic between the old and new versions</td>
+<td>Has the unit cost of the new version gone up?</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><b>Principle:</b> Load tests must use the real traffic mix (the Pattern 2 proportions); testing a single endpoint overestimates capacity.</li>
+</ul>
+<h3>Pattern 7: Outside-in inference (external research)</h3>
+<ul>
+<li><b>Problem:</b> You have no internal data and want to estimate a company's traffic or business scale from the outside (e.g., when researching a competitor or potential customer).</li>
+<li><b>Available external signals:</b></li>
+</ul>
+<div class="tblw"><table>
+<thead>
+<tr>
+<th>Signal</th>
+<th>What it reflects</th>
+<th>Limitations</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Similarweb, Semrush</td>
+<td>Website traffic</td>
+<td>Sample-based; app traffic is incomplete</td>
+</tr>
+<tr>
+<td>Sensor Tower, Apptopia, data.ai</td>
+<td>App downloads, active users, usage time</td>
+<td>Sample-based; results vary widely across tools</td>
+</tr>
+<tr>
+<td>Credit card and consumer spending panels (Second Measure, Joko)</td>
+<td>Actual spend</td>
+<td>The covered population is biased</td>
+</tr>
+<tr>
+<td>Regulatory disclosures (EU DSA monthly active users)</td>
+<td>Official user count</td>
+<td>Semiannual, broad definition</td>
+</tr>
+<tr>
+<td>Job postings, tech blogs, cloud provider case studies</td>
+<td>Technical scale, architecture changes</td>
+<td>Qualitative only</td>
+</tr>
+<tr>
+<td>Logistics and customs data</td>
+<td>Parcel volume</td>
+<td>Lags behind orders</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><b>Approach:</b> Cross-check with multiple signals. Only draw conclusions when different signals point the same way; treat single-source data as reference only.</li>
+<li><b>Note:</b> CPU and server data are basically unavailable from outside; cloud bills and machine counts are not public, so don't make them up.</li>
+</ul>
+</section>
+<section id="s5">
+<h2>5. Research process: seven steps</h2>
+<pre><code>1. Define the question → Choose the level (description / explanation / prediction / decision) and write down 1–3 questions to answer
+2. Form hypotheses     → e.g. "CPU growth comes mainly from search", "the knee is around 70%"
+3. Collect data        → Traffic, resource, and outcome metrics at the same time granularity, covering at least 2–4 weeks and one big promotion
+4. Explore             → Plot charts: time series, scatter plots, stacked charts broken down by endpoint
+5. Model               → Pick a pattern based on the question (Chapter 4); start with simple models, then move to complex ones
+6. Validate            → Hold out a time period for backtesting; verify the knee with load tests; check residuals
+7. Apply               → Capacity plans, cost optimization lists, alert thresholds
+</code></pre>
+<p><b>Data preparation checklist:</b></p>
+<ul>
+<li>☐ Align all metrics in time (same time zone, same granularity)</li>
+<li>☐ Distinguish “zero traffic” from “missing data”</li>
+<li>☐ Mark the times of releases, config changes, major sales events, and incidents</li>
+<li>☐ Remove bot traffic or tag it separately</li>
+<li>☐ Confirm how the CPU metric is defined: utilization or CPU seconds, per machine or per cluster</li>
+</ul>
+</section>
+<section id="s6">
+<h2>6. Validation methods and common pitfalls</h2>
+<h3>6.1 How to validate conclusions</h3>
+<div class="tblw"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Approach</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Backtesting</td>
+<td>Build the model on the first 3 weeks of data, predict week 4, and check the error (MAPE under 10% is good)</td>
+</tr>
+<tr>
+<td>Peak sales backtest</td>
+<td>Use normal-period data to predict CPU during the last big sale, and see whether the model stays accurate under high load</td>
+</tr>
+<tr>
+<td>Cross-checking</td>
+<td>Whether unit costs estimated by regression match those measured directly with distributed tracing</td>
+</tr>
+<tr>
+<td>Load test comparison</td>
+<td>Whether the knee predicted by the model matches the one measured in load testing</td>
+</tr>
+</tbody>
+</table></div>
+<h3>6.2 Common pitfalls</h3>
+<ol>
+<li><b>Looking only at averages:</b> Average latency may look normal while p99 is already timing out.</li>
+<li><b>Autoscaling masks the signal:</b> Seeing per-machine CPU stay at 60% and concluding that “CPU has nothing to do with traffic.” Look at total CPU-seconds or machine count instead.</li>
+<li><b>Mistaking correlation for causation:</b> Traffic and CPU may both rise because of a big sale, while the real CPU consumer is a scheduled job that runs during the sale.</li>
+<li><b>Simpson's paradox:</b> Unit cost fell for every endpoint type, but because the traffic mix shifted toward more expensive endpoints, overall unit cost actually rose.</li>
+<li><b>CPU is not the only bottleneck:</b> Database I/O, locks, connection pools, network bandwidth, and downstream services can all hit their limits first, so the system slows down while CPU is only at 40%.</li>
+<li><b>Granularity too coarse:</b> Data at 1-hour granularity averages out 1-minute spikes, and that minute is often exactly when the system fails.</li>
+<li><b>Unrealistic load test traffic:</b> Testing only one endpoint, or having every request hit the cache, overestimates capacity.</li>
+<li><b>Ignoring retry amplification:</b> Timeouts → retries → doubled traffic → more timeouts: this is a positive feedback loop that linear models can't predict at all.</li>
+</ol>
+</section>
+<section id="s7">
+<h2>7. Research report template</h2>
+<pre><code>1. One-page summary: 3–5 key findings + recommendations
+2. Research questions and scope: systems, time period, data sources
+3. Data and metrics: metric definitions, data quality issues
+4. Current state: elasticity coefficient, cycles, traffic mix (Patterns 1, 4)
+5. Where CPU goes: unit cost table, top endpoints (Pattern 2)
+6. Capacity and knee points: safe utilization levels, single-machine and cluster limits (Patterns 3, 6)
+7. Anomalies and risks: residual analysis, amplification effects (Pattern 5)
+8. Forecast: resources needed for the next big promotion, different scenarios
+9. Recommendations: ranked by "CPU saved ÷ effort invested"
+10. Limitations and missing data
+</code></pre>
+<p><b>Must-have charts:</b></p>
+<ul>
+<li>Dual-axis time series chart of traffic and CPU-seconds (with releases and major sales events marked)</li>
+<li>Scatter plot of RPS vs. CPU (colored by endpoint)</li>
+<li>CPU utilization vs. p99 latency curve (with the knee marked)</li>
+<li>CPU stacked chart broken down by endpoint</li>
+<li>USL fitted curve (load test points + fitted line)</li>
+</ul>
+</section>
+<section id="s8">
+<h2>8. Full example: capacity planning for a major sales event</h2>
+<p><b>Background:</b> Normal peak is 10,000 RPS. The promotion peak is expected to be 5× normal, with search and checkout taking a larger share.</p>
+<p><b>Step 1: Traffic mix (Pattern 2)</b></p>
+<div class="tblw"><table>
+<thead>
+<tr>
+<th>Endpoint</th>
+<th>Normal share</th>
+<th>Share during peak sales</th>
+<th>Unit CPU (ms)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Product details</td>
+<td>45%</td>
+<td>35%</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Search</td>
+<td>15%</td>
+<td>25%</td>
+<td>35</td>
+</tr>
+<tr>
+<td>Recommendation</td>
+<td>20%</td>
+<td>15%</td>
+<td>10</td>
+</tr>
+<tr>
+<td>Shopping cart</td>
+<td>18%</td>
+<td>20%</td>
+<td>8</td>
+</tr>
+<tr>
+<td>Order placement / payment</td>
+<td>2%</td>
+<td>5%</td>
+<td>50</td>
+</tr>
+<tr>
+<td>Weighted average</td>
+<td>—</td>
+<td>—</td>
+<td>Normal 11.5ms → promotion 15.8ms</td>
+</tr>
+</tbody>
+</table></div>
+<p><b>Step 2: Calculate CPU demand (Utilization Law)</b></p>
+<ul>
+<li>Normal: 10,000 × 11.5ms ≈ 115 core-seconds/second ≈ 115 cores (at 100% utilization)</li>
+<li>Promotion: 50,000 × 15.75ms ≈ 788 cores</li>
+<li>Traffic is 5×, but CPU is about 6.9x, because the traffic mix changed. Calculating by traffic alone (115 × 5 = 575 cores) would under-provision by about 27%.</li>
+</ul>
+<p><b>Step 3: Leave safety headroom (Pattern 3)</b></p>
+<ul>
+<li>Load tests show p99 latency starts rising sharply at 65% CPU.</li>
+<li>Cores needed = 788 ÷ 0.65 ≈ 1,210 cores.</li>
+<li>Then add a fixed baseline (C₀, e.g., 50 cores) and keep a 20% buffer for spikes: (1,210 + 50) × 1.2 ≈ 1,510 cores.</li>
+</ul>
+<p><b>Step 4: Check other bottlenecks (Pitfall 5)</b></p>
+<ul>
+<li>Can the search cluster, database connection pool, and payment downstream rate limits keep up?</li>
+<li>Check with USL: at 1,510 cores, is throughput still growing linearly?</li>
+</ul>
+<p><b>Step 5: Decide (Level 4)</b></p>
+<ul>
+<li>During the peak sale, search used about 55% of CPU. If search CPU per request drops from 35ms to 25ms, the sale would need about 230 fewer cores (50,000 × 25% × 10ms ÷ 0.65 × 1.2). That may be cheaper than simply scaling out.</li>
+</ul>
+</section>
+<section id="s9">
+<h2>9. Advanced theory and analysis</h2>
+<p>The four formulas in Chapter 3 are enough for most analysis. This chapter covers deeper theory: it explains why “the simple formulas say it's enough, but production still has problems.” Each section gives the formula, an example, and how to use it.</p>
+<h3>9.1 Advanced queueing theory: variability makes the knee come earlier</h3>
+<p><b>Kingman's formula (G/G/1)</b></p>
+<p><b>Wq ≈ ρ / (1 − ρ) × (cₐ² + cₛ²) / 2 × S</b></p>
+<ul>
+<li>ρ: utilization; S: average service time; Wq: average queueing time</li>
+<li>cₐ: coefficient of variation of interarrival times (standard deviation ÷ mean), reflecting how "bursty" the traffic is</li>
+<li>cₛ: coefficient of variation of service times, reflecting how much cost varies between requests</li>
+<li>When cₐ = cₛ = 1, this is M/M/1; the burstier the traffic and the more request costs vary, the longer the queue.</li>
+<li>Example: S = 20ms, ρ = 70%.</li>
+<li>Using M/M/1: Wq ≈ 0.7 / 0.3 × 1 × 20 ≈ 47ms.</li>
+<li>If traffic is very bursty (cₐ² = 5, cₛ² = 1): Wq ≈ 0.7 / 0.3 × 3 × 20 = 140ms, 3× the original.</li>
+<li>To bring queueing time back down to 47ms, utilization must drop to about 44%.</li>
+<li><b>Purpose:</b> Explains why, at the same 70% CPU, some services are fast and others are slow. Traffic from flash sales, push notifications, and on-the-hour events has a large cₐ, so the safe utilization level should be set lower.</li>
+</ul>
+<p><b>Pollaczek–Khinchine formula (M/G/1)</b></p>
+<p><b>Wq = ρ / (1 − ρ) × (1 + cₛ²) / 2 × S</b></p>
+<ul>
+<li>This is the exact form of Kingman's formula when arrivals are Poisson; the key factor is the variance of service time.</li>
+<li>Example: 99% of requests take 10ms and 1% take 1,010ms (e.g., exporting large orders). The average is still 20ms, but cₛ² ≈ 24.75.</li>
+<li>At ρ = 50%, Wq ≈ 1 × 12.9 × 20 ≈ 258ms; if every request took 20ms (the M/M/1 calculation), it would be only 20ms.</li>
+<li><b>Purpose:</b> Slow requests force fast requests to queue behind them. Moving slow requests to a separate thread pool or cluster (isolation) is often more effective than adding machines.</li>
+</ul>
+<p><b>Erlang C formula (M/M/c, multiple cores or instances)</b></p>
+<ul>
+<li>Answers "with c cores (or c instances), what is the probability that a request has to wait in a queue?"</li>
+<li>Example: load a = 8 (e.g., 400 RPS × 20ms), S = 20ms:</li>
+</ul>
+<div class="tblw"><table>
+<thead>
+<tr>
+<th>Core count c</th>
+<th>Utilization</th>
+<th>Probability of having to queue</th>
+<th>Average queueing time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>9</td>
+<td>89%</td>
+<td>65%</td>
+<td>13.1ms</td>
+</tr>
+<tr>
+<td>10</td>
+<td>80%</td>
+<td>41%</td>
+<td>4.1ms</td>
+</tr>
+<tr>
+<td>11</td>
+<td>73%</td>
+<td>25%</td>
+<td>1.6ms</td>
+</tr>
+<tr>
+<td>12</td>
+<td>67%</td>
+<td>14%</td>
+<td>0.7ms</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><b>Purpose:</b> With more cores, there's less queueing at the same utilization, so large machines and large clusters can run at higher utilization levels. Small services (only 2–4 cores) need more headroom.</li>
+</ul>
+<p><b>Queueing networks and MVA (Mean Value Analysis)</b></p>
+<ul>
+<li>Real requests pass through multiple resources: Web → cache → database → downstream services. Each resource is a queue; together they form a queueing network.</li>
+<li>MVA (Mean Value Analysis) is an iterative algorithm: given each resource's service demand and the number of users, it computes each resource's utilization, queue length, and the total response time.</li>
+<li><b>Purpose:</b> Answers questions like "if the database gets 20% slower, how much will overall response time change?" without actually running a load test.</li>
+</ul>
+<h3>9.2 Operational analysis laws: measured values only, no distribution assumptions needed</h3>
+<p>These laws (Denning &amp; Buzen) rely only on directly measurable quantities and don't require assuming any traffic distribution, so they're the most reliable in practice.</p>
+<div class="tblw"><table>
+<thead>
+<tr>
+<th>Law</th>
+<th>Formula</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Service Demand Law</td>
+<td>Dₖ = Uₖ / X</td>
+<td>Total time each request spends on resource k</td>
+</tr>
+<tr>
+<td>Forced Flow Law</td>
+<td>Xₖ = Vₖ × X</td>
+<td>Vₖ: number of visits each request makes to resource k</td>
+</tr>
+<tr>
+<td>Bottleneck Law</td>
+<td>X ≤ 1 / D_max</td>
+<td>The resource with the highest service demand sets the throughput ceiling</td>
+</tr>
+<tr>
+<td>Interactive Response Time Law</td>
+<td>R = N / X − Z</td>
+<td>N: number of online users; Z: user think time</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Example:</li>
+<li>Overall throughput X = 1,000 requests/s and database CPU utilization is 60%, so D_db = 0.6 ÷ 1,000 = 0.6ms.</li>
+<li>Each request queries the database 3 times (V_db = 3), so each query takes 0.2ms.</li>
+<li>If D_web = 0.5ms and D_cache = 0.2ms, the database has the largest D and is the bottleneck. Throughput ceiling X ≤ 1 ÷ 0.6ms ≈ 1,667 requests/s.<b>Adding web servers doesn't help.</b></li>
+<li>With 5,000 online users, each with an average think time of 10 seconds, and a measured X = 480 requests/s, R = 5,000 ÷ 480 − 10 ≈ 0.42 seconds.</li>
+</ul>
+<p><b>Asymptotic bounds analysis</b></p>
+<ul>
+<li>X(N) ≤ min( N / (D + Z), 1 / D_max )</li>
+<li>R(N) ≥ max( D, N × D_max − Z )</li>
+<li>D: sum of service demands across all resources. The intersection of the two lines, N* = (D + Z) / D_max, is the “saturation number of users”.</li>
+<li>Example: D = 0.5 + 0.6 + 0.2 = 1.3ms, Z = 10 seconds, D_max = 0.6ms, N* ≈ 16,700 concurrent users. Beyond that, each additional user increases response time linearly.</li>
+<li><b>Purpose:</b> With just a few measurements, you can quickly sketch upper and lower bounds for "users → throughput / response time" and check whether load test results make sense.</li>
+</ul>
+<h3>9.3 Tail latency and distributed systems</h3>
+<p><b>Fan-out amplification (Dean &amp; Barroso, The Tail at Scale)</b></p>
+<ul>
+<li>A page calls n backends; if any one of them is slow, the whole page is slow.</li>
+<li>If 1% of requests to each backend exceed p99, the probability that a page is slow = 1 − 0.99ⁿ.</li>
+<li>n = 100: 1 − 0.99¹⁰⁰ ≈ 63%, meaning most pages will hit at least one slow request.</li>
+<li>For only about 10% of pages to be slow, each backend must meet p99.9 (1 − 0.999¹⁰⁰ ≈ 9.5%).</li>
+<li><b>Countermeasures:</b> Hedged requests (send a duplicate if the first is slow), less fan-out, degraded results (return partial results first).</li>
+<li><b>Purpose:</b> E-commerce home pages and product detail pages often fan out to dozens of services. The p99 of a single service isn't enough; look at page-level p99.</li>
+</ul>
+<p><b>Metastable failures (Bronson et al., HotOS 2021)</b></p>
+<ul>
+<li>A brief trigger (a spike, a cache flush, a machine going down) pushes the system into overload, and even after the trigger is gone, the system still can't recover.</li>
+<li>The cause is a "sustaining loop": timeout → retry → higher load → more timeouts. For example, if each request is retried up to 3 times, load can grow up to 4× when something goes wrong.</li>
+<li>Common sustaining loops: retries, origin fetches after cache expiry, connection re-establishment, GC jitter.</li>
+<li><b>Countermeasures:</b> Retry budgets (e.g., retries capped at 10% of total requests), exponential backoff with random jitter, circuit breaking, load shedding, cache warming.</li>
+<li><b>Purpose:</b> Explains pitfall 8 in Chapter 6, and why neither linear models nor the USL can predict this kind of failure: they describe steady states, while this is a jump between two steady states.</li>
+</ul>
+<p><b>Open model, closed model, and coordinated omission</b></p>
+<ul>
+<li><b>Open model:</b> Users arrive at their own pace; when the system slows down, the request rate doesn't drop. Online e-commerce traffic is essentially open.</li>
+<li><b>Closed model:</b> A fixed number of users, each sending the next request only after the previous one returns. Many load testing tools use this by default.</li>
+<li>Coordinated omission (Gil Tene): in closed-model load tests, when the system slows down, the load generator sends fewer requests, so the slow periods are undersampled and the measured p99 looks much better than reality.</li>
+<li><b>Countermeasures:</b> Use fixed-arrival-rate load testing (k6's constant-arrival-rate, wrk2, Gatling's open injection), and record latency with HdrHistogram.</li>
+</ul>
+<h3>9.4 Hardware layer: CPU utilization is not linear</h3>
+<div class="tblw"><table>
+<thead>
+<tr>
+<th>Factor</th>
+<th>Effect on “CPU utilization”</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hyper-threading (SMT)</td>
+<td>On x86, one physical core has 2 logical cores. When utilization shows 50%, you may already be using about 70% of the real capacity (a rule of thumb; it depends on the workload). Graviton has no SMT, so the relationship between utilization and real capacity is closer to linear.</td>
+</tr>
+<tr>
+<td>Turbo boost and frequency throttling</td>
+<td>At low load the CPU frequency is high, and at high load it drops, so the S of the same request grows with utilization.</td>
+</tr>
+<tr>
+<td>IPC (instructions per cycle)</td>
+<td>Cache misses and branch mispredictions lower IPC, so CPU utilization looks “full” while little work gets done. Use Top-down analysis (Frontend Bound, Backend Bound, Bad Speculation, Retiring) to find the cause.</td>
+</tr>
+<tr>
+<td>NUMA</td>
+<td>Accessing memory across NUMA nodes is slower. On large machines, adding cores doesn't necessarily increase throughput linearly.</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Related guides:<a href="../../ec2/graviton/">Graviton migration and performance</a>, <a href="../../ec2/numa/">NUMA performance tuning</a>.</li>
+</ul>
+<p><b>Three monitoring methods</b></p>
+<div class="tblw"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>What to look at</th>
+<th>Good for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>USE (Brendan Gregg)</td>
+<td>Utilization, Saturation, and Errors for each resource</td>
+<td>Find resource bottlenecks</td>
+</tr>
+<tr>
+<td>RED</td>
+<td>Rate, Errors, and Duration for each service</td>
+<td>Check service health</td>
+</tr>
+<tr>
+<td>The four golden signals (Google SRE)</td>
+<td>Latency, traffic, errors, saturation</td>
+<td>Alerts and dashboards</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><b>Purpose:</b> USE starts from resources and RED starts from requests; together they map exactly onto the "resource side" and the "traffic side + outcome side" from Chapter 2.</li>
+</ul>
+<h3>9.5 Control theory of autoscaling</h3>
+<ul>
+<li>Autoscaling is a feedback control system: measure (CPU) → compare (target) → adjust (add or remove machines).</li>
+<li><b>Lag:</b> Detecting the problem takes 1–3 minutes, plus booting instances and warm-up, so the total is often 3–10 minutes. If traffic grows 2% per minute and scaling takes 5 minutes, you need at least 10% extra headroom.</li>
+<li><b>Oscillation:</b> If the cooldown is too short or the step size too large, it will flap: scaling out, then in, then out again.</li>
+<li>Three ways to scale:</li>
+</ul>
+<div class="tblw"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Approach</th>
+<th>Good for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Target tracking</td>
+<td>Keep CPU at a target value (e.g., 60%)</td>
+<td>Gradual day-to-day changes</td>
+</tr>
+<tr>
+<td>Scheduled scaling</td>
+<td>Scale out ahead of time based on the calendar</td>
+<td>Known big promotions and on-the-hour events</td>
+</tr>
+<tr>
+<td>Predictive scaling</td>
+<td>Forecast from historical cycles and scale out ahead of time</td>
+<td>Workloads with clear daily and weekly cycles</td>
+</tr>
+</tbody>
+</table></div>
+<p><b>Redundancy cap for multi-AZ deployments</b></p>
+<ul>
+<li>The service is deployed across 3 Availability Zones (AZs) and must tolerate the failure of 1 AZ (N+1); the remaining 2 AZs must be able to handle all the traffic.</li>
+<li>So the normal utilization ceiling = safe level × 2/3. With a safe level of 65%, normal usage can reach only about 43%.</li>
+<li><b>Purpose:</b> Explains why you can't scale in even though CPU usually sits at only 40%. This isn't waste; it's insurance against an Availability Zone failure.</li>
+</ul>
+<h3>9.6 Statistics and causal analysis</h3>
+<div class="tblw"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Question answered</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Quantile regression</td>
+<td>Effect of load on p99 (not on the average)</td>
+<td>How many ms p99 increases for every 10% increase in load</td>
+</tr>
+<tr>
+<td>Extreme value theory (EVT)</td>
+<td>How high the rare extreme peaks go</td>
+<td>Fit a generalized Pareto distribution to peaks over threshold (POT) to estimate the “once-a-year” traffic peak</td>
+</tr>
+<tr>
+<td>Granger causality</td>
+<td>Whether one series can predict another in advance</td>
+<td>Whether queue length leads CPU by a few minutes</td>
+</tr>
+<tr>
+<td>Difference-in-differences (DiD)</td>
+<td>How much a given release actually changed unit cost</td>
+<td>Difference-in-differences between the canary and control groups, before and after release</td>
+</tr>
+<tr>
+<td>Synthetic control</td>
+<td>How to estimate impact without a control group</td>
+<td>Build a “synthetic” control group from a weighted mix of other regions and services</td>
+</tr>
+<tr>
+<td>Discrete-event simulation (SimPy)</td>
+<td>Complex scenarios that formulas can't handle</td>
+<td>Simulate what happens when retries, rate limiting, and scaling lag occur together</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><b>Principle:</b> For questions that operational laws and queueing formulas can answer, use the formulas first; when their assumptions don't hold, use simulation; to answer “did it cause this?”, use causal methods rather than correlation alone.</li>
+</ul>
+<h3>9.7 Funnel model: connecting traffic to business</h3>
+<p><b>GMV = traffic × conversion rate × average order value</b></p>
+<ul>
+<li>CPU mainly follows traffic volume and traffic mix; revenue also depends on conversion rate and average order value. So “CPU cost per order” changes with the conversion rate.</li>
+<li>Example (hypothetical scenario): traffic drops to 60% of its original level, but GMV only drops to 85%, with average order value unchanged.</li>
+<li>Conversion rate change = 0.85 ÷ 0.60 ≈ 1.42x, an increase of about 42%.</li>
+<li>If CPU scales in proportion to traffic, CPU cost per order drops to about 70% of the original (1 ÷ 1.42).</li>
+<li><b>Purpose:</b> In external research (pattern 7), a drop in traffic doesn't mean business drops by the same proportion; look at conversion rate and average order value as well. In internal research, measure business efficiency with "CPU per order" rather than "CPU per request".</li>
+</ul>
+<h3>9.8 References</h3>
+<ul>
+<li>Kingman, J. F. C. (1961). <em>The single server queue in heavy traffic.</em> Mathematical Proceedings of the Cambridge Philosophical Society.</li>
+<li>Denning, P. J. &amp; Buzen, J. P. (1978). <em>The Operational Analysis of Queueing Network Models.</em> ACM Computing Surveys.</li>
+<li>Lazowska, E. D. et al. (1984). <em>Quantitative System Performance.</em> Prentice Hall. (MVA and asymptotic bound analysis)</li>
+<li>Harchol-Balter, M. (2013). <em>Performance Modeling and Design of Computer Systems.</em> Cambridge University Press.</li>
+<li>Dean, J. &amp; Barroso, L. A. (2013). <em>The Tail at Scale.</em> Communications of the ACM.</li>
+<li>Bronson, N. et al. (2021). <em>Metastable Failures in Distributed Systems.</em> HotOS '21.</li>
+<li>Gunther, N. J. (2007). <em>Guerrilla Capacity Planning.</em> Springer. (USL)</li>
+<li>Gregg, B. (2020). <em>Systems Performance</em>, 2nd ed. Addison-Wesley. (USE method)</li>
+<li>Beyer, B. et al. (2016). <em>Site Reliability Engineering.</em> O'Reilly. (the four golden signals)</li>
+<li>Tene, G. <em>How NOT to Measure Latency.</em>(coordinated omission, talk)</li>
+<li>Yasin, A. (2014). <em>A Top-Down Method for Performance Analysis and Counters Architecture.</em> ISPASS.</li>
+</ul>
+</section>
+<section id="s10">
+<h2>Appendix: Tool list</h2>
+<div class="tblw"><table>
+<thead>
+<tr>
+<th>Purpose</th>
+<th>Tools</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Metric</td>
+<td>Prometheus, CloudWatch, Datadog</td>
+</tr>
+<tr>
+<td>Distributed tracing and profiling</td>
+<td>OpenTelemetry, Jaeger, pprof, async-profiler, eBPF (Parca, Pyroscope)</td>
+</tr>
+<tr>
+<td>Load testing</td>
+<td>k6, Locust, Gatling, JMeter</td>
+</tr>
+<tr>
+<td>Analysis</td>
+<td>Python (pandas, statsmodels, scipy.optimize.nnls), Jupyter</td>
+</tr>
+<tr>
+<td>Time series</td>
+<td>STL decomposition, Prophet, ruptures (change-point detection)</td>
+</tr>
+<tr>
+<td>External research</td>
+<td>Similarweb, Sensor Tower, Apptopia, company earnings reports and regulatory filings</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<p class="dim small">AI-compiled: written based on public queueing theory and performance engineering methods; see Chapter 9 for references. All numbers in the examples are hypothetical; replace them with your own measured data when using them.</p>
+</main>
+<a data-cur="en" data-to="zh" href="../../../capacity/traffic-cpu/" id="lang-toggle" lang="zh" style="position:fixed;right:16px;bottom:16px;z-index:2147483000;padding:6px 12px;border-radius:999px;background:rgba(20,24,32,.82);color:#fff;font:600 12px/1.2 -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;text-decoration:none;border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(6px)">中文</a><script id="lang-toggle-js">(function(){var a=document.getElementById('lang-toggle');if(!a)return;a.addEventListener('click',function(){try{localStorage.setItem('lang',a.dataset.to)}catch(e){}});try{var p=localStorage.getItem('lang');if(p&&p===a.dataset.to)location.replace(a.href)}catch(e){}})();</script></body>
+</html>
