@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head><script>(function(){var B="";function p(u){return typeof u==='string'&&u[0]==='/'&&u[1]!=='/'&&u!==B&&u.indexOf(B+'/')!==0?B+u:u}window.__p=p;var f=window.fetch;window.fetch=function(i,o){return f.call(this,p(i),o)};var x=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){arguments[1]=p(u);return x.apply(this,arguments)}})();</script>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>容量管理方法论：一个闭环，四个问题 · Capacity</title>
+<meta content="容量管理的完整方法：工程上的预测、建模、验证、运行、复盘闭环，加上 SA 和 BD 视角的供给、弹性、成本、布局四个问题，配公开案例、AWS 官方数字和一个大促例子。" name="description"/>
+<link href="../../rsi/assets/style.css" rel="stylesheet"/>
+<style>
+:root{--rs-bg:#0B0D12;--rs-bg2:#12151d;--rs-ink:#E6EAF2;--rs-dim:#8A94A6;--rs-cold:#4CC2FF;--rs-warm:#FFB020;--rs-ok:#38D39F;--rs-line:#232a36;
+--rs-sans:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+--rs-mono:'SF Mono',ui-monospace,Menlo,Consolas,monospace}
+body{background:var(--rs-bg)}
+main.rs-wrap{color:var(--rs-ink);font-family:var(--rs-sans);font-size:17px;line-height:1.8;max-width:980px;margin:0 auto;padding:4vh 5vw 12vh}
+main.rs-wrap h1{font-size:36px;line-height:1.25;margin:0 0 .3em}
+main.rs-wrap h2{font-size:24px;margin:0 0 .9em;color:var(--rs-cold)}
+main.rs-wrap h3{font-size:18px;margin:1.6em 0 .6em;color:var(--rs-ink)}
+main.rs-wrap section{border-top:1px solid var(--rs-line);padding:2.4em 0;scroll-margin-top:56px}
+main.rs-wrap section.head{border-top:none;padding-top:0}
+main.rs-wrap p{margin:0 0 1em}
+main.rs-wrap b{color:var(--rs-warm);font-weight:600}
+main.rs-wrap a{color:var(--rs-cold);text-decoration:none;border-bottom:1px dotted rgba(76,194,255,.5)}
+main.rs-wrap a:hover{border-bottom-style:solid}
+main.rs-wrap .dim{color:var(--rs-dim)}
+main.rs-wrap .small{font-size:14px}
+main.rs-wrap code{font-family:var(--rs-mono);font-size:.86em;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:4px;padding:0 .3em}
+main.rs-wrap ul{margin:0 0 1em;padding-left:1.3em}
+main.rs-wrap li{margin:.35em 0}
+main.rs-wrap .lead{font-size:21px;line-height:1.6;padding:1em 1.2em;border-left:3px solid var(--rs-warm);background:var(--rs-bg2);border-radius:0 8px 8px 0;margin:1.2em 0}
+main.rs-wrap .note{font-size:14px;color:var(--rs-dim);background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:8px;padding:.7em 1em;margin:1em 0}
+.rs-toc{position:sticky;top:0;z-index:5;background:rgba(11,13,18,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--rs-line);display:flex;gap:1.2em;justify-content:center;flex-wrap:wrap;padding:.55em 1em;font-size:14px}
+.rs-toc a{color:var(--rs-dim);text-decoration:none}
+.rs-toc a:hover{color:var(--rs-cold)}
+.rs-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:1.2em 0}
+.rs-card{display:block;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:1em 1.1em;color:var(--rs-ink)!important;border-bottom:1px solid var(--rs-line)!important;transition:border-color .2s}
+.rs-card:hover{border-color:var(--rs-cold)!important}
+.rs-card .k{font-size:13px;color:var(--rs-dim)}
+.rs-card .t{font-size:18px;font-weight:600;margin:.2em 0}
+.rs-card .d{font-size:14px;color:var(--rs-dim);line-height:1.6}
+.rs-q{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:.2em 1.1em;margin:.8em 0}
+.rs-q summary{cursor:pointer;font-weight:600;padding:.7em 0;list-style:none}
+.rs-q summary::-webkit-details-marker{display:none}
+.rs-q summary::before{content:"+ ";color:var(--rs-warm)}
+.rs-q[open] summary::before{content:"− "}
+.rs-q > div{padding:0 0 .8em}
+table.rs-t{width:100%;border-collapse:collapse;font-size:15px;margin:.6em 0 1.2em}
+table.rs-t th,table.rs-t td{border-bottom:1px solid var(--rs-line);padding:.55em .5em;text-align:left;vertical-align:top}
+table.rs-t th{color:var(--rs-dim);font-weight:500;font-size:13px}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--rs-line);border-radius:999px;padding:0 .6em;color:var(--rs-dim);margin-right:.3em;white-space:nowrap}
+.tag.top{color:var(--rs-warm);border-color:rgba(255,176,32,.5)}
+.tag.ok{color:var(--rs-ok);border-color:rgba(56,211,159,.5)}
+pre.rs-f{font-family:var(--rs-mono);font-size:14px;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:8px;padding:.9em 1.1em;overflow-x:auto;line-height:1.7;color:var(--rs-ink)}
+@media (max-width:640px){.rs-cards{grid-template-columns:1fr}main.rs-wrap{font-size:16px}main.rs-wrap h1{font-size:28px}table.rs-t{font-size:14px}}
+@media print{body{background:#fff}.rs-toc,nav{display:none}main.rs-wrap{color:#111}main.rs-wrap b{color:#b35f00}main.rs-wrap h2{color:#0a5c8a}
+.rs-card,.rs-q,pre.rs-f,main.rs-wrap .note,main.rs-wrap .lead{background:#f6f6f6;border-color:#ddd;color:#111!important}}
+    .rs-fig{margin:1em 0 1.6em}.rs-fig img{display:block;width:100%;height:auto;border-radius:8px;background:#fff;border:1px solid var(--rs-line)}.rs-fig figcaption{font-size:13px;color:var(--rs-dim);line-height:1.65;margin-top:.6em}.rs-fig a{border-bottom:none}
+.rs-tl{border-left:2px solid var(--rs-line);margin:1em 0 1.4em;padding-left:1em}.rs-tl>div{margin:.55em 0;font-size:15px}.rs-tl .y{display:inline-block;min-width:6.5em;color:var(--rs-cold);font-family:var(--rs-mono);font-size:13px}
+main.rs-wrap a{overflow-wrap:anywhere}
+.key{background:rgba(255,176,32,.08);border:1px solid rgba(255,176,32,.35);border-left:4px solid var(--rs-warm);border-radius:0 8px 8px 0;padding:.7em 1em;margin:.2em 0 1.2em}
+.key .kl{display:inline-block;font-size:12px;font-weight:700;color:#111;background:var(--rs-warm);border-radius:4px;padding:0 .45em;margin-right:.5em}
+.key ul{margin:.4em 0 0;padding-left:1.2em}.key li{margin:.25em 0}
+main.rs-wrap mark{background:rgba(255,176,32,.22);color:var(--rs-ink);padding:0 .15em;border-radius:3px}
+.src{display:inline-block;font-family:var(--rs-mono);font-size:11.5px;color:var(--rs-cold);border:1px solid rgba(76,194,255,.4);border-radius:4px;padding:0 .35em;margin-left:.3em;vertical-align:1px;white-space:nowrap}
+.legend{font-size:13px;color:var(--rs-dim);margin:.6em 0 0}
+@media print{.key{background:#fff8ec}main.rs-wrap mark{background:#ffe9b8;color:#111}}
+
+.src.op{color:var(--rs-dim);border-color:var(--rs-line)}
+.spec{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1.1em 1.1em 1em;margin:1em 0 .6em}
+.spec-ends{display:flex;justify-content:space-between;gap:1em;font-size:14px}
+.spec-ends b{display:block;font-size:16px}.spec-ends .l b{color:#22d3ee}.spec-ends .r{text-align:right}.spec-ends .r b{color:#a78bfa}
+.spec-ends span{color:var(--rs-dim);font-size:13px}
+.spec-bar{height:10px;border-radius:999px;margin:.8em 0 .9em;background:linear-gradient(90deg,#22d3ee,#34d399 50%,#a78bfa)}
+.spec-zones{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.spec-zones .z{border:1px solid var(--rs-line);border-radius:8px;padding:.55em .6em;font-size:13px;line-height:1.55;background:rgba(255,255,255,.02)}
+.spec-zones .z.mid{border-color:rgba(255,176,32,.6);background:rgba(255,176,32,.07)}
+.spec-zones .zt{font-weight:600;font-size:14px;color:var(--rs-ink)}
+.spec-zones .zx{color:var(--rs-dim);font-size:12px;margin-bottom:.3em}
+.spec-zones ul{margin:0;padding-left:1.05em}.spec-zones li{margin:.15em 0}
+.spec-mid{text-align:center;color:var(--rs-warm);font-size:13px;margin-top:.7em}
+main.rs-wrap ol{margin:0 0 1em;padding-left:1.4em}
+@media (max-width:760px){.spec-zones{grid-template-columns:1fr 1fr}}
+@media (max-width:460px){.spec-zones{grid-template-columns:1fr}}
+
+main.rs-wrap table{border-collapse:collapse;width:100%;margin:.6em 0 1.2em;font-size:15px;line-height:1.6;display:block;overflow-x:auto}
+main.rs-wrap th,main.rs-wrap td{border:1px solid var(--rs-line);padding:.45em .65em;text-align:left;vertical-align:top}
+main.rs-wrap th{background:var(--rs-bg2);color:var(--rs-cold);font-weight:600;white-space:nowrap}
+main.rs-wrap ol{margin:0 0 1em;padding-left:1.4em}
+main.rs-wrap mark{background:rgba(255,176,32,.18);color:var(--rs-ink);padding:0 .15em;border-radius:3px}
+a.src,main.rs-wrap a.src{display:inline-block;font-size:12px;line-height:1.5;padding:0 .45em;margin:0 .1em;border:1px solid rgba(76,194,255,.4);border-radius:999px;color:var(--rs-cold);border-bottom:1px solid rgba(76,194,255,.4);white-space:nowrap;vertical-align:1px}
+.tag-me{display:inline-block;font-size:12px;line-height:1.5;padding:0 .45em;border:1px solid rgba(167,139,250,.5);color:#a78bfa;border-radius:999px;vertical-align:1px}
+.legend{display:flex;flex-wrap:wrap;gap:.6em 1.4em;font-size:14px;color:var(--rs-dim);margin:.4em 0 1em}
+.kx{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.05em;color:#0B0D12;background:var(--rs-warm);border-radius:4px;padding:0 .5em}
+.key{border:1px solid rgba(255,176,32,.45);background:rgba(255,176,32,.06);border-radius:10px;padding:.8em 1em .3em;margin:.4em 0 1.4em}
+.key ul{margin:.5em 0 .5em}
+.note{border-left:3px solid var(--rs-cold);background:var(--rs-bg2);padding:.7em 1em;border-radius:0 8px 8px 0;margin:1em 0;font-size:15px}
+.part{margin:3.2em 0 0;padding:.7em 1em;border-radius:10px;background:linear-gradient(90deg,rgba(76,194,255,.16),rgba(167,139,250,.10));color:var(--rs-ink);font-weight:700;font-size:20px;scroll-margin-top:56px}
+.part-lead{color:var(--rs-dim);margin:.8em 0 0}
+.small-lead{font-size:18px!important;margin-top:0!important}
+.map{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.map-col{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1em}
+.map-t{font-weight:700;color:var(--rs-cold);margin-bottom:.7em}
+.loop{display:flex;flex-direction:column;gap:4px}
+.loop .st{border:1px solid var(--rs-line);border-radius:8px;padding:.45em .7em;background:rgba(255,255,255,.02);font-size:14px;line-height:1.5}
+.loop .st b{color:var(--rs-ink);margin-right:.6em}.loop .st span{color:var(--rs-dim)}
+.loop .ar{text-align:center;color:var(--rs-dim);font-size:13px;line-height:1}
+.loop .ar.back{color:var(--rs-warm);padding-top:.3em}
+.quad{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.qd{border-radius:10px;padding:.8em;border:1px solid var(--rs-line);display:flex;flex-direction:column;gap:.2em;font-size:14px;line-height:1.5}
+.qd b{font-size:18px}.qd em{font-style:normal;color:var(--rs-dim);font-size:13px}
+.qd.c1{border-color:rgba(76,194,255,.55);background:rgba(76,194,255,.07)}.qd.c1 b{color:#4CC2FF}
+.qd.c2{border-color:rgba(56,211,159,.55);background:rgba(56,211,159,.07)}.qd.c2 b{color:#38D39F}
+.qd.c3{border-color:rgba(255,176,32,.55);background:rgba(255,176,32,.07)}.qd.c3 b{color:#FFB020}
+.qd.c4{border-color:rgba(167,139,250,.55);background:rgba(167,139,250,.07)}.qd.c4 b{color:#a78bfa}
+.bars{display:flex;flex-direction:column;gap:10px;margin:.6em 0}
+.bar{display:grid;grid-template-columns:230px 1fr;gap:4px 12px;align-items:center;font-size:14px}
+.bar .bl{color:var(--rs-ink)}
+.bar .bv{display:block;height:12px;border-radius:999px;background:linear-gradient(90deg,#4CC2FF,#FFB020);min-width:6px}
+.bar .bn{grid-column:2;color:var(--rs-dim);font-size:13px;margin-top:-2px}
+.chain,.pipe{display:flex;align-items:stretch;gap:6px;flex-wrap:wrap;margin:.6em 0}
+.chain .ck,.pipe .pp{flex:1 1 140px;border:1px solid var(--rs-line);border-radius:10px;padding:.6em .7em;background:var(--rs-bg2);font-size:13px;line-height:1.5;display:flex;flex-direction:column;gap:.2em}
+.chain .ck b,.pipe .pp b{font-size:15px;color:var(--rs-cold)}.chain .ck span,.pipe .pp span{color:var(--rs-dim)}
+.chain .ca{align-self:center;color:var(--rs-warm);font-weight:700;font-size:18px}
+.pipe .pp{border-top:3px solid #38D39F}
+.states{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:.6em 0 1em}
+.sx{border-radius:10px;padding:.7em;font-size:14px;line-height:1.5;display:flex;flex-direction:column;gap:.2em;border:1px solid var(--rs-line)}
+.sx.ok{background:rgba(56,211,159,.08);border-color:rgba(56,211,159,.5)}.sx.ok b{color:#38D39F}
+.sx.mid{background:rgba(255,176,32,.08);border-color:rgba(255,176,32,.5)}.sx.mid b{color:#FFB020}
+.sx.bad{background:rgba(248,113,113,.08);border-color:rgba(248,113,113,.5)}.sx.bad b{color:#f87171}
+.sx span{color:var(--rs-dim)}
+.funnel{display:flex;flex-direction:column;align-items:center;gap:5px;margin:.8em 0}
+.funnel .fl{border-radius:8px;padding:.5em .9em;background:linear-gradient(90deg,rgba(76,194,255,.18),rgba(76,194,255,.06));border:1px solid rgba(76,194,255,.4);font-size:14px;display:flex;gap:.8em;align-items:baseline;box-sizing:border-box}
+.funnel .fl b{color:var(--rs-cold);white-space:nowrap}.funnel .fl span{color:var(--rs-dim)}
+.cake{display:flex;flex-direction:column;gap:4px;margin:.6em 0 1em}
+.cake .ly{border-radius:8px;padding:.55em .9em;font-size:14px;display:flex;gap:.8em;align-items:baseline}
+.cake .ly b{white-space:nowrap;min-width:5em}.cake .ly span{color:var(--rs-dim)}
+.cake .top{background:rgba(248,113,113,.10);border:1px solid rgba(248,113,113,.45)}.cake .top b{color:#f87171}
+.cake .mid{background:rgba(255,176,32,.10);border:1px solid rgba(255,176,32,.45)}.cake .mid b{color:#FFB020}
+.cake .base{background:rgba(56,211,159,.10);border:1px solid rgba(56,211,159,.45)}.cake .base b{color:#38D39F}
+ol.q li{margin:.3em 0}
+ul.bad-list{list-style:none;padding-left:0}
+ul.bad-list li{padding-left:1.5em;position:relative}
+ul.bad-list li:before{content:"✕";position:absolute;left:0;color:#f87171;font-weight:700}
+.tl{display:flex;gap:0;margin:.8em 0;overflow-x:auto}
+.tl .tk{flex:1 1 0;min-width:130px;border-top:3px solid var(--rs-cold);padding:.6em .6em 0 0;position:relative;font-size:13px;line-height:1.5;display:flex;flex-direction:column;gap:.2em}
+.tl .tk:before{content:"";position:absolute;top:-8px;left:0;width:13px;height:13px;border-radius:50%;background:var(--rs-cold)}
+.tl .tk b{color:var(--rs-ink);font-size:14px}.tl .tk span{color:var(--rs-dim)}
+.wf{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-items:end;margin:1em 0 .6em}
+.wf .wc{display:flex;flex-direction:column;justify-content:flex-end;font-size:13px;line-height:1.45}
+.wf .wb{background:linear-gradient(180deg,#FFB020,rgba(255,176,32,.35));border-radius:6px 6px 0 0;min-height:10px}
+.wf .wc b{font-size:16px;color:var(--rs-warm);margin-top:.3em}.wf .wc span{color:var(--rs-dim);min-height:3.2em}
+.rings{display:flex;flex-direction:column;gap:6px;margin:.8em 0}
+.rings .rg{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:baseline;border-radius:10px;padding:.55em .9em;font-size:14px;border:1px solid var(--rs-line)}
+.rings .rg b{color:var(--rs-ink)}.rings .rg span{color:var(--rs-dim)}
+.rings .r1{margin:0 20%;background:rgba(167,139,250,.16)}.rings .r2{margin:0 15%;background:rgba(167,139,250,.12)}.rings .r3{margin:0 10%;background:rgba(167,139,250,.09)}.rings .r4{margin:0 5%;background:rgba(167,139,250,.06)}.rings .r5{background:rgba(167,139,250,.03)}
+.tiers{display:flex;flex-direction:column;gap:6px;margin:.6em 0}
+.tiers .tr{display:grid;grid-template-columns:minmax(200px,40%) 1fr;gap:10px;border-radius:8px;padding:.55em .9em;font-size:14px;align-items:baseline}
+.tiers .tr span{color:var(--rs-dim)}
+.tiers .t1{background:rgba(56,211,159,.10);border:1px solid rgba(56,211,159,.45)}.tiers .t1 b{color:#38D39F}
+.tiers .t2{background:rgba(255,176,32,.10);border:1px solid rgba(255,176,32,.45)}.tiers .t2 b{color:#FFB020}
+.tiers .t3{background:rgba(248,113,113,.10);border:1px solid rgba(248,113,113,.45)}.tiers .t3 b{color:#f87171}
+.check{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.check .cc{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:.7em .8em;font-size:14px;line-height:1.55}
+.check .ct{font-weight:700;color:var(--rs-cold);margin-bottom:.3em}
+.check ul{list-style:none;padding-left:0;margin:0}.check li{padding-left:1.4em;position:relative;margin:.3em 0}
+.check li:before{content:"☐";position:absolute;left:0;color:var(--rs-dim)}
+ol.refs{font-size:14px}ol.refs li{margin:.25em 0}
+@media (max-width:760px){.map{grid-template-columns:1fr}.states{grid-template-columns:1fr}.bar{grid-template-columns:1fr}.bar .bn{grid-column:1}.wf{grid-template-columns:repeat(2,1fr);height:auto}.wf .wb{height:auto!important;min-height:0;display:none}.rings .rg{margin:0!important;grid-template-columns:1fr}.tiers .tr{grid-template-columns:1fr}.funnel .fl{width:100%!important;flex-direction:column;gap:0}.cake .ly{flex-direction:column;gap:0}}
+</style>
+</head>
+<body>
+<nav class="nav">
+<div class="brand"><a href="../../" style="color:inherit;">liucao<span>.me</span></a></div>
+<div class="links">
+<a href="../">← Capacity</a>
+<a href="../traffic-cpu/">流量与 CPU</a>
+<a href="../../ec2/gpu-capacity/">GPU 容量</a>
+</div>
+</nav>
+<div class="rs-toc">
+<a href="#map">总图</a>
+<a href="#s1">需求预测</a>
+<a href="#s2">建模</a>
+<a href="#s3">验证</a>
+<a href="#s4">日常运行</a>
+<a href="#sabd">SA/BD 视角</a>
+<a href="#s5">供给</a>
+<a href="#s6">弹性</a>
+<a href="#s7">成本</a>
+<a href="#s8">布局</a>
+<a href="#s9">完整例子</a>
+<a href="#s10">清单</a>
+<a href="#refs">参考资料</a>
+</div>
+<main class="rs-wrap">
+<section class="head">
+<h1>容量管理方法论：一个闭环，四个问题</h1>
+<p class="dim">方法论 · 整理于 2026-12-04 · 只用公开资料（Google SRE、论文、AWS 官方文档、公开的事故报告），出处见每条后面的标签和文末。例子里的业务数字都是假设的。</p>
+<p class="lead"><mark>容量管理要回答两件事：工程上，机器够不够、稳不稳；生意上，客户要的算力有没有、多快能给、多少钱、放在哪儿。</mark>前一件是一个不停转的闭环：预测 → 建模 → 验证 → 运行 → 复盘。后一件是 SA 和 BD 天天被问的四个问题：供给、弹性、成本、布局。</p>
+<div class="legend">
+<span><span class="kx">要点</span> 每一节最重要的几句话</span>
+<span><mark>高亮</mark> 核心结论</span>
+<span><a class="src" href="#refs">出处</a> 点开是原文</span>
+<span><span class="tag-me">推算</span> 我按公式算的，不是原文</span>
+</div>
+<p class="small dim">相关页面：<a href="../traffic-cpu/">流量与 CPU：容量规划的研究方法</a>（排队论、USL、七种分析模式）· <a href="../../ec2/gpu-capacity/">GPU 容量预留</a> · <a href="../../ec2/graviton/saturation/">判断资源是否饱和</a></p>
+</section>
+<section id="map">
+<h2>总图：两种视角</h2>
+<div class="map">
+<div class="map-col">
+<div class="map-t">工程视角：一个闭环</div>
+<div class="loop">
+<div class="st"><b>① 预测</b><span>业务要多少：自然增长 + 活动</span></div>
+<div class="ar">→</div>
+<div class="st"><b>② 建模</b><span>业务量换算成机器，加冗余和余量</span></div>
+<div class="ar">→</div>
+<div class="st"><b>③ 验证</b><span>压测到坏，找出拐点</span></div>
+<div class="ar">→</div>
+<div class="st"><b>④ 运行</b><span>扩缩容、告警、限流</span></div>
+<div class="ar">→</div>
+<div class="st"><b>⑤ 复盘</b><span>预测错了多少，哪里先到上限</span></div>
+<div class="ar back">↺ 回到 ①</div>
+</div>
+<p class="small dim">两个反馈信号：预测误差（预测准不准）和压测拐点（每台机器到底能扛多少）。</p>
+</div>
+<div class="map-col">
+<div class="map-t">SA / BD 视角：四个问题</div>
+<div class="quad">
+<div class="qd c1"><b>供给</b><span>有没有？多久能给？</span><em>配额、预留、区域库存</em></div>
+<div class="qd c2"><b>弹性</b><span>扩得多快？扛不扛得住突发？</span><em>扩容速度、冷启动、大促</em></div>
+<div class="qd c3"><b>成本</b><span>单位算力多少钱？</span><em>单价、承诺折扣、闲置率、利用率</em></div>
+<div class="qd c4"><b>布局</b><span>放在哪儿？</span><em>区域、就近部署、跨境限制</em></div>
+</div>
+<p class="small dim">客户问的不是「哪种实例好」，而是这四件事。</p>
+</div>
+</div>
+<div class="key"><div class="kx">要点</div><ul>
+<li>Google SRE 书说，容量规划是一个永远不会结束的循环：假设会变，部署会推迟，预算会被砍，计划要一改再改。<a class="src" href="https://sre.google/sre-book/software-engineering-in-sre/">SRE 书 第 18 章</a></li>
+<li>SRE 书把三件事列为必须做：自然增长的预测，看的时间要比拿到资源的时间长；把活动带来的需求加进预测；定期压测，把机器数量换算成服务能力。<a class="src" href="https://sre.google/sre-book/introduction/">SRE 书 第 1 章</a></li>
+<li>SA/BD 的四个问题和工程闭环是同一件事的两面：供给和成本对应「建模之后去买」，弹性对应「运行」，布局影响每一步。</li>
+</ul></div>
+</section>
+<div class="part">第一部分 · 工程视角：一个闭环</div>
+<section id="s1">
+<h2>① 需求预测：先知道要多少</h2>
+<div class="key"><div class="kx">要点</div><ul>
+<li>需求分两种：用户慢慢变多的自然增长，和发布、营销、大促带来的活动需求。两种分开预测，再加起来。<a class="src" href="https://sre.google/sre-book/introduction/">SRE 书</a></li>
+<li><mark>预测的时间范围要比拿到资源的时间长。</mark>云上开实例要几分钟，GPU 预留要几周，机房和网络骨干要几个月到几年。</li>
+<li><mark>活动需求的误差是倍数级的，不是百分比级的。</mark>所以只靠「预测得更准」不够，还要留余量、做限流、分批放量。</li>
+</ul></div>
+<h3>活动需求能错多少：四个公开数字</h3>
+<div class="bars">
+<div class="bar"><span class="bl">阿里双 11（2016）</span><span class="bv" style="width:4%"></span><span class="bn">实际比预测多约 13%（预测 14.2 万，实际超过 16 万请求/秒）</span></div>
+<div class="bar"><span class="bl">Google 产品发布</span><span class="bv" style="width:69%"></span><span class="bn">最高是最初估计的 15 倍</span></div>
+<div class="bar"><span class="bl">Google 地球「追踪圣诞老人」（2011）</span><span class="bv" style="width:82%"></span><span class="bn">平时峰值的 25 倍，超过每秒 100 万请求</span></div>
+<div class="bar"><span class="bl">Pokémon GO 上线（2016）</span><span class="bv" style="width:100%"></span><span class="bn">压测按最乐观估计的 5 倍准备，实际接近估计的 50 倍</span></div>
+</div>
+<p class="small dim">条的长度按倍数的对数画，只用来比较大小。出处：<a class="src" href="https://alibabatech.medium.com/enhancing-capacity-planning-through-full-scale-stress-testing-1835b6c57213">Alibaba Tech 2018</a> <a class="src" href="https://sre.google/sre-book/reliable-product-launches/">SRE 书 第 27 章</a> <a class="src" href="https://sre.google/workbook/managing-load/">SRE 工作手册 第 11 章</a></p>
+<h3>预测看多远：由交付时间决定</h3>
+<table>
+<tr><th>时间范围</th><th>给谁用</th><th>例子</th></tr>
+<tr><td>未来 48 小时</td><td>自动扩缩容</td><td>AWS 预测扩缩容按小时预测未来 48 小时，每 6 小时更新一次 <a class="src" href="https://docs.aws.amazon.com/autoscaling/ec2/userguide/predictive-scaling-policy-overview.html">AWS 文档</a></td></tr>
+<tr><td>几周到几个季度</td><td>配额、预留、承诺折扣</td><td>未来日期的容量预留建议至少提前 8 周申请（见下面「供给」）</td></tr>
+<tr><td>一年以上</td><td>机房、电力、网络骨干</td><td>Meta 说骨干网扩容通常要几个月甚至几年，而服务的行为超过 6 个月就很难预测 <a class="src" href="https://engineering.fb.com/2021/06/15/data-infrastructure/network-hose/">Meta 2021</a></td></tr>
+</table>
+<h3>怎么让预测变准</h3>
+<ul>
+<li><b>每次都对账：</b>SRE 书的原话是，把以前的预测和实际情况对比，直到两者稳定一致；对不上，说明预测不稳定，会造成浪费或容量不够。<a class="src" href="https://sre.google/sre-book/service-best-practices/">SRE 书 附录</a></li>
+<li><b>不要把第一天当常态：</b>上线第一天的流量常常比之后高。反过来，预测也可能低估上线当天的尖峰。<a class="src" href="https://sre.google/sre-book/service-best-practices/">SRE 书 附录</a></li>
+<li><b>工具：</b>Meta 开源的 Prophet 适合有几个月到一年历史、有明显周期和节假日的业务数据，并且会自动标出可能有问题的预测，交给人复查。<a class="src" href="https://research.facebook.com/blog/2017/2/prophet-forecasting-at-scale/">Meta 2017</a></li>
+<li><b>说意图，不说台数：</b>Google 的 Auxon 让服务方不再写「我要在 X 集群拿 50 个核」，而是写「在每个地区都满足需求，并且做到 N+2 冗余」，再由求解器自动排出分配方案。SRE 书说，服务做到这一级，收益最大。<a class="src" href="https://sre.google/sre-book/software-engineering-in-sre/">SRE 书 第 18 章</a></li>
+</ul>
+</section>
+<section id="s2">
+<h2>② 容量模型：把业务量换算成机器</h2>
+<div class="key"><div class="kx">要点</div><ul>
+<li>换算链：业务量 → 每个业务动作产生多少请求（包括扇出）→ 每个请求消耗多少资源 → 目标利用率下每台能扛多少 → 需要几台 → 再乘冗余、加余量。</li>
+<li><mark>冗余会压低能用到的最高利用率。</mark>n 份里要能丢掉 k 份，平时最多只能用到 (n−k)/n。所以故障域越多、越小，冗余越便宜。</li>
+<li>「每台能扛多少」会随代码变化，要靠定期压测重新测，不能一直用老数字。<a class="src" href="https://sre.google/sre-book/service-best-practices/">SRE 书 附录</a></li>
+</ul></div>
+<h3>换算链</h3>
+<div class="chain">
+<div class="ck"><b>业务量</b><span>峰值订单/分钟、日活、播放次数、token</span></div>
+<div class="ca">×</div>
+<div class="ck"><b>每个动作的请求数</b><span>一个页面可能触发几十个请求</span></div>
+<div class="ca">×</div>
+<div class="ck"><b>每个请求的资源</b><span>单位成本表：每 1000 QPS 要多少核、内存、连接</span></div>
+<div class="ca">÷</div>
+<div class="ck"><b>目标利用率</b><span>在线服务不能用到 100%</span></div>
+<div class="ca">×</div>
+<div class="ck"><b>冗余和余量</b><span>N+1 / N+2，再加一次未知余量</span></div>
+</div>
+<p class="small dim">每一步的数学（利用率定律、排队延迟、USL）见 <a href="../traffic-cpu/">流量与 CPU</a>。</p>
+<h3>冗余要付多少钱</h3>
+<p>Google 工程师在 ;login: 杂志上给过一个例子：预期负载 100 请求/秒，要做到 N+2（同时坏掉 2 份还能扛住）。<a class="src" href="https://sre.google/static/pdf/login_winter20_10_torres.pdf">;login: 2020 冬季刊</a></p>
+<ul>
+<li>3 份副本：坏掉 2 份后只剩 1 份，所以每份都要能扛 100，总共准备 300。<mark>平时最高利用率只有 33%。</mark></li>
+<li>5 份副本：坏掉 2 份后剩 3 份，每份扛 34，总共准备 170，平时最高利用率 59%。</li>
+<li>结果：同样做到 N+2，5 份副本的成本只有 3 份副本的 56.6%。</li>
+</ul>
+<table>
+<tr><th>n（份数）</th><th>N+1 时平时最高利用率</th><th>N+2 时平时最高利用率</th></tr>
+<tr><td>2</td><td>50%</td><td>—</td></tr>
+<tr><td>3</td><td>67%</td><td>33%</td></tr>
+<tr><td>5</td><td>80%</td><td>60%</td></tr>
+<tr><td>10</td><td>90%</td><td>80%</td></tr>
+</table>
+<p class="small dim"><span class="tag-me">推算</span> 按 (n−k)/n 算。原文只给了 33% 和 59% 两个点；59% 是因为原文把每份 33.3 取整成了 34。</p>
+<p>SRE 书的另一个例子：每个集群的拐点是 5,000 QPS，服务峰值 19,000 QPS，要做到 N+2，大约需要 6 个集群。<a class="src" href="https://sre.google/sre-book/addressing-cascading-failures/">SRE 书 第 22 章</a> <span class="tag-me">推算</span> 19,000 ÷ 5,000 向上取整是 4 个，再加 2 个；平时利用率约 19,000 ÷ 30,000 ≈ 63%。</p>
+<h3>三个常见的坑</h3>
+<ul>
+<li><b>扩容不是线性的：</b>1 个 CPU 的实例能扛 100 请求/秒，两个这样的实例一般能扛 200；但一个 2 CPU 的实例不一定能扛 200。<a class="src" href="https://sre.google/static/pdf/login_winter20_10_torres.pdf">;login: 2020</a></li>
+<li><b>一个总数不够用：</b>Netflix 早期用「每秒开始播放次数」一个指标代表所有服务的需求。后来发现各地区的设备比例不同，把南美的流量切到北美时，各服务的需求不是同比例增长的，于是改成按设备类型分别算。<a class="src" href="https://netflixtechblog.com/evolving-regional-evacuation-69e6cc1d24c6">Netflix 2019</a></li>
+<li><b>余量层层叠加：</b>要留一块「未知余量」（比如依赖库变慢、全面加密带来的开销），但只留一次，写清楚理由，不要每一层都加一点，最后变成大量浪费。<a class="src" href="https://sre.google/static/pdf/login_winter20_10_torres.pdf">;login: 2020</a></li>
+</ul>
+</section>
+<section id="s3">
+<h2>③ 验证：压测到坏</h2>
+<div class="key"><div class="kx">要点</div><ul>
+<li><mark>压测不能只压到「预期再多一点」，要压到坏，找出最先坏的组件和最先报警的指标。</mark>AWS Well-Architected 把「只压到比预期略高、从来找不到拐点」列为反模式。<a class="src" href="https://docs.aws.amazon.com/wellarchitected/latest/framework/rel07-bp04.html">AWS REL07-BP04</a></li>
+<li>最可信的压测在生产环境，用真实流量或带标记的压测流量。</li>
+<li>要带着故障压测：峰值时再撤掉一个机房或一个区域，看剩下的能不能扛住。</li>
+</ul></div>
+<table>
+<tr><th>做法</th><th>怎么做</th><th>公开的结果</th></tr>
+<tr><td>Meta Kraken：真实流量压测</td><td>持续把真实用户流量逐步集中到一个或几个机房，边切边看延迟和错误率</td><td>管理 17 亿用户的流量；以前压到理论容量的 70% 左右就停，现在常常超过 90%；硬件利用率提高了 20% 以上 <a class="src" href="https://www.usenix.org/system/files/conference/osdi16/osdi16-veeraraghavan.pdf">OSDI 2016</a></td></tr>
+<tr><td>阿里双 11：全链路压测</td><td>在线上环境发带标记的压测流量，走完下单、支付、物流整条链路；最后关掉限流，继续加压看系统极限</td><td>2013 年第一次做，2014 年接通支付和物流；后来全自动、每周跑，团队只有 4～5 人 <a class="src" href="https://alibaba-cloud.medium.com/capacity-planning-for-alibabas-double-11-shopping-festival-9ff36fcc939b">Alibaba Cloud 2018</a></td></tr>
+<tr><td>Netflix：撤掉整个区域</td><td>Chaos Kong 演练真的把一个 AWS 区域的流量全部切走；切之前先把健康区域的服务扩好</td><td>撤离时间从 50 分钟缩短到 8 分钟 <a class="src" href="https://netflixtechblog.com/project-nimble-region-evacuation-reimagined-d0d0568254d4">Netflix 2018</a></td></tr>
+<tr><td>LinkedIn：生产环境压测</td><td>把几乎所有机房的部分流量切走，集中到目标机房</td><td>压测通过率提高到 95% 以上，因容量不足造成的故障减少 73% <a class="src" href="https://www.linkedin.com/blog/engineering/optimization/rethinking-site-capacity-projections-with-capacity-analyzer">LinkedIn</a></td></tr>
+<tr><td>Shopify：黑五准备</td><td>全年每两个月演练一次，按去年黑五负载的 150% 压；同时从 3 个云区域发起</td><td>第四次压测达到每分钟 1.46 亿请求、8 万多笔结账 <a class="src" href="https://shopify.engineering/bfcm-readiness-2025">Shopify 2025</a></td></tr>
+</table>
+<div class="note">AWS 建议把生产环境压测当作「演练日」来做：选用户少的时段，相关人员全部在场，随时解读结果。<a class="src" href="https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_adapt_to_changes_load_tested_adapt.html">AWS Well-Architected</a></div>
+</section>
+<section id="s4">
+<h2>④ 运行：扩缩容、隐形上限和过载保护</h2>
+<div class="key"><div class="kx">要点</div><ul>
+<li>扩缩容分两种：看到指标高了再加（被动），按规律提前加（预测）。<mark>启动慢的服务要两种一起用：预测管日常，被动管意外。</mark></li>
+<li>不只看 CPU。线程数、文件句柄、连接数、云配额、扩缩组上限、网关吞吐都可能先到顶。</li>
+<li>容量规划只能降低出大事的概率，不能防住所有连锁故障。还要配合限流、按优先级丢请求、限制重试。<a class="src" href="https://sre.google/sre-book/addressing-cascading-failures/">SRE 书 第 22 章</a></li>
+</ul></div>
+<h3>四个公开事故里的容量问题</h3>
+<table>
+<tr><th>事故</th><th>发生了什么</th><th>教训</th></tr>
+<tr><td>AWS Kinesis，2020-11-25</td><td>导火索是一次不大的扩容。每台前端服务器要为集群里其他每台服务器建一个线程，扩容后所有服务器都超过了操作系统的线程上限 <a class="src" href="https://aws.amazon.com/message/11201/">AWS 事故报告</a></td><td>线程数跟着集群规模涨，是隐形资源；扩容本身也可能是导火索</td></tr>
+<tr><td>AWS us-east-1，2021-12-07</td><td>一次自动扩容触发了大量内部客户端的异常行为，连接请求暴涨，客户端又没有正确退避，重试越来越多 <a class="src" href="https://aws.amazon.com/message/12721/">AWS 事故报告</a></td><td>重试要有退避和上限</td></tr>
+<tr><td>Slack，2021-01-04</td><td>新年后第一天，流量从全年最低一夜之间变成全年最高之一。网络变慢让 CPU 使用率反而下降，触发了缩容；接着 14 分钟内想加 1,200 台服务器，扩容服务又撞上了文件句柄上限和 AWS 配额 <a class="src" href="https://slack.engineering/slacks-outage-on-january-4th-2021/">Slack 事故报告</a></td><td>CPU 信号会骗人；扩容链路本身也要压测；已知的日子要提前扩</td></tr>
+<tr><td>Roblox，2021-10-28 起，73 小时</td><td>新功能在高负载下造成严重争用；换成核数翻倍的机器也没解决。恢复时按大约 10% 一档逐步放玩家进来 <a class="src" href="https://about.roblox.com/newsroom/2022/01/roblox-return-to-service-10-28-10-31-2021">Roblox 事故报告</a></td><td>加机器不一定能解决；恢复时要分批放量，不能一下子全放</td></tr>
+</table>
+<h3>亚稳态故障：为什么「降一点负载」不够</h3>
+<div class="states">
+<div class="sx ok"><b>稳定区</b><span>负载低，有小扰动也能自己恢复</span></div>
+<div class="sx mid"><b>脆弱区</b><span>效率高，平时很多系统就跑在这里</span></div>
+<div class="sx bad"><b>亚稳态</b><span>一个小触发把系统推进坏状态，触发消失后还出不来</span></div>
+</div>
+<ul>
+<li>HotOS 2021 论文的重试例子：负载超过 150 QPS 就进入脆弱区；负载约 280 QPS 时来了一次触发，系统掉进坏状态。想从坏状态里出来，要把负载降到 150 QPS 以下，或者把重试压到 20 QPS 以下。<a class="src" href="https://sigops.org/s/conferences/hotos/2021/papers/hotos21-s11-bronson.pdf">HotOS 2021</a></li>
+<li>OSDI 2022 研究了 11 个组织的 22 次亚稳态故障，并指出 AWS 过去十年的 15 次重大故障里，至少 4 次是亚稳态故障。<a class="src" href="https://www.usenix.org/system/files/osdi22-huang-lexiang.pdf">OSDI 2022</a></li>
+<li>SRE 书的例子：服务在 10,000 QPS 时健康，在 11,000 QPS 时因崩溃开始连锁故障；这时把负载降到 9,000 QPS，连锁故障也几乎肯定停不下来。如果只有 10% 的服务器还能处理请求，要降到大约 1,000 QPS。<a class="src" href="https://sre.google/sre-book/addressing-cascading-failures/">SRE 书 第 22 章</a></li>
+</ul>
+<h3>过载保护的几层</h3>
+<ul>
+<li><b>重试预算：</b>比如每个进程每分钟最多重试 60 次。SRE 书说，容量规划出错时，是只丢掉一些请求，还是变成全局连锁故障，可能就看有没有它。<a class="src" href="https://sre.google/sre-book/addressing-cascading-failures/">SRE 书 第 22 章</a></li>
+<li><b>提前扩 + 丢弃多余负载：</b>Amazon 的做法是提前扩容，同时设计好优雅丢弃多余负载的机制，并持续测试这些机制。<a class="src" href="https://aws.amazon.com/builders-library/using-load-shedding-to-avoid-overload/">Amazon Builders' Library</a></li>
+<li><b>按优先级丢：</b>Netflix 按请求的优先级逐步限流。<a class="src" href="https://netflixtechblog.com/keeping-netflix-reliable-using-prioritized-load-shedding-6cc827b02f94">Netflix</a></li>
+</ul>
+</section>
+<div class="part" id="sabd">第二部分 · SA / BD 视角：四个问题</div>
+<p class="part-lead">工程师关心「每台机器扛多少」，客户关心的是另外四件事。下面每一节都分成：要点、该问客户的问题、工具箱、带出处的数字、常见错误。</p>
+<section id="s5">
+<h2>供给：有没有，多久能给</h2>
+<p class="lead small-lead">客户要 10 万核，不是问「哪种实例好」，是问「你有没有、多久能给」。</p>
+<div class="key"><div class="kx">要点</div><ul>
+<li><mark>配额不等于容量。</mark>配额只是账户允许用多少 vCPU 的上限。AWS 文档把「容量不够」和「超过配额」列为创建容量预留失败的两个不同原因。所以配额批下来了，某个可用区里仍然可能没货。<a class="src" href="https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_CreateCapacityReservation.html">AWS API 文档</a> <span class="tag-me">推论</span></li>
+<li><mark>打折的工具不留机器。</mark>Savings Plans 和区域级 RI 只给折扣，不预留容量；要保证到时候有机器，要用容量预留。<a class="src" href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-capacity-reservations.html">AWS 文档</a></li>
+<li>接受的实例类型、可用区、区域越多，能拿到的总量越大。<a class="src" href="https://docs.aws.amazon.com/decision-guides/latest/decision-guides/ec2-purchasing-options-aws-how-to-choose.html">AWS 决策指南</a></li>
+<li>越早说越有把握：未来日期的容量预留可以提前 5～120 天申请，AWS 建议至少提前 8 周。<a class="src" href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/cr-concepts.html">AWS 文档</a></li>
+</ul></div>
+<h3>从「我要 10 万核」到真的跑起来</h3>
+<div class="funnel">
+<div class="fl" style="width:100%"><b>需求</b><span>客户说要 10 万 vCPU</span></div>
+<div class="fl" style="width:88%"><b>配额</b><span>账户「允许」用这么多，不等于有货</span></div>
+<div class="fl" style="width:76%"><b>预留</b><span>指定可用区 + 实例类型，「保证」有货</span></div>
+<div class="fl" style="width:64%"><b>实际运行</b><span>机器起来了，还要接得住流量</span></div>
+</div>
+<div class="cake">
+<div class="ly top"><b>突发</b><span>多种实例 + 多个可用区 + Spot，配合限流</span></div>
+<div class="ly mid"><b>计划峰值</b><span>未来日期的容量预留（至少提前 8 周）；GPU 用 Capacity Blocks</span></div>
+<div class="ly base"><b>基线</b><span>容量预留或可用区级 RI，用 Savings Plans 抵扣费用</span></div>
+</div>
+<h3>该问客户的问题</h3>
+<ol class="q">
+<li>什么时候要，要多久？是一次活动，还是长期的基线？</li>
+<li>10 万核是峰值还是平均？基线多少，峰值多少？</li>
+<li>实例能不能灵活？只能用一种，还是不同代、不同厂商的 CPU、不同大小都行？</li>
+<li>哪些区域和可用区能用？能不能分到 3 个以上可用区？</li>
+<li>多少负载能被打断（可以用 Spot，回收前只有 2 分钟通知）？</li>
+<li>愿意承诺多久？能接受未来日期预留最少 14 天的承诺吗？</li>
+<li>配额在哪个账户、哪个区域申请？预留要不要在账户之间共享？</li>
+<li>负载均衡、NAT、EKS 控制面、Lambda 并发、Fargate 配额、子网 IP、数据库，这些也一起扩了吗？</li>
+</ol>
+<h3>工具箱</h3>
+<table>
+<tr><th>机制</th><th>保证什么</th><th>不保证什么</th><th>要提前多久</th><th>费用</th></tr>
+<tr><td>配额（Service Quotas）</td><td>账户允许用这么多</td><td>可用区里真有空机器</td><td>小额常自动批；大额转人工，可能被拒或只批一部分</td><td>免费</td></tr>
+<tr><td>按需容量预留（ODCR）</td><td>指定可用区和实例类型的容量</td><td>创建那一刻必须有货，否则创建失败；不打折</td><td>创建成功就能用，随时取消</td><td>不管用没用，都按按需价收费；可以叠加 Savings Plans 抵扣</td></tr>
+<tr><td>未来日期的容量预留</td><td>评估通过后，到日子交付</td><td>能批下来：评估结果可能是「不支持」</td><td>提前 5～120 天，建议至少 8 周；评估一般 5 天内出结果</td><td>最少承诺 14 天、32 个 vCPU；交付后按按需价收费</td></tr>
+<tr><td>Capacity Blocks for ML</td><td>指定时间段的 GPU 实例</td><td>结束前 30 分钟开始回收</td><td>最多提前 8 周；最长 182 天</td><td>预订时一次付清，价格随供需调整</td></tr>
+<tr><td>可用区级 RI</td><td>指定可用区的容量 + 折扣</td><td>灵活性：不能跨可用区</td><td>1 年或 3 年承诺</td><td>有折扣</td></tr>
+<tr><td>Savings Plans / 区域级 RI</td><td>折扣</td><td><b>完全不预留容量</b></td><td>1 年或 3 年承诺</td><td>最高 72% 折扣</td></tr>
+<tr><td>Spot</td><td>价格低</td><td>拿得到，也不保证不被回收</td><td>马上能用</td><td>最高 90% 折扣</td></tr>
+<tr><td>EC2 Fleet + 按属性选实例</td><td>自动覆盖所有符合条件的实例类型，池子更大</td><td>总量</td><td>马上能用</td><td>免费，按实际实例收费</td></tr>
+</table>
+<p class="small dim">出处：<a class="src" href="https://docs.aws.amazon.com/servicequotas/latest/userguide/request-quota-increase.html">Service Quotas</a> <a class="src" href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/cr-concepts.html">容量预留概念</a> <a class="src" href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/capacity-reservations-pricing-billing.html">容量预留计费</a> <a class="src" href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/capacity-blocks-how.html">Capacity Blocks</a> <a class="src" href="https://docs.aws.amazon.com/whitepapers/latest/cost-optimization-reservation-models/regional-and-zonal-reserved-instances.html">RI 白皮书</a> <a class="src" href="https://aws.amazon.com/ec2/spot/">Spot</a></p>
+<h3>带出处的数字</h3>
+<ul>
+<li>新账户的标准实例按需配额默认是 5 个 vCPU，P 系列 GPU 实例默认是 0。<a class="src" href="https://docs.aws.amazon.com/ec2/latest/instancetypes/ec2-instance-quotas.html">AWS 文档</a></li>
+<li>AWS 建议申请配额时按「现在用的 + 计划用的 + 10%～30% 余量」来算。<a class="src" href="https://repost.aws/knowledge-center/ec2-on-demand-instance-vcpu-increase">AWS re:Post</a></li>
+<li>收到容量不足的报错时，AWS 建议等几分钟再试、少要一些、不指定可用区或换实例类型；关键的机器最好提前做容量预留。<a class="src" href="https://repost.aws/knowledge-center/ec2-insufficient-capacity-errors">AWS re:Post</a></li>
+<li>Spot 放置分数 10 分表示「很可能成功，但不保证」。<a class="src" href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/how-sps-works.html">AWS 文档</a></li>
+<li>Capacity Blocks 每块最多 64 台实例，多块加起来最多 256 台。<a class="src" href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/capacity-blocks-how.html">AWS 文档</a></li>
+</ul>
+<h3>常见错误</h3>
+<ul class="bad-list">
+<li>把「配额批了」或「买了 Savings Plans」当成「容量有了」。</li>
+<li>只认一种实例、一个可用区，活动当天收到容量不足的报错。</li>
+<li>活动前两三周才提预留。</li>
+<li>每个区域要分别申请配额，GPU 默认配额是 0，这两点常被忘掉。</li>
+<li>预留买了不看利用率，闲着的预留照样按按需价收钱。</li>
+</ul>
+</section>
+<section id="s6">
+<h2>弹性：扩得多快，扛不扛得住突发</h2>
+<p class="lead small-lead">头部客户的黑五、爆品，考的就是这个。</p>
+<div class="key"><div class="kx">要点</div><ul>
+<li>弹性 = 有容量 × 够快。容量有了，还要看从下单到能接流量要多久：实例要启动和装软件，容器要拉镜像，函数有冷启动。</li>
+<li><mark>被动扩容总会慢半拍。</mark>流量几分钟内翻倍时，等指标超了再加机器来不及。能预测的峰值要提前扩：有规律的用预测扩缩容，一次性的活动用定时扩容。</li>
+<li><mark>每一层都有自己的速度上限，最慢的那一层决定整体。</mark></li>
+</ul></div>
+<h3>扩容链条：每一层有多快</h3>
+<div class="pipe">
+<div class="pp"><b>负载均衡</b><span>预计 5 分钟内流量翻倍以上时，先做容量单位预留；ALB 这项配额默认是 0，要先申请</span></div>
+<div class="pp"><b>EC2</b><span>启动 + 初始化要几分钟；AWS 博客的例子里，预热池把启动时间从 4 分多钟降到 36 秒</span></div>
+<div class="pp"><b>Fargate</b><span>任务启动：突发 100 个，之后每秒 20 个</span></div>
+<div class="pp"><b>Lambda</b><span>每个函数每 10 秒最多加 1,000 个执行环境；账户默认并发 1,000</span></div>
+<div class="pp"><b>NAT 网关</b><span>每个 IPv4 地址到同一个目的地最多 55,000 个连接</span></div>
+</div>
+<p class="small dim">出处：<a class="src" href="https://aws.amazon.com/blogs/networking-and-content-delivery/automating-aws-application-load-balancer-capacity-unit-reservation/">ALB 容量预留</a> <a class="src" href="https://aws.amazon.com/blogs/compute/scaling-your-applications-faster-with-ec2-auto-scaling-warm-pools/">预热池</a> <a class="src" href="https://docs.aws.amazon.com/AmazonECS/latest/developerguide/throttling.html">Fargate</a> <a class="src" href="https://docs.aws.amazon.com/lambda/latest/dg/scaling-behavior.html">Lambda</a> <a class="src" href="https://repost.aws/articles/ARwfwjqwINSGOn7q5vAM4dDg/preparing-your-aws-infrastructure-for-peak-traffic-events">AWS re:Post 大促准备</a></p>
+<h3>该问客户的问题</h3>
+<ol class="q">
+<li>峰值曲线长什么样？几分钟冲上去（秒杀、直播开场），还是几小时慢慢涨？峰值是平时的几倍？</li>
+<li>一台新实例、一个容器、一次函数冷启动，从零到能接流量各要多久？实测过吗？</li>
+<li>峰值的日期和时间点确定吗？</li>
+<li>扩容链条上哪一层最慢？负载均衡、NAT、数据库连接数、下游第三方、配额都算上。</li>
+<li>压测用的是活动当天的代码和配置吗？</li>
+<li>活动期间要不要关掉缩容，防止高峰中途把机器收走？</li>
+<li>活动当天谁值守，出了问题找谁？</li>
+</ol>
+<h3>工具箱</h3>
+<table>
+<tr><th>机制</th><th>做什么</th><th>注意</th></tr>
+<tr><td>目标跟踪</td><td>像恒温器，把指标维持在目标值；最短 10 秒一个周期</td><td>被动，大尖峰会滞后</td></tr>
+<tr><td>预测扩缩容</td><td>用历史数据提前扩；至少要 24 小时数据，有 14 天更准；只预测未来 2 天</td><td>只扩不缩；第一次办的活动没有历史规律，预测不出来</td></tr>
+<tr><td>定时扩容</td><td>到指定时间把最小、最大、期望台数调好，适合一次性的已知活动</td><td>本身不保证有容量，要配合预留</td></tr>
+<tr><td>预热池</td><td>提前启动并初始化好的实例停在池里，扩容时直接用</td><td>不需要时建预热池只会多花钱</td></tr>
+<tr><td>Karpenter（EKS）</td><td>直接按 Pod 的需要选实例，可以用很多种实例类型</td><td>不保证 EC2 有货；控制面也要准备</td></tr>
+<tr><td>Lambda 预置并发 / SnapStart</td><td>提前初始化执行环境，去掉冷启动</td><td>预置并发按配置量和时长另收费</td></tr>
+<tr><td>AWS Countdown（原 IEM）</td><td>活动前的就绪评估、容量规划、活动期间值守</td><td>包含在 Enterprise Support 里；Premium 是付费附加项，适用的支持计划以官网为准</td></tr>
+</table>
+<p class="small dim">出处：<a class="src" href="https://docs.aws.amazon.com/autoscaling/ec2/userguide/policy-creating-high-resolution-metrics.html">高分辨率指标</a> <a class="src" href="https://docs.aws.amazon.com/boto3/latest/reference/services/autoscaling/client/get_predictive_scaling_forecast.html">预测扩缩容</a> <a class="src" href="https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-warm-pools.html">预热池</a> <a class="src" href="https://docs.aws.amazon.com/eks/latest/best-practices/scale-data-plane.html">EKS 最佳实践</a> <a class="src" href="https://aws.amazon.com/premiumsupport/programs/aws-countdown/">AWS Countdown</a></p>
+<h3>大促准备时间线</h3>
+<div class="tl">
+<div class="tk"><b>提前 4～6 个月</b><span>开始准备，不要等到只剩两三个月</span></div>
+<div class="tk"><b>提前 8 周以上</b><span>提交未来日期的容量预留</span></div>
+<div class="tk"><b>提前 2 周以上</b><span>申请提高 Lambda 并发配额</span></div>
+<div class="tk"><b>提前 1 个月</b><span>代码冻结</span></div>
+<div class="tk"><b>提前几小时</b><span>做负载均衡的容量预留</span></div>
+</div>
+<p class="small dim">出处：<a class="src" href="https://repost.aws/articles/ARwfwjqwINSGOn7q5vAM4dDg/preparing-your-aws-infrastructure-for-peak-traffic-events">AWS re:Post 大促准备</a> <a class="src" href="https://repost.aws/knowledge-center/lambda-concurrency-limit-increase">Lambda 配额</a>。这篇 re:Post 文章还提醒：AWS 处理容量预留和配额申请有时要几天到几周。</p>
+<h3>规模参考：2026 年 Prime Day</h3>
+<p>Amazon 自己的大促公开过数字：Lambda 每天处理超过 2.3 万亿次调用；Fargate 平均每天启动 1.583 亿个任务，比上一年多 47.7%；DynamoDB 峰值每秒 1.92 亿次请求；活动前做了 4.4 万多次故障注入实验，是 2025 年的六倍多。<a class="src" href="https://aws.amazon.com/blogs/aws/all-the-numbers-amazon-prime-day-2026-powered-by-aws/">AWS 博客</a></p>
+<h3>常见错误</h3>
+<ul class="bad-list">
+<li>以为开了自动扩缩容就能扛住大促。</li>
+<li>只扩 EC2，忘了负载均衡、NAT、EKS 控制面、Lambda 并发、Fargate 启动速率和子网 IP。</li>
+<li>第一次办大促就指望预测扩缩容。</li>
+<li>活动中途缩容，刚缩完下一波流量又来了。</li>
+<li>Lambda 并发配额申请得太晚。</li>
+</ul>
+</section>
+<section id="s7">
+<h2>成本：看单位算力成本，不看总账单</h2>
+<p class="lead small-lead">容量成本算的是「单位算力成本」，不是「总账单」。</p>
+<div class="key"><div class="kx">要点</div><ul>
+<li><mark>单位成本 = 总成本 ÷ 业务量。</mark>AWS Well-Architected 的说法是：每单成本下降、总成本上升，说明系统在高效扩展。<a class="src" href="https://docs.aws.amazon.com/wellarchitected/latest/framework/cost02-bp02.html">AWS COST02-BP02</a></li>
+<li>能压的有四样：单价、承诺折扣、闲置率、利用率。</li>
+<li><mark>折扣为 d 的承诺，只要实际使用时间占比超过 1−d，就比按需划算。</mark></li>
+<li>先缩掉多余的机器，再按缩完后的基线买承诺。顺序反了，就是给浪费签了一到三年的合同。</li>
+</ul></div>
+<h3>承诺折扣什么时候回本</h3>
+<table>
+<tr><th>折扣 d</th><th>回本要用满的时间比例（1−d）</th><th>说明</th></tr>
+<tr><td>20%</td><td>80%</td><td>举例用</td></tr>
+<tr><td>40%</td><td>60%</td><td>举例用</td></tr>
+<tr><td>66%</td><td>34%</td><td>Compute Savings Plans、可转换 RI 的官方上限</td></tr>
+<tr><td>72%</td><td>28%</td><td>EC2 Instance Savings Plans、标准 RI 的官方上限</td></tr>
+</table>
+<p class="small dim"><span class="tag-me">推算</span> 72% 和 66% 都是「最高」，是 3 年期、全预付等最有利条件下的值，具体组合要查价格页。<a class="src" href="https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-ris.html">Savings Plans 文档</a></p>
+<h3>一个小算例：每千次请求的成本</h3>
+<p>假设一个 API 服务每月 5,000 万次请求，每月按 730 小时算，单价都是编的。</p>
+<div class="wf">
+<div class="wc"><div class="wb" style="height:150px"></div><b>$0.0584</b><span>起点：20 台 x86 按需，平均 CPU 35%</span></div>
+<div class="wc"><div class="wb" style="height:105px"></div><b>$0.0409</b><span>缩到 14 台，CPU 约 50%</span></div>
+<div class="wc"><div class="wb" style="height:75px"></div><b>$0.0292</b><span>10 台基线买承诺（假设折扣 40%），4 台按需</span></div>
+<div class="wc"><div class="wb" style="height:60px"></div><b>$0.0234</b><span>换 Graviton（假设单价低 20%、性能相同）</span></div>
+</div>
+<ul>
+<li>月成本依次是 $2,920 → $2,044 → $1,460 → $1,168，每千次请求的成本降了 60%。<span class="tag-me">推算</span></li>
+<li>为什么不缩到 10 台？那样 CPU 约 70%，按排队公式，响应时间从服务时间的 2 倍变成约 3.3 倍，高峰时更差。在线服务不划算。（公式见 <a href="../traffic-cpu/#s3">流量与 CPU 第三章</a>）</li>
+<li>请求如果翻倍，总账单会涨；只要每千次的成本不涨，就是健康的增长。</li>
+</ul>
+<h3>该问客户的问题</h3>
+<ol class="q">
+<li>你们的业务单位是什么：每单、每次推理、每个活跃用户、每百万 token？现在每个单位多少钱？</li>
+<li>用量曲线的低谷有多高？峰谷差多大？有没有季节性？</li>
+<li>Savings Plans / RI 的覆盖率和利用率各是多少？什么时候到期？是一次买的还是分批买的？</li>
+<li>哪些负载能被打断，能不能上 Spot？</li>
+<li>机器的平均 CPU 和内存利用率是多少？开了 Compute Optimizer 吗？</li>
+<li>试过 Graviton 吗？有没有只能跑在 x86 上的组件？</li>
+<li>在线服务的延迟目标是多少？能接受多高的利用率？</li>
+<li>三年内会不会大改架构（换机型、上容器、换区域）？会的话选更灵活的承诺。</li>
+</ol>
+<h3>带出处的数字</h3>
+<ul>
+<li>Compute Savings Plans 最高省 66%，EC2 Instance Savings Plans 最高省 72%。<a class="src" href="https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-ris.html">AWS 文档</a></li>
+<li>Savings Plans 每小时的承诺只能在当小时用，不能挪到下一小时。所以要按低谷基线买，不要按平均值买。<a class="src" href="https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-applying.html">AWS 文档</a></li>
+<li>覆盖率看「我的用量里有多少被折扣覆盖」，覆盖率低说明买少了；利用率看「我买的承诺有多少真用上了」，利用率低说明买多了。两个要一起看。<a class="src" href="https://docs.aws.amazon.com/whitepapers/latest/cost-optimization-reservation-models/aws-cost-explorer.html">AWS 白皮书</a></li>
+<li>分批买：把承诺分成 4 份、错开在不同季度买 1 年期，每个季度可以调整大约 25%。<a class="src" href="https://aws.amazon.com/blogs/aws-cloud-financial-management/how-can-i-use-rolling-savings-plans-to-reduce-commitment-risk/">AWS 博客</a></li>
+<li>Graviton：产品页写的是比同类 x86 实例「最多便宜 20%」；AWS 处方指南写的是「性价比最多高 40%」。两个数字说的不是一回事，引用时要写清出处。<a class="src" href="https://aws.amazon.com/ec2/graviton/">产品页</a> <a class="src" href="https://docs.aws.amazon.com/prescriptive-guidance/latest/eks-cost-optimization/3-migration-to-graviton.html">处方指南</a></li>
+<li>Compute Optimizer 默认给 CPU 留 20% 余量，也可以选 30% 或 0%。<a class="src" href="https://aws.amazon.com/blogs/aws-cloud-financial-management/how-to-take-advantage-of-rightsizing-recommendation-preferences-in-compute-optimizer/">AWS 博客</a></li>
+</ul>
+<h3>常见错误</h3>
+<ul class="bad-list">
+<li>只看总账单，或者用「每台实例多少钱」当单位。</li>
+<li>先买承诺，后缩机器。</li>
+<li>按平均用量买 Savings Plans。</li>
+<li>把「最高 72%」当成实际折扣去算投资回报。</li>
+<li>为了省钱把利用率拉到 90% 以上，结果延迟变差，出故障时也没有余量。</li>
+<li>换 Graviton 前不做性能测试，直接按「便宜 20%」算账。</li>
+</ul>
+</section>
+<section id="s8">
+<h2>布局：算力放在哪儿</h2>
+<p class="lead small-lead">算力放哪儿，本身就是合规和时延问题。</p>
+<div class="key"><div class="kx">要点</div><ul>
+<li><mark>先看法规，再看时延，最后才看价格。</mark>AWS 架构博客列出选区域的四个因素：合规、时延、成本、服务和功能；如果法规有要求，它压过其他所有因素。<a class="src" href="https://aws.amazon.com/blogs/architecture/what-to-consider-when-selecting-a-region-for-your-workloads/">AWS 架构博客</a></li>
+<li>布局也是容量问题：多个可用区、多个区域、多种机型一起考虑，能拿到的容量更多。</li>
+<li><mark>跨境看的是「数据出不出去」，不只是「机器放在哪儿」。</mark>机器在境内，但日志、备份、运维访问、调用境外的模型接口，都可能算数据出境。</li>
+</ul></div>
+<h3>从近到远的几层</h3>
+<div class="rings">
+<div class="rg r1"><b>Outposts</b><span>AWS 的机柜放进客户自己的机房，适合需要低延迟访问本地系统、本地处理数据的场景</span></div>
+<div class="rg r2"><b>Wavelength Zone</b><span>放在电信运营商的 5G 网络里，减少移动网络的跳数</span></div>
+<div class="rg r3"><b>Local Zone</b><span>放在没有 AWS 区域的大城市附近，给终端用户个位数毫秒的延迟</span></div>
+<div class="rg r4"><b>可用区 / 区域</b><span>一个区域有多个可用区，可用区之间相距不超过 100 公里，可以同步复制</span></div>
+<div class="rg r5"><b>其他区域</b><span>跨区域要算流量费；跨境要先过法规这一关</span></div>
+</div>
+<p class="small dim">截至 2026-12-04，AWS 全球有 39 个区域、124 个可用区、46 个 Local Zone 和 33 个 Wavelength Zone。Local Zones 产品页写的「30 多个城市」是城市数，一个城市可以有多个 Zone。<a class="src" href="https://aws.amazon.com/about-aws/global-infrastructure/">AWS 全球基础设施</a> <a class="src" href="https://aws.amazon.com/about-aws/global-infrastructure/regions_az/">区域和可用区</a> <a class="src" href="https://aws.amazon.com/dedicatedlocalzones/faqs/">Local Zones</a> <a class="src" href="https://docs.aws.amazon.com/whitepapers/latest/public-sector-cloud-transformation/aws-outposts.html">Outposts</a></p>
+<h3>两个独立的「区」</h3>
+<ul>
+<li><b>中国区：</b>AWS 北京区由光环新网运营，宁夏区由西云数据运营。要单独注册账号，全球账号不能访问中国区的资源，反过来也一样；按中国的规定，中国区和 AWS 全球网络不直接连通。<a class="src" href="https://aws.amazon.com/about-aws/global-infrastructure/regional-product-services/">AWS 中国区说明</a> <a class="src" href="https://aws.amazon.com/china-gateway/">China Gateway</a></li>
+<li><b>欧洲主权云：</b>第一个区域在德国勃兰登堡州，2026 年 1 月 15 日正式可用，和现有 AWS 区域独立运行。<a class="src" href="https://aws.amazon.com/blogs/aws/opening-the-aws-european-sovereign-cloud/">AWS 博客</a></li>
+</ul>
+<h3>中国的数据出境：先对档</h3>
+<p>2024 年的《促进和规范数据跨境流动规定》放宽了门槛，和旧的《数据出境安全评估办法》不一致的地方，按新规定执行。下面的分档适用于非关键信息基础设施运营者，按当年 1 月 1 日起累计向境外提供个人信息的人数算：<a class="src" href="https://www.cac.gov.cn/2024-03/22/c_1712776611775634.htm">国家网信办 2024</a></p>
+<div class="tiers">
+<div class="tr t1"><b>不满 10 万人</b><span>（不含敏感个人信息）免予申报</span></div>
+<div class="tr t2"><b>10 万～100 万人，或不满 1 万人的敏感个人信息</b><span>订立标准合同，或通过个人信息保护认证</span></div>
+<div class="tr t3"><b>100 万人以上，或 1 万人以上的敏感个人信息，或重要数据</b><span>申报数据出境安全评估，结果有效期 3 年</span></div>
+</div>
+<p class="small dim">关键信息基础设施运营者向境外提供个人信息或重要数据，都要申报安全评估。这里只讲大框架，不是法律意见，以原文为准。欧盟方面，没有「充分性决定」的国家，要有标准合同条款等保障措施才能传个人数据。<a class="src" href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=uriserv:OJ.L_.2021.199.01.0031.01.ENG">EUR-Lex</a></p>
+<h3>该问客户的问题</h3>
+<ol class="q">
+<li>用户在哪里？延迟目标是多少毫秒（P50 / P99）？</li>
+<li>数据里有没有个人信息、敏感个人信息、重要数据？在哪个国家或地区收集的？</li>
+<li>行业有没有本地化要求（金融、医疗、政务）？是不是关键信息基础设施运营者？</li>
+<li>有没有数据要出境，包括日志、备份、运维访问、调用境外模型、总部报表？一年涉及多少人？</li>
+<li>需要的服务和机型（特别是 GPU）在目标区域有没有？</li>
+<li>业务连续性的目标是多少？单区域多可用区够不够？</li>
+<li>跨区域、跨可用区的流量有多大？算过流量费吗？</li>
+<li>如果同时做中国和海外，两套账号、两套网络、两套合规，团队准备好了吗？</li>
+</ol>
+<h3>带出处的数字</h3>
+<ul>
+<li>区域之间价格不同，因为土地、光纤、电力和税不同；AWS 建议只在有时延、数据驻留或主权要求时才用更贵的区域。<a class="src" href="https://docs.aws.amazon.com/wellarchitected/latest/cost-optimization-pillar/cost_pricing_model_region_cost.html">AWS Well-Architected</a></li>
+<li>同一可用区内的数据传输免费，跨可用区要收费。<a class="src" href="https://aws.amazon.com/blogs/architecture/overview-of-data-transfer-costs-for-common-architectures/">AWS 架构博客</a></li>
+<li>AWS 说多数工作负载在一个区域里用多个可用区就够了；多区域主要为了三件事：业务连续性、数据主权、离用户近。多区域架构做得不对，整体可用性反而会下降。<a class="src" href="https://docs.aws.amazon.com/prescriptive-guidance/latest/aws-multi-region-fundamentals/aws-multi-region-fundamentals.html">AWS 处方指南</a></li>
+</ul>
+<h3>常见错误</h3>
+<ul class="bad-list">
+<li>先按价格挑区域，最后才发现数据不能出境，或者目标区域没有需要的服务和 GPU 机型。</li>
+<li>以为「机器在境内」就等于合规。</li>
+<li>以为全球账号能直接管中国区的资源。</li>
+<li>以为区域越多越可靠，还忘了跨区域、跨可用区的流量费。</li>
+<li>引用旧的出境门槛和 2 年有效期，没有用 2024 年的新规定。</li>
+<li>GPU 只盯一个区域、一种机型。</li>
+</ul>
+</section>
+<div class="part">第三部分 · 放在一起</div>
+<section id="s9">
+<h2>完整例子：客户大促要 10 万核</h2>
+<p class="dim">场景和数字全部是假设的，用来演示怎么把四个问题和闭环串起来。</p>
+<p>一家电商客户说：「11 月大促，我们要 10 万核。」平时峰值大约用 2 万 vCPU。</p>
+<h3>第 1 步：先把「10 万」拆开（预测 + 建模）</h3>
+<ul>
+<li>业务方预测大促峰值订单是平时的 4 倍，按单位成本表换算是 8 万 vCPU。</li>
+<li>活动需求的误差是倍数级的，再加 25% 余量：8 万 × 1.25 = <b>10 万 vCPU</b>。客户说的 10 万核，其实是「8 万预测 + 2 万余量」。</li>
+<li>拆成三层：基线 2 万（平时就在用）、计划峰值 6 万、突发 2 万。</li>
+</ul>
+<h3>第 2 步：四个问题逐个过</h3>
+<table>
+<tr><th>四个问题</th><th>这个例子里怎么做</th></tr>
+<tr><td>供给</td><td>基线 2 万：已有的 Savings Plans 继续用。计划峰值 6 万：大促前 10 周提交未来日期的容量预留，分到 3 个可用区、3 个实例族。突发 2 万：多种实例 + Spot，配合限流。提前按「现用 + 计划 + 余量」申请配额。</td></tr>
+<tr><td>弹性</td><td>开始前 2 小时用定时扩容把最小台数拉到预留的量；启动慢的服务开预热池；开始前几小时做负载均衡的容量预留；活动期间关掉缩容；Lambda 并发提前 2 周申请。</td></tr>
+<tr><td>成本</td><td>未来日期的容量预留最少承诺 14 天，交付后不管用没用都按按需价收费。如果只在大促 3 天里真用，另外 11 天就是闲置。办法：把全链路压测和预热安排在预留期内，让闲置的天数也有用；预留部分再用 Savings Plans 抵扣。</td></tr>
+<tr><td>布局</td><td>用户在国内，数据留在同一个区域；压测数据和日志不出境；备用区域提前确认有需要的机型。</td></tr>
+</table>
+<h3>第 3 步：算一笔闲置账</h3>
+<p><span class="tag-me">推算</span> 假设按需单价是每 vCPU 每小时 $0.04（编的）。计划峰值 6 万 vCPU 预留 14 天：</p>
+<ul>
+<li>预留总费用：60,000 × 24 × 14 × 0.04 ≈ <b>$806,400</b>。</li>
+<li>如果只在大促 3 天里用：真正用上的是 60,000 × 24 × 3 × 0.04 ≈ $172,800，另外约 $633,600 花在闲置上。</li>
+<li>如果把 4 天压测、2 天预热也放进预留期：用上的天数变成 9 天，闲置降到 5 天，约 $288,000。</li>
+</ul>
+<p><mark>同样的预留，安排得好不好，闲置成本能差一倍多。</mark>这就是「看单位成本」在大促里的样子。</p>
+<h3>第 4 步：时间线</h3>
+<div class="tl">
+<div class="tk"><b>T−5 个月</b><span>和业务方对齐预测，列出事件日历</span></div>
+<div class="tk"><b>T−10 周</b><span>提交未来日期的容量预留；申请配额</span></div>
+<div class="tk"><b>T−4 周</b><span>代码冻结；全链路压测开始（在预留期内）</span></div>
+<div class="tk"><b>T−2 小时</b><span>定时扩容到位；负载均衡容量预留生效</span></div>
+<div class="tk"><b>T+1 周</b><span>复盘：预测误差多少，哪个上限先到，单位成本多少</span></div>
+</div>
+</section>
+<section id="s10">
+<h2>照着做的清单</h2>
+<div class="check">
+<div class="cc"><div class="ct">每季度：规划</div><ul>
+<li>拿到业务方的自然增长曲线和事件日历</li>
+<li>预测的时间长度 ≥ 最长的交付时间</li>
+<li>把上季度的预测和实际对账，记下误差</li>
+<li>用意图写需求：每个地区满足峰值 + N+2 + 延迟目标</li>
+<li>检查承诺折扣的覆盖率、利用率和到期时间</li>
+</ul></div>
+<div class="cc"><div class="ct">每月：建模</div><ul>
+<li>更新单位成本表，写上最近一次压测的日期</li>
+<li>把扇出算进去</li>
+<li>写清故障域和冗余，算出 (n−k)/n</li>
+<li>未知余量只加一次</li>
+<li>列出隐形上限：线程、句柄、连接池、配额、扩缩组上限、网关</li>
+</ul></div>
+<div class="cc"><div class="ct">每周到每两个月：验证</div><ul>
+<li>压测到坏，记下最先坏的组件</li>
+<li>在生产环境逐级做：单实例 → 单集群 → 全站</li>
+<li>带故障压测：峰值时撤掉一个区域</li>
+<li>扩容链路本身也压测</li>
+</ul></div>
+<div class="cc"><div class="ct">每天：运行</div><ul>
+<li>预测扩缩容 + 被动扩缩容一起用</li>
+<li>已知的日子提前扩，包括托管的网关</li>
+<li>告警：利用率接近 (n−k)/n、增长超过预测、隐形资源</li>
+<li>限流、按优先级丢弃、重试预算、退避加随机抖动</li>
+</ul></div>
+<div class="cc"><div class="ct">每次活动或事故后：复盘</div><ul>
+<li>预测错了多少？</li>
+<li>哪个上限先到？</li>
+<li>扩缩容帮了忙还是添了乱？</li>
+<li>把结论写回单位成本表和下季度的预测</li>
+</ul></div>
+</div>
+</section>
+<section id="refs">
+<h2>参考资料</h2>
+<h3>工程闭环</h3>
+<ol class="refs">
+<li><a href="https://sre.google/sre-book/introduction/">Google SRE Book, Ch.1 Introduction</a></li>
+<li><a href="https://sre.google/sre-book/software-engineering-in-sre/">Google SRE Book, Ch.18 Software Engineering in SRE (Auxon)</a></li>
+<li><a href="https://sre.google/sre-book/addressing-cascading-failures/">Google SRE Book, Ch.22 Addressing Cascading Failures</a></li>
+<li><a href="https://sre.google/sre-book/reliable-product-launches/">Google SRE Book, Ch.27 Reliable Product Launches at Scale</a></li>
+<li><a href="https://sre.google/sre-book/service-best-practices/">Google SRE Book, Production Services Best Practices</a></li>
+<li><a href="https://sre.google/workbook/managing-load/">Google SRE Workbook, Ch.11 Managing Load</a></li>
+<li><a href="https://sre.google/static/pdf/login_winter20_10_torres.pdf">Torres &amp; Colish, SRE Best Practices for Capacity Management, ;login: Winter 2020</a></li>
+<li><a href="https://research.facebook.com/blog/2017/2/prophet-forecasting-at-scale/">Meta, Prophet: forecasting at scale (2017)</a></li>
+<li><a href="https://engineering.fb.com/2021/06/15/data-infrastructure/network-hose/">Meta, Network hose: Managing uncertain network demand (2021)</a></li>
+<li><a href="https://www.usenix.org/system/files/conference/osdi16/osdi16-veeraraghavan.pdf">Veeraraghavan et al., Kraken, OSDI 2016</a></li>
+<li><a href="https://sigops.org/s/conferences/hotos/2021/papers/hotos21-s11-bronson.pdf">Bronson et al., Metastable Failures in Distributed Systems, HotOS 2021</a></li>
+<li><a href="https://www.usenix.org/system/files/osdi22-huang-lexiang.pdf">Huang et al., Metastable Failures in the Wild, OSDI 2022</a></li>
+<li><a href="https://aws.amazon.com/message/11201/">AWS, Summary of the Amazon Kinesis Event (2020-11-25)</a></li>
+<li><a href="https://aws.amazon.com/message/12721/">AWS, Summary of the AWS Service Event in us-east-1 (2021-12-07)</a></li>
+<li><a href="https://slack.engineering/slacks-outage-on-january-4th-2021/">Slack, Slack's Outage on January 4th 2021</a></li>
+<li><a href="https://about.roblox.com/newsroom/2022/01/roblox-return-to-service-10-28-10-31-2021">Roblox, Return to Service 10/28–10/31 2021</a></li>
+<li><a href="https://aws.amazon.com/builders-library/using-load-shedding-to-avoid-overload/">Amazon Builders' Library, Using load shedding to avoid overload</a></li>
+<li><a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/rel07-bp04.html">AWS Well-Architected REL07-BP04 Load test your workload</a></li>
+<li><a href="https://netflixtechblog.com/evolving-regional-evacuation-69e6cc1d24c6">Netflix, Evolving Regional Evacuation (2019)</a>；<a href="https://netflixtechblog.com/project-nimble-region-evacuation-reimagined-d0d0568254d4">Project Nimble (2018)</a>；<a href="https://netflixtechblog.com/keeping-netflix-reliable-using-prioritized-load-shedding-6cc827b02f94">Prioritized Load Shedding</a></li>
+<li><a href="https://alibabatech.medium.com/enhancing-capacity-planning-through-full-scale-stress-testing-1835b6c57213">Alibaba Tech, Enhancing Capacity Planning through Full-Scale Stress Testing (2018)</a>；<a href="https://alibaba-cloud.medium.com/capacity-planning-for-alibabas-double-11-shopping-festival-9ff36fcc939b">Capacity Planning for Alibaba's Double 11 (2018)</a></li>
+<li><a href="https://www.linkedin.com/blog/engineering/optimization/rethinking-site-capacity-projections-with-capacity-analyzer">LinkedIn, Rethinking site capacity projections with Capacity Analyzer</a></li>
+<li><a href="https://shopify.engineering/bfcm-readiness-2025">Shopify, How we prepare Shopify for BFCM (2025)</a></li>
+</ol>
+<h3>供给和弹性（AWS）</h3>
+<ol class="refs">
+<li><a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-capacity-reservations.html">Reserve compute capacity with EC2 On-Demand Capacity Reservations</a></li>
+<li><a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/cr-concepts.html">Concepts for Capacity Reservations (future-dated)</a></li>
+<li><a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/capacity-reservations-pricing-billing.html">Capacity Reservation pricing and billing</a></li>
+<li><a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/capacity-blocks-how.html">How Capacity Blocks work</a></li>
+<li><a href="https://docs.aws.amazon.com/ec2/latest/instancetypes/ec2-instance-quotas.html">EC2 instance type quotas</a></li>
+<li><a href="https://docs.aws.amazon.com/servicequotas/latest/userguide/request-quota-increase.html">Service Quotas: Requesting a quota increase</a></li>
+<li><a href="https://repost.aws/knowledge-center/ec2-insufficient-capacity-errors">re:Post: Troubleshoot InsufficientInstanceCapacity</a></li>
+<li><a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/how-sps-works.html">How Spot placement score works</a></li>
+<li><a href="https://docs.aws.amazon.com/decision-guides/latest/decision-guides/ec2-purchasing-options-aws-how-to-choose.html">EC2 purchasing options decision guide</a></li>
+<li><a href="https://docs.aws.amazon.com/lambda/latest/dg/scaling-behavior.html">Lambda scaling behavior</a></li>
+<li><a href="https://docs.aws.amazon.com/AmazonECS/latest/developerguide/throttling.html">Amazon ECS / Fargate throttling quotas</a></li>
+<li><a href="https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-warm-pools.html">EC2 Auto Scaling warm pools</a></li>
+<li><a href="https://repost.aws/articles/ARwfwjqwINSGOn7q5vAM4dDg/preparing-your-aws-infrastructure-for-peak-traffic-events">re:Post: Preparing your AWS infrastructure for peak traffic events</a></li>
+<li><a href="https://aws.amazon.com/premiumsupport/programs/aws-countdown/">AWS Countdown</a></li>
+<li><a href="https://aws.amazon.com/blogs/aws/all-the-numbers-amazon-prime-day-2026-powered-by-aws/">AWS Blog: All the numbers, Prime Day 2026</a></li>
+</ol>
+<h3>成本和布局</h3>
+<ol class="refs">
+<li><a href="https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-ris.html">Savings Plans and Reserved Instances</a></li>
+<li><a href="https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-applying.html">How Savings Plans apply to your usage</a></li>
+<li><a href="https://docs.aws.amazon.com/whitepapers/latest/cost-optimization-reservation-models/aws-cost-explorer.html">Cost optimization: reservation models (coverage and utilization)</a></li>
+<li><a href="https://aws.amazon.com/blogs/aws-cloud-financial-management/how-can-i-use-rolling-savings-plans-to-reduce-commitment-risk/">Rolling Savings Plans to reduce commitment risk</a></li>
+<li><a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/cost02-bp02.html">AWS Well-Architected COST02-BP02 unit metrics</a></li>
+<li><a href="https://finops.org/framework/capabilities/unit-economics/">FinOps Foundation: Unit Economics</a></li>
+<li><a href="https://aws.amazon.com/ec2/graviton/">AWS Graviton</a></li>
+<li><a href="https://aws.amazon.com/about-aws/global-infrastructure/">AWS Global Infrastructure</a></li>
+<li><a href="https://aws.amazon.com/blogs/architecture/what-to-consider-when-selecting-a-region-for-your-workloads/">What to consider when selecting a Region for your workloads</a></li>
+<li><a href="https://docs.aws.amazon.com/prescriptive-guidance/latest/aws-multi-region-fundamentals/aws-multi-region-fundamentals.html">AWS multi-Region fundamentals</a></li>
+<li><a href="https://aws.amazon.com/about-aws/global-infrastructure/regional-product-services/">AWS China Regions operators</a></li>
+<li><a href="https://aws.amazon.com/blogs/aws/opening-the-aws-european-sovereign-cloud/">Opening the AWS European Sovereign Cloud</a></li>
+<li><a href="https://www.cac.gov.cn/2024-03/22/c_1712776611775634.htm">国家网信办：促进和规范数据跨境流动规定（2024）</a></li>
+<li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=uriserv:OJ.L_.2021.199.01.0031.01.ENG">European Commission Implementing Decision (EU) 2021/914 (SCC)</a></li>
+</ol>
+</section>
+<p class="dim small">AI 整理：根据上面的公开资料写成，数字都对过原文。标「推算」「推论」的是我按公式算出或从文档推出来的；例子里的业务数字和单价都是假设的。阿里和 Netflix 的几篇文章在 Medium 上，原文页面没能直接打开，引文取自搜索结果里的正文。AWS 的数字会变，以官方页面为准。</p>
+</main>
+<a data-cur="zh" data-to="en" href="../../en/capacity/methodology/" id="lang-toggle" lang="en" style="position:fixed;right:16px;bottom:16px;z-index:2147483000;padding:6px 12px;border-radius:999px;background:rgba(20,24,32,.82);color:#fff;font:600 12px/1.2 -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;text-decoration:none;border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(6px)">English</a><script id="lang-toggle-js">(function(){var a=document.getElementById('lang-toggle');if(!a)return;a.addEventListener('click',function(){try{localStorage.setItem('lang',a.dataset.to)}catch(e){}});try{var p=localStorage.getItem('lang');if(p&&p===a.dataset.to)location.replace(a.href)}catch(e){}})();</script></body>
+</html>

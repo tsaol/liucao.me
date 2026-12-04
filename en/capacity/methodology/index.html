@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head><script>(function(){var B="";function p(u){return typeof u==='string'&&u[0]==='/'&&u[1]!=='/'&&u!==B&&u.indexOf(B+'/')!==0?B+u:u}window.__p=p;var f=window.fetch;window.fetch=function(i,o){return f.call(this,p(i),o)};var x=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){arguments[1]=p(u);return x.apply(this,arguments)}})();</script>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Capacity management methodology: one loop, four questions · Capacity</title>
+<meta content="A complete approach to capacity management: the engineering loop of forecast, model, validate, operate, and review, plus four questions from the SA and BD perspective (supply, elasticity, cost, and placement), with public case studies, official AWS numbers, and a sales event example." name="description"/>
+<link href="../../../rsi/assets/style.css" rel="stylesheet"/>
+<style>
+:root{--rs-bg:#0B0D12;--rs-bg2:#12151d;--rs-ink:#E6EAF2;--rs-dim:#8A94A6;--rs-cold:#4CC2FF;--rs-warm:#FFB020;--rs-ok:#38D39F;--rs-line:#232a36;
+--rs-sans:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+--rs-mono:'SF Mono',ui-monospace,Menlo,Consolas,monospace}
+body{background:var(--rs-bg)}
+main.rs-wrap{color:var(--rs-ink);font-family:var(--rs-sans);font-size:17px;line-height:1.8;max-width:980px;margin:0 auto;padding:4vh 5vw 12vh}
+main.rs-wrap h1{font-size:36px;line-height:1.25;margin:0 0 .3em}
+main.rs-wrap h2{font-size:24px;margin:0 0 .9em;color:var(--rs-cold)}
+main.rs-wrap h3{font-size:18px;margin:1.6em 0 .6em;color:var(--rs-ink)}
+main.rs-wrap section{border-top:1px solid var(--rs-line);padding:2.4em 0;scroll-margin-top:56px}
+main.rs-wrap section.head{border-top:none;padding-top:0}
+main.rs-wrap p{margin:0 0 1em}
+main.rs-wrap b{color:var(--rs-warm);font-weight:600}
+main.rs-wrap a{color:var(--rs-cold);text-decoration:none;border-bottom:1px dotted rgba(76,194,255,.5)}
+main.rs-wrap a:hover{border-bottom-style:solid}
+main.rs-wrap .dim{color:var(--rs-dim)}
+main.rs-wrap .small{font-size:14px}
+main.rs-wrap code{font-family:var(--rs-mono);font-size:.86em;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:4px;padding:0 .3em}
+main.rs-wrap ul{margin:0 0 1em;padding-left:1.3em}
+main.rs-wrap li{margin:.35em 0}
+main.rs-wrap .lead{font-size:21px;line-height:1.6;padding:1em 1.2em;border-left:3px solid var(--rs-warm);background:var(--rs-bg2);border-radius:0 8px 8px 0;margin:1.2em 0}
+main.rs-wrap .note{font-size:14px;color:var(--rs-dim);background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:8px;padding:.7em 1em;margin:1em 0}
+.rs-toc{position:sticky;top:0;z-index:5;background:rgba(11,13,18,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--rs-line);display:flex;gap:1.2em;justify-content:center;flex-wrap:wrap;padding:.55em 1em;font-size:14px}
+.rs-toc a{color:var(--rs-dim);text-decoration:none}
+.rs-toc a:hover{color:var(--rs-cold)}
+.rs-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:1.2em 0}
+.rs-card{display:block;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:1em 1.1em;color:var(--rs-ink)!important;border-bottom:1px solid var(--rs-line)!important;transition:border-color .2s}
+.rs-card:hover{border-color:var(--rs-cold)!important}
+.rs-card .k{font-size:13px;color:var(--rs-dim)}
+.rs-card .t{font-size:18px;font-weight:600;margin:.2em 0}
+.rs-card .d{font-size:14px;color:var(--rs-dim);line-height:1.6}
+.rs-q{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:.2em 1.1em;margin:.8em 0}
+.rs-q summary{cursor:pointer;font-weight:600;padding:.7em 0;list-style:none}
+.rs-q summary::-webkit-details-marker{display:none}
+.rs-q summary::before{content:"+ ";color:var(--rs-warm)}
+.rs-q[open] summary::before{content:"− "}
+.rs-q > div{padding:0 0 .8em}
+table.rs-t{width:100%;border-collapse:collapse;font-size:15px;margin:.6em 0 1.2em}
+table.rs-t th,table.rs-t td{border-bottom:1px solid var(--rs-line);padding:.55em .5em;text-align:left;vertical-align:top}
+table.rs-t th{color:var(--rs-dim);font-weight:500;font-size:13px}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--rs-line);border-radius:999px;padding:0 .6em;color:var(--rs-dim);margin-right:.3em;white-space:nowrap}
+.tag.top{color:var(--rs-warm);border-color:rgba(255,176,32,.5)}
+.tag.ok{color:var(--rs-ok);border-color:rgba(56,211,159,.5)}
+pre.rs-f{font-family:var(--rs-mono);font-size:14px;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:8px;padding:.9em 1.1em;overflow-x:auto;line-height:1.7;color:var(--rs-ink)}
+@media (max-width:640px){.rs-cards{grid-template-columns:1fr}main.rs-wrap{font-size:16px}main.rs-wrap h1{font-size:28px}table.rs-t{font-size:14px}}
+@media print{body{background:#fff}.rs-toc,nav{display:none}main.rs-wrap{color:#111}main.rs-wrap b{color:#b35f00}main.rs-wrap h2{color:#0a5c8a}
+.rs-card,.rs-q,pre.rs-f,main.rs-wrap .note,main.rs-wrap .lead{background:#f6f6f6;border-color:#ddd;color:#111!important}}
+    .rs-fig{margin:1em 0 1.6em}.rs-fig img{display:block;width:100%;height:auto;border-radius:8px;background:#fff;border:1px solid var(--rs-line)}.rs-fig figcaption{font-size:13px;color:var(--rs-dim);line-height:1.65;margin-top:.6em}.rs-fig a{border-bottom:none}
+.rs-tl{border-left:2px solid var(--rs-line);margin:1em 0 1.4em;padding-left:1em}.rs-tl>div{margin:.55em 0;font-size:15px}.rs-tl .y{display:inline-block;min-width:6.5em;color:var(--rs-cold);font-family:var(--rs-mono);font-size:13px}
+main.rs-wrap a{overflow-wrap:anywhere}
+.key{background:rgba(255,176,32,.08);border:1px solid rgba(255,176,32,.35);border-left:4px solid var(--rs-warm);border-radius:0 8px 8px 0;padding:.7em 1em;margin:.2em 0 1.2em}
+.key .kl{display:inline-block;font-size:12px;font-weight:700;color:#111;background:var(--rs-warm);border-radius:4px;padding:0 .45em;margin-right:.5em}
+.key ul{margin:.4em 0 0;padding-left:1.2em}.key li{margin:.25em 0}
+main.rs-wrap mark{background:rgba(255,176,32,.22);color:var(--rs-ink);padding:0 .15em;border-radius:3px}
+.src{display:inline-block;font-family:var(--rs-mono);font-size:11.5px;color:var(--rs-cold);border:1px solid rgba(76,194,255,.4);border-radius:4px;padding:0 .35em;margin-left:.3em;vertical-align:1px;white-space:nowrap}
+.legend{font-size:13px;color:var(--rs-dim);margin:.6em 0 0}
+@media print{.key{background:#fff8ec}main.rs-wrap mark{background:#ffe9b8;color:#111}}
+
+.src.op{color:var(--rs-dim);border-color:var(--rs-line)}
+.spec{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1.1em 1.1em 1em;margin:1em 0 .6em}
+.spec-ends{display:flex;justify-content:space-between;gap:1em;font-size:14px}
+.spec-ends b{display:block;font-size:16px}.spec-ends .l b{color:#22d3ee}.spec-ends .r{text-align:right}.spec-ends .r b{color:#a78bfa}
+.spec-ends span{color:var(--rs-dim);font-size:13px}
+.spec-bar{height:10px;border-radius:999px;margin:.8em 0 .9em;background:linear-gradient(90deg,#22d3ee,#34d399 50%,#a78bfa)}
+.spec-zones{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.spec-zones .z{border:1px solid var(--rs-line);border-radius:8px;padding:.55em .6em;font-size:13px;line-height:1.55;background:rgba(255,255,255,.02)}
+.spec-zones .z.mid{border-color:rgba(255,176,32,.6);background:rgba(255,176,32,.07)}
+.spec-zones .zt{font-weight:600;font-size:14px;color:var(--rs-ink)}
+.spec-zones .zx{color:var(--rs-dim);font-size:12px;margin-bottom:.3em}
+.spec-zones ul{margin:0;padding-left:1.05em}.spec-zones li{margin:.15em 0}
+.spec-mid{text-align:center;color:var(--rs-warm);font-size:13px;margin-top:.7em}
+main.rs-wrap ol{margin:0 0 1em;padding-left:1.4em}
+@media (max-width:760px){.spec-zones{grid-template-columns:1fr 1fr}}
+@media (max-width:460px){.spec-zones{grid-template-columns:1fr}}
+
+main.rs-wrap table{border-collapse:collapse;width:100%;margin:.6em 0 1.2em;font-size:15px;line-height:1.6;display:block;overflow-x:auto}
+main.rs-wrap th,main.rs-wrap td{border:1px solid var(--rs-line);padding:.45em .65em;text-align:left;vertical-align:top}
+main.rs-wrap th{background:var(--rs-bg2);color:var(--rs-cold);font-weight:600;white-space:nowrap}
+main.rs-wrap ol{margin:0 0 1em;padding-left:1.4em}
+main.rs-wrap mark{background:rgba(255,176,32,.18);color:var(--rs-ink);padding:0 .15em;border-radius:3px}
+a.src,main.rs-wrap a.src{display:inline-block;font-size:12px;line-height:1.5;padding:0 .45em;margin:0 .1em;border:1px solid rgba(76,194,255,.4);border-radius:999px;color:var(--rs-cold);border-bottom:1px solid rgba(76,194,255,.4);white-space:nowrap;vertical-align:1px}
+.tag-me{display:inline-block;font-size:12px;line-height:1.5;padding:0 .45em;border:1px solid rgba(167,139,250,.5);color:#a78bfa;border-radius:999px;vertical-align:1px}
+.legend{display:flex;flex-wrap:wrap;gap:.6em 1.4em;font-size:14px;color:var(--rs-dim);margin:.4em 0 1em}
+.kx{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.05em;color:#0B0D12;background:var(--rs-warm);border-radius:4px;padding:0 .5em}
+.key{border:1px solid rgba(255,176,32,.45);background:rgba(255,176,32,.06);border-radius:10px;padding:.8em 1em .3em;margin:.4em 0 1.4em}
+.key ul{margin:.5em 0 .5em}
+.note{border-left:3px solid var(--rs-cold);background:var(--rs-bg2);padding:.7em 1em;border-radius:0 8px 8px 0;margin:1em 0;font-size:15px}
+.part{margin:3.2em 0 0;padding:.7em 1em;border-radius:10px;background:linear-gradient(90deg,rgba(76,194,255,.16),rgba(167,139,250,.10));color:var(--rs-ink);font-weight:700;font-size:20px;scroll-margin-top:56px}
+.part-lead{color:var(--rs-dim);margin:.8em 0 0}
+.small-lead{font-size:18px!important;margin-top:0!important}
+.map{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.map-col{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1em}
+.map-t{font-weight:700;color:var(--rs-cold);margin-bottom:.7em}
+.loop{display:flex;flex-direction:column;gap:4px}
+.loop .st{border:1px solid var(--rs-line);border-radius:8px;padding:.45em .7em;background:rgba(255,255,255,.02);font-size:14px;line-height:1.5}
+.loop .st b{color:var(--rs-ink);margin-right:.6em}.loop .st span{color:var(--rs-dim)}
+.loop .ar{text-align:center;color:var(--rs-dim);font-size:13px;line-height:1}
+.loop .ar.back{color:var(--rs-warm);padding-top:.3em}
+.quad{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.qd{border-radius:10px;padding:.8em;border:1px solid var(--rs-line);display:flex;flex-direction:column;gap:.2em;font-size:14px;line-height:1.5}
+.qd b{font-size:18px}.qd em{font-style:normal;color:var(--rs-dim);font-size:13px}
+.qd.c1{border-color:rgba(76,194,255,.55);background:rgba(76,194,255,.07)}.qd.c1 b{color:#4CC2FF}
+.qd.c2{border-color:rgba(56,211,159,.55);background:rgba(56,211,159,.07)}.qd.c2 b{color:#38D39F}
+.qd.c3{border-color:rgba(255,176,32,.55);background:rgba(255,176,32,.07)}.qd.c3 b{color:#FFB020}
+.qd.c4{border-color:rgba(167,139,250,.55);background:rgba(167,139,250,.07)}.qd.c4 b{color:#a78bfa}
+.bars{display:flex;flex-direction:column;gap:10px;margin:.6em 0}
+.bar{display:grid;grid-template-columns:230px 1fr;gap:4px 12px;align-items:center;font-size:14px}
+.bar .bl{color:var(--rs-ink)}
+.bar .bv{display:block;height:12px;border-radius:999px;background:linear-gradient(90deg,#4CC2FF,#FFB020);min-width:6px}
+.bar .bn{grid-column:2;color:var(--rs-dim);font-size:13px;margin-top:-2px}
+.chain,.pipe{display:flex;align-items:stretch;gap:6px;flex-wrap:wrap;margin:.6em 0}
+.chain .ck,.pipe .pp{flex:1 1 140px;border:1px solid var(--rs-line);border-radius:10px;padding:.6em .7em;background:var(--rs-bg2);font-size:13px;line-height:1.5;display:flex;flex-direction:column;gap:.2em}
+.chain .ck b,.pipe .pp b{font-size:15px;color:var(--rs-cold)}.chain .ck span,.pipe .pp span{color:var(--rs-dim)}
+.chain .ca{align-self:center;color:var(--rs-warm);font-weight:700;font-size:18px}
+.pipe .pp{border-top:3px solid #38D39F}
+.states{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:.6em 0 1em}
+.sx{border-radius:10px;padding:.7em;font-size:14px;line-height:1.5;display:flex;flex-direction:column;gap:.2em;border:1px solid var(--rs-line)}
+.sx.ok{background:rgba(56,211,159,.08);border-color:rgba(56,211,159,.5)}.sx.ok b{color:#38D39F}
+.sx.mid{background:rgba(255,176,32,.08);border-color:rgba(255,176,32,.5)}.sx.mid b{color:#FFB020}
+.sx.bad{background:rgba(248,113,113,.08);border-color:rgba(248,113,113,.5)}.sx.bad b{color:#f87171}
+.sx span{color:var(--rs-dim)}
+.funnel{display:flex;flex-direction:column;align-items:center;gap:5px;margin:.8em 0}
+.funnel .fl{border-radius:8px;padding:.5em .9em;background:linear-gradient(90deg,rgba(76,194,255,.18),rgba(76,194,255,.06));border:1px solid rgba(76,194,255,.4);font-size:14px;display:flex;gap:.8em;align-items:baseline;box-sizing:border-box}
+.funnel .fl b{color:var(--rs-cold);white-space:nowrap}.funnel .fl span{color:var(--rs-dim)}
+.cake{display:flex;flex-direction:column;gap:4px;margin:.6em 0 1em}
+.cake .ly{border-radius:8px;padding:.55em .9em;font-size:14px;display:flex;gap:.8em;align-items:baseline}
+.cake .ly b{white-space:nowrap;min-width:5em}.cake .ly span{color:var(--rs-dim)}
+.cake .top{background:rgba(248,113,113,.10);border:1px solid rgba(248,113,113,.45)}.cake .top b{color:#f87171}
+.cake .mid{background:rgba(255,176,32,.10);border:1px solid rgba(255,176,32,.45)}.cake .mid b{color:#FFB020}
+.cake .base{background:rgba(56,211,159,.10);border:1px solid rgba(56,211,159,.45)}.cake .base b{color:#38D39F}
+ol.q li{margin:.3em 0}
+ul.bad-list{list-style:none;padding-left:0}
+ul.bad-list li{padding-left:1.5em;position:relative}
+ul.bad-list li:before{content:"✕";position:absolute;left:0;color:#f87171;font-weight:700}
+.tl{display:flex;gap:0;margin:.8em 0;overflow-x:auto}
+.tl .tk{flex:1 1 0;min-width:130px;border-top:3px solid var(--rs-cold);padding:.6em .6em 0 0;position:relative;font-size:13px;line-height:1.5;display:flex;flex-direction:column;gap:.2em}
+.tl .tk:before{content:"";position:absolute;top:-8px;left:0;width:13px;height:13px;border-radius:50%;background:var(--rs-cold)}
+.tl .tk b{color:var(--rs-ink);font-size:14px}.tl .tk span{color:var(--rs-dim)}
+.wf{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-items:end;margin:1em 0 .6em}
+.wf .wc{display:flex;flex-direction:column;justify-content:flex-end;font-size:13px;line-height:1.45}
+.wf .wb{background:linear-gradient(180deg,#FFB020,rgba(255,176,32,.35));border-radius:6px 6px 0 0;min-height:10px}
+.wf .wc b{font-size:16px;color:var(--rs-warm);margin-top:.3em}.wf .wc span{color:var(--rs-dim);min-height:3.2em}
+.rings{display:flex;flex-direction:column;gap:6px;margin:.8em 0}
+.rings .rg{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:baseline;border-radius:10px;padding:.55em .9em;font-size:14px;border:1px solid var(--rs-line)}
+.rings .rg b{color:var(--rs-ink)}.rings .rg span{color:var(--rs-dim)}
+.rings .r1{margin:0 20%;background:rgba(167,139,250,.16)}.rings .r2{margin:0 15%;background:rgba(167,139,250,.12)}.rings .r3{margin:0 10%;background:rgba(167,139,250,.09)}.rings .r4{margin:0 5%;background:rgba(167,139,250,.06)}.rings .r5{background:rgba(167,139,250,.03)}
+.tiers{display:flex;flex-direction:column;gap:6px;margin:.6em 0}
+.tiers .tr{display:grid;grid-template-columns:minmax(200px,40%) 1fr;gap:10px;border-radius:8px;padding:.55em .9em;font-size:14px;align-items:baseline}
+.tiers .tr span{color:var(--rs-dim)}
+.tiers .t1{background:rgba(56,211,159,.10);border:1px solid rgba(56,211,159,.45)}.tiers .t1 b{color:#38D39F}
+.tiers .t2{background:rgba(255,176,32,.10);border:1px solid rgba(255,176,32,.45)}.tiers .t2 b{color:#FFB020}
+.tiers .t3{background:rgba(248,113,113,.10);border:1px solid rgba(248,113,113,.45)}.tiers .t3 b{color:#f87171}
+.check{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.check .cc{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:.7em .8em;font-size:14px;line-height:1.55}
+.check .ct{font-weight:700;color:var(--rs-cold);margin-bottom:.3em}
+.check ul{list-style:none;padding-left:0;margin:0}.check li{padding-left:1.4em;position:relative;margin:.3em 0}
+.check li:before{content:"☐";position:absolute;left:0;color:var(--rs-dim)}
+ol.refs{font-size:14px}ol.refs li{margin:.25em 0}
+@media (max-width:760px){.map{grid-template-columns:1fr}.states{grid-template-columns:1fr}.bar{grid-template-columns:1fr}.bar .bn{grid-column:1}.wf{grid-template-columns:repeat(2,1fr);height:auto}.wf .wb{height:auto!important;min-height:0;display:none}.rings .rg{margin:0!important;grid-template-columns:1fr}.tiers .tr{grid-template-columns:1fr}.funnel .fl{width:100%!important;flex-direction:column;gap:0}.cake .ly{flex-direction:column;gap:0}}
+</style>
+</head>
+<body>
+<nav class="nav">
+<div class="brand"><a href="../../" style="color:inherit;">liucao<span>.me</span></a></div>
+<div class="links">
+<a href="../">← Capacity</a>
+<a href="../traffic-cpu/">Traffic and CPU</a>
+<a href="../../ec2/gpu-capacity/">GPU capacity</a>
+</div>
+</nav>
+<div class="rs-toc">
+<a href="#map">Overview</a>
+<a href="#s1">Demand forecasting</a>
+<a href="#s2">Modeling</a>
+<a href="#s3">Validate</a>
+<a href="#s4">Daily operations</a>
+<a href="#sabd">SA/BD view</a>
+<a href="#s5">Supply</a>
+<a href="#s6">Elasticity</a>
+<a href="#s7">Cost</a>
+<a href="#s8">Placement</a>
+<a href="#s9">Full example</a>
+<a href="#s10">Checklist</a>
+<a href="#refs">References</a>
+</div>
+<main class="rs-wrap">
+<section class="head">
+<h1>Capacity management methodology: one loop, four questions</h1>
+<p class="dim">Methodology · Compiled 2026-12-04 · Uses only public sources (Google SRE, papers, official AWS documentation, public incident reports); sources are in the tag after each item and at the end. Business figures in the examples are hypothetical.</p>
+<p class="lead"><mark>Capacity management answers two things. On the engineering side: is there enough capacity, and is it stable? On the business side: is the compute the customer needs available, how fast can it be delivered, how much does it cost, and where does it go?</mark>The first is a continuous closed loop: forecast → model → validate → operate → review. The second is the four questions SAs and BDs are asked every day: supply, elasticity, cost, and placement.</p>
+<div class="legend">
+<span><span class="kx">Key points</span> The most important points from each section</span>
+<span><mark>Highlight</mark> Key takeaways</span>
+<span><a class="src" href="#refs">Source</a> Click to view the original</span>
+<span><span class="tag-me">Estimated</span> My own calculation from the formula, not from the source</span>
+</div>
+<p class="small dim">Related pages:<a href="../traffic-cpu/">Traffic and CPU: research methods for capacity planning</a>(queueing theory, USL, seven analysis patterns)· <a href="../../ec2/gpu-capacity/">GPU Capacity Reservations</a> · <a href="../../ec2/graviton/saturation/">Checking for Resource Saturation</a></p>
+</section>
+<section id="map">
+<h2>Overview: two views</h2>
+<div class="map">
+<div class="map-col">
+<div class="map-t">Engineering view: a closed loop</div>
+<div class="loop">
+<div class="st"><b>① Forecast</b><span> What the business needs: organic growth + events</span></div>
+<div class="ar">→</div>
+<div class="st"><b>② Model</b><span> Convert business volume to machines, then add redundancy and headroom</span></div>
+<div class="ar">→</div>
+<div class="st"><b>③ Validate</b><span> Load test until it breaks to find the knee point</span></div>
+<div class="ar">→</div>
+<div class="st"><b>④ Operate</b><span> Scaling, alerting, throttling</span></div>
+<div class="ar">→</div>
+<div class="st"><b>⑤ Review</b><span> How wrong the forecast was, and what hits its limit first</span></div>
+<div class="ar back">↺ Back to ①</div>
+</div>
+<p class="small dim">Two feedback signals: forecast error (how accurate the forecast is) and the load-test knee point (how much each machine can actually handle).</p>
+</div>
+<div class="map-col">
+<div class="map-t">SA/BD view: four questions</div>
+<div class="quad">
+<div class="qd c1"><b>Supply</b><span> Is it available? How soon can it be provided?</span><em>Quotas, reservations, Regional capacity</em></div>
+<div class="qd c2"><b>Elasticity</b><span> How fast can you scale? Can you handle bursts?</span><em>Scaling speed, cold starts, major sales events</em></div>
+<div class="qd c3"><b>Cost</b><span> How much does a unit of compute cost?</span><em>Unit price, commitment discounts, idle rate, utilization</em></div>
+<div class="qd c4"><b>Placement</b><span> Where should it go?</span><em>Regions, deploying close to users, cross-border restrictions</em></div>
+</div>
+<p class="small dim">What customers ask isn't "which instance is best" but these four things.</p>
+</div>
+</div>
+<div class="key"><div class="kx">Key points</div><ul>
+<li>The Google SRE Book says capacity planning is a loop that never ends: assumptions change, deployments slip, budgets get cut, and plans have to be revised again and again.<a class="src" href="https://sre.google/sre-book/software-engineering-in-sre/">SRE Book, Chapter 18</a></li>
+<li>The SRE Book lists three must-dos: forecast organic growth over a horizon longer than the lead time for acquiring resources; add demand from events to the forecast; and load test regularly to translate machine counts into service capacity.<a class="src" href="https://sre.google/sre-book/introduction/">SRE Book, Chapter 1</a></li>
+<li>The four SA/BD questions and the engineering loop are two sides of the same thing: supply and cost map to "model, then buy," elasticity maps to "operate," and placement affects every step.</li>
+</ul></div>
+</section>
+<div class="part">Part 1 · Engineering view: a closed loop</div>
+<section id="s1">
+<h2>① Demand forecasting: first know how much you need</h2>
+<div class="key"><div class="kx">Key points</div><ul>
+<li>There are two kinds of demand: organic growth as users gradually increase, and event-driven demand from launches, marketing, and major sales events. Forecast them separately, then add them together.<a class="src" href="https://sre.google/sre-book/introduction/">SRE Book</a></li>
+<li><mark>The forecast horizon must be longer than the time it takes to get resources.</mark>Launching cloud instances takes minutes, GPU reservations take weeks, and data centers and network backbones take months to years.</li>
+<li><mark>Event demand estimates can be off by several times, not percentages.</mark>So “better forecasting” alone isn't enough; you also need headroom, throttling, and phased rollouts.</li>
+</ul></div>
+<h3>How wrong event demand can be: four public numbers</h3>
+<div class="bars">
+<div class="bar"><span class="bl">Alibaba Singles' Day (2016)</span><span class="bv" style="width:4%"></span><span class="bn">Actual traffic exceeded the forecast by about 13% (forecast 142,000, actual over 160,000 requests/second)</span></div>
+<div class="bar"><span class="bl">Google product launches</span><span class="bv" style="width:69%"></span><span class="bn"> Up to 15x the initial estimate</span></div>
+<div class="bar"><span class="bl">Google Earth "Santa Tracker" (2011)</span><span class="bv" style="width:82%"></span><span class="bn">25x the normal peak, over 1 million requests per second</span></div>
+<div class="bar"><span class="bl">Pokémon GO launch (2016)</span><span class="bv" style="width:100%"></span><span class="bn">Load testing was prepared for 5x the most optimistic estimate; actual traffic came close to 50x the estimate</span></div>
+</div>
+<p class="small dim">Bar lengths are drawn on a log scale of the multiple and are only for comparing size. Source:<a class="src" href="https://alibabatech.medium.com/enhancing-capacity-planning-through-full-scale-stress-testing-1835b6c57213">Alibaba Tech 2018</a> <a class="src" href="https://sre.google/sre-book/reliable-product-launches/">SRE Book, Chapter 27</a> <a class="src" href="https://sre.google/workbook/managing-load/">SRE Workbook, Chapter 11</a></p>
+<h3>How far ahead to forecast: set by lead time</h3>
+<table>
+<tr><th>Time range</th><th> Who it's for</th><th> Example</th></tr>
+<tr><td>Next 48 hours</td><td> Auto scaling</td><td> AWS predictive scaling forecasts the next 48 hours in hourly intervals and updates the forecast every 6 hours <a class="src" href="https://docs.aws.amazon.com/autoscaling/ec2/userguide/predictive-scaling-policy-overview.html">AWS documentation</a></td></tr>
+<tr><td>Weeks to quarters</td><td> Quotas, reservations, commitment discounts</td><td> Request future-dated Capacity Reservations at least 8 weeks in advance (see “Supply” below)</td></tr>
+<tr><td>More than a year</td><td> Data centers, power, network backbone</td><td> Meta says backbone capacity expansion usually takes months or even years, while service behavior is hard to predict beyond 6 months <a class="src" href="https://engineering.fb.com/2021/06/15/data-infrastructure/network-hose/">Meta 2021</a></td></tr>
+</table>
+<h3>How to make forecasts more accurate</h3>
+<ul>
+<li><b>Reconcile every time:</b>In the SRE Book's words, compare past forecasts with what actually happened until the two consistently match. If they don't, the forecast is unstable and will lead to waste or insufficient capacity.<a class="src" href="https://sre.google/sre-book/service-best-practices/">SRE Book, Appendix</a></li>
+<li><b>Don't treat day one as normal:</b>Launch-day traffic is often higher than what follows. At the same time, forecasts can also underestimate the launch-day spike.<a class="src" href="https://sre.google/sre-book/service-best-practices/">SRE Book, Appendix</a></li>
+<li><b>Tools:</b>Meta's open-source Prophet works well for business data with a few months to a year of history and clear seasonality and holidays, and it automatically flags forecasts that may be off so people can review them.<a class="src" href="https://research.facebook.com/blog/2017/2/prophet-forecasting-at-scale/">Meta 2017</a></li>
+<li><b>State intent, not instance counts:</b>Google's Auxon lets service owners stop writing "I want 50 cores in cluster X" and instead write "meet demand in every region with N+2 redundancy"; a solver then works out the allocation plan automatically. The SRE Book says services at this level get the most benefit.<a class="src" href="https://sre.google/sre-book/software-engineering-in-sre/">SRE Book, Chapter 18</a></li>
+</ul>
+</section>
+<section id="s2">
+<h2>② Capacity model: translating business volume into machines</h2>
+<div class="key"><div class="kx">Key points</div><ul>
+<li>Conversion chain: business volume → requests generated per business action (including fan-out) → resources consumed per request → how much each instance can handle at target utilization → how many instances you need → then multiply by redundancy and add headroom.</li>
+<li><mark>Redundancy lowers the maximum utilization you can actually use.</mark>To tolerate losing k of n replicas, normal utilization can be at most (n−k)/n. So the more and smaller your failure domains, the cheaper the redundancy.</li>
+<li>"How much each machine can handle" changes as the code changes. Re-measure it with regular load tests instead of relying on old numbers.<a class="src" href="https://sre.google/sre-book/service-best-practices/">SRE Book, Appendix</a></li>
+</ul></div>
+<h3>Conversion chain</h3>
+<div class="chain">
+<div class="ck"><b>Business volume</b><span> Peak orders/minute, DAU, plays, tokens</span></div>
+<div class="ca">×</div>
+<div class="ck"><b>Requests per action</b><span> A single page can trigger dozens of requests</span></div>
+<div class="ca">×</div>
+<div class="ck"><b>Resources per request</b><span> Unit cost table: cores, memory, and connections needed per 1000 QPS</span></div>
+<div class="ca">÷</div>
+<div class="ck"><b>Target utilization</b><span> Online services can't run at 100%</span></div>
+<div class="ca">×</div>
+<div class="ck"><b>Redundancy and headroom</b><span> N+1 / N+2, plus extra headroom for unknowns</span></div>
+</div>
+<p class="small dim">For the math behind each step (Utilization Law, queueing delay, USL), see <a href="../traffic-cpu/">Traffic and CPU</a>.</p>
+<h3>What redundancy costs</h3>
+<p>A Google engineer gave an example in ;login: magazine: an expected load of 100 requests/second, with N+2 (still able to handle the load if 2 replicas fail at the same time).<a class="src" href="https://sre.google/static/pdf/login_winter20_10_torres.pdf">;login: Winter 2020 issue</a></p>
+<ul>
+<li>3 replicas: after 2 fail, only 1 remains, so each must handle 100, for a total of 300 provisioned.<mark>Normal peak utilization is only 33%.</mark></li>
+<li>5 replicas: after 2 fail, 3 remain, so each handles 34, for a total of 170 provisioned. Peak utilization in normal operation is 59%.</li>
+<li>Result: for the same N+2, 5 replicas cost only 56.6% of what 3 replicas cost.</li>
+</ul>
+<table>
+<tr><th>n (number of replicas)</th><th>Max normal utilization at N+1</th><th> Max normal utilization at N+2</th></tr>
+<tr><td>2</td><td>50%</td><td>—</td></tr>
+<tr><td>3</td><td>67%</td><td>33%</td></tr>
+<tr><td>5</td><td>80%</td><td>60%</td></tr>
+<tr><td>10</td><td>90%</td><td>80%</td></tr>
+</table>
+<p class="small dim"><span class="tag-me">Estimated</span> Calculated as (n−k)/n. The source only gives two data points, 33% and 59%; the 59% comes from the source rounding each 33.3 share to 34.</p>
+<p>Another SRE Book example: each cluster's knee point is 5,000 QPS and the service peaks at 19,000 QPS, so N+2 requires about 6 clusters.<a class="src" href="https://sre.google/sre-book/addressing-cascading-failures/">SRE Book, Chapter 22</a> <span class="tag-me">Estimated</span> 19,000 ÷ 5,000 rounded up is 4, plus 2 more. Normal utilization is about 19,000 ÷ 30,000 ≈ 63%.</p>
+<h3>Three common pitfalls</h3>
+<ul>
+<li><b>Scaling isn't linear:</b>An instance with 1 CPU can handle 100 requests/s, and two such instances can usually handle 200. But an instance with 2 CPUs can't necessarily handle 200.<a class="src" href="https://sre.google/static/pdf/login_winter20_10_torres.pdf">;login: 2020</a></li>
+<li><b>One total isn't enough:</b>Early on, Netflix used a single metric, "starts per second," to represent demand for all services. It later found that device mix varies by region, so when South American traffic was shifted to North America, demand on each service didn't grow proportionally. It switched to calculating demand separately by device type.<a class="src" href="https://netflixtechblog.com/evolving-regional-evacuation-69e6cc1d24c6">Netflix 2019</a></li>
+<li><b>Headroom stacks up layer by layer:</b>Keep an "unknown margin" (for example, slower dependencies or overhead from encrypting everything), but add it only once and write down why. Don't add a little at every layer, or it adds up to a lot of waste.<a class="src" href="https://sre.google/static/pdf/login_winter20_10_torres.pdf">;login: 2020</a></li>
+</ul>
+</section>
+<section id="s3">
+<h2>③ Validation: load test until it breaks</h2>
+<div class="key"><div class="kx">Key points</div><ul>
+<li><mark>Load testing shouldn't stop at "a bit more than expected." Push until something breaks, and find the first component to fail and the first metric to alert.</mark>AWS Well-Architected lists “only testing slightly above expected load and never finding the breaking point” as an anti-pattern.<a class="src" href="https://docs.aws.amazon.com/wellarchitected/latest/framework/rel07-bp04.html">AWS REL07-BP04</a></li>
+<li>The most trustworthy load tests run in production, using real traffic or tagged load-test traffic.</li>
+<li>Load test with failures: at peak, take out a data center or a Region and see whether what remains can hold up.</li>
+</ul></div>
+<table>
+<tr><th>Approach</th><th> How it works</th><th> Published results</th></tr>
+<tr><td>Meta Kraken: load testing with live traffic</td><td> Keep gradually concentrating real user traffic into one or a few data centers, watching latency and error rates as you shift</td><td> Manages traffic for 1.7 billion users; load used to be capped at about 70% of theoretical capacity, now it often exceeds 90%; hardware utilization up by more than 20% <a class="src" href="https://www.usenix.org/system/files/conference/osdi16/osdi16-veeraraghavan.pdf">OSDI 2016</a></td></tr>
+<tr><td>Alibaba Singles' Day: full-link load testing</td><td> Send tagged load-test traffic in production through the full order, payment, and logistics chain; finally, turn off rate limiting and keep increasing load to find the system's limits</td><td> First run in 2013, with payments and logistics connected in 2014. Later it became fully automated and ran weekly, with a team of only 4–5 people <a class="src" href="https://alibaba-cloud.medium.com/capacity-planning-for-alibabas-double-11-shopping-festival-9ff36fcc939b">Alibaba Cloud 2018</a></td></tr>
+<tr><td>Netflix: evacuating an entire Region</td><td> Chaos Kong exercises really shift all traffic out of an AWS Region; before the shift, services in the healthy Regions are scaled up first</td><td> Evacuation time cut from 50 minutes to 8 minutes <a class="src" href="https://netflixtechblog.com/project-nimble-region-evacuation-reimagined-d0d0568254d4">Netflix 2018</a></td></tr>
+<tr><td>LinkedIn: load testing in production</td><td> Shift part of the traffic away from almost every data center and concentrate it in the target data center</td><td> Load test pass rate rose above 95%, and failures caused by insufficient capacity fell by 73% <a class="src" href="https://www.linkedin.com/blog/engineering/optimization/rethinking-site-capacity-projections-with-capacity-analyzer">LinkedIn</a></td></tr>
+<tr><td>Shopify: preparing for Black Friday</td><td> Drills every two months throughout the year at 150% of last year's Black Friday load, launched from 3 cloud regions at once</td><td> The fourth load test reached 146 million requests per minute and more than 80,000 checkouts <a class="src" href="https://shopify.engineering/bfcm-readiness-2025">Shopify 2025</a></td></tr>
+</table>
+<div class="note">AWS recommends treating production load tests as a “game day”: pick a low-traffic window, have everyone involved present, and interpret results as they come in.<a class="src" href="https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_adapt_to_changes_load_tested_adapt.html">AWS Well-Architected</a></div>
+</section>
+<section id="s4">
+<h2>④ Operations: scaling, hidden limits, and overload protection</h2>
+<div class="key"><div class="kx">Key points</div><ul>
+<li>There are two kinds of scaling: adding capacity after metrics rise (reactive) and adding it ahead of time based on patterns (predictive).<mark>Slow-starting services need both: predictive scaling for routine patterns, reactive scaling for the unexpected.</mark></li>
+<li>Don't just look at CPU. Thread counts, file handles, connections, cloud quotas, Auto Scaling group limits, and gateway throughput can all hit their limits first.</li>
+<li>Capacity planning only lowers the odds of a major incident; it can't prevent every cascading failure. It also needs throttling, priority-based load shedding, and retry limits.<a class="src" href="https://sre.google/sre-book/addressing-cascading-failures/">SRE Book, Chapter 22</a></li>
+</ul></div>
+<h3>Capacity issues in four public incidents</h3>
+<table>
+<tr><th>Incident</th><th> What happened</th><th> Lessons</th></tr>
+<tr><td>Amazon Kinesis, 2020-11-25</td><td> The trigger was a small capacity addition. Each front-end server creates a thread for every other server in the fleet, and after the scale-up every server exceeded the OS thread limit <a class="src" href="https://aws.amazon.com/message/11201/">AWS incident report</a></td><td> Thread counts grow with cluster size and are a hidden resource; scaling out can itself be the trigger</td></tr>
+<tr><td>AWS us-east-1, 2021-12-07</td><td> An auto scaling event triggered abnormal behavior in many internal clients. Connection requests surged, and the clients didn't back off properly, so retries kept growing <a class="src" href="https://aws.amazon.com/message/12721/">AWS incident report</a></td><td> Retries need backoff and a cap</td></tr>
+<tr><td>Slack, 2021-01-04</td><td> On the first day after New Year, traffic went overnight from the lowest of the year to one of the highest. The slower network actually lowered CPU utilization, which triggered a scale-in; then, when it tried to add 1,200 servers within 14 minutes, the scaling service hit file handle limits and AWS quotas <a class="src" href="https://slack.engineering/slacks-outage-on-january-4th-2021/">Slack incident report</a></td><td> CPU signals can be misleading; the scaling path itself needs load testing; scale up ahead of known dates</td></tr>
+<tr><td>Roblox, starting 2021-10-28, 73 hours</td><td> A new feature caused severe contention under high load; moving to machines with twice the cores didn't fix it. During recovery, players were let back in gradually, about 10% at a time <a class="src" href="https://about.roblox.com/newsroom/2022/01/roblox-return-to-service-10-28-10-31-2021">Roblox incident report</a></td><td> Adding machines doesn't necessarily fix it; during recovery, ramp traffic back in batches rather than all at once</td></tr>
+</table>
+<h3>Metastable failures: why "shedding a little load" isn't enough</h3>
+<div class="states">
+<div class="sx ok"><b>Steady state</b><span> Low load; recovers on its own from small disturbances</span></div>
+<div class="sx mid"><b>Fragile zone</b><span> Efficient; many systems normally run here</span></div>
+<div class="sx bad"><b>Metastability</b><span> A small trigger pushes the system into a bad state, and it can't recover even after the trigger goes away</span></div>
+</div>
+<ul>
+<li>The retry example from the HotOS 2021 paper: above 150 QPS, the system enters a vulnerable state; at around 280 QPS, a trigger pushed the system into a bad state. To get out of the bad state, load has to drop below 150 QPS, or retries have to be held below 20 QPS.<a class="src" href="https://sigops.org/s/conferences/hotos/2021/papers/hotos21-s11-bronson.pdf">HotOS 2021</a></li>
+<li>OSDI 2022 studied 22 metastable failures across 11 organizations and noted that at least 4 of AWS's 15 major outages over the past decade were metastable failures.<a class="src" href="https://www.usenix.org/system/files/osdi22-huang-lexiang.pdf">OSDI 2022</a></li>
+<li>An example from the SRE Book: a service is healthy at 10,000 QPS but crashes at 11,000 QPS and starts a cascading failure. Reducing load to 9,000 QPS at that point is almost certainly not enough to stop the cascade. If only 10% of servers can still handle requests, load must drop to about 1,000 QPS.<a class="src" href="https://sre.google/sre-book/addressing-cascading-failures/">SRE Book, Chapter 22</a></li>
+</ul>
+<h3>Layers of overload protection</h3>
+<ul>
+<li><b>Retry budget:</b>For example, at most 60 retries per process per minute. The SRE Book says that when capacity planning goes wrong, whether you only drop some requests or end up with a global cascading failure may come down to whether you have this.<a class="src" href="https://sre.google/sre-book/addressing-cascading-failures/">SRE Book, Chapter 22</a></li>
+<li><b>Scale out early + shed excess load:</b>Amazon's approach is to scale up ahead of time and design mechanisms to gracefully shed excess load, and to test those mechanisms continuously.<a class="src" href="https://aws.amazon.com/builders-library/using-load-shedding-to-avoid-overload/">Amazon Builders' Library</a></li>
+<li><b>Shed by priority:</b>Netflix progressively sheds load based on request priority.<a class="src" href="https://netflixtechblog.com/keeping-netflix-reliable-using-prioritized-load-shedding-6cc827b02f94">Netflix</a></li>
+</ul>
+</section>
+<div class="part" id="sabd">Part 2 · SA / BD view: four questions</div>
+<p class="part-lead">Engineers care about “how much each machine can handle.” Customers care about four other things. Each section below covers: key points, questions to ask the customer, toolbox, sourced numbers, and common mistakes.</p>
+<section id="s5">
+<h2>Supply: is it available, and how soon can you get it</h2>
+<p class="lead small-lead">When a customer asks for 100,000 cores, they aren't asking "which instance is best". They're asking "do you have it, and how soon can you deliver it".</p>
+<div class="key"><div class="kx">Key points</div><ul>
+<li><mark>A quota is not capacity.</mark>A quota is just the account's upper limit on how many vCPUs it can use. AWS documentation lists "insufficient capacity" and "quota exceeded" as two separate reasons a Capacity Reservation can fail. So even with an approved quota, a given Availability Zone may still be out of stock.<a class="src" href="https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_CreateCapacityReservation.html">AWS API documentation</a> <span class="tag-me">Implications</span></li>
+<li><mark>Discount instruments don't reserve capacity.</mark>Savings Plans and Regional Reserved Instances only provide discounts; they don't reserve capacity. To guarantee you'll have machines when you need them, use Capacity Reservations.<a class="src" href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-capacity-reservations.html">AWS documentation</a></li>
+<li>The more instance types, Availability Zones, and Regions you accept, the more total capacity you can get.<a class="src" href="https://docs.aws.amazon.com/decision-guides/latest/decision-guides/ec2-purchasing-options-aws-how-to-choose.html">AWS Decision Guide</a></li>
+<li>The earlier you ask, the more likely you are to get capacity: future-dated Capacity Reservations can be requested 5 to 120 days in advance, and AWS recommends at least 8 weeks ahead.<a class="src" href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/cr-concepts.html">AWS documentation</a></li>
+</ul></div>
+<h3>From "I need 100,000 cores" to actually running</h3>
+<div class="funnel">
+<div class="fl" style="width:100%"><b>Requirements</b><span> Customer asks for 100,000 vCPUs</span></div>
+<div class="fl" style="width:88%"><b>Quota</b><span> Your account being "allowed" to use this much doesn't mean capacity is available</span></div>
+<div class="fl" style="width:76%"><b>Reservation</b><span> Specify an Availability Zone + instance type, and capacity is “guaranteed”</span></div>
+<div class="fl" style="width:64%"><b>Actual run</b><span> The machines are up, but they still have to handle the traffic</span></div>
+</div>
+<div class="cake">
+<div class="ly top"><b>Burst</b><span> Multiple instance types + multiple Availability Zones + Spot, with throttling</span></div>
+<div class="ly mid"><b>Planned peak</b><span> Future-dated Capacity Reservations (at least 8 weeks in advance); Capacity Blocks for ML</span></div>
+<div class="ly base"><b>Baseline</b><span> Capacity reservations or zonal RIs, with Savings Plans to offset the cost</span></div>
+</div>
+<h3>Questions to ask the customer</h3>
+<ol class="q">
+<li>When do you need it, and for how long? Is it a one-time event or a long-term baseline?</li>
+<li>Is 100,000 cores the peak or the average? What's the baseline, and what's the peak?</li>
+<li>Can instances be flexible? Only one type, or are different generations, CPU vendors, and sizes all acceptable?</li>
+<li>Which Regions and Availability Zones are available? Can you spread across 3 or more Availability Zones?</li>
+<li>How much of the load can be interrupted (and can use Spot, with only a 2-minute warning before it is reclaimed)?</li>
+<li>How long are you willing to commit? Can you accept the 14-day minimum commitment for future-dated reservations?</li>
+<li>Which account and Region do you request quotas in? Should reservations be shared across accounts?</li>
+<li>Have load balancers, NAT, the EKS control plane, Lambda concurrency, Fargate quotas, subnet IPs, and databases scaled up too?</li>
+</ol>
+<h3>Toolbox</h3>
+<table>
+<tr><th>Mechanism</th><th> What it guarantees</th><th> What it doesn't guarantee</th><th> How far in advance</th><th> Cost</th></tr>
+<tr><td>Quotas (Service Quotas)</td><td>The account is allowed to use this much</td><td> There is actually spare capacity in the Availability Zone</td><td> Small requests are often auto-approved; large ones go to manual review and may be denied or only partially approved</td><td> Free</td></tr>
+<tr><td>On-Demand Capacity Reservations (ODCR)</td><td>Capacity for a specific Availability Zone and instance type</td><td> Capacity must be available at the moment of creation, or creation fails; no discount</td><td> Usable as soon as it's created; cancel anytime</td><td> Charged at On-Demand rates whether used or not; Savings Plans can be applied on top</td></tr>
+<tr><td>Future-dated Capacity Reservations</td><td> Once approved, delivered on the scheduled date</td><td> Getting approved: the assessment may come back as "not supported"</td><td>5–120 days in advance, at least 8 weeks recommended; evaluation usually completes within 5 days</td><td> Minimum commitment of 14 days and 32 vCPUs; billed at On-Demand rates after delivery</td></tr>
+<tr><td>Capacity Blocks for ML</td><td> GPU instances for a specified time period</td><td> Instances are reclaimed starting 30 minutes before the block ends</td><td> Up to 8 weeks in advance; durations of up to 182 days</td><td> Paid in full at booking; price adjusts with supply and demand</td></tr>
+<tr><td>Zonal RI</td><td> Capacity in a specific Availability Zone + discount</td><td> Flexibility: cannot span Availability Zones</td><td> 1-year or 3-year commitment</td><td> Discounted</td></tr>
+<tr><td>Savings Plans / Regional RIs</td><td> Discounts</td><td><b> No capacity reservation at all</b></td><td> 1-year or 3-year commitment</td><td> Up to 72% discount</td></tr>
+<tr><td>Spot</td><td> Low price</td><td> Even if you get it, there's no guarantee it won't be reclaimed</td><td> Available immediately</td><td> Up to 90% discount</td></tr>
+<tr><td>EC2 Fleet + attribute-based instance type selection</td><td> Automatically covers all eligible instance types, for a larger pool</td><td> Total volume</td><td> Available immediately</td><td> Free; you pay for the instances you actually run</td></tr>
+</table>
+<p class="small dim">Source:<a class="src" href="https://docs.aws.amazon.com/servicequotas/latest/userguide/request-quota-increase.html">Service Quotas</a> <a class="src" href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/cr-concepts.html">Capacity reservation concepts</a> <a class="src" href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/capacity-reservations-pricing-billing.html">Capacity reservation billing</a> <a class="src" href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/capacity-blocks-how.html">Capacity Blocks</a> <a class="src" href="https://docs.aws.amazon.com/whitepapers/latest/cost-optimization-reservation-models/regional-and-zonal-reserved-instances.html">RI whitepaper</a> <a class="src" href="https://aws.amazon.com/ec2/spot/">Spot</a></p>
+<h3>Sourced numbers</h3>
+<ul>
+<li>For new accounts, the default On-Demand quota for Standard instances is 5 vCPUs, and for P-family GPU instances it is 0.<a class="src" href="https://docs.aws.amazon.com/ec2/latest/instancetypes/ec2-instance-quotas.html">AWS documentation</a></li>
+<li>AWS recommends sizing quota requests as “current usage + planned usage + 10%–30% headroom”.<a class="src" href="https://repost.aws/knowledge-center/ec2-on-demand-instance-vcpu-increase">AWS re:Post</a></li>
+<li>When you get an insufficient capacity error, AWS recommends waiting a few minutes and retrying, requesting fewer instances, not specifying an Availability Zone, or switching instance types; for critical instances, it's best to reserve capacity in advance.<a class="src" href="https://repost.aws/knowledge-center/ec2-insufficient-capacity-errors">AWS re:Post</a></li>
+<li>A Spot placement score of 10 means "very likely to succeed, but not guaranteed."<a class="src" href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/how-sps-works.html">AWS documentation</a></li>
+<li>Each Capacity Block holds up to 64 instances, and multiple blocks combined can total up to 256 instances.<a class="src" href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/capacity-blocks-how.html">AWS documentation</a></li>
+</ul>
+<h3>Common mistakes</h3>
+<ul class="bad-list">
+<li>Treating “quota approved” or “bought Savings Plans” as “we have capacity.”</li>
+<li>Relying on a single instance type in a single Availability Zone and getting insufficient-capacity errors on event day.</li>
+<li>Requesting reservations only two or three weeks before the event.</li>
+<li>Quotas must be requested separately for each Region, and the default GPU quota is 0. Both are often forgotten.</li>
+<li>Buying reservations without tracking utilization: idle reservations are still billed at the On-Demand rate.</li>
+</ul>
+</section>
+<section id="s6">
+<h2>Elasticity: how fast you scale and whether you can handle bursts</h2>
+<p class="lead small-lead">Black Friday sales and big product launches at top customers test exactly this.</p>
+<div class="key"><div class="kx">Key points</div><ul>
+<li>Elasticity = available capacity × enough speed. Having capacity isn't enough; you also need to know how long it takes from request to serving traffic: instances must boot and install software, containers must pull images, and functions have cold starts.</li>
+<li><mark>Reactive scaling is always a step behind.</mark>When traffic doubles within minutes, waiting for metrics to cross thresholds before adding instances is too late. Scale out ahead of predictable peaks: use predictive scaling for recurring patterns and scheduled scaling for one-off events.</li>
+<li><mark>Every layer has its own speed limit, and the slowest layer sets the speed of the whole chain.</mark></li>
+</ul></div>
+<h3>Scaling chain: how fast each layer is</h3>
+<div class="pipe">
+<div class="pp"><b>Load balancing</b><span> If traffic is expected to more than double within 5 minutes, set up a capacity unit reservation first; this ALB quota defaults to 0, so request it in advance</span></div>
+<div class="pp"><b>EC2</b><span> Launch + initialization takes several minutes; in an AWS blog example, a warm pool cut launch time from over 4 minutes to 36 seconds</span></div>
+<div class="pp"><b>Fargate</b><span> Task launches: a burst of 100, then 20 per second</span></div>
+<div class="pp"><b>Lambda</b><span> Each function can add up to 1,000 execution environments every 10 seconds; default account concurrency is 1,000</span></div>
+<div class="pp"><b>NAT gateway</b><span> Up to 55,000 connections per IPv4 address to the same destination</span></div>
+</div>
+<p class="small dim">Source:<a class="src" href="https://aws.amazon.com/blogs/networking-and-content-delivery/automating-aws-application-load-balancer-capacity-unit-reservation/">ALB capacity reservation</a> <a class="src" href="https://aws.amazon.com/blogs/compute/scaling-your-applications-faster-with-ec2-auto-scaling-warm-pools/">Warm pools</a> <a class="src" href="https://docs.aws.amazon.com/AmazonECS/latest/developerguide/throttling.html">Fargate</a> <a class="src" href="https://docs.aws.amazon.com/lambda/latest/dg/scaling-behavior.html">Lambda</a> <a class="src" href="https://repost.aws/articles/ARwfwjqwINSGOn7q5vAM4dDg/preparing-your-aws-infrastructure-for-peak-traffic-events">AWS re:Post: preparing for peak sales events</a></p>
+<h3>Questions to ask the customer</h3>
+<ol class="q">
+<li>What does the peak curve look like? Does it spike within minutes (flash sales, livestream starts) or ramp up over hours? How many times normal load is the peak?</li>
+<li>How long does a new instance, a container, or a function cold start take to go from zero to serving traffic? Have you measured it?</li>
+<li>Are the peak date and time known?</li>
+<li>Which layer in the scaling chain is slowest? Include load balancers, NAT, database connections, downstream third parties, and quotas.</li>
+<li>Does the load test use the same code and configuration as on event day?</li>
+<li>Should you disable scale-in during the event so instances aren't removed mid-peak?</li>
+<li>Who is on call on event day, and who do you contact if something goes wrong?</li>
+</ol>
+<h3>Toolbox</h3>
+<table>
+<tr><th>Mechanism</th><th> What it does</th><th> Note</th></tr>
+<tr><td>Target tracking</td><td> Works like a thermostat, keeping a metric at its target value; cycles can be as short as 10 seconds</td><td> Reactive; lags on large spikes</td></tr>
+<tr><td>Predictive scaling</td><td> Scales out ahead of time using historical data; needs at least 24 hours of data, more accurate with 14 days; forecasts only the next 2 days</td><td> Scales out only, never in; a first-time event has no historical pattern, so it can't be predicted</td></tr>
+<tr><td>Scheduled scaling</td><td> Sets the minimum, maximum, and desired capacity at a specified time; suited to one-off, known events</td><td> Doesn't guarantee capacity on its own; pair it with reservations</td></tr>
+<tr><td>Warm pools</td><td> Instances launched and initialized in advance wait in a pool and are used directly when scaling out</td><td> Creating a warm pool when you don't need one just costs more</td></tr>
+<tr><td>Karpenter (EKS)</td><td>Selects instances directly based on Pod requirements and can use many instance types</td><td> Doesn't guarantee EC2 capacity; the control plane needs preparation too</td></tr>
+<tr><td>Lambda provisioned concurrency / SnapStart</td><td> Initialize execution environments ahead of time to eliminate cold starts</td><td> Provisioned concurrency is billed separately based on configured amount and duration</td></tr>
+<tr><td>AWS Countdown (formerly IEM)</td><td>Pre-event readiness assessment, capacity planning, and on-call support during the event</td><td> Included in Enterprise Support; Premium is a paid add-on. Check the official website for eligible support plans</td></tr>
+</table>
+<p class="small dim">Source:<a class="src" href="https://docs.aws.amazon.com/autoscaling/ec2/userguide/policy-creating-high-resolution-metrics.html">High-resolution metrics</a> <a class="src" href="https://docs.aws.amazon.com/boto3/latest/reference/services/autoscaling/client/get_predictive_scaling_forecast.html">Predictive scaling</a> <a class="src" href="https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-warm-pools.html">Warm pools</a> <a class="src" href="https://docs.aws.amazon.com/eks/latest/best-practices/scale-data-plane.html">EKS best practices</a> <a class="src" href="https://aws.amazon.com/premiumsupport/programs/aws-countdown/">AWS Countdown</a></p>
+<h3>Sales event prep timeline</h3>
+<div class="tl">
+<div class="tk"><b>4–6 months in advance</b><span> Start preparing early; don't wait until only two or three months are left</span></div>
+<div class="tk"><b>8+ weeks in advance</b><span> Submit future-dated Capacity Reservations</span></div>
+<div class="tk"><b>2+ weeks in advance</b><span> Request a Lambda concurrency quota increase</span></div>
+<div class="tk"><b>1 month in advance</b><span> Code freeze</span></div>
+<div class="tk"><b>A few hours in advance</b><span> Capacity reservations for load balancers</span></div>
+</div>
+<p class="small dim">Source:<a class="src" href="https://repost.aws/articles/ARwfwjqwINSGOn7q5vAM4dDg/preparing-your-aws-infrastructure-for-peak-traffic-events">AWS re:Post: preparing for peak sales events</a> <a class="src" href="https://repost.aws/knowledge-center/lambda-concurrency-limit-increase">Lambda quotas</a>. This re:Post article also notes that AWS can sometimes take days to weeks to process Capacity Reservation and quota requests.</p>
+<h3>Scale reference: Prime Day 2026</h3>
+<p>Amazon has published numbers from its own big sales event: Lambda handled over 2.3 trillion invocations per day; Fargate launched an average of 158.3 million tasks per day, up 47.7% from the previous year; DynamoDB peaked at 192 million requests per second; and more than 44,000 fault injection experiments were run before the event, over six times as many as in 2025.<a class="src" href="https://aws.amazon.com/blogs/aws/all-the-numbers-amazon-prime-day-2026-powered-by-aws/">AWS Blog</a></p>
+<h3>Common mistakes</h3>
+<ul class="bad-list">
+<li>Assuming that turning on auto scaling is enough to handle a major sales event.</li>
+<li>Scaling only EC2 and forgetting load balancers, NAT, the EKS control plane, Lambda concurrency, Fargate launch rates, and subnet IPs.</li>
+<li>Relying on predictive scaling for your very first big sales event.</li>
+<li>Scaling in mid-event, only for the next wave of traffic to arrive right after.</li>
+<li>Requesting a Lambda concurrency quota increase too late.</li>
+</ul>
+</section>
+<section id="s7">
+<h2>Cost: look at unit compute cost, not the total bill</h2>
+<p class="lead small-lead">Capacity cost is measured as unit compute cost, not the total bill.</p>
+<div class="key"><div class="kx">Key points</div><ul>
+<li><mark>Unit cost = total cost ÷ business volume.</mark>AWS Well-Architected puts it this way: if cost per order falls while total cost rises, the system is scaling efficiently.<a class="src" href="https://docs.aws.amazon.com/wellarchitected/latest/framework/cost02-bp02.html">AWS COST02-BP02</a></li>
+<li>There are four levers: unit price, commitment discounts, idle rate, and utilization.</li>
+<li><mark>A commitment with discount d beats On-Demand as long as actual usage exceeds 1−d of the time.</mark></li>
+<li>First cut the excess machines, then buy commitments based on the reduced baseline. Do it in the reverse order and you've signed a one- to three-year contract for waste.</li>
+</ul></div>
+<h3>When commitment discounts pay off</h3>
+<table>
+<tr><th>Discount d</th><th> Fraction of time it must be fully used to break even (1−d)</th><th>Notes</th></tr>
+<tr><td>20%</td><td>80%</td><td>Example uses</td></tr>
+<tr><td>40%</td><td>60%</td><td>Example uses</td></tr>
+<tr><td>66%</td><td>34%</td><td>Official maximum savings for Compute Savings Plans and Convertible RIs</td></tr>
+<tr><td>72%</td><td>28%</td><td>Official maximum savings for EC2 Instance Savings Plans and Standard RIs</td></tr>
+</table>
+<p class="small dim"><span class="tag-me">Estimated</span> 72% and 66% are both “up to” figures. They apply under the most favorable terms, such as a 3-year term with All Upfront payment. Check the pricing page for specific combinations.<a class="src" href="https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-ris.html">Savings Plans documentation</a></p>
+<h3>A small worked example: cost per 1,000 requests</h3>
+<p>Suppose an API service handles 50 million requests a month, with a month counted as 730 hours. All prices are made up.</p>
+<div class="wf">
+<div class="wc"><div class="wb" style="height:150px"></div><b>$0.0584</b><span> Starting point: 20 x86 On-Demand instances, 35% average CPU</span></div>
+<div class="wc"><div class="wb" style="height:105px"></div><b>$0.0409</b><span> Scale in to 14 instances, CPU about 50%</span></div>
+<div class="wc"><div class="wb" style="height:75px"></div><b>$0.0292</b><span> Commit for the 10 baseline instances (assuming a 40% discount), and run 4 On-Demand</span></div>
+<div class="wc"><div class="wb" style="height:60px"></div><b>$0.0234</b><span> Switch to Graviton (assuming 20% lower unit price and the same performance)</span></div>
+</div>
+<ul>
+<li>Monthly cost goes $2,920 → $2,044 → $1,460 → $1,168, and cost per thousand requests drops 60%.<span class="tag-me">Estimated</span></li>
+<li>Why not scale down to 10 instances? CPU would be about 70%, and by the queuing formula, response time goes from 2x the service time to about 3.3x, and worse at peak. Not worth it for online services. (For the formula, see <a href="../traffic-cpu/#s3">Traffic and CPU, Chapter 3</a>)</li>
+<li>If requests double, the total bill goes up; as long as the cost per thousand requests doesn't rise, it's healthy growth.</li>
+</ul>
+<h3>Questions to ask the customer</h3>
+<ol class="q">
+<li>What is your business unit: per order, per inference, per active user, per million tokens? How much does each unit cost today?</li>
+<li>How high is the trough of the usage curve? How large is the peak-to-trough gap? Is there seasonality?</li>
+<li>What are the coverage and utilization of your Savings Plans / RIs? When do they expire? Were they bought all at once or in batches?</li>
+<li>Which workloads can tolerate interruption, and can they run on Spot?</li>
+<li>What is the average CPU and memory utilization of the machines? Is Compute Optimizer enabled?</li>
+<li>Have you tried Graviton? Are there components that only run on x86?</li>
+<li>What is the latency target for online services? How high a utilization can you accept?</li>
+<li>Will you make major architecture changes within three years (new instance types, moving to containers, changing Regions)? If so, choose a more flexible commitment.</li>
+</ol>
+<h3>Sourced numbers</h3>
+<ul>
+<li>Compute Savings Plans save up to 66%, and EC2 Instance Savings Plans save up to 72%.<a class="src" href="https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-ris.html">AWS documentation</a></li>
+<li>A Savings Plans hourly commitment can only be used in that hour and doesn't roll over to the next. So buy against the off-peak baseline, not the average.<a class="src" href="https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-applying.html">AWS documentation</a></li>
+<li>Coverage tells you how much of your usage is covered by discounts; low coverage means you bought too little. Utilization tells you how much of the commitment you bought is actually used; low utilization means you bought too much. Look at both together.<a class="src" href="https://docs.aws.amazon.com/whitepapers/latest/cost-optimization-reservation-models/aws-cost-explorer.html">AWS whitepaper</a></li>
+<li>Buy in tranches: split the commitment into 4 parts and buy 1-year terms staggered across different quarters, so you can adjust about 25% each quarter.<a class="src" href="https://aws.amazon.com/blogs/aws-cloud-financial-management/how-can-i-use-rolling-savings-plans-to-reduce-commitment-risk/">AWS Blog</a></li>
+<li>Graviton: the product page says "up to 20% less expensive" than comparable x86 instances; AWS Prescriptive Guidance says "up to 40% better price performance." The two numbers measure different things, so state the source clearly when citing them.<a class="src" href="https://aws.amazon.com/ec2/graviton/">Product page</a> <a class="src" href="https://docs.aws.amazon.com/prescriptive-guidance/latest/eks-cost-optimization/3-migration-to-graviton.html">Prescriptive Guidance</a></li>
+<li>Compute Optimizer leaves 20% CPU headroom by default; you can also choose 30% or 0%.<a class="src" href="https://aws.amazon.com/blogs/aws-cloud-financial-management/how-to-take-advantage-of-rightsizing-recommendation-preferences-in-compute-optimizer/">AWS Blog</a></li>
+</ul>
+<h3>Common mistakes</h3>
+<ul class="bad-list">
+<li>Looking only at the total bill, or using "cost per instance" as the unit.</li>
+<li>Buying commitments first, then downsizing machines.</li>
+<li>Buying Savings Plans based on average usage.</li>
+<li>Treating “up to 72%” as the actual discount when calculating ROI.</li>
+<li>To save money, utilization gets pushed above 90%. Latency gets worse, and there's no headroom when something fails.</li>
+<li>Switching to Graviton without performance testing and just assuming it's “20% cheaper.”</li>
+</ul>
+</section>
+<section id="s8">
+<h2>Placement: where the compute runs</h2>
+<p class="lead small-lead">Where you put compute is itself a compliance and latency question.</p>
+<div class="key"><div class="kx">Key points</div><ul>
+<li><mark>Check regulations first, then latency, and price last.</mark>The AWS Architecture Blog lists four factors for choosing a Region: compliance, latency, cost, and services and features. If regulations require it, compliance overrides all the other factors.<a class="src" href="https://aws.amazon.com/blogs/architecture/what-to-consider-when-selecting-a-region-for-your-workloads/">AWS Architecture Blog</a></li>
+<li>Placement is also a capacity question: consider multiple Availability Zones, Regions, and instance types together to get more capacity.</li>
+<li><mark>Cross-border is about whether the data leaves the country, not just where the machines are.</mark>The machines are in-country, but logs, backups, operations access, and calls to overseas model APIs can all count as cross-border data transfer.</li>
+</ul></div>
+<h3>Layers, from nearest to farthest</h3>
+<div class="rings">
+<div class="rg r1"><b>Outposts</b><span> AWS racks installed in the customer's own data center. Suited to scenarios that need low-latency access to on-premises systems or local data processing</span></div>
+<div class="rg r2"><b>Wavelength Zone</b><span> Placed inside telecom carriers' 5G networks to reduce mobile network hops</span></div>
+<div class="rg r3"><b>Local Zone</b><span> Placed near large cities without an AWS Region, giving end users single-digit millisecond latency</span></div>
+<div class="rg r4"><b>Availability Zone / Region</b><span> A Region has multiple Availability Zones, no more than 100 km apart, close enough for synchronous replication</span></div>
+<div class="rg r5"><b>Other Regions</b><span> Cross-Region means data transfer charges; cross-border means meeting regulatory requirements first</span></div>
+</div>
+<p class="small dim">As of 2026-12-04, AWS has 39 Regions, 124 Availability Zones, 46 Local Zones, and 33 Wavelength Zones worldwide. The “30+ cities” on the Local Zones product page counts cities; one city can have multiple Zones.<a class="src" href="https://aws.amazon.com/about-aws/global-infrastructure/">AWS Global Infrastructure</a> <a class="src" href="https://aws.amazon.com/about-aws/global-infrastructure/regions_az/">Regions and Availability Zones</a> <a class="src" href="https://aws.amazon.com/dedicatedlocalzones/faqs/">Local Zones</a> <a class="src" href="https://docs.aws.amazon.com/whitepapers/latest/public-sector-cloud-transformation/aws-outposts.html">Outposts</a></p>
+<h3>Two separate "partitions"</h3>
+<ul>
+<li><b>China Regions:</b>The AWS Beijing Region is operated by Sinnet, and the Ningxia Region is operated by NWCD. You need a separate account. Global accounts can't access China Region resources, and vice versa. Under Chinese regulations, the China Regions aren't directly connected to the AWS global network.<a class="src" href="https://aws.amazon.com/about-aws/global-infrastructure/regional-product-services/">AWS China Regions notes</a> <a class="src" href="https://aws.amazon.com/china-gateway/">China Gateway</a></li>
+<li><b>AWS European Sovereign Cloud:</b>The first Region is in Brandenburg, Germany. It became generally available on January 15, 2026, and runs independently of existing AWS Regions.<a class="src" href="https://aws.amazon.com/blogs/aws/opening-the-aws-european-sovereign-cloud/">AWS Blog</a></li>
+</ul>
+<h3>Data leaving China: first determine which tier applies</h3>
+<p>The 2024 Provisions on Promoting and Regulating Cross-Border Data Flows relaxed the thresholds. Where they conflict with the older Measures for Security Assessment of Outbound Data Transfers, the new provisions apply. The tiers below apply to operators that are not critical information infrastructure operators. They are based on the cumulative number of people whose personal information has been provided overseas since January 1 of the current year:<a class="src" href="https://www.cac.gov.cn/2024-03/22/c_1712776611775634.htm">Cyberspace Administration of China, 2024</a></p>
+<div class="tiers">
+<div class="tr t1"><b>Fewer than 100,000 people</b><span>(no sensitive personal information) exempt from filing</span></div>
+<div class="tr t2"><b>100,000 to 1 million people, or sensitive personal information of fewer than 10,000 people</b><span> Sign the standard contract, or obtain personal information protection certification</span></div>
+<div class="tr t3"><b>More than 1 million people, or sensitive personal information of more than 10,000 people, or important data</b><span> File for a cross-border data transfer security assessment; results are valid for 3 years</span></div>
+</div>
+<p class="small dim">Critical information infrastructure operators must apply for a security assessment before providing personal information or important data overseas. This covers only the broad framework and is not legal advice; refer to the original text. In the EU, personal data can be transferred to countries without an "adequacy decision" only with safeguards such as standard contractual clauses.<a class="src" href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=uriserv:OJ.L_.2021.199.01.0031.01.ENG">EUR-Lex</a></p>
+<h3>Questions to ask the customer</h3>
+<ol class="q">
+<li>Where are the users? What is the latency target in ms (P50 / P99)?</li>
+<li>Does the data include personal information, sensitive personal information, or important data? In which country or region was it collected?</li>
+<li>Does the industry have localization requirements (finance, healthcare, government)? Is the customer a critical information infrastructure operator?</li>
+<li>Will any data leave the country, including logs, backups, operations access, calls to overseas models, and headquarters reports? How many people does it involve per year?</li>
+<li>Are the services and instance types you need (especially GPUs) available in the target Region?</li>
+<li>What's the business continuity target? Is a single Region with multiple AZs enough?</li>
+<li>How much traffic crosses Regions and Availability Zones? Have you calculated the data transfer costs?</li>
+<li>If you operate in both China and overseas, is the team ready for two sets of accounts, two networks, and two compliance regimes?</li>
+</ol>
+<h3>Sourced numbers</h3>
+<ul>
+<li>Prices vary between Regions because land, fiber, power, and taxes differ; AWS recommends using a more expensive Region only when you have latency, data residency, or sovereignty requirements.<a class="src" href="https://docs.aws.amazon.com/wellarchitected/latest/cost-optimization-pillar/cost_pricing_model_region_cost.html">AWS Well-Architected</a></li>
+<li>Data transfer within the same Availability Zone is free; transfer across Availability Zones is charged.<a class="src" href="https://aws.amazon.com/blogs/architecture/overview-of-data-transfer-costs-for-common-architectures/">AWS Architecture Blog</a></li>
+<li>AWS says most workloads only need multiple Availability Zones in one Region. Multi-Region is mainly for three things: business continuity, data sovereignty, and proximity to users. A poorly designed multi-Region architecture can actually reduce overall availability.<a class="src" href="https://docs.aws.amazon.com/prescriptive-guidance/latest/aws-multi-region-fundamentals/aws-multi-region-fundamentals.html">AWS Prescriptive Guidance</a></li>
+</ul>
+<h3>Common mistakes</h3>
+<ul class="bad-list">
+<li>Choosing a Region by price first, only to find out later that the data can't leave the country, or that the target Region doesn't have the services and GPU instance types you need.</li>
+<li>Assuming that having the machines in-country automatically means compliance.</li>
+<li>Assuming a global account can directly manage resources in the China Regions.</li>
+<li>Assuming more Regions means more reliability, and forgetting about cross-region and cross-AZ data transfer costs.</li>
+<li>Cites the old cross-border data transfer thresholds and 2-year validity period instead of the 2024 rules.</li>
+<li>Looking for GPUs in only one Region and one instance type.</li>
+</ul>
+</section>
+<div class="part">Part 3 · Putting it together</div>
+<section id="s9">
+<h2>Full example: a customer needs 100,000 cores for a sales event</h2>
+<p class="dim">The scenario and numbers are all hypothetical. They show how the four questions and the loop fit together.</p>
+<p>An e-commerce customer says: "We need 100,000 cores for our November sale." Their normal peak is about 20,000 vCPUs.</p>
+<h3>Step 1: First break down the "100,000" (forecast + model)</h3>
+<ul>
+<li>The business forecasts peak sale orders at 4x normal; using the unit cost table, that converts to 80,000 vCPUs.</li>
+<li>Event demand estimates can be off by several times; add a 25% buffer: 80,000 × 1.25 = <b>100,000 vCPUs</b>. The customer's 100,000 cores are really "80,000 forecast + 20,000 headroom."</li>
+<li>Split it into three tiers: a baseline of 20,000 (in use day to day), a planned peak of 60,000, and a burst of 20,000.</li>
+</ul>
+<h3>Step 2: Go through the four questions one by one</h3>
+<table>
+<tr><th>Four questions</th><th> What to do in this example</th></tr>
+<tr><td>Supply</td><td> Baseline 20,000: keep using existing Savings Plans. Planned peak 60,000: 10 weeks before the sale, submit future-dated Capacity Reservations spread across 3 Availability Zones and 3 instance families. Burst 20,000: multiple instance types + Spot, with throttling. Request quotas in advance based on "current + planned + headroom".</td></tr>
+<tr><td>Elasticity</td><td> 2 hours before the start, use scheduled scaling to raise the minimum capacity to the reserved amount; enable warm pools for slow-starting services; reserve load balancer capacity a few hours before the start; disable scale-in during the event; request a Lambda concurrency quota increase 2 weeks in advance.</td></tr>
+<tr><td>Cost</td><td> Future-dated Capacity Reservations require a minimum 14-day commitment, and once delivered they are billed at On-Demand rates whether you use them or not. If you only actually need the capacity during the 3-day sales event, the other 11 days sit idle. Workaround: schedule end-to-end load testing and warm-up within the reservation period so the idle days are put to use, and apply Savings Plans to the reserved capacity.</td></tr>
+<tr><td>Placement</td><td> Users are in China, so data stays in the same Region; load-test data and logs stay in the country; confirm in advance that the backup Region has the instance types you need.</td></tr>
+</table>
+<h3>Step 3: Calculate the cost of idle capacity</h3>
+<p><span class="tag-me">Estimated</span> Suppose the On-Demand price is $0.04 per vCPU-hour (made up). Reserving a planned peak of 60,000 vCPUs for 14 days:</p>
+<ul>
+<li>Total reservation cost: 60,000 × 24 × 14 × 0.04 ≈ <b>$806,400</b>.</li>
+<li>If used only during the 3 sale days: actual usage is 60,000 × 24 × 3 × 0.04 ≈ $172,800, and about $633,600 is spent on idle capacity.</li>
+<li>If the 4 days of load testing and 2 days of warm-up also fall inside the reservation period: used days rise to 9, idle days drop to 5, about $288,000.</li>
+</ul>
+<p><mark>With the same reservations, good or poor scheduling can make idle costs differ by more than 2x.</mark>This is what "looking at unit cost" looks like during a big sales event.</p>
+<h3>Step 4: Timeline</h3>
+<div class="tl">
+<div class="tk"><b>T−5 months</b><span> Align forecasts with business teams and build an event calendar</span></div>
+<div class="tk"><b>T−10 weeks</b><span> Submit future-dated Capacity Reservations; request quota increases</span></div>
+<div class="tk"><b>T−4 weeks</b><span> Code freeze; end-to-end load testing begins (within the reservation period)</span></div>
+<div class="tk"><b>T−2 hours</b><span> Scheduled scaling completes; load balancer capacity reservation takes effect</span></div>
+<div class="tk"><b>T+1 week</b><span> Review: how far off the forecast was, which limit was hit first, and what the unit cost was</span></div>
+</div>
+</section>
+<section id="s10">
+<h2>Checklist to follow</h2>
+<div class="check">
+<div class="cc"><div class="ct">Quarterly: plan</div><ul>
+<li>Get the business team's organic growth curve and event calendar</li>
+<li>Forecast horizon ≥ longest lead time</li>
+<li>Reconcile last quarter's forecast against actuals and record the error</li>
+<li>Write requirements as intent: each Region meets peak + N+2 + latency target</li>
+<li>Check coverage, utilization, and expiration dates of commitment discounts</li>
+</ul></div>
+<div class="cc"><div class="ct">Monthly: model</div><ul>
+<li>Update the unit cost table with the date of the most recent load test</li>
+<li>Account for fan-out</li>
+<li>Document failure domains and redundancy, and calculate (n−k)/n</li>
+<li>Add headroom for unknowns only once</li>
+<li>List hidden limits: threads, file handles, connection pools, quotas, Auto Scaling group limits, gateways</li>
+</ul></div>
+<div class="cc"><div class="ct">Weekly to every two months: validate</div><ul>
+<li>Load test until it breaks and record the first component to fail</li>
+<li>Do it step by step in production: single instance → single cluster → entire site</li>
+<li>Load test with failures: take out a Region at peak</li>
+<li>Load test the scaling path itself, too</li>
+</ul></div>
+<div class="cc"><div class="ct">Daily: run</div><ul>
+<li>Predictive scaling + reactive scaling together</li>
+<li>Scale up ahead of known dates, including managed gateways</li>
+<li>Alerts: utilization approaching (n−k)/n, growth exceeding forecast, hidden resources</li>
+<li>Rate limiting, priority-based shedding, retry budgets, backoff with jitter</li>
+</ul></div>
+<div class="cc"><div class="ct">After every event or incident: review</div><ul>
+<li>How wrong was the forecast?</li>
+<li>Which limit was hit first?</li>
+<li>Did scaling help or hurt?</li>
+<li>Write the conclusions back into the unit cost table and next quarter's forecast</li>
+</ul></div>
+</div>
+</section>
+<section id="refs">
+<h2>References</h2>
+<h3>Engineering loop</h3>
+<ol class="refs">
+<li><a href="https://sre.google/sre-book/introduction/">Google SRE Book, Ch.1 Introduction</a></li>
+<li><a href="https://sre.google/sre-book/software-engineering-in-sre/">Google SRE Book, Ch.18 Software Engineering in SRE (Auxon)</a></li>
+<li><a href="https://sre.google/sre-book/addressing-cascading-failures/">Google SRE Book, Ch.22 Addressing Cascading Failures</a></li>
+<li><a href="https://sre.google/sre-book/reliable-product-launches/">Google SRE Book, Ch.27 Reliable Product Launches at Scale</a></li>
+<li><a href="https://sre.google/sre-book/service-best-practices/">Google SRE Book, Production Services Best Practices</a></li>
+<li><a href="https://sre.google/workbook/managing-load/">Google SRE Workbook, Ch.11 Managing Load</a></li>
+<li><a href="https://sre.google/static/pdf/login_winter20_10_torres.pdf">Torres &amp; Colish, SRE Best Practices for Capacity Management, ;login: Winter 2020</a></li>
+<li><a href="https://research.facebook.com/blog/2017/2/prophet-forecasting-at-scale/">Meta, Prophet: forecasting at scale (2017)</a></li>
+<li><a href="https://engineering.fb.com/2021/06/15/data-infrastructure/network-hose/">Meta, Network hose: Managing uncertain network demand (2021)</a></li>
+<li><a href="https://www.usenix.org/system/files/conference/osdi16/osdi16-veeraraghavan.pdf">Veeraraghavan et al., Kraken, OSDI 2016</a></li>
+<li><a href="https://sigops.org/s/conferences/hotos/2021/papers/hotos21-s11-bronson.pdf">Bronson et al., Metastable Failures in Distributed Systems, HotOS 2021</a></li>
+<li><a href="https://www.usenix.org/system/files/osdi22-huang-lexiang.pdf">Huang et al., Metastable Failures in the Wild, OSDI 2022</a></li>
+<li><a href="https://aws.amazon.com/message/11201/">AWS, Summary of the Amazon Kinesis Event (2020-11-25)</a></li>
+<li><a href="https://aws.amazon.com/message/12721/">AWS, Summary of the AWS Service Event in us-east-1 (2021-12-07)</a></li>
+<li><a href="https://slack.engineering/slacks-outage-on-january-4th-2021/">Slack, Slack's Outage on January 4th 2021</a></li>
+<li><a href="https://about.roblox.com/newsroom/2022/01/roblox-return-to-service-10-28-10-31-2021">Roblox, Return to Service 10/28–10/31 2021</a></li>
+<li><a href="https://aws.amazon.com/builders-library/using-load-shedding-to-avoid-overload/">Amazon Builders' Library, Using load shedding to avoid overload</a></li>
+<li><a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/rel07-bp04.html">AWS Well-Architected REL07-BP04 Load test your workload</a></li>
+<li><a href="https://netflixtechblog.com/evolving-regional-evacuation-69e6cc1d24c6">Netflix, Evolving Regional Evacuation (2019)</a>;<a href="https://netflixtechblog.com/project-nimble-region-evacuation-reimagined-d0d0568254d4">Project Nimble (2018)</a>;<a href="https://netflixtechblog.com/keeping-netflix-reliable-using-prioritized-load-shedding-6cc827b02f94">Prioritized Load Shedding</a></li>
+<li><a href="https://alibabatech.medium.com/enhancing-capacity-planning-through-full-scale-stress-testing-1835b6c57213">Alibaba Tech, Enhancing Capacity Planning through Full-Scale Stress Testing (2018)</a>;<a href="https://alibaba-cloud.medium.com/capacity-planning-for-alibabas-double-11-shopping-festival-9ff36fcc939b">Capacity Planning for Alibaba's Double 11 (2018)</a></li>
+<li><a href="https://www.linkedin.com/blog/engineering/optimization/rethinking-site-capacity-projections-with-capacity-analyzer">LinkedIn, Rethinking site capacity projections with Capacity Analyzer</a></li>
+<li><a href="https://shopify.engineering/bfcm-readiness-2025">Shopify, How we prepare Shopify for BFCM (2025)</a></li>
+</ol>
+<h3>Supply and elasticity (AWS)</h3>
+<ol class="refs">
+<li><a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-capacity-reservations.html">Reserve compute capacity with EC2 On-Demand Capacity Reservations</a></li>
+<li><a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/cr-concepts.html">Concepts for Capacity Reservations (future-dated)</a></li>
+<li><a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/capacity-reservations-pricing-billing.html">Capacity Reservation pricing and billing</a></li>
+<li><a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/capacity-blocks-how.html">How Capacity Blocks work</a></li>
+<li><a href="https://docs.aws.amazon.com/ec2/latest/instancetypes/ec2-instance-quotas.html">EC2 instance type quotas</a></li>
+<li><a href="https://docs.aws.amazon.com/servicequotas/latest/userguide/request-quota-increase.html">Service Quotas: Requesting a quota increase</a></li>
+<li><a href="https://repost.aws/knowledge-center/ec2-insufficient-capacity-errors">re:Post: Troubleshoot InsufficientInstanceCapacity</a></li>
+<li><a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/how-sps-works.html">How Spot placement score works</a></li>
+<li><a href="https://docs.aws.amazon.com/decision-guides/latest/decision-guides/ec2-purchasing-options-aws-how-to-choose.html">EC2 purchasing options decision guide</a></li>
+<li><a href="https://docs.aws.amazon.com/lambda/latest/dg/scaling-behavior.html">Lambda scaling behavior</a></li>
+<li><a href="https://docs.aws.amazon.com/AmazonECS/latest/developerguide/throttling.html">Amazon ECS / Fargate throttling quotas</a></li>
+<li><a href="https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-warm-pools.html">EC2 Auto Scaling warm pools</a></li>
+<li><a href="https://repost.aws/articles/ARwfwjqwINSGOn7q5vAM4dDg/preparing-your-aws-infrastructure-for-peak-traffic-events">re:Post: Preparing your AWS infrastructure for peak traffic events</a></li>
+<li><a href="https://aws.amazon.com/premiumsupport/programs/aws-countdown/">AWS Countdown</a></li>
+<li><a href="https://aws.amazon.com/blogs/aws/all-the-numbers-amazon-prime-day-2026-powered-by-aws/">AWS Blog: All the numbers, Prime Day 2026</a></li>
+</ol>
+<h3>Cost and placement</h3>
+<ol class="refs">
+<li><a href="https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-ris.html">Savings Plans and Reserved Instances</a></li>
+<li><a href="https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-applying.html">How Savings Plans apply to your usage</a></li>
+<li><a href="https://docs.aws.amazon.com/whitepapers/latest/cost-optimization-reservation-models/aws-cost-explorer.html">Cost optimization: reservation models (coverage and utilization)</a></li>
+<li><a href="https://aws.amazon.com/blogs/aws-cloud-financial-management/how-can-i-use-rolling-savings-plans-to-reduce-commitment-risk/">Rolling Savings Plans to reduce commitment risk</a></li>
+<li><a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/cost02-bp02.html">AWS Well-Architected COST02-BP02 unit metrics</a></li>
+<li><a href="https://finops.org/framework/capabilities/unit-economics/">FinOps Foundation: Unit Economics</a></li>
+<li><a href="https://aws.amazon.com/ec2/graviton/">AWS Graviton</a></li>
+<li><a href="https://aws.amazon.com/about-aws/global-infrastructure/">AWS Global Infrastructure</a></li>
+<li><a href="https://aws.amazon.com/blogs/architecture/what-to-consider-when-selecting-a-region-for-your-workloads/">What to consider when selecting a Region for your workloads</a></li>
+<li><a href="https://docs.aws.amazon.com/prescriptive-guidance/latest/aws-multi-region-fundamentals/aws-multi-region-fundamentals.html">AWS multi-Region fundamentals</a></li>
+<li><a href="https://aws.amazon.com/about-aws/global-infrastructure/regional-product-services/">AWS China Regions operators</a></li>
+<li><a href="https://aws.amazon.com/blogs/aws/opening-the-aws-european-sovereign-cloud/">Opening the AWS European Sovereign Cloud</a></li>
+<li><a href="https://www.cac.gov.cn/2024-03/22/c_1712776611775634.htm">Cyberspace Administration of China: Provisions on Promoting and Regulating Cross-Border Data Flows (2024)</a></li>
+<li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=uriserv:OJ.L_.2021.199.01.0031.01.ENG">European Commission Implementing Decision (EU) 2021/914 (SCC)</a></li>
+</ol>
+</section>
+<p class="dim small">AI-compiled: written from the public sources above, with all numbers checked against the originals. Items marked “estimate” or “inference” are ones I calculated from formulas or inferred from the documentation. Business figures and unit prices in the examples are hypothetical. Several of the Alibaba and Netflix articles are on Medium, and the original pages couldn't be opened directly, so quotes are taken from the article text in search results. AWS figures change, so refer to the official pages.</p>
+</main>
+<a data-cur="en" data-to="zh" href="../../../capacity/methodology/" id="lang-toggle" lang="zh" style="position:fixed;right:16px;bottom:16px;z-index:2147483000;padding:6px 12px;border-radius:999px;background:rgba(20,24,32,.82);color:#fff;font:600 12px/1.2 -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;text-decoration:none;border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(6px)">中文</a><script id="lang-toggle-js">(function(){var a=document.getElementById('lang-toggle');if(!a)return;a.addEventListener('click',function(){try{localStorage.setItem('lang',a.dataset.to)}catch(e){}});try{var p=localStorage.getItem('lang');if(p&&p===a.dataset.to)location.replace(a.href)}catch(e){}})();</script></body>
+</html>
