@@ -196,7 +196,7 @@ ol.refs{font-size:14px}ol.refs li{margin:.25em 0}
 <section class="head">
 <h1>Capacity management methodology: one loop, four questions</h1>
 <p class="dim">Methodology · Compiled 2026-12-04 · Uses only public sources (Google SRE, papers, official AWS documentation, public incident reports); sources are in the tag after each item and at the end. Business figures in the examples are hypothetical.</p>
-<p class="lead"><mark>Capacity management answers two things. On the engineering side: is there enough capacity, and is it stable? On the business side: is the compute the customer needs available, how fast can it be delivered, how much does it cost, and where does it go?</mark>The first is a continuous closed loop: forecast → model → validate → operate → review. The second is the four questions SAs and BDs are asked every day: supply, elasticity, cost, and placement.</p>
+<p class="lead"><mark>Capacity management answers two things. On the engineering side: is there enough capacity, and is it stable? On the business side: is the compute the customer needs available, how fast can it be delivered, how much does it cost, and where does it go?</mark> The first is a continuous closed loop: forecast → model → validate → operate → review. The second is the four questions SAs and BDs are asked every day: supply, elasticity, cost, and placement.</p>
 <div class="legend">
 <span><span class="kx">Key points</span> The most important points from each section</span>
 <span><mark>Highlight</mark> Key takeaways</span>
@@ -246,8 +246,8 @@ ol.refs{font-size:14px}ol.refs li{margin:.25em 0}
 <h2>① Demand forecasting: first know how much you need</h2>
 <div class="key"><div class="kx">Key points</div><ul>
 <li>There are two kinds of demand: organic growth as users gradually increase, and event-driven demand from launches, marketing, and major sales events. Forecast them separately, then add them together.<a class="src" href="https://sre.google/sre-book/introduction/">SRE Book</a></li>
-<li><mark>The forecast horizon must be longer than the time it takes to get resources.</mark>Launching cloud instances takes minutes, GPU reservations take weeks, and data centers and network backbones take months to years.</li>
-<li><mark>Event demand estimates can be off by several times, not percentages.</mark>So “better forecasting” alone isn't enough; you also need headroom, throttling, and phased rollouts.</li>
+<li><mark>The forecast horizon must be longer than the time it takes to get resources.</mark> Launching cloud instances takes minutes, GPU reservations take weeks, and data centers and network backbones take months to years.</li>
+<li><mark>Event demand estimates can be off by several times, not percentages.</mark> So “better forecasting” alone isn't enough; you also need headroom, throttling, and phased rollouts.</li>
 </ul></div>
 <h3>How wrong event demand can be: four public numbers</h3>
 <div class="bars">
@@ -266,17 +266,17 @@ ol.refs{font-size:14px}ol.refs li{margin:.25em 0}
 </table>
 <h3>How to make forecasts more accurate</h3>
 <ul>
-<li><b>Reconcile every time:</b>In the SRE Book's words, compare past forecasts with what actually happened until the two consistently match. If they don't, the forecast is unstable and will lead to waste or insufficient capacity.<a class="src" href="https://sre.google/sre-book/service-best-practices/">SRE Book, Appendix</a></li>
-<li><b>Don't treat day one as normal:</b>Launch-day traffic is often higher than what follows. At the same time, forecasts can also underestimate the launch-day spike.<a class="src" href="https://sre.google/sre-book/service-best-practices/">SRE Book, Appendix</a></li>
-<li><b>Tools:</b>Meta's open-source Prophet works well for business data with a few months to a year of history and clear seasonality and holidays, and it automatically flags forecasts that may be off so people can review them.<a class="src" href="https://research.facebook.com/blog/2017/2/prophet-forecasting-at-scale/">Meta 2017</a></li>
-<li><b>State intent, not instance counts:</b>Google's Auxon lets service owners stop writing "I want 50 cores in cluster X" and instead write "meet demand in every region with N+2 redundancy"; a solver then works out the allocation plan automatically. The SRE Book says services at this level get the most benefit.<a class="src" href="https://sre.google/sre-book/software-engineering-in-sre/">SRE Book, Chapter 18</a></li>
+<li><b>Reconcile every time:</b> In the SRE Book's words, compare past forecasts with what actually happened until the two consistently match. If they don't, the forecast is unstable and will lead to waste or insufficient capacity.<a class="src" href="https://sre.google/sre-book/service-best-practices/">SRE Book, Appendix</a></li>
+<li><b>Don't treat day one as normal:</b> Launch-day traffic is often higher than what follows. At the same time, forecasts can also underestimate the launch-day spike.<a class="src" href="https://sre.google/sre-book/service-best-practices/">SRE Book, Appendix</a></li>
+<li><b>Tools:</b> Meta's open-source Prophet works well for business data with a few months to a year of history and clear seasonality and holidays, and it automatically flags forecasts that may be off so people can review them.<a class="src" href="https://research.facebook.com/blog/2017/2/prophet-forecasting-at-scale/">Meta 2017</a></li>
+<li><b>State intent, not instance counts:</b> Google's Auxon lets service owners stop writing "I want 50 cores in cluster X" and instead write "meet demand in every region with N+2 redundancy"; a solver then works out the allocation plan automatically. The SRE Book says services at this level get the most benefit.<a class="src" href="https://sre.google/sre-book/software-engineering-in-sre/">SRE Book, Chapter 18</a></li>
 </ul>
 </section>
 <section id="s2">
 <h2>② Capacity model: translating business volume into machines</h2>
 <div class="key"><div class="kx">Key points</div><ul>
 <li>Conversion chain: business volume → requests generated per business action (including fan-out) → resources consumed per request → how much each instance can handle at target utilization → how many instances you need → then multiply by redundancy and add headroom.</li>
-<li><mark>Redundancy lowers the maximum utilization you can actually use.</mark>To tolerate losing k of n replicas, normal utilization can be at most (n−k)/n. So the more and smaller your failure domains, the cheaper the redundancy.</li>
+<li><mark>Redundancy lowers the maximum utilization you can actually use.</mark> To tolerate losing k of n replicas, normal utilization can be at most (n−k)/n. So the more and smaller your failure domains, the cheaper the redundancy.</li>
 <li>"How much each machine can handle" changes as the code changes. Re-measure it with regular load tests instead of relying on old numbers.<a class="src" href="https://sre.google/sre-book/service-best-practices/">SRE Book, Appendix</a></li>
 </ul></div>
 <h3>Conversion chain</h3>
@@ -310,15 +310,15 @@ ol.refs{font-size:14px}ol.refs li{margin:.25em 0}
 <p>Another SRE Book example: each cluster's knee point is 5,000 QPS and the service peaks at 19,000 QPS, so N+2 requires about 6 clusters.<a class="src" href="https://sre.google/sre-book/addressing-cascading-failures/">SRE Book, Chapter 22</a> <span class="tag-me">Estimated</span> 19,000 ÷ 5,000 rounded up is 4, plus 2 more. Normal utilization is about 19,000 ÷ 30,000 ≈ 63%.</p>
 <h3>Three common pitfalls</h3>
 <ul>
-<li><b>Scaling isn't linear:</b>An instance with 1 CPU can handle 100 requests/s, and two such instances can usually handle 200. But an instance with 2 CPUs can't necessarily handle 200.<a class="src" href="https://sre.google/static/pdf/login_winter20_10_torres.pdf">;login: 2020</a></li>
-<li><b>One total isn't enough:</b>Early on, Netflix used a single metric, "starts per second," to represent demand for all services. It later found that device mix varies by region, so when South American traffic was shifted to North America, demand on each service didn't grow proportionally. It switched to calculating demand separately by device type.<a class="src" href="https://netflixtechblog.com/evolving-regional-evacuation-69e6cc1d24c6">Netflix 2019</a></li>
-<li><b>Headroom stacks up layer by layer:</b>Keep an "unknown margin" (for example, slower dependencies or overhead from encrypting everything), but add it only once and write down why. Don't add a little at every layer, or it adds up to a lot of waste.<a class="src" href="https://sre.google/static/pdf/login_winter20_10_torres.pdf">;login: 2020</a></li>
+<li><b>Scaling isn't linear:</b> An instance with 1 CPU can handle 100 requests/s, and two such instances can usually handle 200. But an instance with 2 CPUs can't necessarily handle 200.<a class="src" href="https://sre.google/static/pdf/login_winter20_10_torres.pdf">;login: 2020</a></li>
+<li><b>One total isn't enough:</b> Early on, Netflix used a single metric, "starts per second," to represent demand for all services. It later found that device mix varies by region, so when South American traffic was shifted to North America, demand on each service didn't grow proportionally. It switched to calculating demand separately by device type.<a class="src" href="https://netflixtechblog.com/evolving-regional-evacuation-69e6cc1d24c6">Netflix 2019</a></li>
+<li><b>Headroom stacks up layer by layer:</b> Keep an "unknown margin" (for example, slower dependencies or overhead from encrypting everything), but add it only once and write down why. Don't add a little at every layer, or it adds up to a lot of waste.<a class="src" href="https://sre.google/static/pdf/login_winter20_10_torres.pdf">;login: 2020</a></li>
 </ul>
 </section>
 <section id="s3">
 <h2>③ Validation: load test until it breaks</h2>
 <div class="key"><div class="kx">Key points</div><ul>
-<li><mark>Load testing shouldn't stop at "a bit more than expected." Push until something breaks, and find the first component to fail and the first metric to alert.</mark>AWS Well-Architected lists “only testing slightly above expected load and never finding the breaking point” as an anti-pattern.<a class="src" href="https://docs.aws.amazon.com/wellarchitected/latest/framework/rel07-bp04.html">AWS REL07-BP04</a></li>
+<li><mark>Load testing shouldn't stop at "a bit more than expected." Push until something breaks, and find the first component to fail and the first metric to alert.</mark> AWS Well-Architected lists “only testing slightly above expected load and never finding the breaking point” as an anti-pattern.<a class="src" href="https://docs.aws.amazon.com/wellarchitected/latest/framework/rel07-bp04.html">AWS REL07-BP04</a></li>
 <li>The most trustworthy load tests run in production, using real traffic or tagged load-test traffic.</li>
 <li>Load test with failures: at peak, take out a data center or a Region and see whether what remains can hold up.</li>
 </ul></div>
@@ -360,9 +360,9 @@ ol.refs{font-size:14px}ol.refs li{margin:.25em 0}
 </ul>
 <h3>Layers of overload protection</h3>
 <ul>
-<li><b>Retry budget:</b>For example, at most 60 retries per process per minute. The SRE Book says that when capacity planning goes wrong, whether you only drop some requests or end up with a global cascading failure may come down to whether you have this.<a class="src" href="https://sre.google/sre-book/addressing-cascading-failures/">SRE Book, Chapter 22</a></li>
-<li><b>Scale out early + shed excess load:</b>Amazon's approach is to scale up ahead of time and design mechanisms to gracefully shed excess load, and to test those mechanisms continuously.<a class="src" href="https://aws.amazon.com/builders-library/using-load-shedding-to-avoid-overload/">Amazon Builders' Library</a></li>
-<li><b>Shed by priority:</b>Netflix progressively sheds load based on request priority.<a class="src" href="https://netflixtechblog.com/keeping-netflix-reliable-using-prioritized-load-shedding-6cc827b02f94">Netflix</a></li>
+<li><b>Retry budget:</b> For example, at most 60 retries per process per minute. The SRE Book says that when capacity planning goes wrong, whether you only drop some requests or end up with a global cascading failure may come down to whether you have this.<a class="src" href="https://sre.google/sre-book/addressing-cascading-failures/">SRE Book, Chapter 22</a></li>
+<li><b>Scale out early + shed excess load:</b> Amazon's approach is to scale up ahead of time and design mechanisms to gracefully shed excess load, and to test those mechanisms continuously.<a class="src" href="https://aws.amazon.com/builders-library/using-load-shedding-to-avoid-overload/">Amazon Builders' Library</a></li>
+<li><b>Shed by priority:</b> Netflix progressively sheds load based on request priority.<a class="src" href="https://netflixtechblog.com/keeping-netflix-reliable-using-prioritized-load-shedding-6cc827b02f94">Netflix</a></li>
 </ul>
 </section>
 <div class="part" id="sabd">Part 2 · SA / BD view: four questions</div>
@@ -371,8 +371,8 @@ ol.refs{font-size:14px}ol.refs li{margin:.25em 0}
 <h2>Supply: is it available, and how soon can you get it</h2>
 <p class="lead small-lead">When a customer asks for 100,000 cores, they aren't asking "which instance is best". They're asking "do you have it, and how soon can you deliver it".</p>
 <div class="key"><div class="kx">Key points</div><ul>
-<li><mark>A quota is not capacity.</mark>A quota is just the account's upper limit on how many vCPUs it can use. AWS documentation lists "insufficient capacity" and "quota exceeded" as two separate reasons a Capacity Reservation can fail. So even with an approved quota, a given Availability Zone may still be out of stock.<a class="src" href="https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_CreateCapacityReservation.html">AWS API documentation</a> <span class="tag-me">Implications</span></li>
-<li><mark>Discount instruments don't reserve capacity.</mark>Savings Plans and Regional Reserved Instances only provide discounts; they don't reserve capacity. To guarantee you'll have machines when you need them, use Capacity Reservations.<a class="src" href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-capacity-reservations.html">AWS documentation</a></li>
+<li><mark>A quota is not capacity.</mark> A quota is just the account's upper limit on how many vCPUs it can use. AWS documentation lists "insufficient capacity" and "quota exceeded" as two separate reasons a Capacity Reservation can fail. So even with an approved quota, a given Availability Zone may still be out of stock.<a class="src" href="https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_CreateCapacityReservation.html">AWS API documentation</a> <span class="tag-me">Implications</span></li>
+<li><mark>Discount instruments don't reserve capacity.</mark> Savings Plans and Regional Reserved Instances only provide discounts; they don't reserve capacity. To guarantee you'll have machines when you need them, use Capacity Reservations.<a class="src" href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-capacity-reservations.html">AWS documentation</a></li>
 <li>The more instance types, Availability Zones, and Regions you accept, the more total capacity you can get.<a class="src" href="https://docs.aws.amazon.com/decision-guides/latest/decision-guides/ec2-purchasing-options-aws-how-to-choose.html">AWS Decision Guide</a></li>
 <li>The earlier you ask, the more likely you are to get capacity: future-dated Capacity Reservations can be requested 5 to 120 days in advance, and AWS recommends at least 8 weeks ahead.<a class="src" href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/cr-concepts.html">AWS documentation</a></li>
 </ul></div>
@@ -434,7 +434,7 @@ ol.refs{font-size:14px}ol.refs li{margin:.25em 0}
 <p class="lead small-lead">Black Friday sales and big product launches at top customers test exactly this.</p>
 <div class="key"><div class="kx">Key points</div><ul>
 <li>Elasticity = available capacity × enough speed. Having capacity isn't enough; you also need to know how long it takes from request to serving traffic: instances must boot and install software, containers must pull images, and functions have cold starts.</li>
-<li><mark>Reactive scaling is always a step behind.</mark>When traffic doubles within minutes, waiting for metrics to cross thresholds before adding instances is too late. Scale out ahead of predictable peaks: use predictive scaling for recurring patterns and scheduled scaling for one-off events.</li>
+<li><mark>Reactive scaling is always a step behind.</mark> When traffic doubles within minutes, waiting for metrics to cross thresholds before adding instances is too late. Scale out ahead of predictable peaks: use predictive scaling for recurring patterns and scheduled scaling for one-off events.</li>
 <li><mark>Every layer has its own speed limit, and the slowest layer sets the speed of the whole chain.</mark></li>
 </ul></div>
 <h3>Scaling chain: how fast each layer is</h3>
@@ -492,7 +492,7 @@ ol.refs{font-size:14px}ol.refs li{margin:.25em 0}
 <h2>Cost: look at unit compute cost, not the total bill</h2>
 <p class="lead small-lead">Capacity cost is measured as unit compute cost, not the total bill.</p>
 <div class="key"><div class="kx">Key points</div><ul>
-<li><mark>Unit cost = total cost ÷ business volume.</mark>AWS Well-Architected puts it this way: if cost per order falls while total cost rises, the system is scaling efficiently.<a class="src" href="https://docs.aws.amazon.com/wellarchitected/latest/framework/cost02-bp02.html">AWS COST02-BP02</a></li>
+<li><mark>Unit cost = total cost ÷ business volume.</mark> AWS Well-Architected puts it this way: if cost per order falls while total cost rises, the system is scaling efficiently.<a class="src" href="https://docs.aws.amazon.com/wellarchitected/latest/framework/cost02-bp02.html">AWS COST02-BP02</a></li>
 <li>There are four levers: unit price, commitment discounts, idle rate, and utilization.</li>
 <li><mark>A commitment with discount d beats On-Demand as long as actual usage exceeds 1−d of the time.</mark></li>
 <li>First cut the excess machines, then buy commitments based on the reduced baseline. Do it in the reverse order and you've signed a one- to three-year contract for waste.</li>
@@ -553,9 +553,9 @@ ol.refs{font-size:14px}ol.refs li{margin:.25em 0}
 <h2>Placement: where the compute runs</h2>
 <p class="lead small-lead">Where you put compute is itself a compliance and latency question.</p>
 <div class="key"><div class="kx">Key points</div><ul>
-<li><mark>Check regulations first, then latency, and price last.</mark>The AWS Architecture Blog lists four factors for choosing a Region: compliance, latency, cost, and services and features. If regulations require it, compliance overrides all the other factors.<a class="src" href="https://aws.amazon.com/blogs/architecture/what-to-consider-when-selecting-a-region-for-your-workloads/">AWS Architecture Blog</a></li>
+<li><mark>Check regulations first, then latency, and price last.</mark> The AWS Architecture Blog lists four factors for choosing a Region: compliance, latency, cost, and services and features. If regulations require it, compliance overrides all the other factors.<a class="src" href="https://aws.amazon.com/blogs/architecture/what-to-consider-when-selecting-a-region-for-your-workloads/">AWS Architecture Blog</a></li>
 <li>Placement is also a capacity question: consider multiple Availability Zones, Regions, and instance types together to get more capacity.</li>
-<li><mark>Cross-border is about whether the data leaves the country, not just where the machines are.</mark>The machines are in-country, but logs, backups, operations access, and calls to overseas model APIs can all count as cross-border data transfer.</li>
+<li><mark>Cross-border is about whether the data leaves the country, not just where the machines are.</mark> The machines are in-country, but logs, backups, operations access, and calls to overseas model APIs can all count as cross-border data transfer.</li>
 </ul></div>
 <h3>Layers, from nearest to farthest</h3>
 <div class="rings">
@@ -568,8 +568,8 @@ ol.refs{font-size:14px}ol.refs li{margin:.25em 0}
 <p class="small dim">As of 2026-12-04, AWS has 39 Regions, 124 Availability Zones, 46 Local Zones, and 33 Wavelength Zones worldwide. The “30+ cities” on the Local Zones product page counts cities; one city can have multiple Zones.<a class="src" href="https://aws.amazon.com/about-aws/global-infrastructure/">AWS Global Infrastructure</a> <a class="src" href="https://aws.amazon.com/about-aws/global-infrastructure/regions_az/">Regions and Availability Zones</a> <a class="src" href="https://aws.amazon.com/dedicatedlocalzones/faqs/">Local Zones</a> <a class="src" href="https://docs.aws.amazon.com/whitepapers/latest/public-sector-cloud-transformation/aws-outposts.html">Outposts</a></p>
 <h3>Two separate "partitions"</h3>
 <ul>
-<li><b>China Regions:</b>The AWS Beijing Region is operated by Sinnet, and the Ningxia Region is operated by NWCD. You need a separate account. Global accounts can't access China Region resources, and vice versa. Under Chinese regulations, the China Regions aren't directly connected to the AWS global network.<a class="src" href="https://aws.amazon.com/about-aws/global-infrastructure/regional-product-services/">AWS China Regions notes</a> <a class="src" href="https://aws.amazon.com/china-gateway/">China Gateway</a></li>
-<li><b>AWS European Sovereign Cloud:</b>The first Region is in Brandenburg, Germany. It became generally available on January 15, 2026, and runs independently of existing AWS Regions.<a class="src" href="https://aws.amazon.com/blogs/aws/opening-the-aws-european-sovereign-cloud/">AWS Blog</a></li>
+<li><b>China Regions:</b> The AWS Beijing Region is operated by Sinnet, and the Ningxia Region is operated by NWCD. You need a separate account. Global accounts can't access China Region resources, and vice versa. Under Chinese regulations, the China Regions aren't directly connected to the AWS global network.<a class="src" href="https://aws.amazon.com/about-aws/global-infrastructure/regional-product-services/">AWS China Regions notes</a> <a class="src" href="https://aws.amazon.com/china-gateway/">China Gateway</a></li>
+<li><b>AWS European Sovereign Cloud:</b> The first Region is in Brandenburg, Germany. It became generally available on January 15, 2026, and runs independently of existing AWS Regions.<a class="src" href="https://aws.amazon.com/blogs/aws/opening-the-aws-european-sovereign-cloud/">AWS Blog</a></li>
 </ul>
 <h3>Data leaving China: first determine which tier applies</h3>
 <p>The 2024 Provisions on Promoting and Regulating Cross-Border Data Flows relaxed the thresholds. Where they conflict with the older Measures for Security Assessment of Outbound Data Transfers, the new provisions apply. The tiers below apply to operators that are not critical information infrastructure operators. They are based on the cumulative number of people whose personal information has been provided overseas since January 1 of the current year:<a class="src" href="https://www.cac.gov.cn/2024-03/22/c_1712776611775634.htm">Cyberspace Administration of China, 2024</a></p>
@@ -632,7 +632,7 @@ ol.refs{font-size:14px}ol.refs li{margin:.25em 0}
 <li>If used only during the 3 sale days: actual usage is 60,000 × 24 × 3 × 0.04 ≈ $172,800, and about $633,600 is spent on idle capacity.</li>
 <li>If the 4 days of load testing and 2 days of warm-up also fall inside the reservation period: used days rise to 9, idle days drop to 5, about $288,000.</li>
 </ul>
-<p><mark>With the same reservations, good or poor scheduling can make idle costs differ by more than 2x.</mark>This is what "looking at unit cost" looks like during a big sales event.</p>
+<p><mark>With the same reservations, good or poor scheduling can make idle costs differ by more than 2x.</mark> This is what "looking at unit cost" looks like during a big sales event.</p>
 <h3>Step 4: Timeline</h3>
 <div class="tl">
 <div class="tk"><b>T−5 months</b><span> Align forecasts with business teams and build an event calendar</span></div>

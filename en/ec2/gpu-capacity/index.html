@@ -145,11 +145,11 @@
 <a href="#terms">Glossary</a>
 </nav>
 </div>
-<div class="callout danger"><b>Disclaimer: The sample code in this post is meant to illustrate how to use the APIs. It is not a ready-to-run tool and must not be used in production.</b><br/>Please understand these APIs, then write your own code for your needs. The sample is not an official AWS tool. Capacity reservations are billed at the On-Demand rate from the moment they're created, whether you use them or not. Refer to the official AWS documentation for limits, pricing, and quotas.</div>
+<div class="callout danger"><b>Disclaimer: The sample code in this post is meant to illustrate how to use the APIs. It is not a ready-to-run tool and must not be used in production.</b><br/> Please understand these APIs, then write your own code for your needs. The sample is not an official AWS tool. Capacity reservations are billed at the On-Demand rate from the moment they're created, whether you use them or not. Refer to the official AWS documentation for limits, pricing, and quotas.</div>
 <div class="tldr">
 <div class="lead">Start here: in three sentences</div>
 <ol>
-<li><b>You can't launch GPUs because that data center has no free machines right now.</b>All you can do is: retry later, switch data centers (AZs), switch instance types, or ask for fewer instances.</li>
+<li><b>You can't launch GPUs because that data center has no free machines right now.</b> All you can do is: retry later, switch data centers (AZs), switch instance types, or ask for fewer instances.</li>
 <li><b>ODCR is like booking a hotel room in advance</b>: once reserved, the capacity is held for you even if your instances are stopped; but billing starts the moment it's reserved, whether you use it or not.</li>
 <li><b>If you only need capacity in one AZ, start with AWS's built-in Capacity Reservation Fleet</b>; to search across several AZs at once, you have to call the underlying APIs yourself. This post explains how to call these APIs, with gpu-hunter as a reference example.</li>
 </ol>
@@ -210,7 +210,7 @@
 <tr><td><b>Price</b></td><td> On-Demand price, billed only while the instance is running</td><td> On-Demand price,<b>charged once reserved, whether you use it or not</b></td></tr>
 </tbody>
 </table>
-<div class="callout warn"><b>One thing to note:</b>After the reservation succeeds, the system may need to<b> up to about 5 minutes</b> before the state changes from <code>pending</code> to <code>active</code>. This waiting time<b> doesn't mean the reservation failed</b>, so don't cancel it.</div>
+<div class="callout warn"><b>One thing to note:</b> after the reservation succeeds, it may take the system<b> up to about 5 minutes</b> to change the state from <code>pending</code> to <code>active</code>. This waiting time<b> doesn't mean the reservation failed</b>, so don't cancel it.</div>
 </section>
 <section class="content-section" id="how">
 <h2 class="section-title"><span>3</span> · How the sample code chains the APIs together</h2>
@@ -264,7 +264,7 @@
 <pre>aws ec2 create-capacity-reservation --region eu-central-1   --instance-type g6e.12xlarge --instance-platform Linux/UNIX   --availability-zone eu-central-1a --instance-count 4   --instance-match-criteria targeted --end-date-type unlimited   --client-token "my-unique-id-0001"   --query 'CapacityReservation.[CapacityReservationId,State]' --output text</pre>
 <ul>
 <li><b>All or nothing</b>: if there's no capacity, it returns <code>InsufficientInstanceCapacity</code>; you have to request fewer and try again (4 → 2 → 1).</li>
-<li><b>Include the request ID</b>(<code>--client-token</code>): if the network drops, resend with the same token and you won't end up with a duplicate reservation (see Figure 5).</li>
+<li><b>Include the request ID</b>(<code>--client-token</code>): if the network drops, resend with the same ID and you won't end up with a duplicate reservation (see Figure 5).</li>
 <li><b>Turn off the CLI's built-in retries</b>(<code>AWS_MAX_ATTEMPTS=1</code>): in testing with default settings, a request that fails due to insufficient capacity is silently retried, for 3 attempts in total.</li>
 <li><b>open or targeted</b>: if your account already has instances of the same type running, use targeted; otherwise they will use up the reservation.</li>
 </ul>
@@ -328,11 +328,11 @@
 <tr><td><b>Idle cost</b></td><td> Reserved but unused: how much money was wasted (see CloudWatch utilization metrics)</td></tr>
 </tbody>
 </table>
-<div class="callout"><b>Keep the comparison fair:</b>Capacity keeps changing, so compare against a "baseline" approach and<b> run the two approaches in rotation</b>, <b>not at the same time in the same account</b>. Run each several times before looking at the results. For details, see <a href="https://github.com/tsaol/gpu-hunter/blob/main/docs/MECHANISM.md">How it works</a>.</div>
+<div class="callout"><b>Keep the comparison fair:</b> Capacity keeps changing, so compare against a "baseline" approach and<b> run the two approaches in rotation</b>, <b>not at the same time in the same account</b>. Run each several times before looking at the results. For details, see <a href="https://github.com/tsaol/gpu-hunter/blob/main/docs/MECHANISM.md">How it works</a>.</div>
 </section>
 <section class="content-section" id="eu">
 <h2 class="section-title"><span>7</span> · GPU availability in two European regions</h2>
-<div class="callout warn"><b>Start with this:</b>The AZ names in the table, such as 1a and 1b, are<b> what our test account</b> sees. The same name may refer to a different data center in a different account, so check again in your own account (<code>describe-instance-type-offerings</code>), and use AZ IDs when communicating across accounts.</div>
+<div class="callout warn"><b>Start with this:</b> The AZ names in the table, such as 1a and 1b, are<b> what our test account</b> sees. The same name may refer to a different data center in a different account, so check again in your own account (<code>describe-instance-type-offerings</code>), and use AZ IDs when communicating across accounts.</div>
 <p>Results as of 2026-11-10. The script only tries the AZs where the instance type is available.</p>
 <table class="cmp">
 <thead><tr><th>Instance type</th><th>GPU</th><th> Frankfurt eu-central-1</th><th> Zaragoza eu-south-2</th></tr></thead>

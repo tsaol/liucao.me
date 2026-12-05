@@ -155,8 +155,9 @@ def tr(direction, s): return _cache.get(ck(direction, s), s)
 # on its own, so a phrase cut by <b>/<a>/... can read wrong in context; such a key wins over the shared one.
 BLOCK_TAGS = {'p','li','td','th','h1','h2','h3','h4','h5','h6','dd','dt','figcaption','blockquote','caption','summary',
     'label','button','div','section','article','main','body'}
+def block_of(n): return next((a for a in n.parents if a.name in BLOCK_TAGS), None)
 def block_hash(n):
-    blk = next((a for a in n.parents if a.name in BLOCK_TAGS), None)
+    blk = block_of(n)
     return hashlib.sha1(blk.get_text().encode()).hexdigest()[:12] if blk is not None else ''
 
 # ---------- extraction ----------
@@ -292,7 +293,7 @@ def build(toggles_only=False):
             if lo == 'en' and not a and t[:1].isalnum():
                 prev = n.find_previous(string=True)
                 pt = str(prev) if prev is not None else ''
-                if pt[-1:].isalnum(): a = ' '
+                if pt[-1:].isalnum() or (pt[-1:] in ',.;:!?%)]' and prev is not None and n.parent is block_of(n) and block_of(prev) is block_of(n)): a = ' '
             n.replace_with(NavigableString(a + t + b))
         def fa(tag, at): tag[at] = tr(d, tag[at].strip())
         def js_safe(q, x):

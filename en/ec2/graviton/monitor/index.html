@@ -109,12 +109,12 @@
 </tr>
 </tbody>
 </table>
-<p><b>The three don't conflict:</b>On EC2, host-level USE (Node Exporter) plus application-level Golden Signals (custom exporter / OpenTelemetry) is enough. In Gregg's words: "solves about 80% of server issues with 5% of the effort."<sup>[1]</sup></p>
+<p><b>The three don't conflict:</b> On EC2, host-level USE (Node Exporter) plus application-level Golden Signals (custom exporter / OpenTelemetry) is enough. In Gregg's words: "solves about 80% of server issues with 5% of the effort."<sup>[1]</sup></p>
 <p>The Google SRE Book has a special warning about latency:<b>the latency of successful requests</b> should be counted separately from<b> the latency of failed requests.</b>"A slow error is even worse than a fast error": a 500 that returns slowly is worse than a fast failure.<sup>[2]</sup></p>
 </section>
 <!-- 2 -->
 <section class="content-section" id="layers">
-<h2 class="section-title">2 · <span>Three layers of</span> data sources: the lower the layer, the more accurate and expensive</h2>
+<h2 class="section-title">2 · <span>Three layers of</span> data sources: the lower the layer, the more accurate and the more expensive it is</h2>
 <table class="cmp">
 <thead><tr><th>Layer</th><th> Can see</th><th> Not visible</th><th> Cost</th></tr></thead>
 <tbody>
@@ -142,7 +142,7 @@
 <pre>aws cloudwatch list-metrics \
   --namespace AWS/EC2 \
   --dimensions Name=InstanceId,Value=&lt;your-instance-ID&gt;</pre>
-<p>The response includes CPUUtilization, NetworkIn/Out, DiskReadBytes, StatusCheckFailed, and EBSReadOps.<b>There are no</b> MemoryUsed, DiskSpaceUsed_Percent, ProcessCount, TCPEstablished. These metrics must come from an agent inside the guest.</p>
+<p>The response includes CPUUtilization, NetworkIn/Out, DiskReadBytes, StatusCheckFailed, and EBSReadOps.<b>It does not include</b> MemoryUsed, DiskSpaceUsed_Percent, ProcessCount, or TCPEstablished. These metrics must come from an agent inside the guest.</p>
 </section>
 <!-- 3 -->
 <section class="content-section" id="cwa">
@@ -224,7 +224,7 @@ WantedBy=multi-user.target</pre>
 <li><code>node_disk_io_time_seconds_total</code>— cumulative IO time</li>
 <li><code>node_cpu_seconds_total{mode="iowait"}</code>— the best entry point for "why is it slow"</li>
 </ul>
-<p><b>What Node Exporter can't see:</b>TCP RTT / retransmit / SACK (using <code>ss -ti</code> or eBPF <code>tcplife</code>); per-process CPU/RSS/FD (using <code>process_exporter</code>); HTTP probes (<code>blackbox_exporter</code>).</p>
+<p><b>What Node Exporter can't see:</b> TCP RTT / retransmit / SACK (using <code>ss -ti</code> or eBPF <code>tcplife</code>); per-process CPU/RSS/FD (using <code>process_exporter</code>); HTTP probes (<code>blackbox_exporter</code>).</p>
 </section>
 <!-- 5 -->
 <section class="content-section" id="prometheus">

@@ -171,12 +171,12 @@
 <a href="#terms">Glossary</a>
 </nav>
 </div>
-<div class="callout danger"><b>Disclaimer: The code accompanying this article is sample code for illustration only. It is not an official AWS tool and should not be used directly in production.</b><br/>Limits and prices are as stated in the official AWS documentation (checked 2026-11-24; prices from the AWS Price List, published 2026-11-21).</div>
+<div class="callout danger"><b>Disclaimer: The code accompanying this article is sample code for illustration only. It is not an official AWS tool and should not be used directly in production.</b><br/> Limits and prices are as stated in the official AWS documentation (checked 2026-11-24; prices from the AWS Price List, published 2026-11-21).</div>
 <div class="tldr">
 <div class="lead">Start here: in three sentences</div>
 <ol>
-<li><b>S3 Vectors is a bucket type in S3 built specifically for storing vectors.</b>No cluster to build; pay for storage and queries,<mark>and it's good for "lots of data, infrequent queries" use cases</mark>.</li>
-<li><b>Always use an ENHANCED index.</b>It<mark> filters by permissions first, then finds the most similar</mark>, so results are still recalled even when a user can see only a small fraction of the files; it also supports Chinese full-text search and hybrid search.</li>
+<li><b>S3 Vectors is a bucket type in S3 built specifically for storing vectors.</b> There's no cluster to set up; you pay for storage and queries,<mark>and it suits "lots of data, infrequent queries" use cases</mark>.</li>
+<li><b>Always use an ENHANCED index.</b> It<mark> filters by permissions first, then finds the most similar vectors</mark>, so results are still recalled even when a user can see only a small fraction of the files; it also supports Chinese full-text search and hybrid search.</li>
 <li><b>Most of the cost is "query processing"</b>: the larger the index, the more each query costs.<mark>Source text chunks go into "non-filterable" metadata</mark>; if data can be split by department, use multiple indexes.</li>
 </ol>
 </div>
@@ -262,7 +262,7 @@ hits = sv.query_vectors(vectorBucketName=<span class="k">'my-vectors'</span>, in
 </div>
 <div class="dg-cap">Figure 2 · The difference between the two index modes: it matters a lot for "filtering by permission"</div>
 </div>
-<p>When retrieving by permission, filters are often very narrow, so<b> this matters more than anything else</b>. To check an index's mode, use <code>GetIndex</code> and look at <code>indexMode</code>; to upgrade, use <code>UpdateIndexMode</code>, taking effect in place with no re-import.<span class="src">Docs · Index mode</span></p>
+<p>When retrieving by permission, filters are often very narrow, so<b> this matters more than anything else</b>. To check an index's mode, use <code>GetIndex</code> and look at <code>indexMode</code>; to upgrade, use <code>UpdateIndexMode</code>, which takes effect in place with no re-import needed.<span class="src">Docs · Index mode</span></p>
 </section>
 <section class="content-section" id="hybrid">
 <h2 class="section-title"><span>4</span> · Hybrid search: match both meaning and keywords</h2>
@@ -351,7 +351,7 @@ hits = sv.query_vectors(vectorBucketName=<span class="k">'my-vectors'</span>, in
 <li><b>Example 1</b>: 10 million vectors across 40 indexes (250,000 each), 1 million queries per month → <mark>$11.38 / month</mark>.<span class="src">Pricing page · Example 1</span></li>
 <li><b>Example 3</b>: 10 million vectors in 1 index, each with 3 KB of full-text search text, 1 million hybrid searches per month → <mark>$107.79 / month</mark> + a one-time backfill of $5.72.<span class="src">Pricing page · Example 3</span></li>
 </ul>
-<p>Same 10 million vectors, a 10x difference: the difference is mainly in<b> the size of the index each query scans</b>. If your workload already queries by department or tenant,<b>splitting into multiple smaller indexes</b> is much cheaper. The repo's <code>tools/cost_estimate.py</code> uses the same algorithm as the pricing page, and the tests check it against these two examples.</p>
+<p>Same 10 million vectors, a 10x difference: it comes down mainly to<b> the size of the index each query scans</b>. If your workload already queries by department or tenant,<b>splitting into multiple smaller indexes</b> is much cheaper. The repo's <code>tools/cost_estimate.py</code> uses the same algorithm as the pricing page, and the tests check it against these two examples.</p>
 <div class="callout warn"><b>Costs not on the S3 Vectors bill</b>: embeddings (Bedrock charges per token), OCR (Textract charges per page), Lambda, SQS, and the LLM used for answering. When backfilling hundreds of TB of existing data,<b>these are usually far more expensive than S3 Vectors itself</b>, so they must be estimated separately.</div>
 </section>
 <section class="content-section" id="calc">
@@ -404,7 +404,7 @@ hits = sv.query_vectors(vectorBucketName=<span class="k">'my-vectors'</span>, in
 <div><div class="lbl">Retrieval: question → permitted results</div>
 <ol class="steps" start="7" style="counter-reset: s 6">
 <li><b>Sign in</b>: The user signs in with Cognito and gets a JWT listing the groups they belong to.</li>
-<li><b>Ask a question</b>: The user calls the agent with the JWT.<mark>AgentCore verifies the token first</mark>, and anything that doesn't match is rejected.</li>
+<li><b>Ask a question</b>: The user calls the agent with the JWT.<mark>AgentCore verifies the token first</mark>, and requests with an invalid token are rejected.</li>
 <li><b>Retrieval</b>: Hybrid vector + keyword search,<mark>searching only files that the groups in the token can access</mark>.</li>
 <li><b>Answer (optional)</b>: The LLM answers from the retrieved chunks and cites sources; if nothing is found, it says so.</li>
 </ol></div>
@@ -440,7 +440,7 @@ hits = sv.query_vectors(vectorBucketName=<span class="k">'my-vectors'</span>, in
 <li><b>Fails partway through deleting</b>: What remains is still one contiguous block. Next time, search upward from 0 and delete only after finding them all.</li>
 <li><b>No need to scan the whole index</b>: Fetched directly by key, so the cost of processing a file doesn't depend on index size.</li>
 </ul>
-<div class="callout"><b>Why does the Lambda role need <code>s3:ListBucket</code>?</b>Without this permission, a HEAD on a deleted object returns <b>403</b>, not 404. The indexer then can't tell "deleted" from "no permission", and delete events keep failing. ListBucket is only a read permission, so it doesn't break the "read-only source bucket" requirement.</div>
+<div class="callout"><b>Why does the Lambda role need <code>s3:ListBucket</code>?</b> Without this permission, a HEAD on a deleted object returns <b>403</b>, not 404. The indexer then can't tell "deleted" from "no permission", and delete events keep failing. ListBucket is only a read permission, so it doesn't break the "read-only source bucket" requirement.</div>
 <h3 class="sub-h">What the end-to-end tests check</h3>
 <table class="cmp">
 <thead><tr><th>#</th><th>Check</th></tr></thead>
@@ -455,7 +455,7 @@ hits = sv.query_vectors(vectorBucketName=<span class="k">'my-vectors'</span>, in
 <tr><td>8</td><td> Reconciliation: no orphaned vectors, stale vectors, or missing objects</td></tr>
 </tbody>
 </table>
-<div class="callout warn"><b>Data residency</b>: embedding and OCR both run in this Region. If the LLM used for answers goes through<b> a cross-Region inference profile</b>(prefix<code>eu.</code>, or<code>us.</code>, or<code>global.</code> ), the retrieved<mark> source text chunks are sent to other Regions for processing</mark>. By default, the demo doesn't call an LLM and only returns search results; whether to enable it is up to the compliance team.</div>
+<div class="callout warn"><b>Data residency</b>: embedding and OCR both run in this Region. If the LLM used for answers goes through<b> a cross-Region inference profile</b>(prefixed<code>eu.</code>, or<code>us.</code>, or<code>global.</code> ), the retrieved<mark> source text chunks are sent to other Regions for processing</mark>. By default, the demo doesn't call an LLM and only returns search results; whether to enable it is up to the compliance team.</div>
 </section>
 <section class="content-section" id="more">
 <h2 class="section-title"><span>9</span> · More scenarios</h2>
@@ -468,7 +468,7 @@ hits = sv.query_vectors(vectorBucketName=<span class="k">'my-vectors'</span>, in
 <tr><td><b>Managed RAG</b></td><td> Bedrock Knowledge Bases can use S3 Vectors directly as the vector store, with parsing, chunking, and embedding all managed</td><td>—</td></tr>
 </tbody>
 </table>
-<p><b>Build your own pipeline, or use Knowledge Bases?</b>If you want to go live fastest, use Knowledge Bases. If you need to control the extraction rules and permission fields yourself, or use the same embedding rules as other data sources (as this article requires), build it yourself.<span class="src">Docs · Integrations</span></p>
+<p><b>Build your own pipeline, or use Knowledge Bases?</b> If you want to go live fastest, use Knowledge Bases. If you need to control the extraction rules and permission fields yourself, or use the same embedding rules as other data sources (as this article requires), build it yourself.<span class="src">Docs · Integrations</span></p>
 </section>
 <section class="content-section" id="pitfalls">
 <h2 class="section-title"><span>10</span> · Common pitfalls</h2>
@@ -480,7 +480,7 @@ hits = sv.query_vectors(vectorBucketName=<span class="k">'my-vectors'</span>, in
 <li><b>The boto3 bundled with Lambda is too old</b> → Missing <code>queryTexts</code> and<code>returnScores</code>. Include a recent boto3 in the deployment package.</li>
 <li><b>Running ListVectors for every object processed</b> → Breaks down once the index gets large. Use fixed-format keys (<code>doc_id#sequence number</code>), and fetch vectors directly by key.</li>
 <li><b>Partially written, partially deleted</b> → Leaves behind old chunks that never get deleted, and even old permissions. Rule:<mark>Chunk 0 is written last; deletes go from the highest index down</mark>, so what remains is always a contiguous range that a retry can finish.</li>
-<li><b>Failed messages wait 90 minutes before being retried</b> → Set the SQS visibility timeout to about 6 times the Lambda timeout. On failure, use <code>ChangeMessageVisibility</code> to shorten the wait.</li>
+<li><b>Failed messages wait 90 minutes before being retried</b> → The SQS visibility timeout is usually set to 6 times the Lambda timeout. On failure, use <code>ChangeMessageVisibility</code> to shorten the wait.</li>
 <li><b>Permission groups are filled in by the caller</b> → Anyone can impersonate another group. Permission groups must come only from verified identities.</li>
 </ul>
 </section>

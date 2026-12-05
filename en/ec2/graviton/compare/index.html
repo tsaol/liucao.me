@@ -109,15 +109,15 @@
 </ul>
 <h3 class="sub-h">M7i — Intel Xeon Scalable 4th gen "Sapphire Rapids" (custom AWS SKU)</h3>
 <ul>
-<li>Instruction set x86_64,<b>AVX-512</b>(512-bit VNNI + bfloat16) + <b>AMX</b> matrix tile acceleration (INT8/BF16 GEMM, available across all M7i sizes) + DSA/IAA/QAT (<b>bare-metal only</b>).</li>
+<li>Instruction set: x86_64,<b>AVX-512</b>(512-bit VNNI + bfloat16) + <b>AMX</b> matrix tile acceleration (INT8/BF16 GEMM, available across all M7i sizes) + DSA/IAA/QAT (<b>bare-metal only</b>).</li>
 <li>Clock speed: 3.2 GHz all-core turbo, 3.8 GHz max-core turbo (about 14~35% higher than M8g).</li>
 <li>DDR5, TME memory encryption, EFA supported on 48xlarge / metal-48xl.</li>
-<li><b>SMT enabled</b>— 2 threads per core;<code>m7i.4xlarge</code> 's 16 vCPUs are actually <b>8 physical cores + 8 SMT threads</b>. This is the biggest source of the "Graviton is 30% faster" illusion.<sup>[3]</sup></li>
+<li><b>SMT enabled</b>— 2 threads per core; the 16 vCPUs of<code>m7i.4xlarge</code> are actually <b>8 physical cores + 8 SMT threads</b>. This is the biggest source of the "Graviton is 30% faster" illusion.<sup>[3]</sup></li>
 </ul>
 <h3 class="sub-h">What SVE2 actually brings</h3>
 <p>SVE2 is a "vector-length agnostic" instruction set: the same binary auto-vectorizes on 128-bit V2 cores and future 256-bit cores without recompiling.<b>SVE2 on Graviton4 is 128-bit wide</b>(Graviton3's SVE1 is 256-bit; V2 switched to two narrower SVE units).<sup>[2]</sup> Real-world gains: memcpy / memcmp / strlen (glibc 2.35+), zlib-ng, ChaCha and AES-GCM in OpenSSL 3.2+, and FFmpeg's h.264 / AV1 dsputil.</p>
 <p><b>Where AVX-512 still leads</b> is dense linear algebra and CPU-side LLM inference, with roughly a 4x gap in vector width; AMX widens the gap further on INT8 matrix multiplication.</p>
-<div class="callout warn"><b>Two easy-to-miss "not available" pitfalls:</b>Graviton4 has no Turbo Boost, and it<b> no longer supports 32-bit userspace</b>. Any single-threaded x86 code that relies on high clock speeds, or old programs running 32-bit ELF binaries, will regress when moved to M8g.<sup>[1]</sup></div>
+<div class="callout warn"><b>Two easy-to-miss "not available" pitfalls:</b> Graviton4 has no Turbo Boost, and it<b> no longer supports 32-bit userspace</b>. Any single-threaded x86 code that relies on high clock speeds, or old programs running 32-bit ELF binaries, will regress when moved to M8g.<sup>[1]</sup></div>
 </section>
 <!-- 2. sizes -->
 <section class="content-section" id="sizes">
@@ -144,7 +144,7 @@
 </tbody>
 </table>
 <p><b>Key points on M8g's special sub-families:</b> M8gd: up to 6×1.9 TB NVMe;<b>M8gn.48xlarge network peak 600 Gbps</b>(highest of all non-accelerated instances);<b>M8gb.48xlarge EBS peak 300 Gbps · 1.44M IOPS</b>.</p>
-<p><b>M7i's unique advantages:</b> EBS volume attachments jump from 28 on M6i to <b>128 volumes</b>; workloads that need many attached volumes are currently easier to run on M7i.<sup>[3]</sup></p>
+<p><b>M7i's unique advantage:</b> the EBS volume attachment limit jumps from 28 volumes on M6i to <b>128 volumes</b>; workloads that need many attached volumes are currently easier to run on M7i.<sup>[3]</sup></p>
 </section>
 <!-- 3. perf -->
 <section class="content-section" id="perf">
@@ -201,7 +201,7 @@ CFLAGS=<span class="k">"-O2 -march=armv8.2-a -moutline-atomics"</span></pre>
 <li><b>Mixed ASG trial run</b>——add the M8g launch template with weight 0 at first, and watch the health check pass rate and error rate.</li>
 <li><b>Comparative load test</b>— compare p50/p95/p99 <b>and</b> CPU utilization, not just throughput (Graviton4 has stronger single-core performance, so CPU utilization is often lower at the same throughput).</li>
 <li><b>Switch</b>— gradually increase the weight; keep the M7i launch template for 30 days for easy rollback.</li>
-<li><b>Right-sizing</b>——Graviton4 has no SMT but faster single cores, so you usually need <b>fewer</b> vCPUs than on M7i. Rule of thumb: 32 vCPU M7i → 24 vCPU M8g.</li>
+<li><b>Right-sizing</b>— Graviton4 has no SMT but faster single cores, so you usually need <b>fewer</b> vCPUs than on M7i. Rule of thumb: 32 vCPU M7i → 24 vCPU M8g.</li>
 </ol>
 <h3 class="sub-h">An x86 compatibility scan script</h3>
 <pre><span class="c">#!/bin/bash</span>
@@ -258,13 +258,13 @@ find / -name '*.whl' 2&gt;/dev/null | grep -E 'x86_64|manylinux.*x86'</pre>
 </tbody>
 </table>
 <p>Figures from instances.vantage.sh, for reference only. Tokyo (ap-northeast-1) is typically 10–15% more expensive than us-east-1.</p>
-<div class="callout"><b>Rule of thumb:</b>~11% cheaper on paper + ~30% faster per vCPU + no SMT tax = real savings of <b>30–40%</b>for scale-out web/app tiers.</div>
+<div class="callout"><b>Rule of thumb:</b>~11% cheaper on paper + ~30% faster per vCPU + no SMT tax = real savings of <b>30–40%</b> for scale-out web/app tiers.</div>
 </section>
 <!-- 8. family -->
 <section class="content-section" id="family">
-<h2 class="section-title">8 · Graviton <span>family:</span>a brief history</h2>
+<h2 class="section-title">8 · Graviton <span>family:</span> a brief history</h2>
 <p>Graviton1 (2018, EC2 A1) was a trial run with 16 Cortex-A72 cores and modest performance. Graviton2 (2019, M6g/C6g/R6g) jumped to 64 Neoverse N1 cores, 7nm, and DDR4, bringing Arm on AWS into the mainstream. Graviton3 (2022, M7g/C7g) moved to Neoverse V1, Armv8.4, SVE1, and DDR5.</p>
-<p><b>Graviton4 (2024, R8g / M8g / C8g)</b>——Neoverse V2, Armv9.0, SVE2, 96 cores, 12-channel DDR5.<b>Graviton5 (Neoverse V3, 192 cores, PCIe Gen 6, 3 nm) reaches GA in June 2026</b>, available in M9g / M9gd, which AWS claims is another ~25% faster than M8g. This means <b>M8g is now the "middle generation"</b>——not cutting-edge, but with the most mature ecosystem.</p>
+<p><b>Graviton4 (2024, R8g / M8g / C8g)</b>— Neoverse V2, Armv9.0, SVE2, 96 cores, 12-channel DDR5.<b>Graviton5 (Neoverse V3, 192 cores, PCIe Gen 6, 3 nm) reaches GA in June 2026</b>, available in M9g / M9gd; AWS claims it is another ~25% faster than M8g. This means <b>M8g is now the "middle generation"</b>— not cutting-edge, but with the most mature ecosystem.</p>
 </section>
 <!-- refs -->
 <div class="refs">
