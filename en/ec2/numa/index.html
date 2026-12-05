@@ -102,7 +102,7 @@
 <div class="tldr">
 <div class="lead">NUMA in three sentences</div>
 <ol>
-<li>A large server has several CPUs,<b>and each CPU manages its own set of memory</b>. A CPU plus its memory is called a NUMA node.</li>
+<li>A large server has several CPUs,<b> and each CPU manages its own set of memory</b>. A CPU plus its memory is called a NUMA node.</li>
 <li>Reading your own node's memory is fast; reading another node's memory<b> is about twice as slow</b>.</li>
 <li>So on large machines, besides looking at "how much memory is used", you also need to look at<b>"which node the memory is placed on"</b>. Small instances (single node) don't need to worry about this at all.</li>
 </ol>
@@ -176,7 +176,7 @@
 <!-- 2 -->
 <section class="content-section" id="name">
 <h2 class="section-title">2 · Why it's called <span>NUMA</span></h2>
-<p>NUMA stands for <b>Non-Uniform Memory Access</b> . “Non-uniform” refers to the behavior described in the previous section:<b>how long a memory read takes depends on where the memory is</b>. Local is fast, remote is slow; the time isn't fixed.</p>
+<p>NUMA stands for <b>Non-Uniform Memory Access</b> . “Non-uniform” refers to the behavior described in the previous section:<b> how long a memory read takes depends on where the memory is</b>. Local is fast, remote is slow; the time isn't fixed.</p>
 <p>Where there's "non-uniform", there's "uniform". Its opposite is called <b>UMA</b>(Uniform Memory Access):</p>
 <figure class="fig">
 <svg aria-label="Left, UMA: multiple CPUs share one bus and one memory controller; right, NUMA: each CPU has its own memory controller and memory" role="img" viewbox="0 0 720 272">
@@ -453,7 +453,7 @@ numactl --preferred=1 ./batch-job</pre>
 <tbody>
 <tr><td><code>numa_hit</code></td><td> Meant to land on this node, and it did land on this node.</td></tr>
 <tr><td><code>numa_miss</code></td><td> The process wanted another node but ended up on this node.</td></tr>
-<tr><td><code>numa_foreign</code></td><td> Meant to go on this node, but ended up on another node.<b>Every miss on one node corresponds to a foreign on another node.</b></td></tr>
+<tr><td><code>numa_foreign</code></td><td> Meant to go on this node, but ended up on another node.<b> Every miss on one node corresponds to a foreign on another node.</b></td></tr>
 <tr><td><code>interleave_hit</code></td><td> Placed on this node as planned under the interleave policy.</td></tr>
 <tr><td><code>local_node</code></td><td> The process runs on this node, and its memory is also allocated on this node.</td></tr>
 <tr><td><code>other_node</code></td><td> The process runs on another node, but its memory is allocated on this node.</td></tr>
@@ -540,7 +540,7 @@ pgmigrate_success/fail    <span class="c">← migration succeeded / failed</span
 <h2 class="section-title">7 · <span>Real failure</span>: MySQL "swap insanity"</h2>
 <p>Here's a classic case. In 2010, Jeremy Cole (then at Twitter) wrote a postmortem <sup>[3]</sup>:</p>
 <ul>
-<li>Machine: dual-socket,<b>64 GB memory</b>, i.e. about 32 GB per node.</li>
+<li>Machine: dual-socket,<b> 64 GB memory</b>, i.e. about 32 GB per node.</li>
 <li>MySQL's InnoDB buffer pool set to <b>48 GB</b>, actually using about 51 GB.</li>
 <li>Strange: the machine clearly still has free memory, yet MySQL keeps swapping (moving memory pages to disk and back), and performance is poor.</li>
 </ul>
@@ -591,7 +591,7 @@ pgmigrate_success/fail    <span class="c">← migration succeeded / failed</span
 <!-- 8 -->
 <section class="content-section" id="traps">
 <h2 class="section-title">8 · Common <span>performance pitfalls</span></h2>
-<p>The pitfalls below almost all share the same root cause:<b>The thread that first writes the memory and the threads that later use it most are not on the same node</b>.</p>
+<p>The pitfalls below almost all share the same root cause:<b> The thread that first writes the memory and the threads that later use it most are not on the same node</b>.</p>
 <figure class="fig">
 <svg aria-label="The init thread writes the data first on node 0, but the worker doing the job is on node 1, so it keeps reading remotely" role="img" viewbox="0 0 720 210">
 <defs>
@@ -651,9 +651,9 @@ cat /sys/class/net/eth0/device/numa_node</pre>
 <div class="photo">
 <img alt="A dual-socket server with two AMD EPYC 9754 CPUs, with memory slots fully populated on both sides of each CPU" height="619" loading="lazy" src="../../../ec2/numa/img/amd-epyc-9754-dual.jpg" width="1100"/>
 </div>
-<figcaption>Figure 10: Today's large machines still look like this. This server has two AMD EPYC 9754 processors (128 cores each), and each CPU has its own row of DDR5 DIMMs next to it. The largest instances in the cloud are often backed by this kind of two-socket machine. Photo:<a href="https://commons.wikimedia.org/wiki/File:AMD_Epyc_9754_in_Dual-CPU-Socket-Serversystem_(%E6%9E%81%E5%AE%A2%E6%B9%BEGeekerwan)_07.png" rel="noopener" target="_blank">Geekerwan / Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by/3.0/" rel="noopener" target="_blank">CC BY 3.0</a>.</figcaption>
+<figcaption>Figure 10: Today's large machines still look like this. This server has two AMD EPYC 9754 processors (128 cores each), and each CPU has its own row of DDR5 DIMMs next to it. The largest instances in the cloud are often backed by this kind of two-socket machine. Photo:<a href="https://commons.wikimedia.org/wiki/File:AMD_Epyc_9754_in_Dual-CPU-Socket-Serversystem_(%E6%9E%81%E5%AE%A2%E6%B9%BEGeekerwan)_07.png" rel="noopener" target="_blank"> Geekerwan / Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by/3.0/" rel="noopener" target="_blank">CC BY 3.0</a>.</figcaption>
 </figure>
-<p>Many people assume the rule is simple: "it only becomes two nodes when one CPU can't fit everything." That's true for m8g and m8a. But the newer m8i and m9g are different:<b>a single CPU can also contain several nodes</b>. First, the big picture:</p>
+<p>Many people assume the rule is simple: "it only becomes two nodes when one CPU can't fit everything." That's true for m8g and m8a. But the newer m8i and m9g are different:<b> a single CPU can also contain several nodes</b>. First, the big picture:</p>
 <figure class="fig">
 <svg aria-label="NUMA node count for each m8g, m8a, m8i, and m9g size" role="img" viewbox="0 0 720 274">
 <text fill="#9aa7b4" font-size="11" text-anchor="middle" x="197.5" y="26">≤12xlarge</text>
@@ -719,31 +719,31 @@ cat /sys/class/net/eth0/device/numa_node</pre>
 <h3 class="sub-h">m8g (Graviton4): the simplest</h3>
 <p>Each Graviton4 has 96 cores and no hyperthreading, so one vCPU is one physical core. Each CPU has 12 DDR5 channels.</p>
 <ul>
-<li><b>medium to 24xlarge</b>(up to 96 vCPU): uses only one CPU,<b>1 node</b>.</li>
-<li><b>48xlarge / metal-48xl</b>(192 vCPU, 768 GiB): two CPUs,<b>2 nodes</b>, each node has about 372 GiB, and the node distance is 10 / 20.</li>
+<li><b>medium to 24xlarge</b>(up to 96 vCPU): uses only one CPU,<b> 1 node</b>.</li>
+<li><b>48xlarge / metal-48xl</b>(192 vCPU, 768 GiB): two CPUs,<b> 2 nodes</b>, each node has about 372 GiB, and the node distance is 10 / 20.</li>
 </ul>
 <p>AWS's Graviton documentation is also clear on this: the number of NUMA nodes is 1, and only 48xlarge has 2.<sup>[12]</sup></p>
 <h3 class="sub-h">m8a (AMD EPYC Turin): same as m8g</h3>
 <p>Each EPYC 9R45 has 96 cores and no hyperthreading. AMD can use NPS to split one CPU into multiple nodes, but AWS uses NPS1 on m8a, meaning one node per CPU.</p>
 <ul>
-<li><b>medium to 24xlarge</b>:<b>1 node</b>.</li>
-<li><b>48xlarge / metal-48xl</b>: two CPUs,<b>2 nodes</b>. m8a has no 32xlarge.</li>
+<li><b>medium to 24xlarge</b>:<b> 1 node</b>.</li>
+<li><b>48xlarge / metal-48xl</b>: two CPUs,<b> 2 nodes</b>. m8a has no 32xlarge.</li>
 </ul>
 <h3 class="sub-h">m8i (Intel Xeon 6, Granite Rapids): one CPU split into three</h3>
 <p>This is the generation where it's easiest to trip up. Each CPU has 96 physical cores (192 vCPUs with Hyper-Threading), but AWS enabled Intel's <b>SNC</b>(Sub-NUMA Clustering), which splits one CPU into <b>3 nodes, 32 cores per node</b>.<sup>[13]</sup></p>
 <p>Think of it this way: it's still the same building, but the building is split into three zones, each with its own records room. Getting files from another zone is quicker than going to another building, but still slower than your own zone.</p>
 <ul>
-<li><b>large to 16xlarge</b>(up to 64 vCPU, i.e. 32 cores): fits exactly into one domain,<b>1 node</b>. m8i-flex tops out at 16xlarge, so flex is always single-node.</li>
-<li><b>24xlarge</b>(96 vCPU, 48 cores) and <b>32xlarge</b>(128 vCPU, 64 cores): still on one CPU, but already spans regions,<b>2 nodes</b>.</li>
-<li><b>48xlarge / metal-48xl</b>(192 vCPU): one whole CPU,<b>3 nodes</b>.</li>
-<li><b>96xlarge / metal-96xl</b>(384 vCPU, 1536 GiB): two CPUs,<b>6 nodes</b>.</li>
+<li><b>large to 16xlarge</b>(up to 64 vCPU, i.e. 32 cores): fits exactly into one domain,<b> 1 node</b>. m8i-flex tops out at 16xlarge, so flex is always single-node.</li>
+<li><b>24xlarge</b>(96 vCPU, 48 cores) and <b>32xlarge</b>(128 vCPU, 64 cores): still on one CPU, but already spans regions,<b> 2 nodes</b>.</li>
+<li><b>48xlarge / metal-48xl</b>(192 vCPU): one whole CPU,<b> 3 nodes</b>.</li>
+<li><b>96xlarge / metal-96xl</b>(384 vCPU, 1536 GiB): two CPUs,<b> 6 nodes</b>.</li>
 </ul>
 <p>Supporting evidence: when you customize the core count via CPU options, m8i.48xlarge only allows multiples of 3, and 96xlarge only multiples of 6, matching exactly 3 and 6 nodes.</p>
 <h3 class="sub-h">m9g (Graviton5): one chip, two halves</h3>
 <p>Graviton5 packs 192 cores into a single package, with no hyperthreading and 2 × 96 MB of L3 cache. Judging from the measured topology, the chip looks like<b> two 96-core halves</b> joined together; each half is one node.<sup>[12]</sup><sup>[14]</sup></p>
 <ul>
-<li><b>medium to 12xlarge</b>(up to 48 vCPU):<b>1 node</b>.</li>
-<li><b>16xlarge</b>(64 vCPU):<b>2 nodes</b>, each side with 32 cores and about 124 GiB. AWS's Graviton docs also state that "16xlarge and 48xlarge have 2 nodes".</li>
+<li><b>medium to 12xlarge</b>(up to 48 vCPU):<b> 1 node</b>.</li>
+<li><b>16xlarge</b>(64 vCPU):<b> 2 nodes</b>, each side with 32 cores and about 124 GiB. AWS's Graviton docs also state that "16xlarge and 48xlarge have 2 nodes".</li>
 <li><b>24xlarge</b>(96 vCPU): back to <b>1 node</b>, exactly filling one half.</li>
 <li><b>48xlarge / metal-48xl</b>(192 vCPU, 768 GiB): only one chip, but <b>2 nodes</b>, distance 10 / 20.</li>
 </ul>
@@ -773,7 +773,7 @@ cat /sys/class/net/eth0/device/numa_node</pre>
                     <ul>
 <li><code>none</code>: the default; alignment is ignored.</li>
 <li><code>best-effort</code>: Align if possible; if not, still let the Pod start.</li>
-<li><code>restricted</code>: Align if possible; if not,<b>reject</b> this Pod.</li>
+<li><code>restricted</code>: Align if possible; if not,<b> reject</b> this Pod.</li>
 <li><code>single-numa-node</code>: CPU, memory, and devices must all be on the same node, or the request is rejected.</li>
 </ul>
 </li>
@@ -821,8 +821,8 @@ cat /sys/class/net/eth0/device/numa_node</pre>
 <li><b>Stateless, horizontally scalable services</b>: Running several small instances or small Pods is simpler than using one huge instance.</li>
 <li><b>The bottleneck isn't memory at all</b>: What actually bottlenecks you is disk, network, or a downstream API.</li>
 </ul>
-<div class="callout"><b>To be honest:</b> if your stack isn't NUMA-friendly (a JVM with default settings, single-process Python, untuned Postgres),<b>don't buy large dual-socket instances</b>. Two <code>m8g.24xlarge</code> instances behind an ALB are usually more practical than a single <code>m8g.48xlarge</code> instance, and easier to operate.</div>
-<p>NUMA isn't black magic — it's just the physical shape of the machine you're renting.<b>First run <code>numactl -H</code> to check the topology once, then pick one of three approaches ("pin, interleave, or leave it alone") and you never have to think about it again.</b></p>
+<div class="callout"><b>To be honest:</b> if your stack isn't NUMA-friendly (a JVM with default settings, single-process Python, untuned Postgres),<b> don't buy large dual-socket instances</b>. Two <code>m8g.24xlarge</code> instances behind an ALB are usually more practical than a single <code>m8g.48xlarge</code> instance, and easier to operate.</div>
+<p>NUMA isn't black magic — it's just the physical shape of the machine you're renting.<b> First run <code>numactl -H</code> to check the topology once, then pick one of three approaches ("pin, interleave, or leave it alone") and you never have to think about it again.</b></p>
 </section>
 <div class="refs">
 <h4>Sources</h4>

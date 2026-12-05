@@ -293,7 +293,7 @@ def build(toggles_only=False):
             if lo == 'en' and not a and t[:1].isalnum():
                 prev = n.find_previous(string=True)
                 pt = str(prev) if prev is not None else ''
-                if pt[-1:].isalnum() or (pt[-1:] in ',.;:!?%)]' and prev is not None and n.parent is block_of(n) and block_of(prev) is block_of(n)): a = ' '
+                if pt[-1:].isalnum() or (pt[-1:] in ',.;:!?%)]' and prev is not None and (n.parent is block_of(n) or (n.parent.name in ('b','strong','mark','a','em','i','code') and not n.parent.get('class'))) and block_of(prev) is block_of(n)): a = ' '
             n.replace_with(NavigableString(a + t + b))
         def fa(tag, at): tag[at] = tr(d, tag[at].strip())
         def js_safe(q, x):
