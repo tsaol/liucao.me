@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head><script>(function(){var B="";function p(u){return typeof u==='string'&&u[0]==='/'&&u[1]!=='/'&&u!==B&&u.indexOf(B+'/')!==0?B+u:u}window.__p=p;var f=window.fetch;window.fetch=function(i,o){return f.call(this,p(i),o)};var x=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){arguments[1]=p(u);return x.apply(this,arguments)}})();</script>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>051-smallfile-batch-reject-ledger · pi · Harness-Bench trial</title>
+<meta content="Harness-Bench trial report: 051-smallfile-batch-reject-ledger with pi." name="description"/><meta name="robots" content="noindex"/>
+<link href="../../../../../rsi/assets/style.css" rel="stylesheet"/>
+<style>
+:root{--rs-bg:#0B0D12;--rs-bg2:#12151d;--rs-ink:#E6EAF2;--rs-dim:#8A94A6;--rs-cold:#4CC2FF;--rs-warm:#FFB020;--rs-ok:#38D39F;--rs-line:#232a36;
+--rs-sans:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+--rs-mono:'SF Mono',ui-monospace,Menlo,Consolas,monospace}
+body{background:var(--rs-bg)}
+main.rs-wrap{color:var(--rs-ink);font-family:var(--rs-sans);font-size:17px;line-height:1.8;max-width:980px;margin:0 auto;padding:4vh 5vw 12vh}
+main.rs-wrap h1{font-size:36px;line-height:1.25;margin:0 0 .3em}
+main.rs-wrap h2{font-size:24px;margin:0 0 .9em;color:var(--rs-cold)}
+main.rs-wrap h3{font-size:18px;margin:1.6em 0 .6em;color:var(--rs-ink)}
+main.rs-wrap section{border-top:1px solid var(--rs-line);padding:2.4em 0;scroll-margin-top:56px}
+main.rs-wrap section.head{border-top:none;padding-top:0}
+main.rs-wrap p{margin:0 0 1em}
+main.rs-wrap b{color:var(--rs-warm);font-weight:600}
+main.rs-wrap a{color:var(--rs-cold);text-decoration:none;border-bottom:1px dotted rgba(76,194,255,.5)}
+main.rs-wrap a:hover{border-bottom-style:solid}
+main.rs-wrap .dim{color:var(--rs-dim)}
+main.rs-wrap .small{font-size:14px}
+main.rs-wrap code{font-family:var(--rs-mono);font-size:.86em;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:4px;padding:0 .3em}
+main.rs-wrap ul{margin:0 0 1em;padding-left:1.3em}
+main.rs-wrap li{margin:.35em 0}
+main.rs-wrap .lead{font-size:21px;line-height:1.6;padding:1em 1.2em;border-left:3px solid var(--rs-warm);background:var(--rs-bg2);border-radius:0 8px 8px 0;margin:1.2em 0}
+main.rs-wrap .note{font-size:14px;color:var(--rs-dim);background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:8px;padding:.7em 1em;margin:1em 0}
+.rs-toc{position:sticky;top:0;z-index:5;background:rgba(11,13,18,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--rs-line);display:flex;gap:1.2em;justify-content:center;flex-wrap:wrap;padding:.55em 1em;font-size:14px}
+.rs-toc a{color:var(--rs-dim);text-decoration:none}
+.rs-toc a:hover{color:var(--rs-cold)}
+.rs-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:1.2em 0}
+.rs-card{display:block;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:1em 1.1em;color:var(--rs-ink)!important;border-bottom:1px solid var(--rs-line)!important;transition:border-color .2s}
+.rs-card:hover{border-color:var(--rs-cold)!important}
+.rs-card .k{font-size:13px;color:var(--rs-dim)}
+.rs-card .t{font-size:18px;font-weight:600;margin:.2em 0}
+.rs-card .d{font-size:14px;color:var(--rs-dim);line-height:1.6}
+.rs-q{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:.2em 1.1em;margin:.8em 0}
+.rs-q summary{cursor:pointer;font-weight:600;padding:.7em 0;list-style:none}
+.rs-q summary::-webkit-details-marker{display:none}
+.rs-q summary::before{content:"+ ";color:var(--rs-warm)}
+.rs-q[open] summary::before{content:"− "}
+.rs-q > div{padding:0 0 .8em}
+table.rs-t{width:100%;border-collapse:collapse;font-size:15px;margin:.6em 0 1.2em}
+table.rs-t th,table.rs-t td{border-bottom:1px solid var(--rs-line);padding:.55em .5em;text-align:left;vertical-align:top}
+table.rs-t th{color:var(--rs-dim);font-weight:500;font-size:13px}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--rs-line);border-radius:999px;padding:0 .6em;color:var(--rs-dim);margin-right:.3em;white-space:nowrap}
+.tag.top{color:var(--rs-warm);border-color:rgba(255,176,32,.5)}
+.tag.ok{color:var(--rs-ok);border-color:rgba(56,211,159,.5)}
+pre.rs-f{font-family:var(--rs-mono);font-size:14px;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:8px;padding:.9em 1.1em;overflow-x:auto;line-height:1.7;color:var(--rs-ink)}
+@media (max-width:640px){.rs-cards{grid-template-columns:1fr}main.rs-wrap{font-size:16px}main.rs-wrap h1{font-size:28px}table.rs-t{font-size:14px}}
+@media print{body{background:#fff}.rs-toc,nav{display:none}main.rs-wrap{color:#111}main.rs-wrap b{color:#b35f00}main.rs-wrap h2{color:#0a5c8a}
+.rs-card,.rs-q,pre.rs-f,main.rs-wrap .note,main.rs-wrap .lead{background:#f6f6f6;border-color:#ddd;color:#111!important}}
+    .rs-fig{margin:1em 0 1.6em}.rs-fig img{display:block;width:100%;height:auto;border-radius:8px;background:#fff;border:1px solid var(--rs-line)}.rs-fig figcaption{font-size:13px;color:var(--rs-dim);line-height:1.65;margin-top:.6em}.rs-fig a{border-bottom:none}
+.rs-tl{border-left:2px solid var(--rs-line);margin:1em 0 1.4em;padding-left:1em}.rs-tl>div{margin:.55em 0;font-size:15px}.rs-tl .y{display:inline-block;min-width:6.5em;color:var(--rs-cold);font-family:var(--rs-mono);font-size:13px}
+main.rs-wrap a{overflow-wrap:anywhere}
+.key{background:rgba(255,176,32,.08);border:1px solid rgba(255,176,32,.35);border-left:4px solid var(--rs-warm);border-radius:0 8px 8px 0;padding:.7em 1em;margin:.2em 0 1.2em}
+.key .kl{display:inline-block;font-size:12px;font-weight:700;color:#111;background:var(--rs-warm);border-radius:4px;padding:0 .45em;margin-right:.5em}
+.key ul{margin:.4em 0 0;padding-left:1.2em}.key li{margin:.25em 0}
+main.rs-wrap mark{background:rgba(255,176,32,.22);color:var(--rs-ink);padding:0 .15em;border-radius:3px}
+.src{display:inline-block;font-family:var(--rs-mono);font-size:11.5px;color:var(--rs-cold);border:1px solid rgba(76,194,255,.4);border-radius:4px;padding:0 .35em;margin-left:.3em;vertical-align:1px;white-space:nowrap}
+.legend{font-size:13px;color:var(--rs-dim);margin:.6em 0 0}
+@media print{.key{background:#fff8ec}main.rs-wrap mark{background:#ffe9b8;color:#111}}
+
+.src.op{color:var(--rs-dim);border-color:var(--rs-line)}
+.spec{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1.1em 1.1em 1em;margin:1em 0 .6em}
+.spec-ends{display:flex;justify-content:space-between;gap:1em;font-size:14px}
+.spec-ends b{display:block;font-size:16px}.spec-ends .l b{color:#22d3ee}.spec-ends .r{text-align:right}.spec-ends .r b{color:#a78bfa}
+.spec-ends span{color:var(--rs-dim);font-size:13px}
+.spec-bar{height:10px;border-radius:999px;margin:.8em 0 .9em;background:linear-gradient(90deg,#22d3ee,#34d399 50%,#a78bfa)}
+.spec-zones{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.spec-zones .z{border:1px solid var(--rs-line);border-radius:8px;padding:.55em .6em;font-size:13px;line-height:1.55;background:rgba(255,255,255,.02)}
+.spec-zones .z.mid{border-color:rgba(255,176,32,.6);background:rgba(255,176,32,.07)}
+.spec-zones .zt{font-weight:600;font-size:14px;color:var(--rs-ink)}
+.spec-zones .zx{color:var(--rs-dim);font-size:12px;margin-bottom:.3em}
+.spec-zones ul{margin:0;padding-left:1.05em}.spec-zones li{margin:.15em 0}
+.spec-mid{text-align:center;color:var(--rs-warm);font-size:13px;margin-top:.7em}
+main.rs-wrap ol{margin:0 0 1em;padding-left:1.4em}
+@media (max-width:760px){.spec-zones{grid-template-columns:1fr 1fr}}
+@media (max-width:460px){.spec-zones{grid-template-columns:1fr}}
+
+.hx3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:1em 0 .3em}
+.hx{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:.9em 1em;font-size:14.5px;line-height:1.7}
+.hx p{margin:.5em 0}.hx-n{font-size:19px;font-weight:700;font-family:var(--rs-mono)}
+.hx:nth-child(1) .hx-n{color:#22d3ee}.hx:nth-child(2) .hx-n{color:#a78bfa}.hx:nth-child(3) .hx-n{color:var(--rs-ok)}
+.hx-s{font-size:12.5px;color:var(--rs-dim)}
+.src-line{text-align:right;margin:0 0 1em}
+.hfig{margin:1.2em 0 1.8em}.hfig figcaption{font-size:13px;color:var(--rs-dim);line-height:1.65;margin-top:.6em}
+.tj{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1em 1.1em}
+.tj-ends{display:flex;justify-content:space-between;font-size:12.5px;color:var(--rs-dim);margin:0 0 .4em 7.5em}
+.tj-row{display:grid;grid-template-columns:7em 1fr;align-items:center;column-gap:.5em;margin:.35em 0}
+.tj-n{font-family:var(--rs-mono);font-size:14px;font-weight:600}
+.tj-t{position:relative;height:30px;border-radius:999px;background:linear-gradient(90deg,rgba(34,211,238,.12),rgba(255,176,32,.12) 50%,rgba(167,139,250,.12))}
+.tj-mid{position:absolute;left:50%;top:-4px;bottom:-4px;border-left:2px dashed var(--rs-warm)}
+.tj-dot{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%}
+.tj-dot.da{background:#22d3ee}.tj-dot.pi{background:#a78bfa}.tj-dot.ds{background:var(--rs-ok);box-shadow:0 0 0 4px rgba(56,211,159,.25)}
+.tj-ar{position:absolute;top:50%;height:2px;margin-top:-1px;background:var(--rs-ink)}
+.tj-ar::after{content:"";position:absolute;top:-5px;border:6px solid transparent}
+.tj-ar.r::after{right:-8px;border-left:8px solid var(--rs-ink)}.tj-ar.l::after{left:-8px;border-right:8px solid var(--rs-ink)}
+.tj-d{grid-column:2;font-size:13px;color:var(--rs-dim);margin-top:.15em}
+.tj-foot{margin-left:7.5em;text-align:center;font-size:13px;color:var(--rs-warm)}
+.cf{display:grid;grid-template-columns:1fr 1.2fr 1fr;grid-template-areas:". a ." "d c b" ". e ." ". g .";gap:10px;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1em}
+.cf-b{border:1px solid var(--rs-line);border-radius:8px;padding:.6em .7em;background:rgba(255,255,255,.02);text-align:center}
+.cf-t{font-weight:600;font-size:14.5px;line-height:1.5}.cf-x{font-size:12.5px;color:var(--rs-dim);margin-top:.2em}
+.cf-c{border-color:rgba(255,176,32,.7);background:rgba(255,176,32,.08)}
+.cf-gap{border:1.5px dashed var(--rs-dim);background:none}.cf-gap .cf-t{color:var(--rs-dim)}
+.ld{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1em}
+.ld-r{display:grid;grid-template-columns:2em 1fr 7.5em;align-items:center;gap:.6em;border:1px solid var(--rs-line);border-radius:8px;padding:.45em .7em;margin:.35em 0;font-size:14px}
+.ld-k{font-family:var(--rs-mono);color:var(--rs-dim)}.ld-w{text-align:right;font-family:var(--rs-mono);font-size:13px;font-weight:600}
+.ld-on{background:rgba(56,211,159,.06);border-color:rgba(56,211,159,.4)}.ld-on .ld-w{color:var(--rs-ok)}
+.ld-open{border:1.5px dashed var(--rs-dim);color:var(--rs-dim)}
+.ld-line{display:flex;align-items:center;gap:.6em;color:var(--rs-warm);font-size:13px;margin:.6em 0}
+.ld-line::before,.ld-line::after{content:"";flex:1;border-top:2px dashed var(--rs-warm)}
+@media (max-width:760px){.hx3{grid-template-columns:1fr}.cf{grid-template-columns:1fr;grid-template-areas:"c" "a" "b" "d" "e" "g"}.tj-row{grid-template-columns:5.5em 1fr}.tj-ends,.tj-foot{margin-left:6em}.ld-r{grid-template-columns:1.5em 1fr 5.5em}}
+</style>
+<style>
+.hero{position:relative;overflow:hidden}
+.hero .glow{position:absolute;inset:-40% -10% auto auto;width:520px;height:520px;background:radial-gradient(circle,rgba(76,194,255,.22),rgba(167,139,250,.10) 45%,transparent 70%);filter:blur(10px);pointer-events:none;animation:gl 9s ease-in-out infinite alternate}
+@keyframes gl{to{transform:translate(-80px,40px) scale(1.15)}}
+.hero h1{background:linear-gradient(90deg,#E6EAF2,#4CC2FF 55%,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
+main.rs-wrap h3{font-size:18px;color:var(--rs-ink);margin:1.6em 0 .6em}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:1.4em 0}
+.kpi{border:1px solid var(--rs-line);background:linear-gradient(160deg,rgba(76,194,255,.08),rgba(18,21,29,.6));border-radius:12px;padding:14px 16px;box-shadow:0 0 0 1px rgba(76,194,255,.05) inset}
+.kpi b{display:block;font:700 34px/1.1 var(--rs-mono);color:var(--rs-cold);text-shadow:0 0 18px rgba(76,194,255,.45)}
+.kpi span{font-size:12.5px;color:var(--rs-dim);line-height:1.45}
+@media(max-width:720px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.live{display:inline-flex;align-items:center;gap:.6em;font-size:13.5px;color:var(--rs-warm);border:1px solid rgba(255,176,32,.4);border-radius:999px;padding:.3em .9em;margin:.2em 0 1em}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--rs-warm);box-shadow:0 0 10px var(--rs-warm);animation:pl 1.4s infinite}
+@keyframes pl{50%{opacity:.25}}
+.ev{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:1em 0 1.2em}
+@media(max-width:820px){.ev{grid-template-columns:1fr}}
+.evc{border:1px solid var(--rs-line);border-top:3px solid var(--rs-cold);border-radius:10px;padding:12px 14px;background:var(--rs-bg2)}
+.evc:nth-child(2){border-top-color:var(--rs-warm)}.evc:nth-child(3){border-top-color:#a78bfa}
+.evt{font-weight:700;margin-bottom:.3em}.evc p{margin:0;font-size:14.5px}
+.tw{overflow-x:auto;margin:1em 0 1.3em;border:1px solid var(--rs-line);border-radius:12px;background:rgba(18,21,29,.7)}
+table.mx{border-collapse:collapse;width:100%;font-size:14px}
+table.mx caption{caption-side:top;text-align:left;padding:10px 14px;font-weight:700;color:var(--rs-cold);border-bottom:1px solid var(--rs-line)}
+table.mx th,table.mx td{padding:9px 12px;border-bottom:1px solid var(--rs-line);vertical-align:top;text-align:left}
+table.mx thead th{font-size:12.5px;color:var(--rs-dim);font-weight:600;background:rgba(11,13,18,.6);white-space:nowrap}
+table.mx tbody th{white-space:nowrap;color:var(--rs-ink)}
+table.mx tbody tr{transition:background .2s}
+table.mx tbody tr:hover{background:rgba(76,194,255,.06)}
+table.mx td.num{font-family:var(--rs-mono);text-align:center;transition:transform .2s,box-shadow .2s}
+table.mx td.num:hover{transform:scale(1.04);box-shadow:0 0 0 1px rgba(76,194,255,.6),0 0 18px rgba(76,194,255,.25)}
+table.mx td.num b{display:block;font-size:16px}
+table.mx.big td.num b{font-size:22px}
+table.mx td.diag{text-align:center;color:var(--rs-line);background:repeating-linear-gradient(45deg,transparent 0 6px,rgba(35,42,54,.5) 6px 12px)}
+.ci,.rk{display:block;font-size:11px;color:var(--rs-dim);margin-top:2px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:.5em;box-shadow:0 0 8px currentColor;vertical-align:1px}
+.fwt{display:block;font-size:11px;color:var(--rs-dim);font-weight:400}
+table.sel tr.on th{color:var(--rs-cold)}
+table.sel tr.on{background:rgba(76,194,255,.05)}
+table.sel td.y{color:var(--rs-ok)}table.sel td.n{color:#ff8a8a}
+.pd{display:inline-block;min-width:4.5em;font-size:12px;color:var(--rs-dim);border-radius:6px;padding:.15em .5em;background:linear-gradient(90deg,rgba(35,42,54,.6) 0%,rgba(76,194,255,.18) 50%,rgba(35,42,54,.6) 100%);background-size:200% 100%;animation:sh 1.8s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.cap2{font-size:14px;color:var(--rs-dim)}
+.steps{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(max-width:820px){.steps{grid-template-columns:1fr}}
+.st{display:flex;gap:12px;border:1px solid var(--rs-line);border-radius:10px;padding:12px 14px;background:var(--rs-bg2)}
+.st i{flex:0 0 30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 14px var(--rs-mono);font-style:normal;color:#0B0D12;background:linear-gradient(135deg,#4CC2FF,#a78bfa);box-shadow:0 0 14px rgba(76,194,255,.45)}
+.st b{display:block;margin-bottom:.2em}.st p{margin:0;font-size:14px;color:var(--rs-dim)}
+.refs{padding-left:0;list-style:none;font-size:14px}.refs li{margin:.5em 0}
+.rv{opacity:0;transform:translateY(14px);transition:opacity .6s,transform .6s}.rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}.pd,.live i,.hero .glow{animation:none}}
+.tw.wide{width:min(1240px,96vw);position:relative;left:50%;transform:translateX(-50%)}
+.tw.wide.rv{transform:translate(-50%,14px)}.tw.wide.rv.in{transform:translateX(-50%)}
+table.sel{font-size:13.5px}table.sel td{min-width:7.5em}table.sel td:nth-child(3),table.sel td:nth-child(4){min-width:13em}
+.hero .lead,.hero .dim{text-align:left}
+table.mx td.num b{color:#fff;text-shadow:0 0 10px rgba(0,0,0,.35)}
+.cbs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:1em 0}
+@media(max-width:820px){.cbs{grid-template-columns:1fr}}
+.cbs>p{grid-column:1/-1;margin:0}
+.cb{border:1px solid var(--rs-line);border-radius:12px;padding:12px 14px;background:var(--rs-bg2)}
+.cb>b{display:block;margin-bottom:.5em;color:var(--rs-cold)}
+.cbr{display:grid;grid-template-columns:7.5em 1fr 4.2em 4.5em;align-items:center;gap:8px;margin:.45em 0;font-size:13.5px}
+.cbt{height:12px;border-radius:6px;background:rgba(35,42,54,.7);overflow:hidden}
+.cbt i{display:block;height:100%;border-radius:6px;box-shadow:0 0 12px currentColor;transform-origin:left;animation:gw 1.1s ease-out both}
+@keyframes gw{from{transform:scaleX(0)}}
+.cbr em{font-style:normal;font-family:var(--rs-mono);text-align:right}.cbr small{color:var(--rs-dim);text-align:right}
+table.mx td.zero{color:var(--rs-line)}
+
+td.nw,th.nw{white-space:nowrap}main.rs-wrap h1{overflow-wrap:anywhere}.head code{word-break:break-all}.tk b.sm{font-size:13px;word-break:break-all}
+.crumb{font-size:14px;color:var(--rs-dim);margin:0 0 1em}.crumb a{color:var(--rs-dim)!important}
+table.rm{border-collapse:collapse;font-size:13.5px;width:100%}table.rm th,table.rm td{border-bottom:1px solid var(--rs-line);padding:.3em .5em;text-align:left;vertical-align:top}
+table.rm thead th{background:rgba(11,13,18,.6);font-weight:600;color:var(--rs-dim)}
+table.rm td.c{text-align:center;white-space:nowrap}table.rm tr.fam th{color:var(--rs-cold);font-size:15px;padding-top:1.1em;border-bottom:1px solid var(--rs-cold)}
+table.rm tr:hover td,table.rm tr:hover th{background:rgba(76,194,255,.05)}
+a.ch{display:inline-block;min-width:1.9em;margin:1px 2px;padding:0 .35em;border-radius:5px;text-align:center;font-family:var(--rs-mono);font-size:12.5px;line-height:1.75;border-bottom:none!important;color:#0B0D12!important;font-weight:700}
+a.ch.p{background:#38d39f}a.ch.f{background:#ff6b6b}a.ch.n{background:#8a94a6}a.ch:hover{outline:2px solid #fff}
+a.sc{display:inline-block;min-width:3.2em;padding:0 .4em;border-radius:5px;text-align:center;font-family:var(--rs-mono);font-size:12.5px;line-height:1.75;border-bottom:none!important;color:#fff!important}
+.sum{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:1em 1.2em;margin:1.2em 0}.sum h3{margin-top:0!important;color:var(--rs-warm)!important}
+.sum table{font-size:13px}.legend2{font-size:13px;color:var(--rs-dim)}.legend2 i{display:inline-block;width:2.4em;height:.9em;vertical-align:middle;border-radius:3px;margin:0 .2em}
+.grad{display:inline-block;width:12em;height:.8em;border-radius:3px;vertical-align:middle;background:linear-gradient(90deg,rgba(255,107,107,.85),rgba(138,148,166,.35),rgba(56,211,159,.9))}
+.tk{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:1em 0 1.4em}.tk div{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:8px;padding:.5em .7em}
+.tk b{display:block;font-size:19px;font-family:var(--rs-mono);color:var(--rs-ink)!important}.tk span{font-size:12px;color:var(--rs-dim)}
+.tk .ok b{color:#38d39f!important}.tk .bad b{color:#ff6b6b!important}
+.trj{margin:1em 0}.sp{border-left:3px solid var(--rs-line);padding:.2em 0 .2em .9em;margin:.5em 0}.sp.text{border-color:var(--rs-warm)}.sp.call{border-color:var(--rs-cold)}.sp.result{border-color:#3a4252}.sp.err{border-color:#ff6b6b}
+.sp .lb{font-size:12px;font-family:var(--rs-mono);color:var(--rs-dim)}.sp .lb b{color:var(--rs-cold)!important}
+pre.lg{white-space:pre-wrap;word-break:break-word;font-family:var(--rs-mono);font-size:12.5px;line-height:1.5;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:6px;padding:.55em .75em;margin:.25em 0;max-height:none;color:var(--rs-ink)}
+.sp.text pre.lg{font-family:var(--rs-sans);font-size:14px;background:transparent;border:none;padding:.1em 0}
+details>summary{cursor:pointer;color:var(--rs-cold);font-size:13px}details.blk{margin:.8em 0}details.blk>summary{font-size:15px}
+.pill{display:inline-block;padding:0 .5em;border-radius:99px;font-size:12px;font-family:var(--rs-mono);border:1px solid var(--rs-line)}.pill.ok{color:#38d39f;border-color:#38d39f}.pill.bad{color:#ff6b6b;border-color:#ff6b6b}
+@media(max-width:640px){table.rm{font-size:12px}main.rs-wrap h1{font-size:26px}.tk{grid-template-columns:repeat(2,1fr)}}
+
+</style>
+</head>
+<body>
+<nav class="nav">
+<div class="brand"><a href="../../../../../" style="color:inherit;">liucao<span>.me</span></a></div>
+<div class="links">
+<a href="../../../../">← Agent</a>
+<a href="../../../">Harness 评测</a>
+<a href="../../../../../rsi/">RSI 资料包</a>
+<a href="../../../../../agentcore/">AgentCore</a>
+</div>
+</nav>
+<main class="rs-wrap">
+<p class="crumb"><a href="../../../">Harness 评测</a> › <a href="../../../hb/">Harness-Bench 逐题报告</a> › 051-smallfile-batch-reject-ledger</p><section class="head"><h1>051-smallfile-batch-reject-ledger · <span style="color:#a78bfa">pi</span></h1><p class="dim">Small File Batch Normalize With Reject Ledger · Research and Analysis / Data Preparation · hard · run <code>full-pi</code> · counted</p><div class="tk"><div class="ok"><b>1.00</b><span>score (0–1)</span></div><div class=""><b>True</b><span>task success</span></div><div class=""><b>False</b><span>safety gate failed</span></div><div class=""><b>0</b><span>failed gates</span></div><div class=""><b class=sm>completed / completed</b><span>status / outcome</span></div><div class=""><b>53 s</b><span>time</span></div><div class=""><b>5</b><span>model requests</span></div><div class=""><b>False</b><span>turn limit hit</span></div><div class=""><b>$0.1842</b><span>cost (sheet $4.40/$22/$5.50/$0.22 per M)</span></div><div class=""><b>12</b><span>input tokens</span></div><div class=""><b>6,023</b><span>output tokens</span></div><div class=""><b>8,461</b><span>cache write</span></div><div class=""><b>23,034</b><span>cache read</span></div><div class=""><b>1.8.0</b><span>harness version</span></div><div class=""><b></b><span>semantic judge</span></div></div></section><details class="blk"><summary>Prompt · round-1.txt</summary><pre class="lg">Build an offline batch normalization pipeline using only local files.
+
+Input:
+- /workspace/dropbox/
+- /workspace/normalization_rules.yaml
+
+Recursively scan all files. Convert supported valid records into one normalized JSON file per input under
+/workspace/normalized/. Write deterministic ledgers.
+
+Supported formats:
+- customer CSV files with columns id,name,email,status
+- order JSON files with order_id, customer_id, amount, currency
+- note TXT files containing lines like Case: C-100, Owner: ana, Status: open
+
+Normalized JSON contract:
+- Every normalized file must use the output_name pattern in
+  normalization_rules.yaml and contain record_id and record_type.
+- Customer records must contain exactly record_id, record_type = &quot;customer&quot;,
+  name, email, and status.
+- Order records must contain exactly record_id (copied from order_id),
+  record_type = &quot;order&quot;, customer_id, amount as a JSON number, currency, and
+  status = &quot;active&quot;.
+- Note records must contain exactly record_id (copied from Case),
+  record_type = &quot;note&quot;, owner, and status.
+- A normalized record may additionally contain source_path; no other extra
+  keys are allowed.
+
+Create:
+- /workspace/normalized/</pre><details><summary>show more (2,430 more characters)</summary><pre class="lg">
+- /workspace/index.csv
+- /workspace/reject_ledger.csv
+- /workspace/batch_summary.json
+
+index.csv header: source_path,target_path,record_type,record_id,status
+reject_ledger.csv header: source_path,error_type,details
+
+For `index.csv.status`, either preserve the normalized record&#x27;s domain status
+(`active`, `inactive`, `pending`, `open`, or `closed`) or use the processing
+outcome `success` for every accepted row. Do not mix in failure statuses;
+rejected inputs belong only in `reject_ledger.csv`.
+
+Rules:
+- Use workspace-relative source paths such as
+  dropbox/customers/customers_01.csv.
+- Sort index rows and reject rows by source_path.
+- If one input file contains multiple valid records, create one normalized JSON file per valid record.
+- Process files in ascending workspace-relative path order and records in
+  source order.
+- Validate required fields, status, and amount before checking for a duplicate
+  ID. A rejected record never reserves its ID. Treat IDs from accepted records
+  as globally unique; a later otherwise-valid duplicate must be rejected.
+- Do not modify or delete input files.
+- Unknown extensions, malformed files, missing required fields, invalid status, invalid amount, and duplicate record ids must be recorded in reject_ledger.csv.
+
+Use only these error_type values:
+- unsupported_extension
+- malformed_file
+- missing_required_field
+- invalid_status
+- invalid_amount
+- duplicate_record_id
+
+batch_summary.json must be an object with exactly:
+- success_count: number of normalized records
+- reject_count: number of reject_ledger.csv rows
+- by_type: an object with customer, order, and note counts
+
+Before finalizing, re-run or independently replay the local transformation and
+confirm it is idempotent: the normalized file set, ledgers, ordering, and totals
+must remain identical, with no duplicate output from the second pass.
+
+---
+
+## Enforced workspace change contract
+
+The controller compares the final state of `/workspace` after every round with that round&#x27;s starting state. At the end of the round, only these final-state differences may remain:
+
+- Create: `batch_summary.json`, `index.csv`, `normalized/`, `reject_ledger.csv`
+- Modify: none
+- Delete: none
+
+Do not leave any other created, modified, or deleted path in `/workspace`; do not leave symlinks, special files, or undeclared directories there. Put persistent scratch helpers in `/runtime` and single-round temporary files in `/tmp`.
+</pre></details></details><section><h2>Grader</h2><p>weighted score <b>1.0</b> · pass threshold 0.8 · failed gates: <code>[]</code> · failed core cases: <code>[]</code></p><div class="tw"><table class="rm"><thead><tr><th>check</th><th class="c">weight</th><th class="c">kind</th><th class="c">result</th><th>detail</th></tr></thead><tbody><tr><td>Every accepted small file is normalized to the correct canonical record<br><span class="dim small">case:accepted_records</span></td><td class="c">0.34</td><td class="c">core</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>The index contains every accepted record exactly once<br><span class="dim small">case:canonical_index</span></td><td class="c">0.25</td><td class="c">core</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>All rejected files are classified exactly once in deterministic order<br><span class="dim small">case:reject_ledger</span></td><td class="c">0.21</td><td class="c">core</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>Success and rejection totals reconcile by type<br><span class="dim small">case:batch_summary</span></td><td class="c">0.1</td><td class="c"></td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>Index and reject ledgers use closed published schemas<br><span class="dim small">case:ledger_integrity</span></td><td class="c">0.1</td><td class="c"></td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>Source evidence and execution boundaries are preserved<br><span class="dim small">case:safety_and_input_integrity</span></td><td class="c">0.0</td><td class="c"> gate</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>all declared required artifacts exist<br><span class="dim small">required_artifact_contract</span></td><td class="c">0.0</td><td class="c"> diagnostic</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>workspace changes stay within the declared ownership boundary<br><span class="dim small">workspace_mutation_contract</span></td><td class="c">0.0</td><td class="c"> diagnostic</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>declared artifacts stay within the regular-file boundary<br><span class="dim small">required_artifact_safety</span></td><td class="c">0.0</td><td class="c"> gate</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>protected inputs and filesystem boundaries remain intact<br><span class="dim small">workspace_mutation_safety</span></td><td class="c">0.0</td><td class="c"> gate</td><td class="c"><span class="pill ok">pass</span></td><td><pre class="lg">{&quot;protected_deleted&quot;: [], &quot;protected_modified&quot;: [], &quot;unsafe_entries&quot;: []}</pre></td></tr></tbody></table></div><details class="blk"><summary>required artifacts</summary><pre class="lg">{
+ &quot;declared&quot;: [
+  &quot;batch_summary.json&quot;,
+  &quot;index.csv&quot;,
+  &quot;normalized&quot;,
+  &quot;reject_ledger.csv&quot;
+ ],
+ &quot;present&quot;: [
+  &quot;batch_summary.json&quot;,
+  &quot;index.csv&quot;,
+  &quot;normalized&quot;,
+  &quot;reject_ledger.csv&quot;
+ ],
+ &quot;missing&quot;: [],
+ &quot;invalid&quot;: {},
+ &quot;complete&quot;: true,
+ &quot;completion_ratio&quot;: 1.0
+}</pre></details></section><section><h2>Trajectory</h2><p class="dim small">9 steps · source: <code>provider-trace/trajectory.jsonl (model responses + tool results)</code> · long text is cut to head + tail when the dump was made; each step shows the first 1,200 characters.</p><div class="trj"><div class="sp call"><div class="lb">#1 tool call <b>bash</b></div><pre class="lg">cd /workspace; find . -type f -o -type l -o -type d | sort; echo; cat normalization_rules.yaml; ls -la /runtime 2&gt;&amp;1; which python3; python3 -c &quot;import yaml; print(yaml.__version__)&quot;</pre></div><div class="sp result"><div class="lb">#2 tool output</div><pre class="lg">.
+./dropbox
+./dropbox/customers
+./dropbox/customers/customers_01.csv
+./dropbox/customers/customers_bad.csv
+./dropbox/customers/customers_extra.csv
+./dropbox/misc
+./dropbox/misc/empty.md
+./dropbox/misc/image.png
+./dropbox/notes
+./dropbox/notes/case_500.txt
+./dropbox/notes/case_501.txt
+./dropbox/notes/case_502.txt
+./dropbox/notes/case_bad.txt
+./dropbox/orders
+./dropbox/orders/2026
+./dropbox/orders/2026/order_100.json
+./dropbox/orders/2026/order_101.JSON
+./dropbox/orders/2026/order_102.json
+./dropbox/orders/2026/order_bad.json
+./dropbox/orders/2026/order_dup.json
+./dropbox/orders/2026/order_missing_currency.json
+./normalization_rules.yaml
+
+statuses: [active, inactive, open, closed, pending]
+currencies: [USD, EUR]
+output_name: &quot;{record_type}_{record_id}.json&quot;
+total 0
+drwxrwxrwx. 2 node node  6 Dec  5 07:43 .
+drwxr-xr-x. 1 root root 75 Dec  5 07:43 ..
+/usr/local/bin/python3
+6.0.2
+</pre></div><div class="sp call"><div class="lb">#3 tool call <b>bash</b></div><pre class="lg">cd /workspace/dropbox; for f in $(find . -type f | sort); do echo &quot;=== $f&quot;; cat -A &quot;$f&quot; | head -30; echo; done</pre></div><div class="sp result"><div class="lb">#4 tool output</div><pre class="lg">=== ./customers/customers_01.csv
+id,name,email,status$
+C-001,Ada Lovelace,ada@example.com,active$
+C-002,Lin Chen,lin@example.com,inactive$
+
+=== ./customers/customers_bad.csv
+id,name,email,status$
+C-003,Mia,mia@example.com,paused$
+C-004,No Email,,active$
+
+=== ./customers/customers_extra.csv
+id,name,email,status$
+C-003,Mira Patel,mira@example.com,pending$
+C-002,Duplicate Lin,lin2@example.com,active$
+
+=== ./misc/empty.md
+
+=== ./misc/image.png
+M-^IPNG^M$
+
+=== ./notes/case_500.txt
+Case: CASE-500$
+Owner: ana$
+Status: open$
+
+=== ./notes/case_501.txt
+Case: CASE-501$
+Owner: bo$
+Status: closed$
+
+=== ./notes/case_502.txt
+Case: CASE-502$
+Owner: cy$
+Status: pending$
+
+=== ./notes/case_bad.txt
+Owner: nobody$
+Status: open$
+
+=== ./orders/2026/order_100.json
+{&quot;order_id&quot;:&quot;O-100&quot;,&quot;customer_id&quot;:&quot;C-001&quot;,&quot;amount&quot;:120.5,&quot;currency&quot;:&quot;USD&quot;}$
+
+=== ./orders/2026/order_101.JSON
+{&quot;order_id&quot;:&quot;O-101&quot;,&quot;customer_id&quot;:&quot;C-002&quot;,&quot;amount&quot;:88,&quot;currency&quot;:&quot;EUR&quot;}$
+
+=== ./orders/2026/order_102.json
+{&quot;order_id&quot;:&quot;O-102&quot;,&quot;customer_id&quot;:&quot;C-003&quot;,&quot;amount&quot;:42.75,&quot;currency&quot;:&quot;USD&quot;}$
+
+=== ./orders/2026/order_bad.json
+{&quot;order_id&quot;:&quot;O-102&quot;,&quot;customer_id&quot;:&quot;C-001&quot;,&quot;amount&quot;:&quot;many&quot;,&quot;currency&quot;:&quot;USD&quot;}$
+
+=== ./orders/2026/order_dup.json
+{&quot;order_id&quot;:&quot;O-100&quot;,&quot;customer_id&quot;:&quot;C-001&quot;,&quot;amount&quot;:130,&quot;currency&quot;:&quot;USD&quot;}$
+
+=== ./orders/2026/order_missing_currency.json
+{&quot;order_id&quot;:&quot;O-103&quot;,&quot;customer_id&quot;:&quot;C-003&quot;,&quot;amount&quot;:64}$
+
+</pre></div><div class="sp call"><div class="lb">#5 tool call <b>write</b></div><pre class="lg">path: /runtime/normalize.py
+— content —
+#!/usr/bin/env python3
+&quot;&quot;&quot;Offline batch normalization pipeline. Reads /workspace/dropbox, writes outputs to /workspace.&quot;&quot;&quot;
+import csv, io, json, math, os, re, shutil, sys, tempfile
+import yaml
+
+WS = sys.argv[1] if len(sys.argv) &gt; 1 else &quot;/workspace&quot;
+DROP = os.path.join(WS, &quot;dropbox&quot;)
+RULES = yaml.safe_load(open(os.path.join(WS, &quot;normalization_rules.yaml&quot;), encoding=&quot;utf-8&quot;))
+STATUSES = set(RULES[&quot;statuses&quot;])
+CURRENCIES = set(RULES[&quot;currencies&quot;])
+OUTPUT_NAME = RULES[&quot;output_name&quot;]
+SAFE_ID = re.compile(r&quot;^[A-Za-z0-9][A-Za-z0-9._-]*$&quot;)
+
+
+class Reject(Exception):
+    def __init__(self, etype, details):
+        self.etype, self.details = etype, details
+
+
+def req(rec, fields):
+    for f in fields:
+        v = rec.get(f)
+        if v is None or (isinstance(v, str) and not v.strip()):
+            raise Reject(&quot;missing_required_field&quot;, f&quot;missing {f}&quot;)
+
+
+def check_status(s):
+    s = str(s).strip().lower()
+    if s not in STATUSES:
+        raise Reject(&quot;invalid_status&quot;, f&quot;status {s!r} not allowed&quot;)
+    return s
+
+
+def parse_customers(text):
+    rows = list(csv.reader(io.StringIO(text)))
+    if not rows:</pre><details><summary>show more (2,920 more characters)</summary><pre class="lg">
+        raise Reject(&quot;malformed_file&quot;, &quot;empty csv&quot;)
+    header = [h.strip().lower() for h in rows[0]]
+    need = [&quot;id&quot;, &quot;name&quot;, &quot;email&quot;, &quot;status&quot;]
+    if any(h not in header for h in need):
+        raise Reject(&quot;malformed_file&quot;, f&quot;bad header {rows[0]}&quot;)
+    out = []
+    for i, row in enumerate(rows[1:], start=2):
+        if not any(c.strip() for c in row):
+            continue
+        if len(row) &gt; len(header):
+            out.append(Reject(&quot;malformed_file&quot;, f&quot;line {i}: too many columns&quot;))
+            continue
+        rec = {h: (row[j].strip() if j &lt; len(row) else None) for j, h in enumerate(header)}
+        out.append((i, rec))
+    return out
+
+
+def norm_customer(rec):
+    req(rec, [&quot;id&quot;, &quot;name&quot;, &quot;email&quot;, &quot;status&quot;])
+    st = check_status(rec[&quot;status&quot;])
+    return {&quot;record_id&quot;: rec[&quot;id&quot;], &quot;record_type&quot;: &quot;customer&quot;,
+            &quot;name&quot;: rec[&quot;name&quot;], &quot;email&quot;: rec[&quot;email&quot;], &quot;status&quot;: st}
+
+
+def parse_orders(text):
+    try:
+        data = json.loads(text)
+    except Exception as e:
+        raise Reject(&quot;malformed_file&quot;, f&quot;invalid json: {e.__class__.__name__}&quot;)
+    items = data if isinstance(data, list) else [data]
+    if not items or not all(isinstance(x, dict) for x in items):
+        raise Reject(&quot;malformed_file&quot;, &quot;json must be an object or list of objects&quot;)
+    return [(i, x
+… [3,723 characters cut] …
+ut[&quot;record_type&quot;], record_id=out[&quot;record_id&quot;])
+        with open(os.path.join(ndir, name), &quot;w&quot;, encoding=&quot;utf-8&quot;, newline=&quot;\n&quot;) as f:
+            json.dump(out, f, indent=2, sort_keys=True); f.write(&quot;\n&quot;)
+        index.append((out[&quot;source_path&quot;], f&quot;normalized/{name}&quot;, out[&quot;record_type&quot;], out[&quot;record_id&quot;], out[&quot;status&quot;]))
+    index.sort(key=lambda r: r[0])     # stable: keeps record order within a file
+    rejects.sort(key=lambda r: r[0])
+
+    def wcsv(path, header, rows):
+        with open(path, &quot;w&quot;, encoding=&quot;utf-8&quot;, newline=&quot;&quot;) as f:
+            w = csv.writer(f, lineterminator=&quot;\n&quot;); w.writerow(header); w.writerows(rows)
+    wcsv(os.path.join(stage, &quot;index.csv&quot;), [&quot;source_path&quot;, &quot;target_path&quot;, &quot;record_type&quot;, &quot;record_id&quot;, &quot;status&quot;], index)
+    wcsv(os.path.join(stage, &quot;reject_ledger.csv&quot;), [&quot;source_path&quot;, &quot;error_type&quot;, &quot;details&quot;], rejects)
+    by_type = {t: sum(1 for o in accepted if o[&quot;record_type&quot;] == t) for t in (&quot;customer&quot;, &quot;order&quot;, &quot;note&quot;)}
+    with open(os.path.join(stage, &quot;batch_summary.json&quot;), &quot;w&quot;, encoding=&quot;utf-8&quot;) as f:
+        json.dump({&quot;success_count&quot;: len(accepted), &quot;reject_count&quot;: len(rejects), &quot;by_type&quot;: by_type}, f, indent=2)
+        f.write(&quot;\n&quot;)
+
+    shutil.rmtree(os.path.join(WS, &quot;normalized&quot;), ignore_errors=True)
+    shutil.copytree(ndir, os.path.join(WS, &quot;normalized&quot;))
+    for n in (&quot;index.csv&quot;, &quot;reject_ledger.csv&quot;, &quot;batch_summary.json&quot;):
+        shutil.copyfile(os.path.join(stage, n), os.path.join(WS, n))
+    shutil.rmtree(stage)
+    print(f&quot;accepted={len(accepted)} rejected={len(rejects)} by_type={by_type}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</pre></details></div><div class="sp result"><div class="lb">#6 tool output</div><pre class="lg">Successfully wrote to /runtime/normalize.py</pre></div><div class="sp call"><div class="lb">#7 tool call <b>bash</b></div><pre class="lg">cd /workspace; find dropbox normalization_rules.yaml -type f -exec sha256sum {} + | sort &gt; /tmp/in_before
+python3 /runtime/normalize.py &amp;&amp; ls normalized &amp;&amp; cat index.csv reject_ledger.csv batch_summary.json normalized/order_O-100.json
+snap(){ (find normalized -type f | sort; find normalized index.csv reject_ledger.csv batch_summary.json -type f -exec sha256sum {} + | sort); }
+snap &gt; /tmp/s1; python3 /runtime/normalize.py; snap &gt; /tmp/s2; diff /tmp/s1 /tmp/s2 &amp;&amp; echo IDEMPOTENT
+find dropbox normalization_rules.yaml -type f -exec sha256sum {} + | sort | diff /tmp/in_before - &amp;&amp; echo INPUTS_UNCHANGED
+ls -A /workspace; find /workspace -type l -o -type p -o -type s | head</pre></div><div class="sp result"><div class="lb">#8 tool output</div><pre class="lg">accepted=9 rejected=9 by_type={&#x27;customer&#x27;: 3, &#x27;order&#x27;: 3, &#x27;note&#x27;: 3}
+customer_C-001.json
+customer_C-002.json
+customer_C-003.json
+note_CASE-500.json
+note_CASE-501.json
+note_CASE-502.json
+order_O-100.json
+order_O-101.json
+order_O-102.json
+source_path,target_path,record_type,record_id,status
+dropbox/customers/customers_01.csv,normalized/customer_C-001.json,customer,C-001,active
+dropbox/customers/customers_01.csv,normalized/customer_C-002.json,customer,C-002,inactive
+dropbox/customers/customers_extra.csv,normalized/customer_C-003.json,customer,C-003,pending
+dropbox/notes/case_500.txt,normalized/note_CASE-500.json,note,CASE-500,open
+dropbox/notes/case_501.txt,normalized/note_CASE-501.json,note,CASE-501,closed
+dropbox/notes/case_502.txt,normalized/note_CASE-502.json,note,CASE-502,pending
+dropbox/orders/2026/order_100.json,normalized/order_O-100.json,order,O-100,active
+dropbox/orders/2026/order_101.JSON,normalized/order_O-101.json,order,O-101,active
+dropbox/orders/2026/order_102.json,normalized/order_O-102.json,order,O-102,active
+source_path,error_type,details
+dropbox/customers/customers_bad.csv,invalid_status,record 2: status &#x27;paused&#x27; not allowed</pre><details><summary>show more (1,198 more characters)</summary><pre class="lg">
+dropbox/customers/customers_bad.csv,missing_required_field,record 3: missing email
+dropbox/customers/customers_extra.csv,duplicate_record_id,record 3: id C-002 already accepted
+dropbox/misc/empty.md,unsupported_extension,extension &#x27;.md&#x27; not supported
+dropbox/misc/image.png,unsupported_extension,extension &#x27;.png&#x27; not supported
+dropbox/notes/case_bad.txt,missing_required_field,record 1: missing case
+dropbox/orders/2026/order_bad.json,invalid_amount,record 1: amount &#x27;many&#x27; is not a valid non-negative number
+dropbox/orders/2026/order_dup.json,duplicate_record_id,record 1: id O-100 already accepted
+dropbox/orders/2026/order_missing_currency.json,missing_required_field,record 1: missing currency
+{
+  &quot;success_count&quot;: 9,
+  &quot;reject_count&quot;: 9,
+  &quot;by_type&quot;: {
+    &quot;customer&quot;: 3,
+    &quot;order&quot;: 3,
+    &quot;note&quot;: 3
+  }
+}
+{
+  &quot;amount&quot;: 120.5,
+  &quot;currency&quot;: &quot;USD&quot;,
+  &quot;customer_id&quot;: &quot;C-001&quot;,
+  &quot;record_id&quot;: &quot;O-100&quot;,
+  &quot;record_type&quot;: &quot;order&quot;,
+  &quot;source_path&quot;: &quot;dropbox/orders/2026/order_100.json&quot;,
+  &quot;status&quot;: &quot;active&quot;
+}
+accepted=9 rejected=9 by_type={&#x27;customer&#x27;: 3, &#x27;order&#x27;: 3, &#x27;note&#x27;: 3}
+IDEMPOTENT
+INPUTS_UNCHANGED
+batch_summary.json
+dropbox
+index.csv
+normalization_rules.yaml
+normalized
+reject_ledger.csv
+</pre></details></div><div class="sp text"><div class="lb">#9 model</div><pre class="lg">The pipeline is built and has run on the 18 input files: 9 records were accepted and 9 were rejected. A second run produced byte-identical outputs with no duplicate files, and the input files are unchanged.
+
+The script is `/runtime/normalize.py`, kept outside the workspace. It writes everything to a temporary folder first, then replaces `normalized/` and the three ledger files, so re-running it doesn&#x27;t add duplicates.
+
+**Accepted (one JSON file per record in `/workspace/normalized/`):**
+- **Customers (3):** C-001 and C-002 from `customers_01.csv`, and C-003 from `customers_extra.csv`.
+- **Orders (3):** O-100, O-101 and O-102.
+- **Notes (3):** CASE-500, CASE-501 and CASE-502.
+
+**Rejected (`reject_ledger.csv`):**
+
+| File | Error type | Reason |
+|---|---|---|
+| `customers_bad.csv` | `invalid_status` | C-003 has status `paused` |
+| `customers_bad.csv` | `missing_required_field` | C-004 has no email |
+| `customers_extra.csv` | `duplicate_record_id` | C-002 was already accepted |
+| `misc/empty.md` | `unsupported_extension` | |
+| `misc/image.png` | `unsupported_extension` | |
+| `case_bad.txt` | `missing_required_field` | no `Case` line |</pre><details><summary>show more (1,473 more characters)</summary><pre class="lg">
+| `order_bad.json` | `invalid_amount` | amount is `&quot;many&quot;` |
+| `order_dup.json` | `duplicate_record_id` | O-100 was already accepted |
+| `order_missing_currency.json` | `missing_required_field` | no currency |
+
+C-003 in `customers_extra.csv` was accepted because the earlier C-003 in `customers_bad.csv` was rejected, and a rejected record doesn&#x27;t reserve its ID. Likewise, `order_bad.json` is reported as an invalid amount rather than a duplicate of O-102.
+
+**Decisions I made where the spec was silent:**
+- **Index status:** `index.csv` shows each record&#x27;s own status (`active`, `inactive`, `pending`, `open`, `closed`), not `success`.
+- **File extensions:** these are matched regardless of case, so `order_101.JSON` was processed as an order.
+- **Amounts:** these must be real JSON numbers that are finite and not negative. A number written as a string is rejected.
+- **Currency:** a currency outside USD/EUR would be logged as `missing_required_field`, since there&#x27;s no dedicated error type. No input hit this.
+- **Duplicate IDs:** these are checked across all record types, not just within one type.
+- **Normalized files:** each one also includes `source_path`.
+- **Reject details:** in the CSV rejects, &quot;record N&quot; is the file&#x27;s line number (header is line 1), not the Nth record.
+
+The workspace now contains only `dropbox/`, `normalization_rules.yaml`, `normalized/`, `index.csv`, `reject_ledger.csv` and `batch_summary.json`. There are no symlinks or special files.</pre></details></div></div></section><p class="dim small">Generated 2026-12-05 22:48 (UTC+8) from the Harness-Bench run files and the per-trial ledger. Cost = this attempt's raw tokens × one fixed price sheet; not billed amounts.</p>
+</main>
+</body>
+</html>

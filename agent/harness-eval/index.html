@@ -254,7 +254,7 @@ table.mx td.zero{color:var(--rs-line)}
 <li><b>Harness-Bench</b>：它就是为了「同一个模型比不同 harness」设计的，题目是工作流类，和 Terminal-Bench 的方向不同，正好用来交叉检验。</li>
 <li>两套用不同的题、不同的判分方式。<mark>如果两套给出的排名一样，结论就更可信；如果不一样，分歧本身就是发现。</mark><span class="src op">解读</span></li>
 </ul>
-<p class="dim small">Harness-Bench 的仓库没有许可证，所以本页只放汇总数字，不放它的题目和答案。</p>
+<p class="dim small">Harness-Bench 的仓库没有许可证。本页只放汇总数字；逐题报告里有我们运行时记录的提示词和判分结果。</p>
 </section>
 <section id="s3">
 <h2>3. 怎么测才科学：照论文的做法来</h2>
@@ -282,7 +282,7 @@ table.mx td.zero{color:var(--rs-line)}
 <tr><th><i class="dot" style="background:#22d3ee"></i>deepagents</th><td>LangChain</td><td>混合：规划、子 agent、文件系统</td><td>0.7.44</td><td>LangChain 的 Bedrock 接口</td></tr>
 </tbody></table></div>
 <ul>
-<li><b>模型</b>：Claude Opus 5.5，Amazon Bedrock，东京区域，三家都关闭扩展思考。</li>
+<li><b>模型</b>：Claude Opus 5.5，Amazon Bedrock，东京区域，三家的思考设置相同：Terminal-Bench 2.0 关闭扩展思考；Harness-Bench 按论文的设置，用自适应思考（effort high）。</li>
 <li><b>机器</b>：一台 x86 的 m8i.8xlarge（32 核），1 TB 磁盘；每道题在独立的 Docker 容器里运行。</li>
 <li><b>Terminal-Bench 2.0</b>：89 道题里，参考答案在这台机器上能通过的有 79 道。其中 2 道（安全类题目）每次都被模型的安全过滤直接拦下，三家都一样。这说明问题出在模型，不在 harness，所以单独报告。最后比较 <b>77 道题</b>，每个 harness 每道题跑两次。</li>
 <li><b>Harness-Bench</b>：274 道通用题里，参考答案能通过的有 273 道。1 道题在三家都是判分程序出错，剔除。最后比较 <b>272 道题</b>，每道题只跑一次。上下文和轮数按论文的设置：200K 上下文，最多 150 轮。</li>
@@ -293,6 +293,7 @@ table.mx td.zero{color:var(--rs-line)}
 <section id="s5">
 <h2>5. 同一个框架，怎么看三个 harness</h2>
 <div class="key"><span class="kl">要点</span><ul><li><mark>两套评测里，三个 harness 的分数都分不出高低</mark>：所有两两差值的置信区间都跨过 0。分得出的是花费：在两套评测里，pi 都最便宜（TB2 里便宜约 40%，Harness-Bench 里便宜约 20%），也最快。</li></ul></div>
+<p class="note">逐题报告：<a href="tb2/">Terminal-Bench 2.0</a> · <a href="hb/">Harness-Bench</a>。每道题、每个 harness、每一次运行都有单独的页面：模型说了什么、调了什么工具、工具返回了什么、怎么判的分。</p>
 <h3>5.1 Terminal-Bench 2.0</h3>
 <div class="tw"><table class="mx"><caption>Terminal-Bench 2.0：同一个框架，三个 harness</caption><thead><tr><th>harness</th><th>通过率（95% 置信区间）</th><th>每次费用</th><th>每次用时</th><th>每次 token</th><th>主要失败</th></tr></thead><tbody><tr><th><i class="dot" style="background:#a78bfa"></i>pi</th><td class="num" style="background:rgba(56,211,159,0.57)"><b>81.8%</b><span class="ci">[74.0, 89.0]</span></td><td class="num">$0.138</td><td class="num">2.9 分钟</td><td class="num">79k</td><td class="num">答错</td></tr><tr><th><i class="dot" style="background:#38d39f"></i>dsh</th><td class="num" style="background:rgba(56,211,159,0.55)"><b>78.6%</b><span class="ci">[69.5, 87.0]</span></td><td class="num">$0.246</td><td class="num">3.7 分钟</td><td class="num">141k</td><td class="num">答错</td></tr><tr><th><i class="dot" style="background:#22d3ee"></i>deepagents</th><td class="num" style="background:rgba(56,211,159,0.57)"><b>81.2%</b><span class="ci">[72.7, 89.0]</span></td><td class="num">$0.225</td><td class="num">4.9 分钟</td><td class="num">130k</td><td class="num">答错</td></tr></tbody></table></div>
 <div class="tw"><table class="mx pw"><caption>Terminal-Bench 2.0：行减列的差值（百分点，配对 bootstrap 95% 置信区间 + 置换检验 p 值）</caption><thead><tr><th>行 − 列</th><th><i class="dot" style="background:#a78bfa"></i>pi</th><th><i class="dot" style="background:#38d39f"></i>dsh</th><th><i class="dot" style="background:#22d3ee"></i>deepagents</th></tr></thead><tbody><tr><th><i class="dot" style="background:#a78bfa"></i>pi</th><td class="diag">—</td><td class="num" style="background:rgba(138,148,166,.14)"><b>+3.2</b><span class="ci">[-3.2, +9.7] · p=0.447</span></td><td class="num" style="background:rgba(138,148,166,.14)"><b>+0.6</b><span class="ci">[-5.2, +6.5] · p=1.000</span></td></tr><tr><th><i class="dot" style="background:#38d39f"></i>dsh</th><td class="num" style="background:rgba(138,148,166,.14)"><b>-3.2</b><span class="ci">[-9.7, +3.2] · p=0.447</span></td><td class="diag">—</td><td class="num" style="background:rgba(138,148,166,.14)"><b>-2.6</b><span class="ci">[-9.7, +3.9] · p=0.590</span></td></tr><tr><th><i class="dot" style="background:#22d3ee"></i>deepagents</th><td class="num" style="background:rgba(138,148,166,.14)"><b>-0.6</b><span class="ci">[-6.5, +5.2] · p=1.000</span></td><td class="num" style="background:rgba(138,148,166,.14)"><b>+2.6</b><span class="ci">[-3.9, +9.7] · p=0.590</span></td><td class="diag">—</td></tr></tbody></table></div>
@@ -332,8 +333,9 @@ table.mx td.zero{color:var(--rs-line)}
 <li><b>Harness-Bench 有 8 道题的环境要用 root 运行</b>：这 8 道题三家都在同样的设置下重跑，计划文件里有记录。</li>
 <li><b>harness 默认设置</b>：三家都用默认的提示词和工具，没有为评测调过。调过之后，结果可能不一样。</li>
 <li><b>价格</b>：费用是按同一张价格表，从每次调用的 token 数算出来的，还没有和账单核对过。</li>
-<li><b>Harness-Bench 版权</b>：仓库没有许可证，本页只放汇总数字。</li>
+<li><b>Harness-Bench 版权</b>：仓库没有许可证。逐题报告里有我们运行时记录的题目提示词和判分结果。</li>
 </ul>
+<p><b>原始记录</b>：每一次运行的完整过程都放在逐题报告里，<a href="tb2/">Terminal-Bench 2.0</a> · <a href="hb/">Harness-Bench</a>。</p>
 <p>评测方法整理成了一个 skill（harness-eval），流程是：选框架 → 验证题目 → 写计划 → 试跑 → 全量 → 只读运行记录做分析 → 出表。代码和说明在 <a href="https://github.com/tsaol/awesome-claude/pull/25">awesome-claude 的 harness-eval skill</a>。</p>
 </section>
 <section id="refs">

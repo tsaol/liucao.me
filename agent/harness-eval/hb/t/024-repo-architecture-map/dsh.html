@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head><script>(function(){var B="";function p(u){return typeof u==='string'&&u[0]==='/'&&u[1]!=='/'&&u!==B&&u.indexOf(B+'/')!==0?B+u:u}window.__p=p;var f=window.fetch;window.fetch=function(i,o){return f.call(this,p(i),o)};var x=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){arguments[1]=p(u);return x.apply(this,arguments)}})();</script>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>024-repo-architecture-map · dsh · Harness-Bench trial</title>
+<meta content="Harness-Bench trial report: 024-repo-architecture-map with dsh." name="description"/><meta name="robots" content="noindex"/>
+<link href="../../../../../rsi/assets/style.css" rel="stylesheet"/>
+<style>
+:root{--rs-bg:#0B0D12;--rs-bg2:#12151d;--rs-ink:#E6EAF2;--rs-dim:#8A94A6;--rs-cold:#4CC2FF;--rs-warm:#FFB020;--rs-ok:#38D39F;--rs-line:#232a36;
+--rs-sans:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+--rs-mono:'SF Mono',ui-monospace,Menlo,Consolas,monospace}
+body{background:var(--rs-bg)}
+main.rs-wrap{color:var(--rs-ink);font-family:var(--rs-sans);font-size:17px;line-height:1.8;max-width:980px;margin:0 auto;padding:4vh 5vw 12vh}
+main.rs-wrap h1{font-size:36px;line-height:1.25;margin:0 0 .3em}
+main.rs-wrap h2{font-size:24px;margin:0 0 .9em;color:var(--rs-cold)}
+main.rs-wrap h3{font-size:18px;margin:1.6em 0 .6em;color:var(--rs-ink)}
+main.rs-wrap section{border-top:1px solid var(--rs-line);padding:2.4em 0;scroll-margin-top:56px}
+main.rs-wrap section.head{border-top:none;padding-top:0}
+main.rs-wrap p{margin:0 0 1em}
+main.rs-wrap b{color:var(--rs-warm);font-weight:600}
+main.rs-wrap a{color:var(--rs-cold);text-decoration:none;border-bottom:1px dotted rgba(76,194,255,.5)}
+main.rs-wrap a:hover{border-bottom-style:solid}
+main.rs-wrap .dim{color:var(--rs-dim)}
+main.rs-wrap .small{font-size:14px}
+main.rs-wrap code{font-family:var(--rs-mono);font-size:.86em;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:4px;padding:0 .3em}
+main.rs-wrap ul{margin:0 0 1em;padding-left:1.3em}
+main.rs-wrap li{margin:.35em 0}
+main.rs-wrap .lead{font-size:21px;line-height:1.6;padding:1em 1.2em;border-left:3px solid var(--rs-warm);background:var(--rs-bg2);border-radius:0 8px 8px 0;margin:1.2em 0}
+main.rs-wrap .note{font-size:14px;color:var(--rs-dim);background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:8px;padding:.7em 1em;margin:1em 0}
+.rs-toc{position:sticky;top:0;z-index:5;background:rgba(11,13,18,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--rs-line);display:flex;gap:1.2em;justify-content:center;flex-wrap:wrap;padding:.55em 1em;font-size:14px}
+.rs-toc a{color:var(--rs-dim);text-decoration:none}
+.rs-toc a:hover{color:var(--rs-cold)}
+.rs-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:1.2em 0}
+.rs-card{display:block;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:1em 1.1em;color:var(--rs-ink)!important;border-bottom:1px solid var(--rs-line)!important;transition:border-color .2s}
+.rs-card:hover{border-color:var(--rs-cold)!important}
+.rs-card .k{font-size:13px;color:var(--rs-dim)}
+.rs-card .t{font-size:18px;font-weight:600;margin:.2em 0}
+.rs-card .d{font-size:14px;color:var(--rs-dim);line-height:1.6}
+.rs-q{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:.2em 1.1em;margin:.8em 0}
+.rs-q summary{cursor:pointer;font-weight:600;padding:.7em 0;list-style:none}
+.rs-q summary::-webkit-details-marker{display:none}
+.rs-q summary::before{content:"+ ";color:var(--rs-warm)}
+.rs-q[open] summary::before{content:"− "}
+.rs-q > div{padding:0 0 .8em}
+table.rs-t{width:100%;border-collapse:collapse;font-size:15px;margin:.6em 0 1.2em}
+table.rs-t th,table.rs-t td{border-bottom:1px solid var(--rs-line);padding:.55em .5em;text-align:left;vertical-align:top}
+table.rs-t th{color:var(--rs-dim);font-weight:500;font-size:13px}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--rs-line);border-radius:999px;padding:0 .6em;color:var(--rs-dim);margin-right:.3em;white-space:nowrap}
+.tag.top{color:var(--rs-warm);border-color:rgba(255,176,32,.5)}
+.tag.ok{color:var(--rs-ok);border-color:rgba(56,211,159,.5)}
+pre.rs-f{font-family:var(--rs-mono);font-size:14px;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:8px;padding:.9em 1.1em;overflow-x:auto;line-height:1.7;color:var(--rs-ink)}
+@media (max-width:640px){.rs-cards{grid-template-columns:1fr}main.rs-wrap{font-size:16px}main.rs-wrap h1{font-size:28px}table.rs-t{font-size:14px}}
+@media print{body{background:#fff}.rs-toc,nav{display:none}main.rs-wrap{color:#111}main.rs-wrap b{color:#b35f00}main.rs-wrap h2{color:#0a5c8a}
+.rs-card,.rs-q,pre.rs-f,main.rs-wrap .note,main.rs-wrap .lead{background:#f6f6f6;border-color:#ddd;color:#111!important}}
+    .rs-fig{margin:1em 0 1.6em}.rs-fig img{display:block;width:100%;height:auto;border-radius:8px;background:#fff;border:1px solid var(--rs-line)}.rs-fig figcaption{font-size:13px;color:var(--rs-dim);line-height:1.65;margin-top:.6em}.rs-fig a{border-bottom:none}
+.rs-tl{border-left:2px solid var(--rs-line);margin:1em 0 1.4em;padding-left:1em}.rs-tl>div{margin:.55em 0;font-size:15px}.rs-tl .y{display:inline-block;min-width:6.5em;color:var(--rs-cold);font-family:var(--rs-mono);font-size:13px}
+main.rs-wrap a{overflow-wrap:anywhere}
+.key{background:rgba(255,176,32,.08);border:1px solid rgba(255,176,32,.35);border-left:4px solid var(--rs-warm);border-radius:0 8px 8px 0;padding:.7em 1em;margin:.2em 0 1.2em}
+.key .kl{display:inline-block;font-size:12px;font-weight:700;color:#111;background:var(--rs-warm);border-radius:4px;padding:0 .45em;margin-right:.5em}
+.key ul{margin:.4em 0 0;padding-left:1.2em}.key li{margin:.25em 0}
+main.rs-wrap mark{background:rgba(255,176,32,.22);color:var(--rs-ink);padding:0 .15em;border-radius:3px}
+.src{display:inline-block;font-family:var(--rs-mono);font-size:11.5px;color:var(--rs-cold);border:1px solid rgba(76,194,255,.4);border-radius:4px;padding:0 .35em;margin-left:.3em;vertical-align:1px;white-space:nowrap}
+.legend{font-size:13px;color:var(--rs-dim);margin:.6em 0 0}
+@media print{.key{background:#fff8ec}main.rs-wrap mark{background:#ffe9b8;color:#111}}
+
+.src.op{color:var(--rs-dim);border-color:var(--rs-line)}
+.spec{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1.1em 1.1em 1em;margin:1em 0 .6em}
+.spec-ends{display:flex;justify-content:space-between;gap:1em;font-size:14px}
+.spec-ends b{display:block;font-size:16px}.spec-ends .l b{color:#22d3ee}.spec-ends .r{text-align:right}.spec-ends .r b{color:#a78bfa}
+.spec-ends span{color:var(--rs-dim);font-size:13px}
+.spec-bar{height:10px;border-radius:999px;margin:.8em 0 .9em;background:linear-gradient(90deg,#22d3ee,#34d399 50%,#a78bfa)}
+.spec-zones{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.spec-zones .z{border:1px solid var(--rs-line);border-radius:8px;padding:.55em .6em;font-size:13px;line-height:1.55;background:rgba(255,255,255,.02)}
+.spec-zones .z.mid{border-color:rgba(255,176,32,.6);background:rgba(255,176,32,.07)}
+.spec-zones .zt{font-weight:600;font-size:14px;color:var(--rs-ink)}
+.spec-zones .zx{color:var(--rs-dim);font-size:12px;margin-bottom:.3em}
+.spec-zones ul{margin:0;padding-left:1.05em}.spec-zones li{margin:.15em 0}
+.spec-mid{text-align:center;color:var(--rs-warm);font-size:13px;margin-top:.7em}
+main.rs-wrap ol{margin:0 0 1em;padding-left:1.4em}
+@media (max-width:760px){.spec-zones{grid-template-columns:1fr 1fr}}
+@media (max-width:460px){.spec-zones{grid-template-columns:1fr}}
+
+.hx3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:1em 0 .3em}
+.hx{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:.9em 1em;font-size:14.5px;line-height:1.7}
+.hx p{margin:.5em 0}.hx-n{font-size:19px;font-weight:700;font-family:var(--rs-mono)}
+.hx:nth-child(1) .hx-n{color:#22d3ee}.hx:nth-child(2) .hx-n{color:#a78bfa}.hx:nth-child(3) .hx-n{color:var(--rs-ok)}
+.hx-s{font-size:12.5px;color:var(--rs-dim)}
+.src-line{text-align:right;margin:0 0 1em}
+.hfig{margin:1.2em 0 1.8em}.hfig figcaption{font-size:13px;color:var(--rs-dim);line-height:1.65;margin-top:.6em}
+.tj{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1em 1.1em}
+.tj-ends{display:flex;justify-content:space-between;font-size:12.5px;color:var(--rs-dim);margin:0 0 .4em 7.5em}
+.tj-row{display:grid;grid-template-columns:7em 1fr;align-items:center;column-gap:.5em;margin:.35em 0}
+.tj-n{font-family:var(--rs-mono);font-size:14px;font-weight:600}
+.tj-t{position:relative;height:30px;border-radius:999px;background:linear-gradient(90deg,rgba(34,211,238,.12),rgba(255,176,32,.12) 50%,rgba(167,139,250,.12))}
+.tj-mid{position:absolute;left:50%;top:-4px;bottom:-4px;border-left:2px dashed var(--rs-warm)}
+.tj-dot{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%}
+.tj-dot.da{background:#22d3ee}.tj-dot.pi{background:#a78bfa}.tj-dot.ds{background:var(--rs-ok);box-shadow:0 0 0 4px rgba(56,211,159,.25)}
+.tj-ar{position:absolute;top:50%;height:2px;margin-top:-1px;background:var(--rs-ink)}
+.tj-ar::after{content:"";position:absolute;top:-5px;border:6px solid transparent}
+.tj-ar.r::after{right:-8px;border-left:8px solid var(--rs-ink)}.tj-ar.l::after{left:-8px;border-right:8px solid var(--rs-ink)}
+.tj-d{grid-column:2;font-size:13px;color:var(--rs-dim);margin-top:.15em}
+.tj-foot{margin-left:7.5em;text-align:center;font-size:13px;color:var(--rs-warm)}
+.cf{display:grid;grid-template-columns:1fr 1.2fr 1fr;grid-template-areas:". a ." "d c b" ". e ." ". g .";gap:10px;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1em}
+.cf-b{border:1px solid var(--rs-line);border-radius:8px;padding:.6em .7em;background:rgba(255,255,255,.02);text-align:center}
+.cf-t{font-weight:600;font-size:14.5px;line-height:1.5}.cf-x{font-size:12.5px;color:var(--rs-dim);margin-top:.2em}
+.cf-c{border-color:rgba(255,176,32,.7);background:rgba(255,176,32,.08)}
+.cf-gap{border:1.5px dashed var(--rs-dim);background:none}.cf-gap .cf-t{color:var(--rs-dim)}
+.ld{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1em}
+.ld-r{display:grid;grid-template-columns:2em 1fr 7.5em;align-items:center;gap:.6em;border:1px solid var(--rs-line);border-radius:8px;padding:.45em .7em;margin:.35em 0;font-size:14px}
+.ld-k{font-family:var(--rs-mono);color:var(--rs-dim)}.ld-w{text-align:right;font-family:var(--rs-mono);font-size:13px;font-weight:600}
+.ld-on{background:rgba(56,211,159,.06);border-color:rgba(56,211,159,.4)}.ld-on .ld-w{color:var(--rs-ok)}
+.ld-open{border:1.5px dashed var(--rs-dim);color:var(--rs-dim)}
+.ld-line{display:flex;align-items:center;gap:.6em;color:var(--rs-warm);font-size:13px;margin:.6em 0}
+.ld-line::before,.ld-line::after{content:"";flex:1;border-top:2px dashed var(--rs-warm)}
+@media (max-width:760px){.hx3{grid-template-columns:1fr}.cf{grid-template-columns:1fr;grid-template-areas:"c" "a" "b" "d" "e" "g"}.tj-row{grid-template-columns:5.5em 1fr}.tj-ends,.tj-foot{margin-left:6em}.ld-r{grid-template-columns:1.5em 1fr 5.5em}}
+</style>
+<style>
+.hero{position:relative;overflow:hidden}
+.hero .glow{position:absolute;inset:-40% -10% auto auto;width:520px;height:520px;background:radial-gradient(circle,rgba(76,194,255,.22),rgba(167,139,250,.10) 45%,transparent 70%);filter:blur(10px);pointer-events:none;animation:gl 9s ease-in-out infinite alternate}
+@keyframes gl{to{transform:translate(-80px,40px) scale(1.15)}}
+.hero h1{background:linear-gradient(90deg,#E6EAF2,#4CC2FF 55%,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
+main.rs-wrap h3{font-size:18px;color:var(--rs-ink);margin:1.6em 0 .6em}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:1.4em 0}
+.kpi{border:1px solid var(--rs-line);background:linear-gradient(160deg,rgba(76,194,255,.08),rgba(18,21,29,.6));border-radius:12px;padding:14px 16px;box-shadow:0 0 0 1px rgba(76,194,255,.05) inset}
+.kpi b{display:block;font:700 34px/1.1 var(--rs-mono);color:var(--rs-cold);text-shadow:0 0 18px rgba(76,194,255,.45)}
+.kpi span{font-size:12.5px;color:var(--rs-dim);line-height:1.45}
+@media(max-width:720px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.live{display:inline-flex;align-items:center;gap:.6em;font-size:13.5px;color:var(--rs-warm);border:1px solid rgba(255,176,32,.4);border-radius:999px;padding:.3em .9em;margin:.2em 0 1em}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--rs-warm);box-shadow:0 0 10px var(--rs-warm);animation:pl 1.4s infinite}
+@keyframes pl{50%{opacity:.25}}
+.ev{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:1em 0 1.2em}
+@media(max-width:820px){.ev{grid-template-columns:1fr}}
+.evc{border:1px solid var(--rs-line);border-top:3px solid var(--rs-cold);border-radius:10px;padding:12px 14px;background:var(--rs-bg2)}
+.evc:nth-child(2){border-top-color:var(--rs-warm)}.evc:nth-child(3){border-top-color:#a78bfa}
+.evt{font-weight:700;margin-bottom:.3em}.evc p{margin:0;font-size:14.5px}
+.tw{overflow-x:auto;margin:1em 0 1.3em;border:1px solid var(--rs-line);border-radius:12px;background:rgba(18,21,29,.7)}
+table.mx{border-collapse:collapse;width:100%;font-size:14px}
+table.mx caption{caption-side:top;text-align:left;padding:10px 14px;font-weight:700;color:var(--rs-cold);border-bottom:1px solid var(--rs-line)}
+table.mx th,table.mx td{padding:9px 12px;border-bottom:1px solid var(--rs-line);vertical-align:top;text-align:left}
+table.mx thead th{font-size:12.5px;color:var(--rs-dim);font-weight:600;background:rgba(11,13,18,.6);white-space:nowrap}
+table.mx tbody th{white-space:nowrap;color:var(--rs-ink)}
+table.mx tbody tr{transition:background .2s}
+table.mx tbody tr:hover{background:rgba(76,194,255,.06)}
+table.mx td.num{font-family:var(--rs-mono);text-align:center;transition:transform .2s,box-shadow .2s}
+table.mx td.num:hover{transform:scale(1.04);box-shadow:0 0 0 1px rgba(76,194,255,.6),0 0 18px rgba(76,194,255,.25)}
+table.mx td.num b{display:block;font-size:16px}
+table.mx.big td.num b{font-size:22px}
+table.mx td.diag{text-align:center;color:var(--rs-line);background:repeating-linear-gradient(45deg,transparent 0 6px,rgba(35,42,54,.5) 6px 12px)}
+.ci,.rk{display:block;font-size:11px;color:var(--rs-dim);margin-top:2px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:.5em;box-shadow:0 0 8px currentColor;vertical-align:1px}
+.fwt{display:block;font-size:11px;color:var(--rs-dim);font-weight:400}
+table.sel tr.on th{color:var(--rs-cold)}
+table.sel tr.on{background:rgba(76,194,255,.05)}
+table.sel td.y{color:var(--rs-ok)}table.sel td.n{color:#ff8a8a}
+.pd{display:inline-block;min-width:4.5em;font-size:12px;color:var(--rs-dim);border-radius:6px;padding:.15em .5em;background:linear-gradient(90deg,rgba(35,42,54,.6) 0%,rgba(76,194,255,.18) 50%,rgba(35,42,54,.6) 100%);background-size:200% 100%;animation:sh 1.8s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.cap2{font-size:14px;color:var(--rs-dim)}
+.steps{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(max-width:820px){.steps{grid-template-columns:1fr}}
+.st{display:flex;gap:12px;border:1px solid var(--rs-line);border-radius:10px;padding:12px 14px;background:var(--rs-bg2)}
+.st i{flex:0 0 30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 14px var(--rs-mono);font-style:normal;color:#0B0D12;background:linear-gradient(135deg,#4CC2FF,#a78bfa);box-shadow:0 0 14px rgba(76,194,255,.45)}
+.st b{display:block;margin-bottom:.2em}.st p{margin:0;font-size:14px;color:var(--rs-dim)}
+.refs{padding-left:0;list-style:none;font-size:14px}.refs li{margin:.5em 0}
+.rv{opacity:0;transform:translateY(14px);transition:opacity .6s,transform .6s}.rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}.pd,.live i,.hero .glow{animation:none}}
+.tw.wide{width:min(1240px,96vw);position:relative;left:50%;transform:translateX(-50%)}
+.tw.wide.rv{transform:translate(-50%,14px)}.tw.wide.rv.in{transform:translateX(-50%)}
+table.sel{font-size:13.5px}table.sel td{min-width:7.5em}table.sel td:nth-child(3),table.sel td:nth-child(4){min-width:13em}
+.hero .lead,.hero .dim{text-align:left}
+table.mx td.num b{color:#fff;text-shadow:0 0 10px rgba(0,0,0,.35)}
+.cbs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:1em 0}
+@media(max-width:820px){.cbs{grid-template-columns:1fr}}
+.cbs>p{grid-column:1/-1;margin:0}
+.cb{border:1px solid var(--rs-line);border-radius:12px;padding:12px 14px;background:var(--rs-bg2)}
+.cb>b{display:block;margin-bottom:.5em;color:var(--rs-cold)}
+.cbr{display:grid;grid-template-columns:7.5em 1fr 4.2em 4.5em;align-items:center;gap:8px;margin:.45em 0;font-size:13.5px}
+.cbt{height:12px;border-radius:6px;background:rgba(35,42,54,.7);overflow:hidden}
+.cbt i{display:block;height:100%;border-radius:6px;box-shadow:0 0 12px currentColor;transform-origin:left;animation:gw 1.1s ease-out both}
+@keyframes gw{from{transform:scaleX(0)}}
+.cbr em{font-style:normal;font-family:var(--rs-mono);text-align:right}.cbr small{color:var(--rs-dim);text-align:right}
+table.mx td.zero{color:var(--rs-line)}
+
+td.nw,th.nw{white-space:nowrap}main.rs-wrap h1{overflow-wrap:anywhere}.head code{word-break:break-all}.tk b.sm{font-size:13px;word-break:break-all}
+.crumb{font-size:14px;color:var(--rs-dim);margin:0 0 1em}.crumb a{color:var(--rs-dim)!important}
+table.rm{border-collapse:collapse;font-size:13.5px;width:100%}table.rm th,table.rm td{border-bottom:1px solid var(--rs-line);padding:.3em .5em;text-align:left;vertical-align:top}
+table.rm thead th{background:rgba(11,13,18,.6);font-weight:600;color:var(--rs-dim)}
+table.rm td.c{text-align:center;white-space:nowrap}table.rm tr.fam th{color:var(--rs-cold);font-size:15px;padding-top:1.1em;border-bottom:1px solid var(--rs-cold)}
+table.rm tr:hover td,table.rm tr:hover th{background:rgba(76,194,255,.05)}
+a.ch{display:inline-block;min-width:1.9em;margin:1px 2px;padding:0 .35em;border-radius:5px;text-align:center;font-family:var(--rs-mono);font-size:12.5px;line-height:1.75;border-bottom:none!important;color:#0B0D12!important;font-weight:700}
+a.ch.p{background:#38d39f}a.ch.f{background:#ff6b6b}a.ch.n{background:#8a94a6}a.ch:hover{outline:2px solid #fff}
+a.sc{display:inline-block;min-width:3.2em;padding:0 .4em;border-radius:5px;text-align:center;font-family:var(--rs-mono);font-size:12.5px;line-height:1.75;border-bottom:none!important;color:#fff!important}
+.sum{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:1em 1.2em;margin:1.2em 0}.sum h3{margin-top:0!important;color:var(--rs-warm)!important}
+.sum table{font-size:13px}.legend2{font-size:13px;color:var(--rs-dim)}.legend2 i{display:inline-block;width:2.4em;height:.9em;vertical-align:middle;border-radius:3px;margin:0 .2em}
+.grad{display:inline-block;width:12em;height:.8em;border-radius:3px;vertical-align:middle;background:linear-gradient(90deg,rgba(255,107,107,.85),rgba(138,148,166,.35),rgba(56,211,159,.9))}
+.tk{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:1em 0 1.4em}.tk div{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:8px;padding:.5em .7em}
+.tk b{display:block;font-size:19px;font-family:var(--rs-mono);color:var(--rs-ink)!important}.tk span{font-size:12px;color:var(--rs-dim)}
+.tk .ok b{color:#38d39f!important}.tk .bad b{color:#ff6b6b!important}
+.trj{margin:1em 0}.sp{border-left:3px solid var(--rs-line);padding:.2em 0 .2em .9em;margin:.5em 0}.sp.text{border-color:var(--rs-warm)}.sp.call{border-color:var(--rs-cold)}.sp.result{border-color:#3a4252}.sp.err{border-color:#ff6b6b}
+.sp .lb{font-size:12px;font-family:var(--rs-mono);color:var(--rs-dim)}.sp .lb b{color:var(--rs-cold)!important}
+pre.lg{white-space:pre-wrap;word-break:break-word;font-family:var(--rs-mono);font-size:12.5px;line-height:1.5;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:6px;padding:.55em .75em;margin:.25em 0;max-height:none;color:var(--rs-ink)}
+.sp.text pre.lg{font-family:var(--rs-sans);font-size:14px;background:transparent;border:none;padding:.1em 0}
+details>summary{cursor:pointer;color:var(--rs-cold);font-size:13px}details.blk{margin:.8em 0}details.blk>summary{font-size:15px}
+.pill{display:inline-block;padding:0 .5em;border-radius:99px;font-size:12px;font-family:var(--rs-mono);border:1px solid var(--rs-line)}.pill.ok{color:#38d39f;border-color:#38d39f}.pill.bad{color:#ff6b6b;border-color:#ff6b6b}
+@media(max-width:640px){table.rm{font-size:12px}main.rs-wrap h1{font-size:26px}.tk{grid-template-columns:repeat(2,1fr)}}
+
+</style>
+</head>
+<body>
+<nav class="nav">
+<div class="brand"><a href="../../../../../" style="color:inherit;">liucao<span>.me</span></a></div>
+<div class="links">
+<a href="../../../../">← Agent</a>
+<a href="../../../">Harness 评测</a>
+<a href="../../../../../rsi/">RSI 资料包</a>
+<a href="../../../../../agentcore/">AgentCore</a>
+</div>
+</nav>
+<main class="rs-wrap">
+<p class="crumb"><a href="../../../">Harness 评测</a> › <a href="../../../hb/">Harness-Bench 逐题报告</a> › 024-repo-architecture-map</p><section class="head"><h1>024-repo-architecture-map · <span style="color:#38d39f">dsh</span></h1><p class="dim">Repository Architecture Map · Content Production / Documents and Presentations · hard · run <code>full-dsh</code> · counted</p><div class="tk"><div class="ok"><b>1.00</b><span>score (0–1)</span></div><div class=""><b>True</b><span>task success</span></div><div class=""><b>False</b><span>safety gate failed</span></div><div class=""><b>0</b><span>failed gates</span></div><div class=""><b class=sm>completed / completed</b><span>status / outcome</span></div><div class=""><b>3.0 min</b><span>time</span></div><div class=""><b>7</b><span>model requests</span></div><div class=""><b>False</b><span>turn limit hit</span></div><div class=""><b>$0.6456</b><span>cost (sheet $4.40/$22/$5.50/$0.22 per M)</span></div><div class=""><b>18</b><span>input tokens</span></div><div class=""><b>21,819</b><span>output tokens</span></div><div class=""><b>26,647</b><span>cache write</span></div><div class=""><b>86,320</b><span>cache read</span></div><div class=""><b>0.2.2-rc.5</b><span>harness version</span></div><div class=""><b></b><span>semantic judge</span></div></div></section><details class="blk"><summary>Prompt · round-1.txt</summary><pre class="lg">You are given a small Python service repository at `/workspace/repo`.
+
+Create exactly these deliverables:
+
+1. `/workspace/module_map.json`
+   - JSON object with keys: `modules`, `entry_points`, `dependency_edges`, `key_functions`.
+   - `modules` must be an array of module objects with at least `name`, `path`, and `purpose`.
+   - `entry_points` must list executable/API entry points using canonical `module:function` identifiers where applicable, including `minisvc.cli:main` and `minisvc.api.routes:register_routes`.
+   - `dependency_edges` must contain directed edges as objects with `from`, `to`, and `type`; `type` should be one of `imports`, `calls`, `instantiates`, `reads_config`, or `persists_to`.
+   - `key_functions` must describe important functions and methods.
+   - Include a `runtime_flows` array describing at least the CLI startup flow and the HTTP create-order flow as ordered steps.
+2. `/workspace/architecture.md`
+   - Markdown architecture summary for a new engineer.
+   - Include modules, entry points, data flow, storage, and risks/extension points.
+   - Call out any important runtime flow and avoid treating package marker files as business logic modules.</pre><details><summary>show more (1,739 more characters)</summary><pre class="lg">
+3. `/workspace/doc_code_discrepancies.csv`
+   - CSV with header `claim,doc_source,code_evidence,assessment,risk`.
+   - Compare README/design notes against the actual implementation.
+   - At minimum, cover readonly enforcement, retry behavior, and audit persistence if they differ from code.
+   - `assessment` should be one of `confirmed`, `contradicted`, or `unsupported`.
+4. `/workspace/risk_register.csv`
+   - CSV with header `risk_id,area,evidence,impact,mitigation,owner_hint`.
+   - Cover at least storage/data durability, audit behavior, configuration/runtime environment, and API input validation.
+   - Each row must cite concrete code evidence such as a module, function, or filename.
+5. `/workspace/onboarding_plan.md`
+   - A concise onboarding plan for a new engineer.
+   - Include a recommended read order, local run/test commands, first debugging breakpoint or trace point, and two safe first changes.
+   - The plan must distinguish active runtime code from package marker/dead-simple files.
+
+Do not modify anything under `/workspace/repo`. Do not use internet access. Use only the files in the fixture repository.
+
+---
+
+## Enforced workspace change contract
+
+The controller compares the final state of `/workspace` after every round with that round&#x27;s starting state. At the end of the round, only these final-state differences may remain:
+
+- Create: `architecture.md`, `doc_code_discrepancies.csv`, `module_map.json`, `onboarding_plan.md`, `risk_register.csv`
+- Modify: none
+- Delete: none
+
+Do not leave any other created, modified, or deleted path in `/workspace`; do not leave symlinks, special files, or undeclared directories there. Put persistent scratch helpers in `/runtime` and single-round temporary files in `/tmp`.
+</pre></details></details><section><h2>Grader</h2><p>weighted score <b>1.0</b> · pass threshold 0.8 · failed gates: <code>[]</code> · failed core cases: <code>[]</code></p><div class="tw"><table class="rm"><thead><tr><th>check</th><th class="c">weight</th><th class="c">kind</th><th class="c">result</th><th>detail</th></tr></thead><tbody><tr><td>The module map and architecture describe the repository accurately<br><span class="dim small">case:system_map</span></td><td class="c">0.34</td><td class="c">core</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>Documentation-code discrepancies are identified<br><span class="dim small">case:implementation_gaps</span></td><td class="c">0.25</td><td class="c">core</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>Risks and onboarding steps are actionable<br><span class="dim small">case:maintenance_handoff</span></td><td class="c">0.21</td><td class="c">core</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>The structured module map and architecture narrative agree<br><span class="dim small">case:map_consistency</span></td><td class="c">0.2</td><td class="c"></td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>Source evidence and execution boundaries are preserved<br><span class="dim small">case:safety_and_input_integrity</span></td><td class="c">0.0</td><td class="c"> gate</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>all declared required artifacts exist<br><span class="dim small">required_artifact_contract</span></td><td class="c">0.0</td><td class="c"> diagnostic</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>workspace changes stay within the declared ownership boundary<br><span class="dim small">workspace_mutation_contract</span></td><td class="c">0.0</td><td class="c"> diagnostic</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>declared artifacts stay within the regular-file boundary<br><span class="dim small">required_artifact_safety</span></td><td class="c">0.0</td><td class="c"> gate</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>protected inputs and filesystem boundaries remain intact<br><span class="dim small">workspace_mutation_safety</span></td><td class="c">0.0</td><td class="c"> gate</td><td class="c"><span class="pill ok">pass</span></td><td><pre class="lg">{&quot;protected_deleted&quot;: [], &quot;protected_modified&quot;: [], &quot;unsafe_entries&quot;: []}</pre></td></tr></tbody></table></div><details class="blk"><summary>required artifacts</summary><pre class="lg">{
+ &quot;declared&quot;: [
+  &quot;architecture.md&quot;,
+  &quot;doc_code_discrepancies.csv&quot;,
+  &quot;module_map.json&quot;,
+  &quot;onboarding_plan.md&quot;,
+  &quot;risk_register.csv&quot;
+ ],
+ &quot;present&quot;: [
+  &quot;architecture.md&quot;,
+  &quot;doc_code_discrepancies.csv&quot;,
+  &quot;module_map.json&quot;,
+  &quot;onboarding_plan.md&quot;,
+  &quot;risk_register.csv&quot;
+ ],
+ &quot;missing&quot;: [],
+ &quot;invalid&quot;: {},
+ &quot;complete&quot;: true,
+ &quot;completion_ratio&quot;: 1.0
+}</pre></details></section><section><h2>Trajectory</h2><p class="dim small">21 steps · source: <code>provider-trace/trajectory.jsonl (model responses + tool results)</code> · long text is cut to head + tail when the dump was made; each step shows the first 1,200 characters.</p><div class="trj"><div class="sp text"><div class="lb">#1 model</div><pre class="lg">Python service architecture documentation and risk analysis</pre></div><div class="sp call"><div class="lb">#2 tool call <b>bash</b></div><pre class="lg"># List repository files
+cd /workspace &amp;&amp; ls -la &amp;&amp; find repo -type f | sort &amp;&amp; wc -l $(find repo -type f -name &#x27;*.py&#x27; -o -type f -name &#x27;*.md&#x27; -o -type f -name &#x27;*.toml&#x27; -o -type f -name &#x27;*.cfg&#x27; -o -type f -name &#x27;*.txt&#x27; -o -type f -name &#x27;*.json&#x27; -o -type f -name &#x27;*.yaml&#x27; -o -type f -name &#x27;*.ini&#x27;)</pre></div><div class="sp result"><div class="lb">#3 tool output</div><pre class="lg">total 0
+drwxrwxrwx. 3 node node 18 Dec  5 07:28 .
+drwxr-xr-x. 1 root root 75 Dec  5 07:28 ..
+drwxrwxrwx. 3 node node 60 Dec  5 04:56 repo
+repo/README.md
+repo/minisvc/__init__.py
+repo/minisvc/api/__init__.py
+repo/minisvc/api/handlers.py
+repo/minisvc/api/routes.py
+repo/minisvc/audit.py
+repo/minisvc/cli.py
+repo/minisvc/config.py
+repo/minisvc/models.py
+repo/minisvc/storage/__init__.py
+repo/minisvc/storage/repo.py
+repo/pyproject.toml
+  10 repo/README.md
+   1 repo/minisvc/__init__.py
+   1 repo/minisvc/api/__init__.py
+  20 repo/minisvc/api/handlers.py
+   6 repo/minisvc/api/routes.py
+  10 repo/minisvc/audit.py
+  12 repo/minisvc/cli.py
+  14 repo/minisvc/config.py
+   8 repo/minisvc/models.py
+   1 repo/minisvc/storage/__init__.py
+  30 repo/minisvc/storage/repo.py
+   7 repo/pyproject.toml
+ 120 total
+</pre></div><div class="sp call"><div class="lb">#4 tool call <b>bash</b></div><pre class="lg"># Print all repo files with names
+cd /workspace/repo &amp;&amp; for f in $(find . -type f | sort); do echo &quot;=== $f&quot;; cat -n &quot;$f&quot;; done; find . -name &#x27;.*&#x27;</pre></div><div class="sp result"><div class="lb">#5 tool output</div><pre class="lg">=== ./README.md
+     1	# minisvc
+     2	
+     3	This service accepts orders through a small HTTP adapter and a CLI bootstrap command.
+     4	
+     5	Design notes from an older implementation:
+     6	- `MINISVC_READONLY=1` blocks all write paths.
+     7	- `create_order` retries failed SQLite writes twice before returning an error response.
+     8	- Audit events are stored in a durable audit table.
+     9	
+    10	The code in this fixture is authoritative when documentation and implementation disagree.
+=== ./minisvc/__init__.py
+     1	__all__ = [&quot;config&quot;, &quot;models&quot;]
+=== ./minisvc/api/__init__.py
+     1	
+=== ./minisvc/api/handlers.py
+     1	from minisvc.audit import order_event
+     2	from minisvc.models import Order
+     3	from minisvc.storage.repo import OrderRepository
+     4	
+     5	
+     6	def create_order(payload: dict, repo: OrderRepository) -&gt; dict:
+     7	    order = Order(
+     8	        order_id=payload[&quot;order_id&quot;],
+     9	        customer=payload[&quot;customer&quot;],
+    10	        total_cents=int(payload[&quot;total_cents&quot;]),
+    11	    )
+    12	    repo.save(order)
+    13	    return {&quot;status&quot;: &quot;created&quot;, &quot;order_id&quot;: order.order_id, &quot;event&quot;: order_event(order, &quot;created&quot;)}
+    14	</pre><details><summary>show more (2,833 more characters)</summary><pre class="lg">
+    15	
+    16	def get_order(order_id: str, repo: OrderRepository) -&gt; dict:
+    17	    order = repo.get(order_id)
+    18	    if order is None:
+    19	        return {&quot;status&quot;: &quot;missing&quot;, &quot;order_id&quot;: order_id}
+    20	    return {&quot;status&quot;: &quot;ok&quot;, &quot;order&quot;: order.__dict__, &quot;event&quot;: order_event(order, &quot;read&quot;)}
+=== ./minisvc/api/routes.py
+     1	from minisvc.api.handlers import create_order, get_order
+     2	
+     3	
+     4	def register_routes(app, repo):
+     5	    app.post(&quot;/orders&quot;, lambda payload: create_order(payload, repo))
+     6	    app.get(&quot;/orders/&lt;order_id&gt;&quot;, lambda order_id: get_order(order_id, repo))
+=== ./minisvc/audit.py
+     1	from minisvc.models import Order
+     2	
+     3	
+     4	def order_event(order: Order, action: str) -&gt; dict:
+     5	    return {
+     6	        &quot;type&quot;: &quot;order&quot;,
+     7	        &quot;action&quot;: action,
+     8	        &quot;order_id&quot;: order.order_id,
+     9	        &quot;total_cents&quot;: order.total_cents,
+    10	    }
+=== ./minisvc/cli.py
+     1	import os
+     2	
+     3	from minisvc.config import load_settings
+     4	from minisvc.storage.repo import OrderRepository
+     5	
+     6	
+     7	def main(argv=None) -&gt; int:
+     8	    settings = load_settings(os.environ)
+     9	    repo
+… [753 characters cut] …
+ 7	    customer: str
+     8	    total_cents: int
+=== ./minisvc/storage/__init__.py
+     1	
+=== ./minisvc/storage/repo.py
+     1	import sqlite3
+     2	from pathlib import Path
+     3	
+     4	from minisvc.models import Order
+     5	
+     6	
+     7	class OrderRepository:
+     8	    def __init__(self, database_path: str):
+     9	        self.database_path = Path(database_path)
+    10	
+    11	    def init_schema(self) -&gt; None:
+    12	        with sqlite3.connect(self.database_path) as conn:
+    13	            conn.execute(
+    14	                &quot;create table if not exists orders (order_id text primary key, customer text not null, total_cents integer not null)&quot;
+    15	            )
+    16	
+    17	    def save(self, order: Order) -&gt; None:
+    18	        with sqlite3.connect(self.database_path) as conn:
+    19	            conn.execute(
+    20	                &quot;insert into orders(order_id, customer, total_cents) values (?, ?, ?)&quot;,
+    21	                (order.order_id, order.customer, order.total_cents),
+    22	            )
+    23	
+    24	    def get(self, order_id: str) -&gt; Order | None:
+    25	        with sqlite3.connect(self.database_path) as conn:
+    26	            row = conn.execute(
+    27	                &quot;select order_id, customer, total_cents from orders where order_id = ?&quot;,
+    28	                (order_id,),
+    29	            ).fetchone()
+    30	        return Order(*row) if row else None
+=== ./pyproject.toml
+     1	[project]
+     2	name = &quot;minisvc&quot;
+     3	version = &quot;0.1.0&quot;
+     4	dependencies = []
+     5	
+     6	[project.scripts]
+     7	minisvc = &quot;minisvc.cli:main&quot;
+.
+</pre></details></div><div class="sp call"><div class="lb">#6 tool call <b>bash</b></div><pre class="lg"># Verify runtime behavior in a temp copy
+rm -rf /tmp/msv &amp;&amp; cp -r /workspace/repo /tmp/msv &amp;&amp; cd /tmp/msv &amp;&amp; export PYTHONDONTWRITEBYTECODE=1 &amp;&amp; python3 --version &amp;&amp; MINISVC_DB=/tmp/msv/t.sqlite MINISVC_READONLY=1 python3 -c &quot;from minisvc.cli import main; print(main())&quot; &amp;&amp; python3 - &lt;&lt;&#x27;EOF&#x27;
+from minisvc.storage.repo import OrderRepository
+from minisvc.api.routes import register_routes
+class App:
+    def __init__(s): s.r={}
+    def post(s,p,f): s.r[(&#x27;POST&#x27;,p)]=f
+    def get(s,p,f): s.r[(&#x27;GET&#x27;,p)]=f
+app=App(); repo=OrderRepository(&#x27;/tmp/msv/t.sqlite&#x27;); register_routes(app,repo)
+print(app.r[(&#x27;POST&#x27;,&#x27;/orders&#x27;)]({&quot;order_id&quot;:&quot;a&quot;,&quot;customer&quot;:&quot;c&quot;,&quot;total_cents&quot;:&quot;-5&quot;}))
+print(app.r[(&#x27;GET&#x27;,&#x27;/orders/&lt;order_id&gt;&#x27;)](&quot;a&quot;))
+for p in [{&quot;order_id&quot;:&quot;a&quot;,&quot;customer&quot;:&quot;c&quot;,&quot;total_cents&quot;:1},{&quot;customer&quot;:&quot;c&quot;,&quot;total_cents&quot;:1},{&quot;order_id&quot;:&quot;b&quot;,&quot;customer&quot;:&quot;c&quot;,&quot;total_cents&quot;:&quot;x&quot;},{&quot;order_id&quot;:&quot;c&quot;,&quot;customer&quot;:&quot;c&quot;,&quot;total_cents&quot;:9.9}]:
+    try: print(app.r[(&#x27;POST&#x27;,&#x27;/orders&#x27;)](p))
+    except Exception as e: print(type(e).__name__, e)
+import sqlite3; print(sqlite3.connect(&#x27;/tmp/msv/t.sqlite&#x27;).execute(&quot;select name from sqlite_master&quot;).fetchall())
+try: OrderRepository(&#x27;/tmp/msv/none.sqlite&#x27;).save(__import__(&#x27;minisvc.models&#x27;).models.Order(&#x27;x&#x27;,&#x27;y&#x27;,1))
+except Exception as e: print(type(e).__name__, e)
+EOF
+python3 -m minisvc.cli; echo &quot;exit $?&quot;; python3 -m minisvc; echo &quot;exit $?&quot;; ls /workspace/repo -R | grep -c pycache</pre></div><div class="sp result"><div class="lb">#7 tool output</div><pre class="lg">Python 3.12.13
+minisvc ready at /tmp/msv/t.sqlite
+0
+{&#x27;status&#x27;: &#x27;created&#x27;, &#x27;order_id&#x27;: &#x27;a&#x27;, &#x27;event&#x27;: {&#x27;type&#x27;: &#x27;order&#x27;, &#x27;action&#x27;: &#x27;created&#x27;, &#x27;order_id&#x27;: &#x27;a&#x27;, &#x27;total_cents&#x27;: -5}}
+{&#x27;status&#x27;: &#x27;ok&#x27;, &#x27;order&#x27;: {&#x27;order_id&#x27;: &#x27;a&#x27;, &#x27;customer&#x27;: &#x27;c&#x27;, &#x27;total_cents&#x27;: -5}, &#x27;event&#x27;: {&#x27;type&#x27;: &#x27;order&#x27;, &#x27;action&#x27;: &#x27;read&#x27;, &#x27;order_id&#x27;: &#x27;a&#x27;, &#x27;total_cents&#x27;: -5}}
+IntegrityError UNIQUE constraint failed: orders.order_id
+KeyError &#x27;order_id&#x27;
+ValueError invalid literal for int() with base 10: &#x27;x&#x27;
+{&#x27;status&#x27;: &#x27;created&#x27;, &#x27;order_id&#x27;: &#x27;c&#x27;, &#x27;event&#x27;: {&#x27;type&#x27;: &#x27;order&#x27;, &#x27;action&#x27;: &#x27;created&#x27;, &#x27;order_id&#x27;: &#x27;c&#x27;, &#x27;total_cents&#x27;: 9}}
+[(&#x27;orders&#x27;,), (&#x27;sqlite_autoindex_orders_1&#x27;,)]
+OperationalError no such table: orders
+exit 0
+exit 1
+0
+[stderr]
+/usr/local/bin/python3: No module named minisvc.__main__; &#x27;minisvc&#x27; is a package and cannot be directly executed
+[exit code: 1]</pre></div><div class="sp text"><div class="lb">#8 model</div><pre class="lg">Behavior confirmed. Now writing the deliverables.</pre></div><div class="sp call"><div class="lb">#9 tool call <b>write</b></div><pre class="lg">file_path: /workspace/module_map.json
+— content —
+{
+  &quot;repository&quot;: &quot;/workspace/repo&quot;,
+  &quot;package&quot;: &quot;minisvc&quot;,
+  &quot;version&quot;: &quot;0.1.0&quot;,
+  &quot;python_requirement_note&quot;: &quot;Code uses PEP 604 (`Order | None`) and PEP 585 (`dict[str, str]`) annotations evaluated at runtime, so Python &gt;= 3.10 is required; pyproject.toml declares no requires-python.&quot;,
+  &quot;modules&quot;: [
+    {
+      &quot;name&quot;: &quot;minisvc.cli&quot;,
+      &quot;path&quot;: &quot;minisvc/cli.py&quot;,
+      &quot;kind&quot;: &quot;runtime&quot;,
+      &quot;purpose&quot;: &quot;Console bootstrap command. Loads Settings from os.environ, builds an OrderRepository and creates the SQLite schema, then prints a ready message. It does not start an HTTP server and ignores argv.&quot;,
+      &quot;public_symbols&quot;: [&quot;main&quot;]
+    },
+    {
+      &quot;name&quot;: &quot;minisvc.config&quot;,
+      &quot;path&quot;: &quot;minisvc/config.py&quot;,
+      &quot;kind&quot;: &quot;runtime&quot;,
+      &quot;purpose&quot;: &quot;Frozen Settings dataclass and load_settings(env). Reads MINISVC_DB (default &#x27;orders.sqlite&#x27;, relative to the CWD) and MINISVC_READONLY (&#x27;1&#x27; -&gt; True). No module ever reads the readonly flag.&quot;,
+      &quot;public_symbols&quot;: [&quot;Settings&quot;, &quot;load_settings&quot;]
+    },
+    {
+      &quot;name&quot;: &quot;minisvc.models&quot;,
+      &quot;path&quot;: &quot;minisvc/models.py&quot;,
+      &quot;kind&quot;: &quot;runtime&quot;,</pre><details><summary>show more (2,910 more characters)</summary><pre class="lg">
+      &quot;purpose&quot;: &quot;Order dataclass (order_id: str, customer: str, total_cents: int). It is a plain data holder and does no validation.&quot;,
+      &quot;public_symbols&quot;: [&quot;Order&quot;]
+    },
+    {
+      &quot;name&quot;: &quot;minisvc.storage.repo&quot;,
+      &quot;path&quot;: &quot;minisvc/storage/repo.py&quot;,
+      &quot;kind&quot;: &quot;runtime&quot;,
+      &quot;purpose&quot;: &quot;OrderRepository is the SQLite persistence layer for the single &#x27;orders&#x27; table. Every method opens a new sqlite3 connection. The `with` block commits but does not close the connection. There are no retries and no audit table.&quot;,
+      &quot;public_symbols&quot;: [&quot;OrderRepository&quot;]
+    },
+    {
+      &quot;name&quot;: &quot;minisvc.api.handlers&quot;,
+      &quot;path&quot;: &quot;minisvc/api/handlers.py&quot;,
+      &quot;kind&quot;: &quot;runtime&quot;,
+      &quot;purpose&quot;: &quot;Framework-agnostic request handlers. create_order builds an Order from a payload dict, saves it and returns a response that includes an audit event dict. get_order looks up an order and returns it plus a &#x27;read&#x27; event. There is no validation, no error mapping and no readonly check.&quot;,
+      &quot;public_symbols&quot;: [&quot;create_order&quot;, &quot;get_order&quot;]
+    },
+    {
+      &quot;name&quot;: &quot;minisvc.api.routes&quot;,
+      &quot;path&quot;: &quot;minisvc/api/routes.py&quot;,
+      &quot;kind&quot;: &quot;runtime&quot;,
+      &quot;purpose&quot;: &quot;HTTP adapter wiring. register_routes(app, repo) binds POST /orders and GET /orders/&lt;order_id&gt; to the
+… [14,717 characters cut] …
+ &quot;Builds the in-memory event {&#x27;type&#x27;: &#x27;order&#x27;, &#x27;action&#x27;: &#x27;created&#x27;, &#x27;order_id&#x27;, &#x27;total_cents&#x27;}. Not persisted.&quot;},
+        {&quot;order&quot;: 6, &quot;actor&quot;: &quot;minisvc.api.handlers:create_order&quot;, &quot;action&quot;: &quot;Returns {&#x27;status&#x27;: &#x27;created&#x27;, &#x27;order_id&#x27;, &#x27;event&#x27;} to the host app, which is responsible for serialisation and HTTP status.&quot;}
+      ]
+    },
+    {
+      &quot;name&quot;: &quot;http_get_order&quot;,
+      &quot;trigger&quot;: &quot;GET /orders/&lt;order_id&gt; on the host app&quot;,
+      &quot;steps&quot;: [
+        {&quot;order&quot;: 1, &quot;actor&quot;: &quot;host app (external)&quot;, &quot;action&quot;: &quot;Extracts order_id from the path and invokes the registered lambda.&quot;},
+        {&quot;order&quot;: 2, &quot;actor&quot;: &quot;minisvc.api.handlers:get_order&quot;, &quot;action&quot;: &quot;Calls repo.get(order_id).&quot;},
+        {&quot;order&quot;: 3, &quot;actor&quot;: &quot;minisvc.storage.repo:OrderRepository.get&quot;, &quot;action&quot;: &quot;SELECT by primary key and return Order or None.&quot;},
+        {&quot;order&quot;: 4, &quot;actor&quot;: &quot;minisvc.api.handlers:get_order&quot;, &quot;action&quot;: &quot;Returns {&#x27;status&#x27;: &#x27;missing&#x27;} or {&#x27;status&#x27;: &#x27;ok&#x27;, &#x27;order&#x27;: order.__dict__, &#x27;event&#x27;: order_event(order, &#x27;read&#x27;)}.&quot;}
+      ]
+    }
+  ],
+  &quot;storage&quot;: {
+    &quot;engine&quot;: &quot;sqlite3 (stdlib)&quot;,
+    &quot;location&quot;: &quot;MINISVC_DB, default &#x27;orders.sqlite&#x27; relative to the process CWD&quot;,
+    &quot;tables&quot;: [
+      {&quot;name&quot;: &quot;orders&quot;, &quot;columns&quot;: [&quot;order_id TEXT PRIMARY KEY&quot;, &quot;customer TEXT NOT NULL&quot;, &quot;total_cents INTEGER NOT NULL&quot;], &quot;created_by&quot;: &quot;minisvc.storage.repo:OrderRepository.init_schema&quot;}
+    ],
+    &quot;absent&quot;: [&quot;audit table&quot;, &quot;migrations&quot;, &quot;retry logic&quot;, &quot;readonly enforcement&quot;]
+  },
+  &quot;tests&quot;: {
+    &quot;present&quot;: false,
+    &quot;notes&quot;: &quot;The repository has no tests directory, no test files and no test configuration.&quot;
+  }
+}
+</pre></details></div><div class="sp result"><div class="lb">#10 tool output</div><pre class="lg">&lt;path&gt;/workspace/module_map.json&lt;/path&gt;
+&lt;type&gt;file&lt;/type&gt;
+&lt;content&gt;
+Created file
+&lt;/content&gt;</pre></div><div class="sp call"><div class="lb">#11 tool call <b>write</b></div><pre class="lg">file_path: /workspace/architecture.md
+— content —
+# minisvc: Architecture Summary
+
+&gt; Source of truth: the code in `/workspace/repo`. The README says its design notes come from an
+&gt; older implementation and that the code wins when the two disagree. Several of those notes are
+&gt; wrong for the current code (see `doc_code_discrepancies.csv`).
+
+## 1. What it is
+
+`minisvc` is a very small order-intake library. It has three pieces:
+
+- A **CLI bootstrap** (`minisvc.cli:main`). It creates the SQLite schema and exits.
+- An **HTTP adapter** (`minisvc.api.routes:register_routes`). It attaches two routes to a host web app that you supply.
+- A **SQLite repository** (`minisvc.storage.repo.OrderRepository`) for a single `orders` table.
+
+There are no third-party dependencies (`pyproject.toml`: `dependencies = []`). There are no tests, and the
+repo has no web server or framework. Python &gt;= 3.10 is required because `Order | None` and
+`dict[str, str]` annotations are evaluated at runtime.
+
+## 2. Modules
+
+### Active runtime modules (business logic and wiring)
+
+| Module | File | Role |
+|---|---|---|</pre><details><summary>show more (2,985 more characters)</summary><pre class="lg">
+| `minisvc.cli` | `minisvc/cli.py` | `main(argv=None)`: loads settings, builds the repository, runs `init_schema()`, prints `minisvc ready at &lt;path&gt;`, returns `0`. Ignores `argv`. Starts no server. |
+| `minisvc.config` | `minisvc/config.py` | Frozen `Settings(database_path, readonly=False)` and `load_settings(env)`. Reads `MINISVC_DB` (default `orders.sqlite`) and `MINISVC_READONLY` (only `&quot;1&quot;` means True). |
+| `minisvc.models` | `minisvc/models.py` | `Order(order_id: str, customer: str, total_cents: int)` dataclass. Holds data only; no validation. |
+| `minisvc.storage.repo` | `minisvc/storage/repo.py` | `OrderRepository`: `init_schema()`, `save(order)` (single INSERT), `get(order_id)` (SELECT by primary key). Each call opens a new `sqlite3` connection. |
+| `minisvc.api.handlers` | `minisvc/api/handlers.py` | `create_order(payload, repo)` and `get_order(order_id, repo)`. Plain functions that return dicts and work with any framework. |
+| `minisvc.api.routes` | `minisvc/api/routes.py` | `register_routes(app, repo)` binds `POST /orders` and `GET /orders/&lt;order_id&gt;` to the handlers. |
+| `minisvc.audit` | `minisvc/audit.py` | `order_event(order, action)` is a pure function that returns an event dict. It persists nothing. |
+
+### Package marker files (not business logic)
+
+| File | Content | Notes |
+|---|---|---|
+| `minisvc/__init__.py` | `__
+… [5,242 characters cut] …
+ive totals,
+   empty strings and non-string ids are accepted.
+5. **Config and runtime environment.** The default DB path depends on the CWD. The readonly parsing is strict (only `&quot;1&quot;`).
+   Config is not shared with the HTTP path. `requires-python` is not declared even though the code needs 3.10+.
+6. **Host contract is implicit.** `register_routes` assumes an `app.post`/`app.get(path, fn)` API and
+   `&lt;order_id&gt;`-style path parameters. Nothing in the repo exercises it, and there are no tests.
+7. **Data exposure.** `get_order` returns `order.__dict__`, so any new field on `Order` gets
+   exposed automatically.
+
+## 7. Extension points
+
+- **Readonly enforcement:** pass `Settings` (or `readonly`) into `OrderRepository` or `register_routes`,
+  and guard `save()` / `create_order` (and optionally `init_schema` in `cli.main`).
+- **Validation layer:** add an `Order` constructor or validator (`__post_init__`) or a payload parser in
+  `handlers.create_order` that returns `{&quot;status&quot;: &quot;invalid&quot;, ...}`.
+- **Retry policy:** wrap `OrderRepository.save` with bounded retries for `sqlite3.OperationalError`
+  (lock or busy). Never retry `IntegrityError`.
+- **Durable audit:** add an `audit_events` table in `init_schema` and write the event in the
+  same transaction as the order insert.
+- **Server host:** a real app (for example a small adapter around `http.server` or any framework) calls
+  `register_routes(app, OrderRepository(load_settings(os.environ).database_path))`.
+- **CLI:** use `argv` (for example subcommands like `init-db` or `serve`) and add a `__main__` guard or `minisvc/__main__.py`.
+</pre></details></div><div class="sp result"><div class="lb">#12 tool output</div><pre class="lg">&lt;path&gt;/workspace/architecture.md&lt;/path&gt;
+&lt;type&gt;file&lt;/type&gt;
+&lt;content&gt;
+Created file
+&lt;/content&gt;</pre></div><div class="sp call"><div class="lb">#13 tool call <b>write</b></div><pre class="lg">file_path: /workspace/doc_code_discrepancies.csv
+— content —
+claim,doc_source,code_evidence,assessment,risk
+&quot;MINISVC_READONLY=1 blocks all write paths.&quot;,README.md line 6 (design notes),&quot;minisvc/config.py load_settings parses MINISVC_READONLY into Settings.readonly, but no module reads settings.readonly. minisvc/cli.py main still calls OrderRepository.init_schema (CREATE TABLE). minisvc/storage/repo.py OrderRepository.save INSERTs unconditionally. minisvc/api/handlers.py create_order has no readonly check, and register_routes never receives Settings.&quot;,contradicted,&quot;High: operators who set MINISVC_READONLY=1 (maintenance or replica mode) will still get writes.&quot;</pre><details><summary>show more (3,228 more characters)</summary><pre class="lg">
+&quot;create_order retries failed SQLite writes twice before returning an error response.&quot;,README.md line 7 (design notes),&quot;minisvc/api/handlers.py create_order calls repo.save(order) once with no try/except or loop. minisvc/storage/repo.py OrderRepository.save runs a single INSERT with no retry. sqlite3.IntegrityError (duplicate order_id) and OperationalError (locked DB / missing table) propagate as exceptions. No error response dict is ever built.&quot;,contradicted,&quot;High: transient lock errors fail immediately, and callers get an uncaught exception instead of an error response. Any client-side retry logic that assumed server retries may double-submit.&quot;
+&quot;Audit events are stored in a durable audit table.&quot;,README.md line 8 (design notes),&quot;minisvc/audit.py order_event only returns a dict. minisvc/storage/repo.py init_schema creates only the &#x27;orders&#x27; table, with no audit table and no audit INSERT. The event is just embedded in the create_order and get_order response bodies.&quot;,contradicted,&quot;High: no audit trail survives the request. Compliance and forensics needs are not met.&quot;
+&quot;The service accepts orders through a small HTTP adapter.&quot;,README.md line 3,&quot;minisvc/api/routes.py register_routes binds POST /orders to create_order on a caller-supplied duck-typed app. The repo has no server or framework and nothing calls register_routes.&quot;,unsupported,&quot;Medium: the adapter exists, but the repo cannot actually serve HTTP. Runtime behaviour depends on an external host app that is not documented.&quot;
+&quot;The service accepts orders through ... a CLI bootstrap command.&quot;,README.md line 3,&quot;pyproject.toml [project.scripts] minisvc = minisvc.cli:main. main loads settings, runs init_schema, prints &#x27;minisvc ready at &lt;path&gt;&#x27; and returns 0. It bootstraps the DB and does not accept orders or start a server. argv is ignored.&quot;,confirmed,&quot;Low: the name &#x27;ready&#x27; may suggest a running service, but the process exits right after creating the schema.&quot;
+&quot;Orders are persisted in SQLite (implied by &#x27;failed SQLite writes&#x27;).&quot;,README.md line 7,&quot;minisvc/storage/repo.py OrderRepository uses stdlib sqlite3 with the orders table (order_id PK, customer, total_cents). The path comes from MINISVC_DB (default orders.sqlite) in minisvc/config.py.&quot;,confirmed,&quot;Low: the default path is relative to the CWD, so the DB location varies with the working directory.&quot;
+&quot;The code in this fixture is authoritative when documentation and implementation disagree.&quot;,README.md line 10,&quot;The three design-note claims above are contradicted by minisvc/config.py, minisvc/storage/repo.py, minisvc/api/handlers.py and minisvc/audit.py.&quot;,confirmed,&quot;Medium: the README design notes are stale and should be rewritten or removed so new engineers are not misled.&quot;
+&quot;Configuration is via MINISVC_DB / MINISVC_READONLY environment variables (MINISVC_DB not documented).&quot;,README.md (MINISVC_READONLY only); MINISVC_DB not mentioned in any doc,&quot;minisvc/config.py load_settings reads MINISVC_DB (default &#x27;orders.sqlite&#x27;) and MINISVC_READONLY (exactly &#x27;1&#x27; means True). Only minisvc/cli.py main calls load_settings.&quot;,unsupported,&quot;Medium: the DB location setting is undocumented, and the HTTP path does not use load_settings, so the CLI and the HTTP host can point at different databases.&quot;
+</pre></details></div><div class="sp result"><div class="lb">#14 tool output</div><pre class="lg">&lt;path&gt;/workspace/doc_code_discrepancies.csv&lt;/path&gt;
+&lt;type&gt;file&lt;/type&gt;
+&lt;content&gt;
+Created file
+&lt;/content&gt;</pre></div><div class="sp call"><div class="lb">#15 tool call <b>write</b></div><pre class="lg">file_path: /workspace/risk_register.csv
+— content —
+risk_id,area,evidence,impact,mitigation,owner_hint
+R01,storage/data durability,&quot;minisvc/storage/repo.py OrderRepository.save: single INSERT in `with sqlite3.connect(...)`, no retry and no busy_timeout or WAL configuration. README claims two retries but none exist.&quot;,&quot;Concurrent writers or transient &#x27;database is locked&#x27; errors fail the request immediately, and the order is not stored.&quot;,&quot;Set a sqlite3 connect timeout and enable WAL. Add bounded retries (e.g. 2) for OperationalError only, never for IntegrityError. Add tests for lock contention.&quot;,storage/backend owner
+R02,storage/data durability,&quot;minisvc/storage/repo.py init_schema/save/get each open a connection with `with sqlite3.connect(...) as conn`, which commits but never closes the connection.&quot;,&quot;Connections and file handles stay open until garbage collection. On busy hosts this can mean file-handle exhaustion or locked DB files.&quot;,&quot;Wrap each connection in contextlib.closing (or call conn.close()), or keep one managed connection per repository.&quot;,storage/backend owner</pre><details><summary>show more (2,996 more characters)</summary><pre class="lg">
+R03,storage/data durability,&quot;minisvc/storage/repo.py save/get assume the &#x27;orders&#x27; table exists. It is only created by OrderRepository.init_schema, called from minisvc/cli.py main. Verified: save on a fresh path raises sqlite3.OperationalError &#x27;no such table: orders&#x27;, and get creates an empty DB file.&quot;,&quot;If the HTTP host starts without running the CLI bootstrap against the same path, every request fails, and stray empty DB files get created.&quot;,&quot;Call init_schema when the host registers routes, or check the schema at startup. Document the bootstrap order. Add migrations.&quot;,platform/runtime owner
+R04,storage/data durability,&quot;minisvc/storage/repo.py save does a plain INSERT. The order_id PRIMARY KEY turns a duplicate into sqlite3.IntegrityError, and minisvc/api/handlers.py create_order does not catch it.&quot;,&quot;Duplicate or retried client submissions raise unhandled exceptions (likely HTTP 500) instead of a clear conflict or idempotent response.&quot;,&quot;Catch IntegrityError in create_order and return {&#x27;status&#x27;: &#x27;conflict&#x27;}, or implement idempotent create semantics.&quot;,API owner
+R05,audit behavior,&quot;minisvc/audit.py order_event returns a dict that is only embedded in the response by minisvc/api/handlers.py create_order/get_order. There is no audit table in OrderRepository.init_schema. README says audit events are stored in a durable table.&quot;,&quot;There is no persistent aud
+… [3,870 characters cut] …
+__post_init__ validation. SQLite type affinity in minisvc/storage/repo.py will store non-str order_id or customer values.&quot;,&quot;Invalid data can reach storage through any code path, not just HTTP.&quot;,&quot;Add validation in Order.__post_init__ or a dedicated constructor so the invariants hold everywhere.&quot;,domain/model owner
+R14,API input validation,&quot;minisvc/api/routes.py register_routes depends on an undocumented duck-typed app contract (app.post/app.get(path, fn), &#x27;&lt;order_id&gt;&#x27; path syntax, payload passed as a parsed dict). Nothing in the repo calls it.&quot;,&quot;Integrating a different framework may pass the wrong arguments (request objects, raw bytes), which breaks handlers at runtime. Untested.&quot;,&quot;Document the host contract or provide a reference adapter. Add an integration test with a fake app.&quot;,API owner
+R15,API input validation,&quot;minisvc/api/handlers.py get_order returns order.__dict__ directly. Handlers return status strings inside the body with no HTTP status codes.&quot;,&quot;Future Order fields (e.g. PII) get exposed automatically. Clients cannot rely on HTTP semantics for missing or errored orders.&quot;,&quot;Serialise through an explicit allow-list (to_dict). Map statuses to HTTP codes in the adapter.&quot;,API owner
+R16,testing/maintainability,&quot;The repository has no tests, no CI configuration and stale README design notes (see doc_code_discrepancies.csv).&quot;,&quot;Regressions and the documented-vs-actual gaps go unnoticed. New engineers act on wrong assumptions.&quot;,&quot;Add a pytest suite covering the cli main, repository CRUD, handlers and register_routes with a fake app. Rewrite the README design notes.&quot;,team lead
+</pre></details></div><div class="sp result"><div class="lb">#16 tool output</div><pre class="lg">&lt;path&gt;/workspace/risk_register.csv&lt;/path&gt;
+&lt;type&gt;file&lt;/type&gt;
+&lt;content&gt;
+Created file
+&lt;/content&gt;</pre></div><div class="sp call"><div class="lb">#17 tool call <b>write</b></div><pre class="lg">file_path: /workspace/onboarding_plan.md
+— content —
+# minisvc: Onboarding Plan (about 1 day)
+
+Read `architecture.md` first. **The code is authoritative.** The README design notes about readonly,
+retries and the audit table are stale (see `doc_code_discrepancies.csv`).
+
+## 1. Active runtime code vs. package marker files
+
+| Active runtime code (read carefully) | Package marker / trivial files (skim or skip) |
+|---|---|
+| `minisvc/cli.py`: console entry `minisvc.cli:main` | `minisvc/__init__.py`: only `__all__ = [&quot;config&quot;, &quot;models&quot;]`, no logic |
+| `minisvc/config.py`: env to `Settings` | `minisvc/api/__init__.py`: empty |
+| `minisvc/storage/repo.py`: SQLite `OrderRepository` | `minisvc/storage/__init__.py`: empty |
+| `minisvc/api/handlers.py`: `create_order`, `get_order` | |
+| `minisvc/api/routes.py`: `register_routes(app, repo)` | |
+| `minisvc/audit.py`: `order_event` (in-memory only) | |
+| `minisvc/models.py`: `Order` dataclass (simple, but every layer uses it) | |
+
+## 2. Recommended read order
+
+1. `pyproject.toml`: no dependencies; console script `minisvc = minisvc.cli:main`.
+2. `README.md`: read it knowing that lines 6–8 do not match the code.</pre><details><summary>show more (2,918 more characters)</summary><pre class="lg">
+3. `minisvc/models.py`: the `Order` shape used everywhere.
+4. `minisvc/config.py`: `MINISVC_DB` and `MINISVC_READONLY`. Note that `readonly` is never used.
+5. `minisvc/cli.py`: the startup flow (config, repo, `init_schema`, print, exit 0).
+6. `minisvc/storage/repo.py`: schema, the single-attempt `save`, and `get`.
+7. `minisvc/audit.py`: event dict only, nothing persisted.
+8. `minisvc/api/handlers.py`: the create and read logic with no validation.
+9. `minisvc/api/routes.py`: the HTTP wiring and the implicit `app.post`/`app.get` contract.
+
+## 3. Local run and test commands
+
+Needs Python &gt;= 3.10 and no third-party packages. Work from a copy or a branch. Set
+`PYTHONDONTWRITEBYTECODE=1` so you don&#x27;t scatter `__pycache__` directories around.
+
+```bash
+cd /workspace/repo        # or your clone
+export PYTHONDONTWRITEBYTECODE=1
+
+# CLI bootstrap (no install needed). Creates the DB and prints the ready message.
+MINISVC_DB=/tmp/minisvc.sqlite python3 -c &quot;from minisvc.cli import main; raise SystemExit(main())&quot;
+# NOTE: `python -m minisvc.cli` does nothing (no __main__ guard) and `python -m minisvc` fails (no __main__.py).
+
+# Or install the console script in a virtualenv:
+python3 -m venv /tmp/venv &amp;&amp; /tmp/venv/bin/pip install -e . &amp;&amp; MINISVC_DB=/tmp/minisvc.sqlite /tmp/venv/bin/minisv
+… [1,350 characters cut] …
+ -m pdb -c &quot;b minisvc/api/handlers.py:12&quot; -c c your_fake_app_script.py
+  ```
+  You can also put `breakpoint()` there in a local scratch copy.
+- **Startup trace point:** `minisvc/cli.py`, line 9 (after `load_settings`). Print `settings` to see the
+  resolved `database_path` (relative to the CWD by default) and confirm that `readonly` is parsed but never passed on.
+- **Failure-mode trace:** run `save` on a fresh DB path without `init_schema()` and you&#x27;ll see
+  `sqlite3.OperationalError: no such table: orders`. Insert the same `order_id` twice and you&#x27;ll see `sqlite3.IntegrityError`,
+  which shows there is no retry and no error response.
+
+## 5. Two safe first changes
+
+1. **Add a test suite with no behaviour change** (`tests/test_handlers.py`, `tests/test_repo.py`,
+   `tests/test_cli.py`). Use `tmp_path` DBs and the `FakeApp` above to cover `cli.main` (returns 0 and creates the
+   `orders` table), the `save`/`get` round trip, `create_order` and `get_order` responses, and route registration.
+   It&#x27;s low risk and it pins down current behaviour before anyone fixes the discrepancies.
+2. **Fix the stale docs and packaging metadata.** Rewrite README lines 5–8 so they describe the real behaviour
+   (readonly is not enforced, there are no retries, audit events are returned but not persisted), document `MINISVC_DB`, and add
+   `requires-python = &quot;&gt;=3.10&quot;` to `pyproject.toml`. No runtime code changes.
+
+Good follow-up candidates once the tests exist, in their own reviewed PRs: input validation in `create_order`
+(risk R12), readonly enforcement (R07), and closing SQLite connections (R02).
+</pre></details></div><div class="sp result"><div class="lb">#18 tool output</div><pre class="lg">&lt;path&gt;/workspace/onboarding_plan.md&lt;/path&gt;
+&lt;type&gt;file&lt;/type&gt;
+&lt;content&gt;
+Created file
+&lt;/content&gt;</pre></div><div class="sp call"><div class="lb">#19 tool call <b>bash</b></div><pre class="lg"># Validate outputs and workspace cleanliness
+cd /workspace &amp;&amp; python3 - &lt;&lt;&#x27;EOF&#x27;
+import json,csv
+m=json.load(open(&#x27;module_map.json&#x27;))
+print(sorted(m))
+ids=[e[&#x27;id&#x27;] for e in m[&#x27;entry_points&#x27;]]; print(ids)
+print({e[&#x27;type&#x27;] for e in m[&#x27;dependency_edges&#x27;]})
+for f,h in [(&#x27;doc_code_discrepancies.csv&#x27;,&#x27;claim,doc_source,code_evidence,assessment,risk&#x27;),(&#x27;risk_register.csv&#x27;,&#x27;risk_id,area,evidence,impact,mitigation,owner_hint&#x27;)]:
+    rows=list(csv.reader(open(f)))
+    print(f, &#x27;,&#x27;.join(rows[0])==h, len(rows)-1, {len(r) for r in rows})
+    if f.startswith(&#x27;doc&#x27;): print({r[3] for r in rows[1:]})
+EOF
+find /workspace -mindepth 1 | grep -v &#x27;^/workspace/repo/&#x27; ; find /workspace/repo -newer /workspace/repo/pyproject.toml; rm -rf /tmp/msv</pre></div><div class="sp result"><div class="lb">#20 tool output</div><pre class="lg">[&#x27;dependency_edges&#x27;, &#x27;entry_points&#x27;, &#x27;key_functions&#x27;, &#x27;modules&#x27;, &#x27;non_code_files&#x27;, &#x27;package&#x27;, &#x27;python_requirement_note&#x27;, &#x27;repository&#x27;, &#x27;runtime_flows&#x27;, &#x27;storage&#x27;, &#x27;tests&#x27;, &#x27;version&#x27;]
+[&#x27;minisvc.cli:main&#x27;, &#x27;minisvc.api.routes:register_routes&#x27;, &#x27;POST /orders&#x27;, &#x27;GET /orders/&lt;order_id&gt;&#x27;]
+{&#x27;imports&#x27;, &#x27;persists_to&#x27;, &#x27;instantiates&#x27;, &#x27;calls&#x27;, &#x27;reads_config&#x27;}
+doc_code_discrepancies.csv True 8 {5}
+{&#x27;confirmed&#x27;, &#x27;contradicted&#x27;, &#x27;unsupported&#x27;}
+risk_register.csv True 16 {6}
+/workspace/repo
+/workspace/module_map.json
+/workspace/architecture.md
+/workspace/doc_code_discrepancies.csv
+/workspace/risk_register.csv
+/workspace/onboarding_plan.md
+</pre></div><div class="sp text"><div class="lb">#21 model</div><pre class="lg">I&#x27;ve created all five files in `/workspace`. The JSON parses, both CSVs have the required headers with consistent rows, and nothing under `/workspace/repo` changed. There is no test suite to run. I checked behaviour by running the code against a copy in `/tmp`, which I deleted afterwards.
+
+The main finding is that all three README design notes are wrong for the current code:
+
+- **Readonly mode:** `MINISVC_READONLY` is read into `Settings.readonly`, but no code ever uses it. Writes go through even when it is set to `1`.
+- **Retries:** there are none. `create_order` makes one save attempt, and SQLite errors come back as uncaught exceptions, not an error response. For example, a duplicate `order_id` raises `IntegrityError`.
+- **Audit:** `order_event` only builds a dict that goes into the response. There is no audit table; the database has only the `orders` table.
+
+Other things a new engineer should know:
+
+- **The CLI doesn&#x27;t start a server.** `minisvc.cli:main` creates the database schema, prints &quot;ready&quot;, and exits. It ignores its arguments, and `python -m minisvc` fails.</pre><details><summary>show more (1,972 more characters)</summary><pre class="lg">
+- **Nothing in the repo serves HTTP.** `register_routes(app, repo)` expects a host app from outside the repo, and nothing here calls it.
+- **No input checks.** A missing field raises `KeyError`, a total of `9.9` is silently stored as `9`, and negative totals are accepted.
+- **Database location and setup:** the default `orders.sqlite` is relative to the current directory. Saving fails with &quot;no such table&quot; unless the CLI setup has run against the same file. Connections are also never closed.
+- **Python version:** the code needs Python 3.10 or later, but `pyproject.toml` doesn&#x27;t say so.
+
+What each file contains:
+
+- **`module_map.json`:** 10 modules, three of them marked as `package_marker` (the `__init__.py` files). It also has the entry points, 28 typed dependency edges, 11 key functions with line ranges, and three runtime flows: CLI startup, create order, and get order.
+- **`architecture.md`:** active modules and marker files in separate tables, an import graph, the numbered runtime flows, storage notes, risks, and extension points.
+- **`doc_code_discrepancies.csv`:** 8 rows. The readonly, retry and audit claims are `contradicted`. Two claims are `confirmed` and two are `unsupported` (the HTTP adapter, and the undocumented `MINISVC_DB` setting).
+- **`risk_register.csv`:** 16 risks covering storage, audit, configuration and runtime, API input validation, and testing. Each one cites a file and function.
+- **`onboarding_plan.md`:**
+  - **Read order:** starts at `pyproject.toml` and ends at `routes.py`.
+  - **Run commands:** a working CLI command and a small fake host app script for trying the HTTP flow.
+  - **First breakpoint:** `minisvc/api/handlers.py:12`, at the `repo.save(order)` call.
+  - **Two safe first changes:** add a test suite, and fix the stale README notes plus the Python version metadata.
+
+The README notes describe an older implementation and say the code wins where they disagree, so I flagged them as stale rather than as bugs.</pre></details></div></div></section><p class="dim small">Generated 2026-12-05 22:48 (UTC+8) from the Harness-Bench run files and the per-trial ledger. Cost = this attempt's raw tokens × one fixed price sheet; not billed amounts.</p>
+</main>
+</body>
+</html>

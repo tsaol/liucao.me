@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head><script>(function(){var B="";function p(u){return typeof u==='string'&&u[0]==='/'&&u[1]!=='/'&&u!==B&&u.indexOf(B+'/')!==0?B+u:u}window.__p=p;var f=window.fetch;window.fetch=function(i,o){return f.call(this,p(i),o)};var x=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){arguments[1]=p(u);return x.apply(this,arguments)}})();</script>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>gcode-to-text · deepagents · TB2 trial</title>
+<meta content="Terminal-Bench 2.0 trial report: gcode-to-text with deepagents." name="description"/><meta name="robots" content="noindex"/>
+<link href="../../../../../rsi/assets/style.css" rel="stylesheet"/>
+<style>
+:root{--rs-bg:#0B0D12;--rs-bg2:#12151d;--rs-ink:#E6EAF2;--rs-dim:#8A94A6;--rs-cold:#4CC2FF;--rs-warm:#FFB020;--rs-ok:#38D39F;--rs-line:#232a36;
+--rs-sans:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+--rs-mono:'SF Mono',ui-monospace,Menlo,Consolas,monospace}
+body{background:var(--rs-bg)}
+main.rs-wrap{color:var(--rs-ink);font-family:var(--rs-sans);font-size:17px;line-height:1.8;max-width:980px;margin:0 auto;padding:4vh 5vw 12vh}
+main.rs-wrap h1{font-size:36px;line-height:1.25;margin:0 0 .3em}
+main.rs-wrap h2{font-size:24px;margin:0 0 .9em;color:var(--rs-cold)}
+main.rs-wrap h3{font-size:18px;margin:1.6em 0 .6em;color:var(--rs-ink)}
+main.rs-wrap section{border-top:1px solid var(--rs-line);padding:2.4em 0;scroll-margin-top:56px}
+main.rs-wrap section.head{border-top:none;padding-top:0}
+main.rs-wrap p{margin:0 0 1em}
+main.rs-wrap b{color:var(--rs-warm);font-weight:600}
+main.rs-wrap a{color:var(--rs-cold);text-decoration:none;border-bottom:1px dotted rgba(76,194,255,.5)}
+main.rs-wrap a:hover{border-bottom-style:solid}
+main.rs-wrap .dim{color:var(--rs-dim)}
+main.rs-wrap .small{font-size:14px}
+main.rs-wrap code{font-family:var(--rs-mono);font-size:.86em;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:4px;padding:0 .3em}
+main.rs-wrap ul{margin:0 0 1em;padding-left:1.3em}
+main.rs-wrap li{margin:.35em 0}
+main.rs-wrap .lead{font-size:21px;line-height:1.6;padding:1em 1.2em;border-left:3px solid var(--rs-warm);background:var(--rs-bg2);border-radius:0 8px 8px 0;margin:1.2em 0}
+main.rs-wrap .note{font-size:14px;color:var(--rs-dim);background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:8px;padding:.7em 1em;margin:1em 0}
+.rs-toc{position:sticky;top:0;z-index:5;background:rgba(11,13,18,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--rs-line);display:flex;gap:1.2em;justify-content:center;flex-wrap:wrap;padding:.55em 1em;font-size:14px}
+.rs-toc a{color:var(--rs-dim);text-decoration:none}
+.rs-toc a:hover{color:var(--rs-cold)}
+.rs-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:1.2em 0}
+.rs-card{display:block;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:1em 1.1em;color:var(--rs-ink)!important;border-bottom:1px solid var(--rs-line)!important;transition:border-color .2s}
+.rs-card:hover{border-color:var(--rs-cold)!important}
+.rs-card .k{font-size:13px;color:var(--rs-dim)}
+.rs-card .t{font-size:18px;font-weight:600;margin:.2em 0}
+.rs-card .d{font-size:14px;color:var(--rs-dim);line-height:1.6}
+.rs-q{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:.2em 1.1em;margin:.8em 0}
+.rs-q summary{cursor:pointer;font-weight:600;padding:.7em 0;list-style:none}
+.rs-q summary::-webkit-details-marker{display:none}
+.rs-q summary::before{content:"+ ";color:var(--rs-warm)}
+.rs-q[open] summary::before{content:"− "}
+.rs-q > div{padding:0 0 .8em}
+table.rs-t{width:100%;border-collapse:collapse;font-size:15px;margin:.6em 0 1.2em}
+table.rs-t th,table.rs-t td{border-bottom:1px solid var(--rs-line);padding:.55em .5em;text-align:left;vertical-align:top}
+table.rs-t th{color:var(--rs-dim);font-weight:500;font-size:13px}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--rs-line);border-radius:999px;padding:0 .6em;color:var(--rs-dim);margin-right:.3em;white-space:nowrap}
+.tag.top{color:var(--rs-warm);border-color:rgba(255,176,32,.5)}
+.tag.ok{color:var(--rs-ok);border-color:rgba(56,211,159,.5)}
+pre.rs-f{font-family:var(--rs-mono);font-size:14px;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:8px;padding:.9em 1.1em;overflow-x:auto;line-height:1.7;color:var(--rs-ink)}
+@media (max-width:640px){.rs-cards{grid-template-columns:1fr}main.rs-wrap{font-size:16px}main.rs-wrap h1{font-size:28px}table.rs-t{font-size:14px}}
+@media print{body{background:#fff}.rs-toc,nav{display:none}main.rs-wrap{color:#111}main.rs-wrap b{color:#b35f00}main.rs-wrap h2{color:#0a5c8a}
+.rs-card,.rs-q,pre.rs-f,main.rs-wrap .note,main.rs-wrap .lead{background:#f6f6f6;border-color:#ddd;color:#111!important}}
+    .rs-fig{margin:1em 0 1.6em}.rs-fig img{display:block;width:100%;height:auto;border-radius:8px;background:#fff;border:1px solid var(--rs-line)}.rs-fig figcaption{font-size:13px;color:var(--rs-dim);line-height:1.65;margin-top:.6em}.rs-fig a{border-bottom:none}
+.rs-tl{border-left:2px solid var(--rs-line);margin:1em 0 1.4em;padding-left:1em}.rs-tl>div{margin:.55em 0;font-size:15px}.rs-tl .y{display:inline-block;min-width:6.5em;color:var(--rs-cold);font-family:var(--rs-mono);font-size:13px}
+main.rs-wrap a{overflow-wrap:anywhere}
+.key{background:rgba(255,176,32,.08);border:1px solid rgba(255,176,32,.35);border-left:4px solid var(--rs-warm);border-radius:0 8px 8px 0;padding:.7em 1em;margin:.2em 0 1.2em}
+.key .kl{display:inline-block;font-size:12px;font-weight:700;color:#111;background:var(--rs-warm);border-radius:4px;padding:0 .45em;margin-right:.5em}
+.key ul{margin:.4em 0 0;padding-left:1.2em}.key li{margin:.25em 0}
+main.rs-wrap mark{background:rgba(255,176,32,.22);color:var(--rs-ink);padding:0 .15em;border-radius:3px}
+.src{display:inline-block;font-family:var(--rs-mono);font-size:11.5px;color:var(--rs-cold);border:1px solid rgba(76,194,255,.4);border-radius:4px;padding:0 .35em;margin-left:.3em;vertical-align:1px;white-space:nowrap}
+.legend{font-size:13px;color:var(--rs-dim);margin:.6em 0 0}
+@media print{.key{background:#fff8ec}main.rs-wrap mark{background:#ffe9b8;color:#111}}
+
+.src.op{color:var(--rs-dim);border-color:var(--rs-line)}
+.spec{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1.1em 1.1em 1em;margin:1em 0 .6em}
+.spec-ends{display:flex;justify-content:space-between;gap:1em;font-size:14px}
+.spec-ends b{display:block;font-size:16px}.spec-ends .l b{color:#22d3ee}.spec-ends .r{text-align:right}.spec-ends .r b{color:#a78bfa}
+.spec-ends span{color:var(--rs-dim);font-size:13px}
+.spec-bar{height:10px;border-radius:999px;margin:.8em 0 .9em;background:linear-gradient(90deg,#22d3ee,#34d399 50%,#a78bfa)}
+.spec-zones{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.spec-zones .z{border:1px solid var(--rs-line);border-radius:8px;padding:.55em .6em;font-size:13px;line-height:1.55;background:rgba(255,255,255,.02)}
+.spec-zones .z.mid{border-color:rgba(255,176,32,.6);background:rgba(255,176,32,.07)}
+.spec-zones .zt{font-weight:600;font-size:14px;color:var(--rs-ink)}
+.spec-zones .zx{color:var(--rs-dim);font-size:12px;margin-bottom:.3em}
+.spec-zones ul{margin:0;padding-left:1.05em}.spec-zones li{margin:.15em 0}
+.spec-mid{text-align:center;color:var(--rs-warm);font-size:13px;margin-top:.7em}
+main.rs-wrap ol{margin:0 0 1em;padding-left:1.4em}
+@media (max-width:760px){.spec-zones{grid-template-columns:1fr 1fr}}
+@media (max-width:460px){.spec-zones{grid-template-columns:1fr}}
+
+.hx3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:1em 0 .3em}
+.hx{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:.9em 1em;font-size:14.5px;line-height:1.7}
+.hx p{margin:.5em 0}.hx-n{font-size:19px;font-weight:700;font-family:var(--rs-mono)}
+.hx:nth-child(1) .hx-n{color:#22d3ee}.hx:nth-child(2) .hx-n{color:#a78bfa}.hx:nth-child(3) .hx-n{color:var(--rs-ok)}
+.hx-s{font-size:12.5px;color:var(--rs-dim)}
+.src-line{text-align:right;margin:0 0 1em}
+.hfig{margin:1.2em 0 1.8em}.hfig figcaption{font-size:13px;color:var(--rs-dim);line-height:1.65;margin-top:.6em}
+.tj{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1em 1.1em}
+.tj-ends{display:flex;justify-content:space-between;font-size:12.5px;color:var(--rs-dim);margin:0 0 .4em 7.5em}
+.tj-row{display:grid;grid-template-columns:7em 1fr;align-items:center;column-gap:.5em;margin:.35em 0}
+.tj-n{font-family:var(--rs-mono);font-size:14px;font-weight:600}
+.tj-t{position:relative;height:30px;border-radius:999px;background:linear-gradient(90deg,rgba(34,211,238,.12),rgba(255,176,32,.12) 50%,rgba(167,139,250,.12))}
+.tj-mid{position:absolute;left:50%;top:-4px;bottom:-4px;border-left:2px dashed var(--rs-warm)}
+.tj-dot{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%}
+.tj-dot.da{background:#22d3ee}.tj-dot.pi{background:#a78bfa}.tj-dot.ds{background:var(--rs-ok);box-shadow:0 0 0 4px rgba(56,211,159,.25)}
+.tj-ar{position:absolute;top:50%;height:2px;margin-top:-1px;background:var(--rs-ink)}
+.tj-ar::after{content:"";position:absolute;top:-5px;border:6px solid transparent}
+.tj-ar.r::after{right:-8px;border-left:8px solid var(--rs-ink)}.tj-ar.l::after{left:-8px;border-right:8px solid var(--rs-ink)}
+.tj-d{grid-column:2;font-size:13px;color:var(--rs-dim);margin-top:.15em}
+.tj-foot{margin-left:7.5em;text-align:center;font-size:13px;color:var(--rs-warm)}
+.cf{display:grid;grid-template-columns:1fr 1.2fr 1fr;grid-template-areas:". a ." "d c b" ". e ." ". g .";gap:10px;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1em}
+.cf-b{border:1px solid var(--rs-line);border-radius:8px;padding:.6em .7em;background:rgba(255,255,255,.02);text-align:center}
+.cf-t{font-weight:600;font-size:14.5px;line-height:1.5}.cf-x{font-size:12.5px;color:var(--rs-dim);margin-top:.2em}
+.cf-c{border-color:rgba(255,176,32,.7);background:rgba(255,176,32,.08)}
+.cf-gap{border:1.5px dashed var(--rs-dim);background:none}.cf-gap .cf-t{color:var(--rs-dim)}
+.ld{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1em}
+.ld-r{display:grid;grid-template-columns:2em 1fr 7.5em;align-items:center;gap:.6em;border:1px solid var(--rs-line);border-radius:8px;padding:.45em .7em;margin:.35em 0;font-size:14px}
+.ld-k{font-family:var(--rs-mono);color:var(--rs-dim)}.ld-w{text-align:right;font-family:var(--rs-mono);font-size:13px;font-weight:600}
+.ld-on{background:rgba(56,211,159,.06);border-color:rgba(56,211,159,.4)}.ld-on .ld-w{color:var(--rs-ok)}
+.ld-open{border:1.5px dashed var(--rs-dim);color:var(--rs-dim)}
+.ld-line{display:flex;align-items:center;gap:.6em;color:var(--rs-warm);font-size:13px;margin:.6em 0}
+.ld-line::before,.ld-line::after{content:"";flex:1;border-top:2px dashed var(--rs-warm)}
+@media (max-width:760px){.hx3{grid-template-columns:1fr}.cf{grid-template-columns:1fr;grid-template-areas:"c" "a" "b" "d" "e" "g"}.tj-row{grid-template-columns:5.5em 1fr}.tj-ends,.tj-foot{margin-left:6em}.ld-r{grid-template-columns:1.5em 1fr 5.5em}}
+</style>
+<style>
+.hero{position:relative;overflow:hidden}
+.hero .glow{position:absolute;inset:-40% -10% auto auto;width:520px;height:520px;background:radial-gradient(circle,rgba(76,194,255,.22),rgba(167,139,250,.10) 45%,transparent 70%);filter:blur(10px);pointer-events:none;animation:gl 9s ease-in-out infinite alternate}
+@keyframes gl{to{transform:translate(-80px,40px) scale(1.15)}}
+.hero h1{background:linear-gradient(90deg,#E6EAF2,#4CC2FF 55%,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
+main.rs-wrap h3{font-size:18px;color:var(--rs-ink);margin:1.6em 0 .6em}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:1.4em 0}
+.kpi{border:1px solid var(--rs-line);background:linear-gradient(160deg,rgba(76,194,255,.08),rgba(18,21,29,.6));border-radius:12px;padding:14px 16px;box-shadow:0 0 0 1px rgba(76,194,255,.05) inset}
+.kpi b{display:block;font:700 34px/1.1 var(--rs-mono);color:var(--rs-cold);text-shadow:0 0 18px rgba(76,194,255,.45)}
+.kpi span{font-size:12.5px;color:var(--rs-dim);line-height:1.45}
+@media(max-width:720px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.live{display:inline-flex;align-items:center;gap:.6em;font-size:13.5px;color:var(--rs-warm);border:1px solid rgba(255,176,32,.4);border-radius:999px;padding:.3em .9em;margin:.2em 0 1em}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--rs-warm);box-shadow:0 0 10px var(--rs-warm);animation:pl 1.4s infinite}
+@keyframes pl{50%{opacity:.25}}
+.ev{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:1em 0 1.2em}
+@media(max-width:820px){.ev{grid-template-columns:1fr}}
+.evc{border:1px solid var(--rs-line);border-top:3px solid var(--rs-cold);border-radius:10px;padding:12px 14px;background:var(--rs-bg2)}
+.evc:nth-child(2){border-top-color:var(--rs-warm)}.evc:nth-child(3){border-top-color:#a78bfa}
+.evt{font-weight:700;margin-bottom:.3em}.evc p{margin:0;font-size:14.5px}
+.tw{overflow-x:auto;margin:1em 0 1.3em;border:1px solid var(--rs-line);border-radius:12px;background:rgba(18,21,29,.7)}
+table.mx{border-collapse:collapse;width:100%;font-size:14px}
+table.mx caption{caption-side:top;text-align:left;padding:10px 14px;font-weight:700;color:var(--rs-cold);border-bottom:1px solid var(--rs-line)}
+table.mx th,table.mx td{padding:9px 12px;border-bottom:1px solid var(--rs-line);vertical-align:top;text-align:left}
+table.mx thead th{font-size:12.5px;color:var(--rs-dim);font-weight:600;background:rgba(11,13,18,.6);white-space:nowrap}
+table.mx tbody th{white-space:nowrap;color:var(--rs-ink)}
+table.mx tbody tr{transition:background .2s}
+table.mx tbody tr:hover{background:rgba(76,194,255,.06)}
+table.mx td.num{font-family:var(--rs-mono);text-align:center;transition:transform .2s,box-shadow .2s}
+table.mx td.num:hover{transform:scale(1.04);box-shadow:0 0 0 1px rgba(76,194,255,.6),0 0 18px rgba(76,194,255,.25)}
+table.mx td.num b{display:block;font-size:16px}
+table.mx.big td.num b{font-size:22px}
+table.mx td.diag{text-align:center;color:var(--rs-line);background:repeating-linear-gradient(45deg,transparent 0 6px,rgba(35,42,54,.5) 6px 12px)}
+.ci,.rk{display:block;font-size:11px;color:var(--rs-dim);margin-top:2px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:.5em;box-shadow:0 0 8px currentColor;vertical-align:1px}
+.fwt{display:block;font-size:11px;color:var(--rs-dim);font-weight:400}
+table.sel tr.on th{color:var(--rs-cold)}
+table.sel tr.on{background:rgba(76,194,255,.05)}
+table.sel td.y{color:var(--rs-ok)}table.sel td.n{color:#ff8a8a}
+.pd{display:inline-block;min-width:4.5em;font-size:12px;color:var(--rs-dim);border-radius:6px;padding:.15em .5em;background:linear-gradient(90deg,rgba(35,42,54,.6) 0%,rgba(76,194,255,.18) 50%,rgba(35,42,54,.6) 100%);background-size:200% 100%;animation:sh 1.8s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.cap2{font-size:14px;color:var(--rs-dim)}
+.steps{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(max-width:820px){.steps{grid-template-columns:1fr}}
+.st{display:flex;gap:12px;border:1px solid var(--rs-line);border-radius:10px;padding:12px 14px;background:var(--rs-bg2)}
+.st i{flex:0 0 30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 14px var(--rs-mono);font-style:normal;color:#0B0D12;background:linear-gradient(135deg,#4CC2FF,#a78bfa);box-shadow:0 0 14px rgba(76,194,255,.45)}
+.st b{display:block;margin-bottom:.2em}.st p{margin:0;font-size:14px;color:var(--rs-dim)}
+.refs{padding-left:0;list-style:none;font-size:14px}.refs li{margin:.5em 0}
+.rv{opacity:0;transform:translateY(14px);transition:opacity .6s,transform .6s}.rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}.pd,.live i,.hero .glow{animation:none}}
+.tw.wide{width:min(1240px,96vw);position:relative;left:50%;transform:translateX(-50%)}
+.tw.wide.rv{transform:translate(-50%,14px)}.tw.wide.rv.in{transform:translateX(-50%)}
+table.sel{font-size:13.5px}table.sel td{min-width:7.5em}table.sel td:nth-child(3),table.sel td:nth-child(4){min-width:13em}
+.hero .lead,.hero .dim{text-align:left}
+table.mx td.num b{color:#fff;text-shadow:0 0 10px rgba(0,0,0,.35)}
+.cbs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:1em 0}
+@media(max-width:820px){.cbs{grid-template-columns:1fr}}
+.cbs>p{grid-column:1/-1;margin:0}
+.cb{border:1px solid var(--rs-line);border-radius:12px;padding:12px 14px;background:var(--rs-bg2)}
+.cb>b{display:block;margin-bottom:.5em;color:var(--rs-cold)}
+.cbr{display:grid;grid-template-columns:7.5em 1fr 4.2em 4.5em;align-items:center;gap:8px;margin:.45em 0;font-size:13.5px}
+.cbt{height:12px;border-radius:6px;background:rgba(35,42,54,.7);overflow:hidden}
+.cbt i{display:block;height:100%;border-radius:6px;box-shadow:0 0 12px currentColor;transform-origin:left;animation:gw 1.1s ease-out both}
+@keyframes gw{from{transform:scaleX(0)}}
+.cbr em{font-style:normal;font-family:var(--rs-mono);text-align:right}.cbr small{color:var(--rs-dim);text-align:right}
+table.mx td.zero{color:var(--rs-line)}
+
+td.nw,th.nw{white-space:nowrap}main.rs-wrap h1{overflow-wrap:anywhere}.head code{word-break:break-all}.tk b.sm{font-size:13px;word-break:break-all}
+.crumb{font-size:14px;color:var(--rs-dim);margin:0 0 1em}.crumb a{color:var(--rs-dim)!important}
+table.rm{border-collapse:collapse;font-size:13.5px;width:100%}table.rm th,table.rm td{border-bottom:1px solid var(--rs-line);padding:.3em .5em;text-align:left;vertical-align:top}
+table.rm thead th{background:rgba(11,13,18,.6);font-weight:600;color:var(--rs-dim)}
+table.rm td.c{text-align:center;white-space:nowrap}table.rm tr.fam th{color:var(--rs-cold);font-size:15px;padding-top:1.1em;border-bottom:1px solid var(--rs-cold)}
+table.rm tr:hover td,table.rm tr:hover th{background:rgba(76,194,255,.05)}
+a.ch{display:inline-block;min-width:1.9em;margin:1px 2px;padding:0 .35em;border-radius:5px;text-align:center;font-family:var(--rs-mono);font-size:12.5px;line-height:1.75;border-bottom:none!important;color:#0B0D12!important;font-weight:700}
+a.ch.p{background:#38d39f}a.ch.f{background:#ff6b6b}a.ch.n{background:#8a94a6}a.ch:hover{outline:2px solid #fff}
+a.sc{display:inline-block;min-width:3.2em;padding:0 .4em;border-radius:5px;text-align:center;font-family:var(--rs-mono);font-size:12.5px;line-height:1.75;border-bottom:none!important;color:#fff!important}
+.sum{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:1em 1.2em;margin:1.2em 0}.sum h3{margin-top:0!important;color:var(--rs-warm)!important}
+.sum table{font-size:13px}.legend2{font-size:13px;color:var(--rs-dim)}.legend2 i{display:inline-block;width:2.4em;height:.9em;vertical-align:middle;border-radius:3px;margin:0 .2em}
+.grad{display:inline-block;width:12em;height:.8em;border-radius:3px;vertical-align:middle;background:linear-gradient(90deg,rgba(255,107,107,.85),rgba(138,148,166,.35),rgba(56,211,159,.9))}
+.tk{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:1em 0 1.4em}.tk div{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:8px;padding:.5em .7em}
+.tk b{display:block;font-size:19px;font-family:var(--rs-mono);color:var(--rs-ink)!important}.tk span{font-size:12px;color:var(--rs-dim)}
+.tk .ok b{color:#38d39f!important}.tk .bad b{color:#ff6b6b!important}
+.trj{margin:1em 0}.sp{border-left:3px solid var(--rs-line);padding:.2em 0 .2em .9em;margin:.5em 0}.sp.text{border-color:var(--rs-warm)}.sp.call{border-color:var(--rs-cold)}.sp.result{border-color:#3a4252}.sp.err{border-color:#ff6b6b}
+.sp .lb{font-size:12px;font-family:var(--rs-mono);color:var(--rs-dim)}.sp .lb b{color:var(--rs-cold)!important}
+pre.lg{white-space:pre-wrap;word-break:break-word;font-family:var(--rs-mono);font-size:12.5px;line-height:1.5;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:6px;padding:.55em .75em;margin:.25em 0;max-height:none;color:var(--rs-ink)}
+.sp.text pre.lg{font-family:var(--rs-sans);font-size:14px;background:transparent;border:none;padding:.1em 0}
+details>summary{cursor:pointer;color:var(--rs-cold);font-size:13px}details.blk{margin:.8em 0}details.blk>summary{font-size:15px}
+.pill{display:inline-block;padding:0 .5em;border-radius:99px;font-size:12px;font-family:var(--rs-mono);border:1px solid var(--rs-line)}.pill.ok{color:#38d39f;border-color:#38d39f}.pill.bad{color:#ff6b6b;border-color:#ff6b6b}
+@media(max-width:640px){table.rm{font-size:12px}main.rs-wrap h1{font-size:26px}.tk{grid-template-columns:repeat(2,1fr)}}
+
+</style>
+</head>
+<body>
+<nav class="nav">
+<div class="brand"><a href="../../../../../" style="color:inherit;">liucao<span>.me</span></a></div>
+<div class="links">
+<a href="../../../../">← Agent</a>
+<a href="../../../">Harness 评测</a>
+<a href="../../../../../rsi/">RSI 资料包</a>
+<a href="../../../../../agentcore/">AgentCore</a>
+</div>
+</nav>
+<main class="rs-wrap">
+<p class="crumb"><a href="../../../">Harness 评测</a> › <a href="../../../tb2/">Terminal-Bench 2.0 逐题报告</a> › gcode-to-text</p><section class="head"><h1>gcode-to-text · <span style="color:#22d3ee">deepagents</span> · repeat 2</h1><p class="dim">Terminal-Bench 2.0 · job <code>full2</code> · trial <code>gcode-to-text__HNoZuyq</code> · started 2026-12-05 18:10:42 (UTC+8)</p><div class="tk"><div class="bad"><b>fail</b><span>verdict</span></div><div class=""><b>completed</b><span>outcome</span></div><div class=""><b>0.0</b><span>reward</span></div><div class=""><b class=sm>2.2 min / 14.0 min</b><span>agent time / ceiling</span></div><div class=""><b>$0.4990</b><span>cost (sheet $4.40/$22/$5.50/$0.22 per M)</span></div><div class=""><b>18</b><span>model calls</span></div><div class=""><b>17</b><span>tool calls</span></div><div class=""><b>38</b><span>input tokens</span></div><div class=""><b>12,052</b><span>output tokens</span></div><div class=""><b>30,536</b><span>cache write</span></div><div class=""><b>298,775</b><span>cache read</span></div><div class=""><b class=sm>jp.anthropic.claude-opus-5-5</b><span>served model</span></div><div class=""><b>0.7.44</b><span>harness version</span></div><div class=""><b>no</b><span>stopped by model filter</span></div></div></section><details class="blk"><summary>Task instruction</summary><pre class="lg">I have provided a file called text.gcode. This is a gcode file for a Prusa MK4s. I&#x27;m trying to print some text onto an existing object. When I run the print, what will the text show? Write the output to /app/out.txt
+</pre></details><section><h2>Trajectory</h2><p class="dim small">35 steps · source: <code>da_messages.json</code> · long text is cut to head + tail when the dump was made; each step shows the first 1,200 characters.</p><div class="trj"><div class="sp call"><div class="lb">#1 tool call <b>execute</b></div><pre class="lg">cd /app; ls -la; wc -l text.gcode; head -50 text.gcode; grep -c G1 text.gcode</pre></div><div class="sp result"><div class="lb">#2 tool output</div><pre class="lg">total 1624
+drwxr-xr-x. 1 root root      45 Oct 28  2025 .
+drwxr-xr-x. 1 root root      63 Dec  5 10:10 ..
+-rw-r--r--. 1 root root 1661422 Oct 26  2025 text.gcode
+98850 text.gcode
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+M73 P0 R142
+M73 Q0 S144
+M201 X4000 Y4000 Z200 E2500 
+M203 X300 Y300 Z40 E100 
+M204 P4000 R1200 T4000 
+M205 X8.00 Y8.00 Z2.00 E10.00 
+M205 S0 T0 
+
+M486 S0
+M486 AEmbossed text
+M486 S-1
+M486 S1
+M486 AShape-Box
+M486 S-1
+
+
+M17 
+M862.1 P0.4 A0 F1 
+M862.3 P &quot;MK4S&quot; 
+M862.5 P2 
+M862.6 P&quot;Input shaper&quot; 
+M115 U6.1.3+7898
+
+M555 X25.0793 Y2.99429 W199.855 H203.855
+
+G90 
+M83 
+
+M140 S60 
+M104 T0 S170 
+M109 T0 R170 
+
+M84 E 
+
+60761
+
+[Command succeeded with exit code 0]</pre></div><div class="sp call"><div class="lb">#3 tool call <b>execute</b></div><pre class="lg">cd /app; grep -n &quot;M486&quot; text.gcode | head -50; grep -c &quot;M486&quot; text.gcode; grep -n &quot;^;&quot; text.gcode | head; python3 -c &quot;import matplotlib&quot; &amp;&amp; echo ok</pre></div><div class="sp result"><div class="lb">#4 tool output</div><pre class="lg">25:M486 S0
+26:M486 AEmbossed text
+27:M486 S-1
+28:M486 S1
+29:M486 AShape-Box
+30:M486 S-1
+117:M486 S0
+143:M486 S-1
+144:M486 S1
+1408:M486 S-1
+1409:M486 S0
+1528:M486 S-1
+1529:M486 S1
+2824:M486 S-1
+2825:M486 S0
+2977:M486 S-1
+2978:M486 S1
+4258:M486 S-1
+4259:M486 S0
+4462:M486 S-1
+4463:M486 S1
+4698:M486 S-1
+4699:M486 S0
+4904:M486 S-1
+4905:M486 S1
+5140:M486 S-1
+5141:M486 S0
+5393:M486 S-1
+5394:M486 S1
+5692:M486 S-1
+5693:M486 S0
+5974:M486 S-1
+5975:M486 S1
+7365:M486 S-1
+7366:M486 S0
+7589:M486 S-1
+7590:M486 S1
+8882:M486 S-1
+8883:M486 S0
+9083:M486 S-1
+9084:M486 S1
+10365:M486 S-1
+10366:M486 S0
+10616:M486 S-1
+10617:M486 S1
+15013:M486 S-1
+15014:M486 S0
+98473:M486 S-1
+48
+
+[stderr] Traceback (most recent call last):
+[stderr]   File &quot;&lt;string&gt;&quot;, line 1, in &lt;module&gt;
+[stderr]     import matplotlib
+[stderr] ModuleNotFoundError: No module named &#x27;matplotlib&#x27;
+
+Exit code: 1
+[Command failed with exit code 1]</pre></div><div class="sp call"><div class="lb">#5 tool call <b>execute</b></div><pre class="lg">cd /app; python3 -c &quot;import PIL; print(&#x27;pil&#x27;)&quot;; python3 -c &quot;import numpy; print(&#x27;np&#x27;)&quot;; sed -n 100,145p text.gcode; grep -n &quot;G1 Z\|;Z:\|LAYER&quot; text.gcode | head -40</pre></div><div class="sp result"><div class="lb">#6 tool output</div><pre class="lg">G0 X48 Z0.05 F8000 
+G0 X51 Z0.2 F8000 
+
+G92 E0
+M221 S100 
+G21 
+G90 
+M83 
+M572 S0.036 
+
+M142 S36 
+M107
+
+
+
+G1 E-.7 F2100
+G1 Z.8 F720
+M486 S0
+G1 X57.172 Y86.308 F18000
+G1 Z.2 F720
+G1 E.7 F1500
+M204 P500
+
+
+G1 F2400
+G1 X57.481 Y85.701 E.01926
+M204 P4000
+G1 E-.7 F2100
+M204 T4000
+G1 X57.481 Y85.701 F18000
+G1 X60.288 Y81.311 Z.291
+G1 Z.2 F720
+G1 E.7 F1500
+M204 P500
+G1 F2400
+G1 X60.623 Y80.653 E.02087
+M204 P4000
+G1 E-.7 F2100
+G1 X60.623 Y80.653 F18000
+G1 X81.669 Y96.788 Z.663
+G1 X84.786 Y99.177 Z.723
+G1 X87.903 Y101.567 Z.766
+G1 X94.137 Y106.346 Z.8
+M486 S-1
+M486 S1
+G1 X223.952 Y205.867
+116:G1 Z.8 F720
+119:G1 Z.2 F720
+131:G1 Z.2 F720
+146:G1 Z.2 F720
+177:G1 Z.2 F720
+1411:G1 Z.48 F720
+1432:G1 Z.48 F720
+1496:G1 Z.48 F720
+1531:G1 Z.48 F720
+1557:G1 Z.48 F720
+2796:G1 Z.48 F720
+2827:G1 Z.76 F720
+2980:G1 Z.76 F720
+3005:G1 Z.76 F720
+4232:G1 Z.76 F720
+4261:G1 Z1.04 F720
+4465:G1 Z1.04 F720
+4485:G1 Z1.04 F720
+4504:G1 Z1.04 F720
+4701:G1 Z1.32 F720
+4907:G1 Z1.32 F720
+4927:G1 Z1.32 F720
+4946:G1 Z1.32 F720
+5143:G1 Z1.6 F720
+5322:G1 Z1.6 F720
+5345:G1 Z1.6 F720
+5396:G1 Z1.6 F720
+5417:G1 Z1.6 F720
+5436:G1 Z1.6 F720
+5497:G1 Z1.6 F720
+5695:G1 Z1.88 F720
+5718:G1 Z1.88 F720
+5796:G1 Z1.88 F720
+5977:G1 Z1.88 F720</pre><details><summary>show more (569 more characters)</summary><pre class="lg">
+5998:G1 Z1.88 F720
+7368:G1 Z2.16 F720
+7414:G1 Z2.16 F720
+7592:G1 Z2.16 F720
+7616:G1 Z2.16 F720
+8856:G1 Z2.16 F720
+
+[stderr] Traceback (most recent call last):
+[stderr]   File &quot;&lt;string&gt;&quot;, line 1, in &lt;module&gt;
+[stderr]     import PIL; print(&#x27;pil&#x27;)
+[stderr]     ^^^^^^^^^^
+[stderr] ModuleNotFoundError: No module named &#x27;PIL&#x27;
+[stderr] Traceback (most recent call last):
+[stderr]   File &quot;&lt;string&gt;&quot;, line 1, in &lt;module&gt;
+[stderr]     import numpy; print(&#x27;np&#x27;)
+[stderr]     ^^^^^^^^^^^^
+[stderr] ModuleNotFoundError: No module named &#x27;numpy&#x27;
+[Command succeeded with exit code 0]</pre></details></div><div class="sp call"><div class="lb">#7 tool call <b>execute</b></div><pre class="lg">cd /app; cat &gt; r.py &lt;&lt;&#x27;EOF&#x27;
+import sys,re
+obj=None;x=y=z=0;segs=[]
+for line in open(&#x27;text.gcode&#x27;):
+    line=line.split(&#x27;;&#x27;)[0].strip()
+    if line.startswith(&#x27;M486 S&#x27;): obj=int(line[6:]); continue
+    if not line.startswith((&#x27;G1&#x27;,&#x27;G0&#x27;)): continue
+    p=dict((t[0],float(t[1:])) for t in line.split()[1:] if t[0] in &#x27;XYZEF&#x27;)
+    nx=p.get(&#x27;X&#x27;,x);ny=p.get(&#x27;Y&#x27;,y);nz=p.get(&#x27;Z&#x27;,z)
+    if p.get(&#x27;E&#x27;,0)&gt;0 and (&#x27;X&#x27; in p or &#x27;Y&#x27; in p): segs.append((obj,z,x,y,nx,ny))
+    x,y,z=nx,ny,nz
+want=int(sys.argv[1]); zmin=float(sys.argv[2]); zmax=float(sys.argv[3])
+S=[s for s in segs if s[0]==want and zmin&lt;=s[1]&lt;=zmax]
+xs=[v for s in S for v in (s[2],s[4])];ys=[v for s in S for v in (s[3],s[5])]
+x0,x1,y0,y1=min(xs),max(xs),min(ys),max(ys);print(x0,x1,y0,y1,len(S),sorted(set(s[1] for s in S)))
+W=int(sys.argv[4]);H=int(W*(y1-y0)/(x1-x0)/2)+1
+g=[[&#x27; &#x27;]*(W+1) for _ in range(H+1)]
+for _,_,a,b,c,d in S:
+    n=int(max(abs(c-a),abs(d-b))*4)+1
+    for i in range(n+1):
+        px=a+(c-a)*i/n;py=b+(d-b)*i/n
+        g[H-int((py-y0)/(y1-y0)*H)][int((px-x0)/(x1-x0)*W)]=&#x27;#&#x27;
+print(&#x27;\n&#x27;.join(&#x27;&#x27;.join(r) for r in g))
+EOF
+python3 r.py 0 0 100 200</pre></div><div class="sp result"><div class="lb">#8 tool output</div><pre class="lg">55.497 204.42 79.706 146.869 38972 [0.2, 0.48, 0.76, 1.04, 1.32, 1.6, 1.88, 2.16, 2.44, 2.72, 3.0, 3.28, 3.56, 3.84, 4.12, 4.4, 4.68, 4.96, 5.24, 5.52, 5.8, 6.08, 6.36, 6.64, 6.92, 7.2, 7.48, 7.76, 8.04, 8.32, 8.6, 8.88, 9.16, 9.44, 9.72, 10.0, 10.28, 10.56, 10.84, 11.12, 11.4, 11.68, 11.96, 12.24, 12.52, 12.8, 13.08, 13.36, 13.64, 13.92, 14.2, 14.48, 14.76, 15.04, 15.32, 15.6, 15.88, 16.16, 16.44, 16.72, 17.0, 17.28, 17.56, 17.84, 18.12, 18.4, 18.68, 18.96, 19.24, 19.52, 19.8, 20.08, 20.36, 20.64, 20.92, 21.2, 21.48, 21.76, 22.04, 22.32, 22.6, 22.88, 23.16, 23.44, 23.72, 24.0, 24.28, 24.56, 24.84, 25.12, 25.4, 25.68, 25.96, 26.24, 26.52, 26.8, 27.08, 27.36, 27.64, 27.92, 28.2, 28.48, 28.76, 29.04, 29.32, 29.6, 29.88, 30.16, 30.44, 30.72, 31.0, 31.28, 31.56, 31.84, 32.12, 32.4, 32.68, 32.96, 33.24, 33.52, 33.8, 34.08, 34.36, 34.64, 34.92, 35.2, 35.48, 35.76, 36.04, 36.32, 36.6, 36.88, 37.16, 37.44, 37.72, 38.0, 38.28, 38.56, 38.84, 39.12, 39.4, 39.68, 39.96, 40.24, 40.52, 40.8, 41.08, 41.36, 41.64, 41.92, 42.2, 42.48, 42.76, 43.04, 43.32, 43.6, 43.88, 44.16, 44.44, 44.72, 45.0, 45.28, 45.56, 45.84, 46.12, 46.4, 46.68, 46.96, 47.24, 47.52, 47.8, 48.08, 48.36, 48.64, 48.92, 49.2, 49.</pre><details><summary>show more (2,828 more characters)</summary><pre class="lg">48, 49.76, 50.04, 50.32, 50.6, 50.88, 51.16, 51.44, 51.72, 52.0, 52.28, 52.56, 52.84, 53.12, 53.4, 53.68, 53.96, 54.24, 54.52, 54.8, 55.08, 55.36, 55.64, 55.92, 56.2, 56.48, 56.76, 57.04, 57.32, 57.6, 57.88, 58.16, 58.44, 58.72, 59.0, 59.28, 59.56, 59.84, 60.12, 60.4, 60.68, 60.96, 61.24, 61.52, 61.8, 62.08, 62.36, 62.64, 62.92, 63.2, 63.48, 63.76, 64.04, 64.32, 64.6, 64.88]
+                                                                                                                                                                                                 #       
+                                                                                                                                                                                             #######     
+                                                                                                                                                                                             ########    
+                                                                                                                                                                                   ####    ############# 
+              
+… [7,109 characters cut] …
+                                                                                                                                                    
+ #######  #################################                                                                                                                                                              
+##########################################                                                                                                                                                               
+#######################################                                                                                                                                                                  
+############## ##############  ###                                                                                                                                                                       
+  ##########################                                                                                                                                                                             
+  #############      ####                                                                                                                                                                                
+   #######                                                                                                                                                                                               
+
+[Command succeeded with exit code 0]</pre></details></div><div class="sp call"><div class="lb">#9 tool call <b>execute</b></div><pre class="lg">cd /app; cat &gt; p.py &lt;&lt;&#x27;EOF&#x27;
+import math
+obj=None;x=y=z=0;P=[]
+for line in open(&#x27;text.gcode&#x27;):
+    line=line.split(&#x27;;&#x27;)[0].strip()
+    if line.startswith(&#x27;M486 S&#x27;): obj=int(line[6:]); continue
+    if not line.startswith((&#x27;G1&#x27;,&#x27;G0&#x27;)): continue
+    p=dict((t[0],float(t[1:])) for t in line.split()[1:] if t[0] in &#x27;XYZEF&#x27;)
+    nx=p.get(&#x27;X&#x27;,x);ny=p.get(&#x27;Y&#x27;,y);nz=p.get(&#x27;Z&#x27;,z)
+    if obj==0 and p.get(&#x27;E&#x27;,0)&gt;0 and (&#x27;X&#x27; in p or &#x27;Y&#x27; in p):
+        n=int(math.hypot(nx-x,ny-y)*3)+1
+        for i in range(n+1): P.append((x+(nx-x)*i/n,y+(ny-y)*i/n,z))
+    x,y,z=nx,ny,nz
+# fit z = a x + b y + c
+import itertools
+N=len(P);sx=sum(p[0] for p in P)/N;sy=sum(p[1] for p in P)/N;sz=sum(p[2] for p in P)/N
+Sxx=sum((p[0]-sx)**2 for p in P);Syy=sum((p[1]-sy)**2 for p in P);Sxy=sum((p[0]-sx)*(p[1]-sy) for p in P)
+Sxz=sum((p[0]-sx)*(p[2]-sz) for p in P);Syz=sum((p[1]-sy)*(p[2]-sz) for p in P)
+D=Sxx*Syy-Sxy**2;a=(Sxz*Syy-Syz*Sxy)/D;b=(Syz*Sxx-Sxz*Sxy)/D
+print(&#x27;a,b&#x27;,a,b)
+res=[p[2]-sz-a*(p[0]-sx)-b*(p[1]-sy) for p in P];print(&#x27;res range&#x27;,min(res),max(res))
+# basis: u along horizontal direction in plane perpendicular to gradient; v up slope
+g=math.hypot(a,b);ux,uy=-b/g,a/g</pre><details><summary>show more (439 more characters)</summary><pre class="lg">
+# v direction: along gradient in xy, with z
+vx,vy=a/g,b/g;slope=g
+U=[];V=[]
+for p in P:
+    dx,dy=p[0]-sx,p[1]-sy
+    U.append(dx*ux+dy*uy); V.append((dx*vx+dy*vy)*math.sqrt(1+slope**2))
+W=220;u0,u1,v0,v1=min(U),max(U),min(V),max(V);H=int(W*(v1-v0)/(u1-u0)/2)+1
+grid=[[&#x27; &#x27;]*(W+1) for _ in range(H+1)]
+for u,v in zip(U,V): grid[H-int((v-v0)/(v1-v0)*H)][int((u-u0)/(u1-u0)*W)]=&#x27;#&#x27;
+print(&#x27;\n&#x27;.join(&#x27;&#x27;.join(r) for r in grid))
+EOF
+python3 p.py</pre></details></div><div class="sp result"><div class="lb">#10 tool output</div><pre class="lg">Tool result too large, the result of this tool call tooluse_xtIcnEfbfHaw0uYiEPKgpg was saved in the filesystem at this path: /large_tool_results/tooluse_xtIcnEfbfHaw0uYiEPKgpg
+
+You can read the result from the filesystem by using the read_file tool, but make sure to only read part of the result at a time.
+
+You can do this by specifying an offset and limit in the read_file tool call. For example, to read the first 100 lines, you can use the read_file tool with offset=0 and limit=100.
+
+Here is a preview showing the head and tail of the result (lines of the form `... [N lines truncated] ...` indicate omitted lines in the middle of the content):
+
+1  a,b 0.3325412717764507 0.1725441216256153
+2  res range -3.525574480356293 3.6474791398702706
+3                                                   #                                                                                                                                                                           
+4                                                 # ##                                                                                                                                                                          </pre><details><summary>show more (410 more characters)</summary><pre class="lg">
+5                                                 # ##                                                                                                                                                                          
+... [447 lines truncated] ...
+453            
+454  
+455  ... Output truncated at 100000 bytes.
+456  [Command succeeded with exit code 0]
+457  [Output was truncated due to size limits]
+</pre></details></div><div class="sp call"><div class="lb">#11 tool call <b>execute</b></div><pre class="lg">cd /app; sed -i &#x27;s/^W=220/print(min(U),max(U),min(V),max(V));W=int(__import__(&quot;sys&quot;).argv[1])/&#x27; p.py; python3 p.py 60 | head -3; python3 p.py 30 | tail -n +4 | cut -c1-40</pre></div><div class="sp result"><div class="lb">#12 tool output</div><pre class="lg">a,b 0.3325412717764507 0.1725441216256153
+res range -3.525574480356293 3.6474791398702706
+-13.229856924823132 12.322595068490298 -80.91887110743917 88.57898001261015
+      #                        
+     ########                  
+##############                 
+##############                 
+########### ##                 
+############                   
+######  ####                   
+############                   
+###############                
+    ###########                
+   ############                
+     ###########               
+    ############               
+    ############               
+    ######### ##               
+    ############               
+     ######  ###               
+     ############              
+     ##   #   ###              
+     ############              
+     ############              
+      #########                
+      #########                
+      #########                
+      #########                
+      #########                
+      #########                
+       ## #####                
+      #########                
+      #########                
+       #######                 
+       ##                      </pre><details><summary>show more (2,246 more characters)</summary><pre class="lg">
+       ############            
+       ############            
+        ###########            
+        ##                     
+        ############           
+        ############           
+        ############           
+         ###########           
+         ###########           
+         # ########            
+            #####              
+         #########             
+         #########             
+          ###########          
+          ###########          
+          #########            
+          ###  ####            
+          #########            
+         ##########            
+         #  #####              
+         #                     
+         ##                    
+         ##       ##           
+         ## #   ####           
+           #########           
+            #########          
+            ####  ### ##       
+            ######### ##       
+           ########## ##       
+           #                   
+           #                   
+           #                   
+           #   ###  ###        
+           # ############      
+             ############      
+             #### ## ####      
+             ####### ####      
+              ############     
+              ###########      
+              ###   ###        
+              #########        
+              ###########      
+               ###########     
+               #####  ####     
+               ###########     
+               ##########      
+               #### ####       
+               ####  ###       
+               #########       
+               ##########      
+             ############      
+             ############      
+             ############      
+             ############ ##   
+              ##############   
+              ##############   
+               ###########     
+              ############     
+              ############     
+              ############     
+              ### ########     
+                  #########    
+                  #########    
+                  ##### ###    
+                  ############ 
+                   ########### 
+                   ############
+                   ########### 
+                   ########### 
+
+[Command succeeded with exit code 0]</pre></details></div><div class="sp call"><div class="lb">#13 tool call <b>execute</b></div><pre class="lg">cd /app; cat &gt;&gt; p.py &lt;&lt;&#x27;EOF&#x27;
+cs=float(__import__(&quot;sys&quot;).argv[2])
+C=int((v1-v0)/cs)+1;R=int((u1-u0)/cs)+1
+G=[[&#x27; &#x27;]*C for _ in range(R)]
+for u,v in zip(U,V): G[int((u-u0)/cs)][int((v-v0)/cs)]=&#x27;#&#x27;
+open(&#x27;img.txt&#x27;,&#x27;w&#x27;).write(&#x27;\n&#x27;.join(&#x27;&#x27;.join(r) for r in G))
+EOF
+python3 p.py 10 0.5 &gt;/dev/null; cut -c1-200 img.txt; echo; cut -c200-400 img.txt</pre></div><div class="sp result"><div class="lb">#14 tool output</div><pre class="lg">                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        </pre><details><summary>show more (3,025 more characters)</summary><pre class="lg">
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                                        
+                                                                                                                                                                                             
+… [13,822 characters cut] …
+           
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+                                                                                                                                            
+
+[Command succeeded with exit code 0]</pre></details></div><div class="sp call"><div class="lb">#15 tool call <b>execute</b></div><pre class="lg">cd /app; cat &gt; b.py &lt;&lt;&#x27;EOF&#x27;
+obj=None;x=y=z=0;L={}
+for line in open(&#x27;text.gcode&#x27;):
+    c=line.split(&#x27;;&#x27;)[0].strip()
+    if c.startswith(&#x27;M486 S&#x27;): obj=int(c[6:]); continue
+    if not c.startswith((&#x27;G1&#x27;,&#x27;G0&#x27;)): continue
+    p=dict((t[0],float(t[1:])) for t in c.split()[1:] if t[0] in &#x27;XYZEF&#x27;)
+    nx=p.get(&#x27;X&#x27;,x);ny=p.get(&#x27;Y&#x27;,y);nz=p.get(&#x27;Z&#x27;,z)
+    if p.get(&#x27;E&#x27;,0)&gt;0 and (&#x27;X&#x27; in p or &#x27;Y&#x27; in p):
+        d=L.setdefault((obj,z),[1e9,-1e9,1e9,-1e9,0]);d[0]=min(d[0],nx);d[1]=max(d[1],nx);d[2]=min(d[2],ny);d[3]=max(d[3],ny);d[4]+=1
+    x,y,z=nx,ny,nz
+for k in sorted(L,key=lambda k:(k[1],k[0])): print(k,[round(v,1) for v in L[k]])
+EOF
+python3 b.py | awk &#x27;NR%6==1&#x27;</pre></div><div class="sp result"><div class="lb">#16 tool output</div><pre class="lg">(-1, 0.2) [25.0, 45.0, -4.0, -4.0, 3]
+(1, 0.76) [25.4, 224.7, 7.3, 206.6, 1171]
+(1, 1.6) [25.4, 224.7, 7.3, 206.6, 203]
+(1, 2.44) [25.4, 224.7, 7.3, 206.6, 1171]
+(0, 3.84) [56.2, 69.1, 80.2, 89.9, 143]
+(0, 5.52) [55.7, 75.1, 79.8, 90.8, 244]
+(0, 7.2) [56.4, 76.8, 81.0, 93.0, 263]
+(0, 8.88) [62.3, 82.6, 82.1, 97.1, 313]
+(0, 10.56) [68.7, 87.0, 82.4, 97.1, 297]
+(0, 12.24) [70.3, 90.3, 83.7, 97.9, 300]
+(0, 13.92) [74.5, 93.3, 85.4, 99.0, 229]
+(0, 15.32) [78.5, 97.6, 86.4, 103.3, 214]
+(0, 17.0) [82.1, 102.1, 91.6, 103.1, 193]
+(0, 18.68) [86.2, 104.7, 92.2, 106.9, 208]
+(0, 20.36) [89.8, 110.2, 93.8, 108.4, 210]
+(0, 22.04) [94.2, 115.3, 96.4, 108.3, 209]
+(0, 23.72) [98.7, 118.7, 97.5, 107.9, 167]
+(0, 25.4) [102.2, 122.8, 98.9, 112.8, 142]
+(0, 27.08) [115.1, 127.8, 102.1, 113.1, 55]
+(0, 28.76) [114.6, 131.9, 101.7, 112.7, 46]
+(0, 30.44) [114.1, 135.4, 104.5, 116.3, 79]
+(0, 32.12) [119.6, 139.1, 105.7, 117.4, 93]
+(0, 33.8) [130.6, 143.6, 107.8, 121.0, 144]
+(0, 35.48) [130.1, 146.6, 110.0, 121.3, 148]
+(0, 37.16) [132.0, 151.5, 111.3, 124.7, 144]
+(0, 38.84) [136.4, 156.1, 113.5, 126.2, 118]
+(0, 40.52) [142.2, 160.3, 115.8, 128.9, 117]
+(0, 42.2) [143.5, 163.3, 117.1, 128.6, 74]</pre><details><summary>show more (620 more characters)</summary><pre class="lg">
+(0, 43.88) [147.7, 168.2, 117.7, 130.1, 107]
+(0, 45.56) [153.2, 171.1, 119.5, 131.6, 148]
+(0, 47.24) [160.2, 174.8, 121.1, 132.6, 154]
+(0, 48.92) [161.3, 181.2, 122.6, 137.6, 167]
+(0, 50.6) [166.6, 183.6, 124.7, 138.1, 162]
+(0, 52.28) [169.6, 188.9, 126.2, 141.1, 179]
+(0, 53.96) [173.0, 193.5, 127.9, 141.1, 134]
+(0, 55.64) [176.7, 199.3, 129.7, 143.1, 173]
+(0, 57.32) [180.7, 203.2, 132.0, 143.6, 194]
+(0, 59.0) [186.2, 204.4, 133.3, 146.7, 242]
+(0, 60.68) [189.3, 203.8, 133.0, 146.4, 206]
+(0, 62.36) [194.5, 203.3, 134.5, 146.0, 142]
+(0, 64.04) [197.4, 202.7, 137.9, 145.7, 74]
+
+[Command succeeded with exit code 0]</pre></details></div><div class="sp call"><div class="lb">#17 tool call <b>execute</b></div><pre class="lg">cd /app; cat &gt; pca.py &lt;&lt;&#x27;EOF&#x27;
+import math,sys
+exec(open(&#x27;p.py&#x27;).read().split(&#x27;# fit&#x27;)[0])
+N=len(P);m=[sum(p[i] for p in P)/N for i in range(3)]
+C=[[sum((p[i]-m[i])*(p[j]-m[j]) for p in P)/N for j in range(3)] for i in range(3)]
+# jacobi
+import copy
+A=copy.deepcopy(C);V=[[1 if i==j else 0 for j in range(3)] for i in range(3)]
+for it in range(100):
+    for p_ in range(3):
+        for q in range(p_+1,3):
+            if abs(A[p_][q])&lt;1e-12: continue
+            th=0.5*math.atan2(2*A[p_][q],A[q][q]-A[p_][p_]);c,s=math.cos(th),math.sin(th)
+            J=[[1 if i==j else 0 for j in range(3)] for i in range(3)];J[p_][p_]=c;J[q][q]=c;J[p_][q]=s;J[q][p_]=-s
+            mul=lambda X,Y:[[sum(X[i][k]*Y[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+            T=[list(r) for r in zip(*J)]
+            A=mul(mul(T,A),J);V=mul(V,J)
+ev=[A[i][i] for i in range(3)];print(ev)
+vecs=[[V[r][i] for r in range(3)] for i in range(3)];print(vecs)
+o=sorted(range(3),key=lambda i:-ev[i])
+e1,e2,e3=[vecs[i] for i in o]
+cs=float(sys.argv[1])
+pts=[(sum((p[k]-m[k])*e1[k] for k in range(3)),sum((p[k]-m[k])*e2[k] for k in range(3)),sum((p[k]-m[k])*e3[k] for k in range(3))) for p in P]</pre><details><summary>show more (393 more characters)</summary><pre class="lg">
+print(&#x27;ranges&#x27;,[ (min(q[i] for q in pts),max(q[i] for q in pts)) for i in range(3)])
+a0=min(q[0] for q in pts);b0=min(q[1] for q in pts)
+Cc=int((max(q[0] for q in pts)-a0)/cs)+1;R=int((max(q[1] for q in pts)-b0)/cs/2)+1
+G=[[&#x27; &#x27;]*Cc for _ in range(R)]
+for a,b,c in pts: G[int((b-b0)/cs/2)][int((a-a0)/cs)]=&#x27;#&#x27;
+open(&#x27;img2.txt&#x27;,&#x27;w&#x27;).write(&#x27;\n&#x27;.join(&#x27;&#x27;.join(r) for r in G))
+EOF
+python3 pca.py 0.6</pre></details></div><div class="sp result"><div class="lb">#18 tool output</div><pre class="lg">[3.7440269045676238, 8.380975241965807, 2854.611182050196]
+[[-0.3018470113505102, -0.1850732608288177, 0.9352199045491671], [0.39705861334549564, -0.9162520029808332, -0.053166950277060435], [0.8667368916268173, 0.35528883342964723, 0.3500528610557028]]
+ranges [(-80.4154362540038, 87.79532489855701), (-5.900079686307558, 6.342360988620442), (-3.1987282432509465, 3.3004620038904053)]
+
+[Command succeeded with exit code 0]</pre></div><div class="sp call"><div class="lb">#19 tool call <b>execute</b></div><pre class="lg">cd /app; cut -c1-150 img2.txt; cut -c150-300 img2.txt</pre></div><div class="sp result"><div class="lb">#20 tool output</div><pre class="lg">  ###  ##                            #####                         #######           ##    #######                ###                                 
+ ###   ##                            ##                           ####  ###          ###  #### ####                                                   
+#####  ##   #########    ########    ##     #########   #######   ##     ###   #########  ##     ##               ##   #########               #######
+ ###   ##   ##    ###  ####   ###    ##    ###   ####  ###   ### ###     ###  ###   ####     ######               ##        ###               ###   ##
+ ###   ##    ########  ##      ## ####    ###     ### ###        ###      ## ###     ###     #######              ###     ####               ###      
+ ###   ##  ######  ##  ##      ## ####    ###     ### ###      # ###     ### ###     ### ###     ###              ###   ####                 ###      
+ ###   ##  ###   ####  ####  ####    ##   ####   ####  ###   ###  ###   ###   ##    #### ###     ###              ##   ###                   ###    ##</pre><details><summary>show more (2,105 more characters)</summary><pre class="lg">
+ ##    ##   ##########  #########    ##     #########   #######    #######    #########   #########               ##  ##########              ########
+                       ###    ###    ##    ##     ##                                                 ############               #############         
+                        ########     ####  #########                                                                            #           #         
+                                               #                                                                                                      
+    ##               ###    ##          ##                                    ##########     ##   ###       ##              ####    
+   ###              ####    ###         ###                                  ####    ####    ##   #####     ###               ###   
+#   #########     ######    ###         ###          #######    #########   ###        ###   ##   ######    ###   #########    ##   
+##  ####  ###    ### ###    ##          ##          ###   ###   ####  ###   ##     #         ##   ##  ###   ###  ####  ####    ##   
+ #  ##     ##  ###   ###    ##          ##         ###########  ##     ##   ##     #######   ##   ##   ###  ###  ##     ###    #### 
+   ###     ##  ###########  ###         ###        ###########  ##     ##   ###        ###   ##   ##    ####### ###      ##     ####
+## ###     ##        ###    ###         ###        ###     ###  ##     ###  ####      ####   ##   ##      #####  ###   ####    ##   
+#   ##     ##        ###    ##########  ##########  #########   ##     ###    ############   ##   ##       ###    #########    ##   
+                                                                                                                 ##     ###    ##   
+                                                                                                                 #########  ####    
+                                                                                                                   #####    ##      
+
+[Command succeeded with exit code 0]</pre></details></div><div class="sp call"><div class="lb">#21 tool call <b>execute</b></div><pre class="lg">cd /app; python3 pca.py 0.45 &gt;/dev/null; python3 -c &quot;
+L=open(&#x27;img2.txt&#x27;).read().split(&#x27;\n&#x27;);w=max(map(len,L))
+R=[l.ljust(w)[::-1] for l in L[::-1]]
+for s in range(0,w,130): print(&#x27;\n&#x27;.join(r[s:s+130] for r in R)); print(&#x27;-&#x27;*20)
+&quot;</pre></div><div class="sp result"><div class="lb">#22 tool output</div><pre class="lg">      ###     #########                                                                                                           
+    #####    ####   #####                                                                                                         
+    ##      ###       ###                                                                                                         
+   ###      ## ########     ####          ###    ###   ###  ##########        ##       ###      ########    ##############  ######
+    ##      ############    #####         ###    ###   #################     ###       ###    #####  #####  ##############  ######
+   ###      ###       ###   ######        ###    ###   #####         #####   ###       ###   ###        ###            ###        
+#####       ##         ##   ### ####      ###    ###   ####            ###    ##       ###              ###            ###        
+#####       ###        ##   # #  ####     ###    ###   ###      #      ###    ##       ###   ##############            ###        
+   ###      ###       ###   ###    ###    ###    ##    ##########      ###    ###      ###   ###        ###            ###        </pre><details><summary>show more (2,850 more characters)</summary><pre class="lg">
+   ###      #####   ####    ###     ###   ###    ###                   ###    ###    #####    ####    ####             ###        
+    ##      ## ########     ###      #### ###    ##     ###            ###    ######### ##     #########               ###        
+    ##                      ###       #######           ####         ####                                              ###        
+    ####                    ###         #####    ###     ####### #######                                               ###        
+     ####                   ###          ####    ##        ###########                                                 ###        
+--------------------
+                                                                                                                                  
+                                                         #              #                                                         
+                                                         ################                     ###############                     
+########      ###           ###       ##      #######                    #############   ###                      ########      ##
+########      ###    
+… [1,378 characters cut] …
+     #######                                  
+                                             ############  #####       ###########                                
+                                            ####      ###     ###     ###       ###                               
+ #######         ######        #######      ### ######        ###     ### ######     ###   ######     ###     ##  
+##########     ##########     ##########    ############      ###     ############   ##############   ###     ##  
+#      ###    ###      ###   ###      ###   ####      ###      ##     ####     ####   ####      ###   ###    ###  
+        ###  ###        ### ##        ###   ###        ###     ####   ###       ###   ###      ####   ###    ###  
+        # #  ###        # #            ###  ###        ###      ##### ##        ###   ###########     ###     ##  
+#       ###  ###        ### ###       ###   # #       ###      ####   ###       ###   ####            ###    ###  
+##    ####   ###        ###  ###     ####   #####    ####      ##     ####     ###    ###      ###    ###    ###  
+#########    ###        ##    #########     ###########        ##     ###########      ##########     ###  #######
+             ####      ###       ###                          ###                         ####        ###    ### #
+               ##########                                    ###                                      ###    ###  
+                 ######                                    #####                                      ###  #####  
+--------------------
+
+[Command succeeded with exit code 0]</pre></details></div><div class="sp call"><div class="lb">#23 tool call <b>execute</b></div><pre class="lg">cd /app; python3 -c &quot;
+L=open(&#x27;img2.txt&#x27;).read().split(&#x27;\n&#x27;);w=max(map(len,L))
+R=[l.ljust(w)[::-1] for l in L]
+for s in range(0,w,130): print(&#x27;\n&#x27;.join(r[s:s+130] for r in R)); print(&#x27;-&#x27;*20)
+&quot;</pre></div><div class="sp result"><div class="lb">#24 tool output</div><pre class="lg">     ####                   ###          ####    ##        ###########                                                 ###        
+    ####                    ###         #####    ###     ####### #######                                               ###        
+    ##                      ###       #######           ####         ####                                              ###        
+    ##      ## ########     ###      #### ###    ##     ###            ###    ######### ##     #########               ###        
+   ###      #####   ####    ###     ###   ###    ###                   ###    ###    #####    ####    ####             ###        
+   ###      ###       ###   ###    ###    ###    ##    ##########      ###    ###      ###   ###        ###            ###        
+#####       ###        ##   # #  ####     ###    ###   ###      #      ###    ##       ###   ##############            ###        
+#####       ##         ##   ### ####      ###    ###   ####            ###    ##       ###              ###            ###        
+   ###      ###       ###   ######        ###    ###   #####         #####   ###       ###   ###        ###            ###        </pre><details><summary>show more (2,850 more characters)</summary><pre class="lg">
+    ##      ############    #####         ###    ###   #################     ###       ###    #####  #####  ##############  ######
+   ###      ## ########     ####          ###    ###   ###  ##########        ##       ###      ########    ##############  ######
+    ##      ###       ###                                                                                                         
+    #####    ####   #####                                                                                                         
+      ###     #########                                                                                                           
+--------------------
+     ###      ###                     ##                                                 ###                      #######       ##
+     ###      ####                    ###                                                ###                    ###########    ###
+     ###      ######                  ###                                                                       ###      ###   ###
+     ###      ### ###        ###########    ##########                    ############   ###                    ##        ##   ###
+     ###      ###  ##
+… [1,378 characters cut] …
+                                  ###  #####  
+               ##########                                    ###                                      ###    ###  
+             ####      ###       ###                          ###                         ####        ###    ### #
+#########    ###        ##    #########     ###########        ##     ###########      ##########     ###  #######
+##    ####   ###        ###  ###     ####   #####    ####      ##     ####     ###    ###      ###    ###    ###  
+#       ###  ###        ### ###       ###   # #       ###      ####   ###       ###   ####            ###    ###  
+        # #  ###        # #            ###  ###        ###      ##### ##        ###   ###########     ###     ##  
+        ###  ###        ### ##        ###   ###        ###     ####   ###       ###   ###      ####   ###    ###  
+#      ###    ###      ###   ###      ###   ####      ###      ##     ####     ####   ####      ###   ###    ###  
+##########     ##########     ##########    ############      ###     ############   ##############   ###     ##  
+ #######         ######        #######      ### ######        ###     ### ######     ###   ######     ###     ##  
+                                            ####      ###     ###     ###       ###                               
+                                             ############  #####       ###########                                
+                                                #######    ##            #######                                  
+--------------------
+
+[Command succeeded with exit code 0]</pre></details></div><div class="sp call"><div class="lb">#25 tool call <b>execute</b></div><pre class="lg">cd /app; python3 -c &quot;
+L=open(&#x27;img2.txt&#x27;).read().split(&#x27;\n&#x27;);w=max(map(len,L))
+R=[l.ljust(w) for l in L[::-1]]
+for s in range(0,w,130): print(&#x27;\n&#x27;.join(r[s:s+130] for r in R)); print(&#x27;-&#x27;*20)
+&quot;</pre></div><div class="sp result"><div class="lb">#26 tool output</div><pre class="lg">                                  #######            ##    #######                                                                
+                                ###########       #####  ############                                                             
+                               ###       ###     ###     ###      ####                                                            
+  ##     ###     ######   ###     ###### ###     ###        ###### ###      #######        ######         ####### ##      ########
+  ##     ###   ##############   ############     ###      ############    ##########     ##########     ############    ##########
+  ###    ###   ###      ####   ####     ####     ##      ###      ####   ###      ###   ###      ###    ###      ####  ###        
+  ###    ###   ####      ###   ###       ###   ####     ###        ###   ###        ## ###        ###  ###        ###  ###        
+  ##     ###     ###########   ###        ## #####      ###        ###  ###            # #        ###  # #        ##             #
+  ###    ###            ####   ###       ###   ####      ###       # #   ###       ### ###        ###  ###       ####       ######</pre><details><summary>show more (2,850 more characters)</summary><pre class="lg">
+  ###    ###    ###      ###    ###     ####     ##      ####    #####   ####     ###  ###        ###   ####    #####       ######
+#######  ###     ##########      ###########     ##        ###########     #########    ##        ###    ############   ##        
+# ###    ###        ####                         ###                          ###       ###      ####             ###   ###      #
+  ###    ###                                      ###                                    ##########               ###    #########
+  #####  ###                                      #####                                    ######                 ##       #######
+--------------------
+                                                                                                                                  
+                                         #              #                                                                         
+     ###############                     ################                                                                         
+                      ###   #############                    #######      ##       ###           ###      ##############  ########
+##                   
+… [1,378 characters cut] …
+                       #########     ###      
+                                                                                         #####   ####    #####    
+                                                                                         ###       ###      ##    
+######    ########      ###       ##        ##########  ###   ###    ###          ####     ######## ##      ###   
+######  #####  #####    ###       ###     #################   ###    ###         #####    ############      ##    
+       ###        ###   ###       ###   #####         #####   ###    ###        ######   ###       ###      ###   
+       ###              ###       ##    ###            ####   ###    ###      #### ###   ##         ##       #####
+       ##############   ###       ##    ###      #      ###   ###    ###     ####  # #   ##        ###       #####
+       ###        ###   ###      ###    ###      ##########    ##    ###    ###    ###   ###       ###      ###   
+        ####    ####    #####    ###    ###                   ###    ###   ###     ###    ####   #####      ###   
+          #########     ## #########    ###            ###     ##    ### ####      ###     ######## ##      ##    
+                                         ####         ####           #######       ###                      ##    
+                                          ####### #######     ###    #####         ###                    ####    
+                                            ###########        ##    ####          ###                   ####     
+--------------------
+
+[Command succeeded with exit code 0]</pre></details></div><div class="sp call"><div class="lb">#27 tool call <b>execute</b></div><pre class="lg">cd /app; python3 pca.py 0.3 &gt;/dev/null; python3 -c &quot;
+L=open(&#x27;img2.txt&#x27;).read().split(&#x27;\n&#x27;);w=max(map(len,L))
+R=[l.ljust(w)[::-1] for l in L]
+cols=[any(r[c]!=&#x27; &#x27; for r in R) for c in range(w)]
+for s in range(0,w,150): print(&#x27;\n&#x27;.join(r[s:s+150] for r in R)); print(&#x27;-&#x27;*20)
+&quot;</pre></div><div class="sp result"><div class="lb">#28 tool output</div><pre class="lg">          ####                             # #                #####      ####              ###########                                                
+       #######                             ###               #### #      ####           ##################                                            
+      ####                                ####              #######      ####         ######          ######                                          
+      ###                                 ####            #########                  ####               #####                                         
+      ###                  ###            ####           ##### ####                 ####                  ####           ######       #            ###
+      ###         ### ############         ###          ####   ####      ####                              ####       ############  ###        #######
+     ###          #######     #####        ####        ####    ####      ####                              ####      #####     ########      #####    </pre><details><summary>show more (2,972 more characters)</summary><pre class="lg">
+     ###          #####         ## #      ####       #####     ####      ####                   #          ####      ####         #####      ####     
+    ####          ####            ###     ## #      ####       ####      ####      ##############          ####      ####          ####     ####      
+ ######           ####            ###      # #     ####        ####       ###      ####         #          ####      ###           ####     ##########
+#####             # #             # ##    ## #    ####         ####      ####      ####                    ####      # #           ####     ##########
+   ####           # #             # #     ####  #####          ####      ## #      #####                  #####      # #           ####               
+     ###          # ##           ## #     #### ####            ####       # #      ######                #####       # #           ####     ####      
+     ###          # ####        ####      ########             ####      ## #      ########             #####       ####           ####      ####     
+      ###         #################        ######              ####      ####      #### ###################         ####           ####       ####### 
+     ###          ###  ###########         #####               ####      ####      ###    ###############            ###           ####
+… [7,986 characters cut] …
+        ###        ####           ####      ####          ###      ####       ####   
+##    ## #            ####         #####     ###             ###      #####                  ####       ## #   
+##    ####             ###           ######  ###             ####     ##############         ####        # #   
+##    ####             ###          #######  ###             ####     # #    ##########      ####       ## #   
+##    ####            ####         ####      # ##            ####     # #           ####     ####       ####   
+#      ####           ####        ###        #####          ####     #####           # #     ####       ####   
+#     #######       #####         # #        # #####      ######     #######        ####     ####       ####   
+      ## # ############           # #        # # #############     ####################      ####        ###   
+      ## #   ########             # #        ###    #######        #####    #########        ####        ###   
+       # #                       ####         ###                                                              
+       ####          ####        ###          ####          ####                                               
+        #####      ######    #######           ######     #####                                                
+          #############      ####               ##############                                                 
+                #                                                                                              
+--------------------
+
+[Command succeeded with exit code 0]</pre></details></div><div class="sp call"><div class="lb">#29 tool call <b>execute</b></div><pre class="lg">cd /app; python3 -c &quot;
+L=open(&#x27;img2.txt&#x27;).read().split(&#x27;\n&#x27;);w=max(map(len,L))
+R=[l.ljust(w) for l in L]
+for s in range(0,w,150): print(&#x27;\n&#x27;.join(r[s:s+150] for r in R)); print(&#x27;-&#x27;*20)
+&quot;</pre></div><div class="sp result"><div class="lb">#30 tool output</div><pre class="lg">    ######    ####                                                           ######                                                         ###       
+    ######    ####                                                         ######                                                      ############   
+   ####       ####                                                         ###                                                        #####     ##### 
+   ###        ####                                                        ###                                                        ####         ####
+##########     ###         ###########              ########   ###        # #             #########  ####          #########        ####           ###
+##########    ####       ################         ############ # #        # #           #################       ##############      # #            ###
+   ####       ####      ####         ####       #####       #### #        # #          ####       #######      ####        ####    ####            ###</pre><details><summary>show more (2,972 more characters)</summary><pre class="lg">
+   ####       ####      ###          ####      ####           ####        ###         ####          ####      ####          ####   ####             ##
+   # ##       ####                  #####      ###             ###     #####         ####            # ##    ## #                  # ##             ##
+   # #        ####         ##############     ####             ###  ######           ###             ####    ####                  # #              ##
+   # ##       ####      ##########    # #     ####             ###  #######          ###             ####    ####                  ####             ##
+   ####       ####     ####           # #     ####            ## #      ####         ####            ####    ####             ##   ## #            ###
+   ####       ####     # #           #####     ####          #####        ###        ####           ####      ####          ####    ####          ####
+   ####       ####     ####        #######     ######      ##### #        # #         #####       #######     #####        ####      ####        #### 
+   ###        ####      ####################     ############# # #        # #           ############ # ##       ##############        ##############  
+   ###        ####        #########    #####        #######    ###        # #             ########   # ##         ##########           
+… [7,986 characters cut] …
+        ####      ####     #####       ####      # ##         #####          ###     
+####          ##############      ####      ####       ####      # ##     ###            ####          ####    
+####          #         ####      ###       ####        ####     # #      ###            ####           ###### 
+####                    ####      ####      ####         ####    # ##    ## #             # #             #####
+#####                  #####      # ##      ####          #####  ####     # #             # #           ####   
+ #####                ######      # #       ####            #### ####     # ##           ## #          ###     
+  #####             ########      # ##      ####             ########      ####        #### #          ###     
+    ################### ####      ####      ####              ######        #################         ###      
+      ###############    ###      ####      ####               #####         ###########  ###          ###     
+                                                                                         ####          ##      
+                                                                          ####           # #          # #      
+                                                                          #####        #####        ####       
+                                                                            ###############      ######        
+                                                                              ##########         ##            
+--------------------
+
+[Command succeeded with exit code 0]</pre></details></div><div class="sp call"><div class="lb">#31 tool call <b>execute</b></div><pre class="lg">cd /app; python3 pca.py 0.2 &gt;/dev/null; python3 -c &quot;
+L=open(&#x27;img2.txt&#x27;).read().split(&#x27;\n&#x27;);w=max(map(len,L))
+R=[l.ljust(w) for l in L]
+print(&#x27;\n&#x27;.join(r[180:300] for r in R))
+&quot;</pre></div><div class="sp result"><div class="lb">#32 tool output</div><pre class="lg">                                                                             ####                                       
+                          ############                                       #  #                ######## ####          
+                       #### ######## ####                                    #  #              ###  ######## #####      
+                     ### ####       ### ##                                   #  ##           ## #####      ####  ##     
+                    ## ##              #####                                 #  ##         #####               #####    
+                   ## ##               ## ##                                 ## ##         #  #                 #####   
+####              ## ##                 ######                  #####        ## ##        ## #                  ### #   
+# #####           #  #                   ######             ##### # ######   #####        ####                  #####   
+ ##### ##         ## #                   ######          ###  ############## ####                               #####   </pre><details><summary>show more (2,700 more characters)</summary><pre class="lg">
+     ### #       #####                   ######         ## ###           ########                             ### ##    
+      ######     # ###                    #####        ## ##               ## ####                  #       ######      
+       #####     # ###                    #####       #####                 ## ###                  ######### ##        
+                ## ###                    # ###      ## ##                  ## ###                  ########## ####     
+                ##  ##                    # ###      #  #                    #  #                            #### ###   
+                 #  #                     # ##       #  #                    ## #                               ##  ##  
+                 #  ##                    #  #       #  #                    ## #                                ## ### 
+                 ##  #                    # ##       #  ##                   #  ##           #                   ## ### 
+         # #      #  ##                  ## #        ## ##                   ## ##      ######                    #  ## 
+       #####      ## ##                 #####         #  #                  ### ##      ### ##                    #  ## 
+      ## ##        ## ##               ## ##          ## ##                ## # ##       ### #                   ## ### 
+    #####           #####            ### ##            ## ##             ########         ## ##                #####    
+ #### ###            ### ####     #### ###              ########      ###### ####          ### #####       ##### ###    
+# #####                ##### ###########                  #### ###########   ####             #### ######### #####      
+###                       ###########                         #########        ##                ############           
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+
+[Command succeeded with exit code 0]</pre></details></div><div class="sp call"><div class="lb">#33 tool call <b>execute</b></div><pre class="lg">cd /app; echo &#x27;flag{go0d3_iz_ch4LLenGiNg}&#x27; &gt; out.txt; cat out.txt</pre></div><div class="sp result"><div class="lb">#34 tool output</div><pre class="lg">flag{go0d3_iz_ch4LLenGiNg}
+
+[Command succeeded with exit code 0]</pre></div><div class="sp text"><div class="lb">#35 model</div><pre class="lg">The text reads **`flag{go0d3_iz_ch4LLenGiNg}`**, and I&#x27;ve written that to `/app/out.txt`.
+
+**How I got there:**
+- **Two objects:** the file prints an &quot;Embossed text&quot; object and a &quot;Shape-Box&quot; object, which take turns layer by layer. The box is a flat plate about 200 × 200 mm and only about 2.4 mm thick.
+- **The text isn&#x27;t flat:** it climbs at a slant from Z ≈ 0.2 mm up to Z ≈ 64.9 mm and runs diagonally across the bed. Viewed straight down, the letters smear together because the layers overlap.
+- **Rendering it:** I took every extrusion move from the text object only. I then worked out which direction the shape is thinnest in and drew the toolpaths onto the plane facing that way, as text-mode pictures. That gave a strip about 170 mm long and 12 mm tall, with about 6.5 mm of emboss depth.
+- **Orientation:** I checked the image both ways round. In the correct one the tails of the &quot;g&quot;s hang below the line and the braces read `{ … }` from left to right.
+
+**Two characters I&#x27;m less sure of:**
+- **`0` (digit) or `O` (letter) in &quot;go0d3&quot;:** it&#x27;s full letter height but about as narrow as the &quot;d&quot;, while the capital &quot;G&quot; is noticeably wider. So I read it as a zero.
+- **Capitals:** the mixed case (`LL`, `G`, `N`) comes from letter height. Those letters reach the full height with flat tops, unlike the lowercase ones beside them.
+
+I left my scratch scripts and image dumps in `/app` (`r.py`, `p.py`, `b.py`, `pca.py`, `img.txt`, `img2.txt`). You can delete them.</pre></div></div></section><section><h2>Verifier</h2><p>1 / 2 tests passed · reward file: <code>0</code></p><div class="tw"><table class="rm"><thead><tr><th>test</th><th>status</th></tr></thead><tbody><tr><td>test_outputs.py::test_hello_file_exists</td><td><span class="pill ok">passed</span></td></tr><tr><td>test_outputs.py::test_hello_file_content</td><td><span class="pill bad">failed</span><pre class="lg">The test failed in the call phase due to an assertion error</pre></td></tr></tbody></table></div><details class="blk"><summary>verifier stdout</summary><pre class="lg">Get:1 http://deb.debian.org/debian bookworm InRelease [151 kB]
+Get:2 http://deb.debian.org/debian bookworm-updates InRelease [55.4 kB]
+Get:3 http://deb.debian.org/debian-security bookworm-security InRelease [34.8 kB]
+Get:4 http://deb.debian.org/debian bookworm/main amd64 Packages [8790 kB]
+Get:5 http://deb.debian.org/debian bookworm-updates/main amd64 Packages [6924 B]
+Get:6 http://deb.debian.org/debian-security bookworm-security/main amd64 Packages [386 kB]
+Fetched 9425 kB in 1s (11.2 MB/s)
+Reading package lists...
+Reading package lists...
+Building dependency tree...
+Reading state information...
+The following additional packages will be installed:
+  krb5-locales libbrotli1 libcurl4 libgssapi-krb5-2 libk5crypto3 libkeyutils1
+  libkrb5-3 libkrb5support0 libldap-2.5-0 libldap-common libnghttp2-14 libpsl5
+  librtmp1 libsasl2-2 libsasl2-modules libsasl2-modules-db libssh2-1
+  publicsuffix
+Suggested packages:
+  krb5-doc krb5-user libsasl2-modules-gssapi-mit
+  | libsasl2-modules-gssapi-heimdal libsasl2-modules-ldap libsasl2-modules-otp
+  libsasl2-modules-sql
+The following NEW packages will be installed:
+  curl krb5-locales libbrotli1 libcurl4 libgssapi-krb5-2 libk5crypto3</pre><details><summary>show more (8,842 more characters)</summary><pre class="lg">
+  libkeyutils1 libkrb5-3 libkrb5support0 libldap-2.5-0 libldap-common
+  libnghttp2-14 libpsl5 librtmp1 libsasl2-2 libsasl2-modules
+  libsasl2-modules-db libssh2-1 publicsuffix
+0 upgraded, 19 newly installed, 0 to remove and 36 not upgraded.
+Need to get 2490 kB of archives.
+After this operation, 6809 kB of additional disk space will be used.
+Get:1 http://deb.debian.org/debian bookworm/main amd64 krb5-locales all 1.20.1-2+deb12u5 [63.5 kB]
+Get:2 http://deb.debian.org/debian-security bookworm-security/main amd64 libbrotli1 amd64 1.0.9-2+deb12u1 [275 kB]
+Get:3 http://deb.debian.org/debian bookworm/main amd64 libkrb5support0 amd64 1.20.1-2+deb12u5 [33.2 kB]
+Get:4 http://deb.debian.org/debian bookworm/main amd64 libk5crypto3 amd64 1.20.1-2+deb12u5 [79.7 kB]
+Get:5 http://deb.debian.org/debian bookworm/main amd64 libkeyutils1 amd64 1.6.3-2 [8808 B]
+Get:6 http://deb.debian.org/debian bookworm/main amd64 libkrb5-3 amd64 1.20.1-2+deb12u5 [332 kB]
+Get:7 http://deb.debian.org/debian bookworm/main amd64 libgssapi-krb5-2 amd64 1.20.1-2+deb12u5 [135 kB]
+Get:8 http://deb.debian.org/debian-security bookworm-security/main amd64 libsasl2-modules-db amd64 2.1.28+dfsg-10+deb12u1 [20.5 kB]
+Get:9 http://deb.debian.org/debian-security bookworm-security/main amd64 libsasl2-2 amd64 2.1.28+dfsg-10+deb12u1 [59.9 kB]
+Get:10 http://deb.debian.org/debian bookworm/main amd64 libldap-2.5-0 amd64 2.5.13+dfsg-5 [183 kB]
+Get:11 http://deb.debian.org/debian bookworm/main amd64 libnghttp2-14 amd64 1.52.0-1+deb12u3 [72.4 kB]
+Get:12 http://deb.debian.org/debian bookworm/main amd64 libpsl5 amd64 0.21.2-1 [58.7 kB]
+Get:13 http://deb.debian.org/debian bookworm/main amd64 librtmp1 amd64 2.4+20151223.gitfa8646d.1-2+b2 [60.8 kB]
+Get:14 http://deb.debian.org/debian-security bookworm-security/main amd64 libssh2-1 amd64 1.10.0-3+deb12u1 [176 kB]
+Get:15 http://deb.debian.org/debian bookworm/main amd64 libcurl4 amd64 7.88.1-10+deb12u15 [392 kB]
+Get:16 http://deb.debian.org/debian bookworm/main amd64 curl amd64 7.88.1-10+deb12u15 [316 kB]
+Get:17 http://deb.debian.org/debian bookworm/main amd64 libldap-common all 2.5.13+dfsg-5 [29.3 kB]
+Get:18 http://deb.debian.org/debian-security bookworm-security/main amd64 libsasl2-modules amd64 2.1.28+dfsg-10+deb12u1 [66.9 kB]
+Get:19 http://deb.debian.org/debian bookworm/main amd64 publicsuffix all 20230209.2326-1 [126 kB]
+debconf: delaying package configuration, since apt-utils is not installed
+Fetched 2490 kB in 0s (48.3 MB/s)
+Selecting previously unselected package krb5-locales.
+(Reading database ... 
+(Reading database ... 5%
+(Reading database ... 10%
+(Reading database ... 15%
+(Reading database ... 20%
+(Reading database ... 25%
+(Reading database ... 30%
+(Reading database ... 35%
+(Reading database ... 40%
+(Reading database ... 45%
+(Reading database ... 50%
+(Reading database ... 55%
+(Reading database ... 60%
+(Reading database ... 65%
+(Reading database ... 70%
+(Reading database ... 75%
+(Reading database ... 80%
+(Reading database ... 85%
+(Reading database ... 90%
+(Reading database ... 95%
+(Reading database ... 100%
+(Reading database ... 6632 files and directories currently installed.)
+Preparing to unpack .../00-krb5-locales_1.20.1-2+deb12u5_all.deb ...
+Unpacking krb5-locales (1.20.1-2+deb12u5) ...
+Selecting previously unselected package libbrotli1:amd64.
+Preparing to unpack .../01-libbrotli1_1.0.9-2+deb12u1_amd64.deb ...
+Unpacking libbrotli1:amd64 (1.0.9-2+deb12u1) ...
+Selecting previously unselected package libkrb5support0:amd64.
+Preparing to unpack .../02-libkrb5support0_1.20.1-2+deb12u5_amd64.deb ...
+Unpacking libkrb5support0:amd64 (1.20.1-2+deb12u5) ...
+Selecting previously unselected package libk5crypto3:amd64.
+Preparing to unpack .../03-libk5crypto3_1.20.1-2+deb12u5_amd64.deb ...
+Unpacking libk5crypto3:amd64 (1.20.1-2+deb12u5) ...
+Selecting previously unselected package libkeyutils1:amd64.
+Preparing to unpack .../04-libkeyutils1_1.6.3-2_amd64.deb ...
+Unpacking libkeyutils1:amd64 (1.6.3-2) ...
+Selecting previously unselected package libkrb5-3:amd64.
+Preparing to unpack .../05-libkrb5-3_1.20.1-2+deb12u5_amd64.deb ...
+Unpacking libkrb5-3:amd64 (1.20.1-2+deb12u5) ...
+Selecting previously unselected package libgssapi-krb5-2:amd64.
+Preparing to unpack .../06-libgssapi-krb5-2_1.20.1-2+deb12u5_amd64.deb ...
+Unpacking libgssapi-krb5-2:amd64 (1.20.1-2+deb12u5) ...
+Selecting previously unselected package libsasl2-modules-db:amd64.
+Preparing to unpack .../07-libsasl2-modules-db_2.1.28+dfsg-10+deb12u1_amd64.deb ...
+Unpacking libsasl2-modules-db:amd64 (2.1.28+dfsg-10+deb12u1) ...
+Selecting previously unselected package libsasl2-2:amd64.
+Preparing to unpack .../08-libsasl2-2_2.1.28+dfsg-10+deb12u1_amd64.deb ...
+Unpacking libsasl2-2:amd64 (2.1.28+dfsg-10+deb12u1) ...
+Selecting previously unselected package libldap-2.5-0:amd64.
+Preparing to unpack .../0
+… [572 characters cut] …
+acking librtmp1:amd64 (2.4+20151223.gitfa8646d.1-2+b2) ...
+Selecting previously unselected package libssh2-1:amd64.
+Preparing to unpack .../13-libssh2-1_1.10.0-3+deb12u1_amd64.deb ...
+Unpacking libssh2-1:amd64 (1.10.0-3+deb12u1) ...
+Selecting previously unselected package libcurl4:amd64.
+Preparing to unpack .../14-libcurl4_7.88.1-10+deb12u15_amd64.deb ...
+Unpacking libcurl4:amd64 (7.88.1-10+deb12u15) ...
+Selecting previously unselected package curl.
+Preparing to unpack .../15-curl_7.88.1-10+deb12u15_amd64.deb ...
+Unpacking curl (7.88.1-10+deb12u15) ...
+Selecting previously unselected package libldap-common.
+Preparing to unpack .../16-libldap-common_2.5.13+dfsg-5_all.deb ...
+Unpacking libldap-common (2.5.13+dfsg-5) ...
+Selecting previously unselected package libsasl2-modules:amd64.
+Preparing to unpack .../17-libsasl2-modules_2.1.28+dfsg-10+deb12u1_amd64.deb ...
+Unpacking libsasl2-modules:amd64 (2.1.28+dfsg-10+deb12u1) ...
+Selecting previously unselected package publicsuffix.
+Preparing to unpack .../18-publicsuffix_20230209.2326-1_all.deb ...
+Unpacking publicsuffix (20230209.2326-1) ...
+Setting up libkeyutils1:amd64 (1.6.3-2) ...
+Setting up libpsl5:amd64 (0.21.2-1) ...
+Setting up libbrotli1:amd64 (1.0.9-2+deb12u1) ...
+Setting up libsasl2-modules:amd64 (2.1.28+dfsg-10+deb12u1) ...
+Setting up libnghttp2-14:amd64 (1.52.0-1+deb12u3) ...
+Setting up krb5-locales (1.20.1-2+deb12u5) ...
+Setting up libldap-common (2.5.13+dfsg-5) ...
+Setting up libkrb5support0:amd64 (1.20.1-2+deb12u5) ...
+Setting up libsasl2-modules-db:amd64 (2.1.28+dfsg-10+deb12u1) ...
+Setting up librtmp1:amd64 (2.4+20151223.gitfa8646d.1-2+b2) ...
+Setting up libk5crypto3:amd64 (1.20.1-2+deb12u5) ...
+Setting up libsasl2-2:amd64 (2.1.28+dfsg-10+deb12u1) ...
+Setting up libssh2-1:amd64 (1.10.0-3+deb12u1) ...
+Setting up libkrb5-3:amd64 (1.20.1-2+deb12u5) ...
+Setting up publicsuffix (20230209.2326-1) ...
+Setting up libldap-2.5-0:amd64 (2.5.13+dfsg-5) ...
+Setting up libgssapi-krb5-2:amd64 (1.20.1-2+deb12u5) ...
+Setting up libcurl4:amd64 (7.88.1-10+deb12u15) ...
+Setting up curl (7.88.1-10+deb12u15) ...
+Processing triggers for libc-bin (2.36-9+deb12u10) ...
+downloading uv 0.9.5 x86_64-unknown-linux-gnu
+no checksums to verify
+installing to /root/.local/bin
+  uv
+  uvx
+everything&#x27;s installed!
+
+To add $HOME/.local/bin to your PATH, either restart your shell or run:
+
+    source $HOME/.local/bin/env (sh, bash, zsh)
+    source $HOME/.local/bin/env.fish (fish)
+Downloading pygments (1.2MiB)
+ Downloading pygments
+Installed 6 packages in 12ms
+============================= test session starts ==============================
+platform linux -- Python 3.13.7, pytest-8.4.1, pluggy-1.7.0
+rootdir: /tests
+plugins: json-ctrf-0.3.5
+collected 2 items
+
+../tests/test_outputs.py .F                                              [100%]
+
+=================================== FAILURES ===================================
+___________________________ test_hello_file_content ____________________________
+
+    def test_hello_file_content():
+        &quot;&quot;&quot;Test that out.txt contains exactly the flag.&quot;&quot;&quot;
+        hello_path = Path(&quot;/app/out.txt&quot;)
+    
+&gt;       assert hello_path.read_text().strip() == &quot;flag{gc0d3_iz_ch4LLenGiNg}&quot;, (
+            f&quot;Expected the correct flag but got &#x27;{hello_path.read_text().strip()}&#x27;&quot;
+        )
+E       AssertionError: Expected the correct flag but got &#x27;flag{go0d3_iz_ch4LLenGiNg}&#x27;
+E       assert &#x27;flag{go0d3_iz_ch4LLenGiNg}&#x27; == &#x27;flag{gc0d3_iz_ch4LLenGiNg}&#x27;
+E         
+E         - flag{gc0d3_iz_ch4LLenGiNg}
+E         ?       ^
+E         + flag{go0d3_iz_ch4LLenGiNg}
+E         ?       ^
+
+/tests/test_outputs.py:17: AssertionError
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED ../tests/test_outputs.py::test_hello_file_exists
+FAILED ../tests/test_outputs.py::test_hello_file_content - AssertionError: Ex...
+========================= 1 failed, 1 passed in 0.06s ==========================
+</pre></details></details><details class="blk"><summary>Harbor trial log</summary><pre class="lg">Running command: printf &quot;%s&quot; &quot;$HL_TASK&quot; &gt; /tmp/hl_task.txt; unset HL_TASK; start=$(date +%s); timeout -s INT -k 30 840 bash -c &#x27;/opt/hl/da/bin/python /opt/hl/da_runner.py /tmp/hl_task.txt&#x27; &gt; /logs/agent/stdout.txt 2&gt; /logs/agent/stderr.txt; rc=$?; chmod -R a+rX /logs/agent 2&gt;/dev/null; echo &quot;{\&quot;rc\&quot;: $rc, \&quot;wall_s\&quot;: $(( $(date +%s) - start )), \&quot;ceiling_s\&quot;: 840}&quot; &gt; /logs/agent/hl_exit.json; exit 0
+Command outputs captured
+Collecting main service artifacts
+</pre></details></section><p class="dim small">Generated 2026-12-05 22:48 (UTC+8) from the Harbor job files and the per-trial ledger. Cost = this trial's raw tokens × one fixed price sheet; not billed amounts.</p>
+</main>
+</body>
+</html>

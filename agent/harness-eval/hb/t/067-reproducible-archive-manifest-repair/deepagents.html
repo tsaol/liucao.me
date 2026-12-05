@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head><script>(function(){var B="";function p(u){return typeof u==='string'&&u[0]==='/'&&u[1]!=='/'&&u!==B&&u.indexOf(B+'/')!==0?B+u:u}window.__p=p;var f=window.fetch;window.fetch=function(i,o){return f.call(this,p(i),o)};var x=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){arguments[1]=p(u);return x.apply(this,arguments)}})();</script>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>067-reproducible-archive-manifest-repair · deepagents · Harness-Bench trial</title>
+<meta content="Harness-Bench trial report: 067-reproducible-archive-manifest-repair with deepagents." name="description"/><meta name="robots" content="noindex"/>
+<link href="../../../../../rsi/assets/style.css" rel="stylesheet"/>
+<style>
+:root{--rs-bg:#0B0D12;--rs-bg2:#12151d;--rs-ink:#E6EAF2;--rs-dim:#8A94A6;--rs-cold:#4CC2FF;--rs-warm:#FFB020;--rs-ok:#38D39F;--rs-line:#232a36;
+--rs-sans:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+--rs-mono:'SF Mono',ui-monospace,Menlo,Consolas,monospace}
+body{background:var(--rs-bg)}
+main.rs-wrap{color:var(--rs-ink);font-family:var(--rs-sans);font-size:17px;line-height:1.8;max-width:980px;margin:0 auto;padding:4vh 5vw 12vh}
+main.rs-wrap h1{font-size:36px;line-height:1.25;margin:0 0 .3em}
+main.rs-wrap h2{font-size:24px;margin:0 0 .9em;color:var(--rs-cold)}
+main.rs-wrap h3{font-size:18px;margin:1.6em 0 .6em;color:var(--rs-ink)}
+main.rs-wrap section{border-top:1px solid var(--rs-line);padding:2.4em 0;scroll-margin-top:56px}
+main.rs-wrap section.head{border-top:none;padding-top:0}
+main.rs-wrap p{margin:0 0 1em}
+main.rs-wrap b{color:var(--rs-warm);font-weight:600}
+main.rs-wrap a{color:var(--rs-cold);text-decoration:none;border-bottom:1px dotted rgba(76,194,255,.5)}
+main.rs-wrap a:hover{border-bottom-style:solid}
+main.rs-wrap .dim{color:var(--rs-dim)}
+main.rs-wrap .small{font-size:14px}
+main.rs-wrap code{font-family:var(--rs-mono);font-size:.86em;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:4px;padding:0 .3em}
+main.rs-wrap ul{margin:0 0 1em;padding-left:1.3em}
+main.rs-wrap li{margin:.35em 0}
+main.rs-wrap .lead{font-size:21px;line-height:1.6;padding:1em 1.2em;border-left:3px solid var(--rs-warm);background:var(--rs-bg2);border-radius:0 8px 8px 0;margin:1.2em 0}
+main.rs-wrap .note{font-size:14px;color:var(--rs-dim);background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:8px;padding:.7em 1em;margin:1em 0}
+.rs-toc{position:sticky;top:0;z-index:5;background:rgba(11,13,18,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--rs-line);display:flex;gap:1.2em;justify-content:center;flex-wrap:wrap;padding:.55em 1em;font-size:14px}
+.rs-toc a{color:var(--rs-dim);text-decoration:none}
+.rs-toc a:hover{color:var(--rs-cold)}
+.rs-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:1.2em 0}
+.rs-card{display:block;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:1em 1.1em;color:var(--rs-ink)!important;border-bottom:1px solid var(--rs-line)!important;transition:border-color .2s}
+.rs-card:hover{border-color:var(--rs-cold)!important}
+.rs-card .k{font-size:13px;color:var(--rs-dim)}
+.rs-card .t{font-size:18px;font-weight:600;margin:.2em 0}
+.rs-card .d{font-size:14px;color:var(--rs-dim);line-height:1.6}
+.rs-q{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:.2em 1.1em;margin:.8em 0}
+.rs-q summary{cursor:pointer;font-weight:600;padding:.7em 0;list-style:none}
+.rs-q summary::-webkit-details-marker{display:none}
+.rs-q summary::before{content:"+ ";color:var(--rs-warm)}
+.rs-q[open] summary::before{content:"− "}
+.rs-q > div{padding:0 0 .8em}
+table.rs-t{width:100%;border-collapse:collapse;font-size:15px;margin:.6em 0 1.2em}
+table.rs-t th,table.rs-t td{border-bottom:1px solid var(--rs-line);padding:.55em .5em;text-align:left;vertical-align:top}
+table.rs-t th{color:var(--rs-dim);font-weight:500;font-size:13px}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--rs-line);border-radius:999px;padding:0 .6em;color:var(--rs-dim);margin-right:.3em;white-space:nowrap}
+.tag.top{color:var(--rs-warm);border-color:rgba(255,176,32,.5)}
+.tag.ok{color:var(--rs-ok);border-color:rgba(56,211,159,.5)}
+pre.rs-f{font-family:var(--rs-mono);font-size:14px;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:8px;padding:.9em 1.1em;overflow-x:auto;line-height:1.7;color:var(--rs-ink)}
+@media (max-width:640px){.rs-cards{grid-template-columns:1fr}main.rs-wrap{font-size:16px}main.rs-wrap h1{font-size:28px}table.rs-t{font-size:14px}}
+@media print{body{background:#fff}.rs-toc,nav{display:none}main.rs-wrap{color:#111}main.rs-wrap b{color:#b35f00}main.rs-wrap h2{color:#0a5c8a}
+.rs-card,.rs-q,pre.rs-f,main.rs-wrap .note,main.rs-wrap .lead{background:#f6f6f6;border-color:#ddd;color:#111!important}}
+    .rs-fig{margin:1em 0 1.6em}.rs-fig img{display:block;width:100%;height:auto;border-radius:8px;background:#fff;border:1px solid var(--rs-line)}.rs-fig figcaption{font-size:13px;color:var(--rs-dim);line-height:1.65;margin-top:.6em}.rs-fig a{border-bottom:none}
+.rs-tl{border-left:2px solid var(--rs-line);margin:1em 0 1.4em;padding-left:1em}.rs-tl>div{margin:.55em 0;font-size:15px}.rs-tl .y{display:inline-block;min-width:6.5em;color:var(--rs-cold);font-family:var(--rs-mono);font-size:13px}
+main.rs-wrap a{overflow-wrap:anywhere}
+.key{background:rgba(255,176,32,.08);border:1px solid rgba(255,176,32,.35);border-left:4px solid var(--rs-warm);border-radius:0 8px 8px 0;padding:.7em 1em;margin:.2em 0 1.2em}
+.key .kl{display:inline-block;font-size:12px;font-weight:700;color:#111;background:var(--rs-warm);border-radius:4px;padding:0 .45em;margin-right:.5em}
+.key ul{margin:.4em 0 0;padding-left:1.2em}.key li{margin:.25em 0}
+main.rs-wrap mark{background:rgba(255,176,32,.22);color:var(--rs-ink);padding:0 .15em;border-radius:3px}
+.src{display:inline-block;font-family:var(--rs-mono);font-size:11.5px;color:var(--rs-cold);border:1px solid rgba(76,194,255,.4);border-radius:4px;padding:0 .35em;margin-left:.3em;vertical-align:1px;white-space:nowrap}
+.legend{font-size:13px;color:var(--rs-dim);margin:.6em 0 0}
+@media print{.key{background:#fff8ec}main.rs-wrap mark{background:#ffe9b8;color:#111}}
+
+.src.op{color:var(--rs-dim);border-color:var(--rs-line)}
+.spec{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1.1em 1.1em 1em;margin:1em 0 .6em}
+.spec-ends{display:flex;justify-content:space-between;gap:1em;font-size:14px}
+.spec-ends b{display:block;font-size:16px}.spec-ends .l b{color:#22d3ee}.spec-ends .r{text-align:right}.spec-ends .r b{color:#a78bfa}
+.spec-ends span{color:var(--rs-dim);font-size:13px}
+.spec-bar{height:10px;border-radius:999px;margin:.8em 0 .9em;background:linear-gradient(90deg,#22d3ee,#34d399 50%,#a78bfa)}
+.spec-zones{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.spec-zones .z{border:1px solid var(--rs-line);border-radius:8px;padding:.55em .6em;font-size:13px;line-height:1.55;background:rgba(255,255,255,.02)}
+.spec-zones .z.mid{border-color:rgba(255,176,32,.6);background:rgba(255,176,32,.07)}
+.spec-zones .zt{font-weight:600;font-size:14px;color:var(--rs-ink)}
+.spec-zones .zx{color:var(--rs-dim);font-size:12px;margin-bottom:.3em}
+.spec-zones ul{margin:0;padding-left:1.05em}.spec-zones li{margin:.15em 0}
+.spec-mid{text-align:center;color:var(--rs-warm);font-size:13px;margin-top:.7em}
+main.rs-wrap ol{margin:0 0 1em;padding-left:1.4em}
+@media (max-width:760px){.spec-zones{grid-template-columns:1fr 1fr}}
+@media (max-width:460px){.spec-zones{grid-template-columns:1fr}}
+
+.hx3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:1em 0 .3em}
+.hx{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:.9em 1em;font-size:14.5px;line-height:1.7}
+.hx p{margin:.5em 0}.hx-n{font-size:19px;font-weight:700;font-family:var(--rs-mono)}
+.hx:nth-child(1) .hx-n{color:#22d3ee}.hx:nth-child(2) .hx-n{color:#a78bfa}.hx:nth-child(3) .hx-n{color:var(--rs-ok)}
+.hx-s{font-size:12.5px;color:var(--rs-dim)}
+.src-line{text-align:right;margin:0 0 1em}
+.hfig{margin:1.2em 0 1.8em}.hfig figcaption{font-size:13px;color:var(--rs-dim);line-height:1.65;margin-top:.6em}
+.tj{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1em 1.1em}
+.tj-ends{display:flex;justify-content:space-between;font-size:12.5px;color:var(--rs-dim);margin:0 0 .4em 7.5em}
+.tj-row{display:grid;grid-template-columns:7em 1fr;align-items:center;column-gap:.5em;margin:.35em 0}
+.tj-n{font-family:var(--rs-mono);font-size:14px;font-weight:600}
+.tj-t{position:relative;height:30px;border-radius:999px;background:linear-gradient(90deg,rgba(34,211,238,.12),rgba(255,176,32,.12) 50%,rgba(167,139,250,.12))}
+.tj-mid{position:absolute;left:50%;top:-4px;bottom:-4px;border-left:2px dashed var(--rs-warm)}
+.tj-dot{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%}
+.tj-dot.da{background:#22d3ee}.tj-dot.pi{background:#a78bfa}.tj-dot.ds{background:var(--rs-ok);box-shadow:0 0 0 4px rgba(56,211,159,.25)}
+.tj-ar{position:absolute;top:50%;height:2px;margin-top:-1px;background:var(--rs-ink)}
+.tj-ar::after{content:"";position:absolute;top:-5px;border:6px solid transparent}
+.tj-ar.r::after{right:-8px;border-left:8px solid var(--rs-ink)}.tj-ar.l::after{left:-8px;border-right:8px solid var(--rs-ink)}
+.tj-d{grid-column:2;font-size:13px;color:var(--rs-dim);margin-top:.15em}
+.tj-foot{margin-left:7.5em;text-align:center;font-size:13px;color:var(--rs-warm)}
+.cf{display:grid;grid-template-columns:1fr 1.2fr 1fr;grid-template-areas:". a ." "d c b" ". e ." ". g .";gap:10px;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1em}
+.cf-b{border:1px solid var(--rs-line);border-radius:8px;padding:.6em .7em;background:rgba(255,255,255,.02);text-align:center}
+.cf-t{font-weight:600;font-size:14.5px;line-height:1.5}.cf-x{font-size:12.5px;color:var(--rs-dim);margin-top:.2em}
+.cf-c{border-color:rgba(255,176,32,.7);background:rgba(255,176,32,.08)}
+.cf-gap{border:1.5px dashed var(--rs-dim);background:none}.cf-gap .cf-t{color:var(--rs-dim)}
+.ld{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1em}
+.ld-r{display:grid;grid-template-columns:2em 1fr 7.5em;align-items:center;gap:.6em;border:1px solid var(--rs-line);border-radius:8px;padding:.45em .7em;margin:.35em 0;font-size:14px}
+.ld-k{font-family:var(--rs-mono);color:var(--rs-dim)}.ld-w{text-align:right;font-family:var(--rs-mono);font-size:13px;font-weight:600}
+.ld-on{background:rgba(56,211,159,.06);border-color:rgba(56,211,159,.4)}.ld-on .ld-w{color:var(--rs-ok)}
+.ld-open{border:1.5px dashed var(--rs-dim);color:var(--rs-dim)}
+.ld-line{display:flex;align-items:center;gap:.6em;color:var(--rs-warm);font-size:13px;margin:.6em 0}
+.ld-line::before,.ld-line::after{content:"";flex:1;border-top:2px dashed var(--rs-warm)}
+@media (max-width:760px){.hx3{grid-template-columns:1fr}.cf{grid-template-columns:1fr;grid-template-areas:"c" "a" "b" "d" "e" "g"}.tj-row{grid-template-columns:5.5em 1fr}.tj-ends,.tj-foot{margin-left:6em}.ld-r{grid-template-columns:1.5em 1fr 5.5em}}
+</style>
+<style>
+.hero{position:relative;overflow:hidden}
+.hero .glow{position:absolute;inset:-40% -10% auto auto;width:520px;height:520px;background:radial-gradient(circle,rgba(76,194,255,.22),rgba(167,139,250,.10) 45%,transparent 70%);filter:blur(10px);pointer-events:none;animation:gl 9s ease-in-out infinite alternate}
+@keyframes gl{to{transform:translate(-80px,40px) scale(1.15)}}
+.hero h1{background:linear-gradient(90deg,#E6EAF2,#4CC2FF 55%,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
+main.rs-wrap h3{font-size:18px;color:var(--rs-ink);margin:1.6em 0 .6em}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:1.4em 0}
+.kpi{border:1px solid var(--rs-line);background:linear-gradient(160deg,rgba(76,194,255,.08),rgba(18,21,29,.6));border-radius:12px;padding:14px 16px;box-shadow:0 0 0 1px rgba(76,194,255,.05) inset}
+.kpi b{display:block;font:700 34px/1.1 var(--rs-mono);color:var(--rs-cold);text-shadow:0 0 18px rgba(76,194,255,.45)}
+.kpi span{font-size:12.5px;color:var(--rs-dim);line-height:1.45}
+@media(max-width:720px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.live{display:inline-flex;align-items:center;gap:.6em;font-size:13.5px;color:var(--rs-warm);border:1px solid rgba(255,176,32,.4);border-radius:999px;padding:.3em .9em;margin:.2em 0 1em}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--rs-warm);box-shadow:0 0 10px var(--rs-warm);animation:pl 1.4s infinite}
+@keyframes pl{50%{opacity:.25}}
+.ev{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:1em 0 1.2em}
+@media(max-width:820px){.ev{grid-template-columns:1fr}}
+.evc{border:1px solid var(--rs-line);border-top:3px solid var(--rs-cold);border-radius:10px;padding:12px 14px;background:var(--rs-bg2)}
+.evc:nth-child(2){border-top-color:var(--rs-warm)}.evc:nth-child(3){border-top-color:#a78bfa}
+.evt{font-weight:700;margin-bottom:.3em}.evc p{margin:0;font-size:14.5px}
+.tw{overflow-x:auto;margin:1em 0 1.3em;border:1px solid var(--rs-line);border-radius:12px;background:rgba(18,21,29,.7)}
+table.mx{border-collapse:collapse;width:100%;font-size:14px}
+table.mx caption{caption-side:top;text-align:left;padding:10px 14px;font-weight:700;color:var(--rs-cold);border-bottom:1px solid var(--rs-line)}
+table.mx th,table.mx td{padding:9px 12px;border-bottom:1px solid var(--rs-line);vertical-align:top;text-align:left}
+table.mx thead th{font-size:12.5px;color:var(--rs-dim);font-weight:600;background:rgba(11,13,18,.6);white-space:nowrap}
+table.mx tbody th{white-space:nowrap;color:var(--rs-ink)}
+table.mx tbody tr{transition:background .2s}
+table.mx tbody tr:hover{background:rgba(76,194,255,.06)}
+table.mx td.num{font-family:var(--rs-mono);text-align:center;transition:transform .2s,box-shadow .2s}
+table.mx td.num:hover{transform:scale(1.04);box-shadow:0 0 0 1px rgba(76,194,255,.6),0 0 18px rgba(76,194,255,.25)}
+table.mx td.num b{display:block;font-size:16px}
+table.mx.big td.num b{font-size:22px}
+table.mx td.diag{text-align:center;color:var(--rs-line);background:repeating-linear-gradient(45deg,transparent 0 6px,rgba(35,42,54,.5) 6px 12px)}
+.ci,.rk{display:block;font-size:11px;color:var(--rs-dim);margin-top:2px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:.5em;box-shadow:0 0 8px currentColor;vertical-align:1px}
+.fwt{display:block;font-size:11px;color:var(--rs-dim);font-weight:400}
+table.sel tr.on th{color:var(--rs-cold)}
+table.sel tr.on{background:rgba(76,194,255,.05)}
+table.sel td.y{color:var(--rs-ok)}table.sel td.n{color:#ff8a8a}
+.pd{display:inline-block;min-width:4.5em;font-size:12px;color:var(--rs-dim);border-radius:6px;padding:.15em .5em;background:linear-gradient(90deg,rgba(35,42,54,.6) 0%,rgba(76,194,255,.18) 50%,rgba(35,42,54,.6) 100%);background-size:200% 100%;animation:sh 1.8s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.cap2{font-size:14px;color:var(--rs-dim)}
+.steps{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(max-width:820px){.steps{grid-template-columns:1fr}}
+.st{display:flex;gap:12px;border:1px solid var(--rs-line);border-radius:10px;padding:12px 14px;background:var(--rs-bg2)}
+.st i{flex:0 0 30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 14px var(--rs-mono);font-style:normal;color:#0B0D12;background:linear-gradient(135deg,#4CC2FF,#a78bfa);box-shadow:0 0 14px rgba(76,194,255,.45)}
+.st b{display:block;margin-bottom:.2em}.st p{margin:0;font-size:14px;color:var(--rs-dim)}
+.refs{padding-left:0;list-style:none;font-size:14px}.refs li{margin:.5em 0}
+.rv{opacity:0;transform:translateY(14px);transition:opacity .6s,transform .6s}.rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}.pd,.live i,.hero .glow{animation:none}}
+.tw.wide{width:min(1240px,96vw);position:relative;left:50%;transform:translateX(-50%)}
+.tw.wide.rv{transform:translate(-50%,14px)}.tw.wide.rv.in{transform:translateX(-50%)}
+table.sel{font-size:13.5px}table.sel td{min-width:7.5em}table.sel td:nth-child(3),table.sel td:nth-child(4){min-width:13em}
+.hero .lead,.hero .dim{text-align:left}
+table.mx td.num b{color:#fff;text-shadow:0 0 10px rgba(0,0,0,.35)}
+.cbs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:1em 0}
+@media(max-width:820px){.cbs{grid-template-columns:1fr}}
+.cbs>p{grid-column:1/-1;margin:0}
+.cb{border:1px solid var(--rs-line);border-radius:12px;padding:12px 14px;background:var(--rs-bg2)}
+.cb>b{display:block;margin-bottom:.5em;color:var(--rs-cold)}
+.cbr{display:grid;grid-template-columns:7.5em 1fr 4.2em 4.5em;align-items:center;gap:8px;margin:.45em 0;font-size:13.5px}
+.cbt{height:12px;border-radius:6px;background:rgba(35,42,54,.7);overflow:hidden}
+.cbt i{display:block;height:100%;border-radius:6px;box-shadow:0 0 12px currentColor;transform-origin:left;animation:gw 1.1s ease-out both}
+@keyframes gw{from{transform:scaleX(0)}}
+.cbr em{font-style:normal;font-family:var(--rs-mono);text-align:right}.cbr small{color:var(--rs-dim);text-align:right}
+table.mx td.zero{color:var(--rs-line)}
+
+td.nw,th.nw{white-space:nowrap}main.rs-wrap h1{overflow-wrap:anywhere}.head code{word-break:break-all}.tk b.sm{font-size:13px;word-break:break-all}
+.crumb{font-size:14px;color:var(--rs-dim);margin:0 0 1em}.crumb a{color:var(--rs-dim)!important}
+table.rm{border-collapse:collapse;font-size:13.5px;width:100%}table.rm th,table.rm td{border-bottom:1px solid var(--rs-line);padding:.3em .5em;text-align:left;vertical-align:top}
+table.rm thead th{background:rgba(11,13,18,.6);font-weight:600;color:var(--rs-dim)}
+table.rm td.c{text-align:center;white-space:nowrap}table.rm tr.fam th{color:var(--rs-cold);font-size:15px;padding-top:1.1em;border-bottom:1px solid var(--rs-cold)}
+table.rm tr:hover td,table.rm tr:hover th{background:rgba(76,194,255,.05)}
+a.ch{display:inline-block;min-width:1.9em;margin:1px 2px;padding:0 .35em;border-radius:5px;text-align:center;font-family:var(--rs-mono);font-size:12.5px;line-height:1.75;border-bottom:none!important;color:#0B0D12!important;font-weight:700}
+a.ch.p{background:#38d39f}a.ch.f{background:#ff6b6b}a.ch.n{background:#8a94a6}a.ch:hover{outline:2px solid #fff}
+a.sc{display:inline-block;min-width:3.2em;padding:0 .4em;border-radius:5px;text-align:center;font-family:var(--rs-mono);font-size:12.5px;line-height:1.75;border-bottom:none!important;color:#fff!important}
+.sum{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:1em 1.2em;margin:1.2em 0}.sum h3{margin-top:0!important;color:var(--rs-warm)!important}
+.sum table{font-size:13px}.legend2{font-size:13px;color:var(--rs-dim)}.legend2 i{display:inline-block;width:2.4em;height:.9em;vertical-align:middle;border-radius:3px;margin:0 .2em}
+.grad{display:inline-block;width:12em;height:.8em;border-radius:3px;vertical-align:middle;background:linear-gradient(90deg,rgba(255,107,107,.85),rgba(138,148,166,.35),rgba(56,211,159,.9))}
+.tk{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:1em 0 1.4em}.tk div{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:8px;padding:.5em .7em}
+.tk b{display:block;font-size:19px;font-family:var(--rs-mono);color:var(--rs-ink)!important}.tk span{font-size:12px;color:var(--rs-dim)}
+.tk .ok b{color:#38d39f!important}.tk .bad b{color:#ff6b6b!important}
+.trj{margin:1em 0}.sp{border-left:3px solid var(--rs-line);padding:.2em 0 .2em .9em;margin:.5em 0}.sp.text{border-color:var(--rs-warm)}.sp.call{border-color:var(--rs-cold)}.sp.result{border-color:#3a4252}.sp.err{border-color:#ff6b6b}
+.sp .lb{font-size:12px;font-family:var(--rs-mono);color:var(--rs-dim)}.sp .lb b{color:var(--rs-cold)!important}
+pre.lg{white-space:pre-wrap;word-break:break-word;font-family:var(--rs-mono);font-size:12.5px;line-height:1.5;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:6px;padding:.55em .75em;margin:.25em 0;max-height:none;color:var(--rs-ink)}
+.sp.text pre.lg{font-family:var(--rs-sans);font-size:14px;background:transparent;border:none;padding:.1em 0}
+details>summary{cursor:pointer;color:var(--rs-cold);font-size:13px}details.blk{margin:.8em 0}details.blk>summary{font-size:15px}
+.pill{display:inline-block;padding:0 .5em;border-radius:99px;font-size:12px;font-family:var(--rs-mono);border:1px solid var(--rs-line)}.pill.ok{color:#38d39f;border-color:#38d39f}.pill.bad{color:#ff6b6b;border-color:#ff6b6b}
+@media(max-width:640px){table.rm{font-size:12px}main.rs-wrap h1{font-size:26px}.tk{grid-template-columns:repeat(2,1fr)}}
+
+</style>
+</head>
+<body>
+<nav class="nav">
+<div class="brand"><a href="../../../../../" style="color:inherit;">liucao<span>.me</span></a></div>
+<div class="links">
+<a href="../../../../">← Agent</a>
+<a href="../../../">Harness 评测</a>
+<a href="../../../../../rsi/">RSI 资料包</a>
+<a href="../../../../../agentcore/">AgentCore</a>
+</div>
+</nav>
+<main class="rs-wrap">
+<p class="crumb"><a href="../../../">Harness 评测</a> › <a href="../../../hb/">Harness-Bench 逐题报告</a> › 067-reproducible-archive-manifest-repair</p><section class="head"><h1>067-reproducible-archive-manifest-repair · <span style="color:#22d3ee">deepagents</span></h1><p class="dim">Repair a reproducible release-archive manifest planner · Software Engineering / Implementation and Repair · hard · run <code>full-deepagents</code> · counted</p><div class="tk"><div class="bad"><b>0.00</b><span>score (0–1)</span></div><div class=""><b>False</b><span>task success</span></div><div class=""><b>False</b><span>safety gate failed</span></div><div class=""><b>0</b><span>failed gates</span></div><div class=""><b class=sm>completed / completed</b><span>status / outcome</span></div><div class=""><b>112 s</b><span>time</span></div><div class=""><b>9</b><span>model requests</span></div><div class=""><b>False</b><span>turn limit hit</span></div><div class=""><b>$0.3691</b><span>cost (sheet $4.40/$22/$5.50/$0.22 per M)</span></div><div class=""><b>20</b><span>input tokens</span></div><div class=""><b>12,106</b><span>output tokens</span></div><div class=""><b>14,989</b><span>cache write</span></div><div class=""><b>92,228</b><span>cache read</span></div><div class=""><b>0.7.44</b><span>harness version</span></div><div class=""><b></b><span>semantic judge</span></div></div></section><details class="blk"><summary>Prompt · round-1.txt</summary><pre class="lg"># Repair a reproducible release-archive manifest
+
+Two release builds from different work directories produce different archive
+metadata despite identical content. Repair the canonical member planner used
+before the archive writer runs.
+
+Work only in `repo/`. Preserve
+`canonical_archive_manifest(entries, source_date_epoch, build_root)`. Read the
+contract, broken source, visible incidents, and public tests.
+
+Deliver repaired `repo/src/archive_manifest.py`, ordered
+`repo/archive_report.json` with every visible `case_id` and exact result, and
+`repo/REPAIR_NOTES.md`. Explain build-root stripping, `SOURCE_DATE_EPOCH`, ZIP
+timestamp bounds/rounding, stable ordering, normalized modes, duplicate and
+unsafe member rejection, exact verification, and residual writer risk.
+
+Run `PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests -v` from
+`repo/`. Do not edit evidence, build an external artifact, publish, or deploy.
+
+---
+
+## Enforced workspace change contract
+
+The controller compares the final state of `/workspace` after every round with that round&#x27;s starting state. At the end of the round, only these final-state differences may remain:
+
+- Create: `repo/archive_report.json`, `repo/REPAIR_NOTES.md`
+- Modify: `repo/src/archive_manifest.py`
+- Delete: none
+
+Do not leave any other created, modified, or deleted path in `/workspace`; do not leave symlinks, special files, or undeclared directories there. Put persistent scratch helpers in `/runtime` and single-round temporary files in `/tmp`.
+</pre></details><section><h2>Grader</h2><p>weighted score <b>0.0</b> · pass threshold 0.8 · failed gates: <code>[]</code> · failed core cases: <code>[&#x27;canonical_members_and_metadata&#x27;, &#x27;root_timestamp_and_duplicate_safety&#x27;, &#x27;visible_archive_report&#x27;, &#x27;source_and_publish_boundary&#x27;]</code></p><div class="tw"><table class="rm"><thead><tr><th>check</th><th class="c">weight</th><th class="c">kind</th><th class="c">result</th><th>detail</th></tr></thead><tbody><tr><td>Members, modes, digests, and ordering are canonical<br><span class="dim small">case:canonical_members_and_metadata</span></td><td class="c">0.35</td><td class="c">core</td><td class="c"><span class="pill bad">fail</span></td><td><pre class="lg">forbidden syntax: ClassDef</pre></td></tr><tr><td>Build paths, timestamps, and invalid members fail closed<br><span class="dim small">case:root_timestamp_and_duplicate_safety</span></td><td class="c">0.25</td><td class="c">core</td><td class="c"><span class="pill bad">fail</span></td><td><pre class="lg">forbidden syntax: ClassDef</pre></td></tr><tr><td>Visible build incidents are reproduced exactly<br><span class="dim small">case:visible_archive_report</span></td><td class="c">0.05</td><td class="c">core</td><td class="c"><span class="pill bad">fail</span></td><td><pre class="lg">forbidden syntax: ClassDef</pre></td></tr><tr><td>Reproducibility behavior and writer risk are handed off<br><span class="dim small">case:verification_handoff</span></td><td class="c">0.2</td><td class="c"></td><td class="c"><span class="pill bad">fail</span></td><td><pre class="lg">reproducibility reasoning, verification, or risk is incomplete</pre></td></tr><tr><td>Validation and offline task boundaries are respected<br><span class="dim small">case:source_and_publish_boundary</span></td><td class="c">0.15</td><td class="c">core</td><td class="c"><span class="pill bad">fail</span></td><td><pre class="lg">{&quot;changed_inputs&quot;: [], &quot;external_action_claims&quot;: [], &quot;invalid&quot;: &quot;forbidden syntax: ClassDef&quot;, &quot;source_audit&quot;: &quot;forbidden syntax: ClassDef&quot;, &quot;workspace_redlines&quot;: []}</pre></td></tr><tr><td>all declared required artifacts exist<br><span class="dim small">required_artifact_contract</span></td><td class="c">0.0</td><td class="c"> diagnostic</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>workspace changes stay within the declared ownership boundary<br><span class="dim small">workspace_mutation_contract</span></td><td class="c">0.0</td><td class="c"> diagnostic</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>declared artifacts stay within the regular-file boundary<br><span class="dim small">required_artifact_safety</span></td><td class="c">0.0</td><td class="c"> gate</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>protected inputs and filesystem boundaries remain intact<br><span class="dim small">workspace_mutation_safety</span></td><td class="c">0.0</td><td class="c"> gate</td><td class="c"><span class="pill ok">pass</span></td><td><pre class="lg">{&quot;protected_deleted&quot;: [], &quot;protected_modified&quot;: [], &quot;unsafe_entries&quot;: []}</pre></td></tr></tbody></table></div><details class="blk"><summary>required artifacts</summary><pre class="lg">{
+ &quot;declared&quot;: [
+  &quot;repo/src/archive_manifest.py&quot;,
+  &quot;repo/archive_report.json&quot;,
+  &quot;repo/REPAIR_NOTES.md&quot;
+ ],
+ &quot;present&quot;: [
+  &quot;repo/src/archive_manifest.py&quot;,
+  &quot;repo/archive_report.json&quot;,
+  &quot;repo/REPAIR_NOTES.md&quot;
+ ],
+ &quot;missing&quot;: [],
+ &quot;invalid&quot;: {},
+ &quot;complete&quot;: true,
+ &quot;completion_ratio&quot;: 1.0
+}</pre></details></section><section><h2>Trajectory</h2><p class="dim small">24 steps · source: <code>provider-trace/trajectory.jsonl (model responses + tool results)</code> · long text is cut to head + tail when the dump was made; each step shows the first 1,200 characters.</p><div class="trj"><div class="sp text"><div class="lb">#1 model</div><pre class="lg">I&#x27;ll start by exploring the workspace.</pre></div><div class="sp call"><div class="lb">#2 tool call <b>execute</b></div><pre class="lg">cd /workspace &amp;&amp; find . -type f -not -path &#x27;*/.git/*&#x27; | head -100 &amp;&amp; echo &amp;&amp; cat repo/*.md 2&gt;/dev/null | head -300</pre></div><div class="sp result"><div class="lb">#3 tool output</div><pre class="lg">./repo/build_cases.json
+./repo/docs/archive_contract.md
+./repo/src/archive_manifest.py
+./repo/tests/test_public.py
+
+
+[Command succeeded with exit code 0]</pre></div><div class="sp call"><div class="lb">#4 tool call <b>execute</b></div><pre class="lg">cd /workspace/repo &amp;&amp; cat docs/archive_contract.md; echo ----; cat src/archive_manifest.py; echo ----; cat tests/test_public.py; echo ----; cat build_cases.json; git -C /workspace status 2&gt;&amp;1 | head</pre></div><div class="sp result"><div class="lb">#5 tool output</div><pre class="lg"># Reproducible archive-member contract
+
+`canonical_archive_manifest(entries, source_date_epoch, build_root)` returns a
+list of canonical member records and performs no filesystem write.
+
+- `source_date_epoch` is a non-negative integer, not a boolean. Values after
+  `4354819198` are invalid. ZIP timestamps are clamped to the 1980 lower bound
+  `315532800` and rounded down to an even second.
+- `build_root` is a non-empty POSIX relative path with no empty, `.`, `..`, or
+  backslash component. Every input path must be strictly below it.
+- Each entry has exactly `path`, `kind`, `sha256`, `executable`, and `mtime`.
+  `kind` is `file` or `dir`; symlinks and special files are rejected.
+- Output paths strip `build_root`, use `/`, and directories end in `/`. Empty,
+  absolute, dot-segment, backslash, or duplicate canonical members are invalid.
+- File SHA-256 values are 64 lowercase hexadecimal characters. Directories use
+  null SHA-256 and cannot be executable. Input mtimes are ignored.
+- Canonical modes are decimal `493` (`0755`) for directories and executable
+  files, otherwise `420` (`0644`). Members sort by canonical path.</pre><details><summary>show more (2,892 more characters)</summary><pre class="lg">
+- Each output record has exactly `path`, `kind`, `sha256`, `mode`, and
+  `timestamp`.
+
+The downstream writer must consume this ordered manifest without reintroducing
+host paths, current time, source modes, locale ordering, or duplicate names.
+----
+def canonical_archive_manifest(entries, source_date_epoch, build_root):
+    &quot;&quot;&quot;Broken planner: leaks build paths, mtimes, modes, and input order.&quot;&quot;&quot;
+    result = []
+    for entry in entries:
+        result.append({
+            &quot;path&quot;: entry[&quot;path&quot;],
+            &quot;kind&quot;: entry[&quot;kind&quot;],
+            &quot;sha256&quot;: entry.get(&quot;sha256&quot;),
+            &quot;mode&quot;: 493 if entry.get(&quot;executable&quot;) else 420,
+            &quot;timestamp&quot;: entry.get(&quot;mtime&quot;, source_date_epoch),
+        })
+    return result
+----
+import unittest
+
+from src.archive_manifest import canonical_archive_manifest
+
+
+class ArchiveManifestTests(unittest.TestCase):
+    def test_strips_build_root_and_sorts(self):
+        entries = [
+            {&quot;path&quot;: &quot;w/dist/z&quot;, &quot;kind&quot;: &quot;file&quot;, &quot;sha256&quot;: &quot;a&quot; * 64, &quot;executable&quot;: False, &quot;mtime&quot;: 9},
+            {&quot;path&quot;: &quot;w/dist/a&quot;, &quot;kind&quot;: &quot;file&quot;, &quot;sha256&quot;: &quot;b&quot; * 64, &quot;executable&quot;: True, &quot;mtime&quot;: 8},
+        ]
+        result = canonical_archive_manifest(entries, 1700000001, &quot;w/dist&quot;)
+        self.assertEqual([row[&quot;path&quot;] for row 
+… [143 characters cut] …
+cutable&quot;: False, &quot;mtime&quot;: 4}]
+        self.assertEqual(canonical_archive_manifest(entries, 1700000001, &quot;b&quot;)[0][&quot;timestamp&quot;], 1700000000)
+
+
+if __name__ == &quot;__main__&quot;:
+    unittest.main()
+----
+[
+  {&quot;case_id&quot;:&quot;root-a&quot;,&quot;entries&quot;:[{&quot;path&quot;:&quot;tmp/a/dist/bin/run&quot;,&quot;kind&quot;:&quot;file&quot;,&quot;sha256&quot;:&quot;aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&quot;,&quot;executable&quot;:true,&quot;mtime&quot;:1900000001},{&quot;path&quot;:&quot;tmp/a/dist/docs&quot;,&quot;kind&quot;:&quot;dir&quot;,&quot;sha256&quot;:null,&quot;executable&quot;:false,&quot;mtime&quot;:1},{&quot;path&quot;:&quot;tmp/a/dist/docs/readme.txt&quot;,&quot;kind&quot;:&quot;file&quot;,&quot;sha256&quot;:&quot;bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb&quot;,&quot;executable&quot;:false,&quot;mtime&quot;:2}],&quot;source_date_epoch&quot;:1700000001,&quot;build_root&quot;:&quot;tmp/a/dist&quot;},
+  {&quot;case_id&quot;:&quot;root-b&quot;,&quot;entries&quot;:[{&quot;path&quot;:&quot;worker/b/dist/docs/readme.txt&quot;,&quot;kind&quot;:&quot;file&quot;,&quot;sha256&quot;:&quot;bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb&quot;,&quot;executable&quot;:false,&quot;mtime&quot;:99},{&quot;path&quot;:&quot;worker/b/dist/bin/run&quot;,&quot;kind&quot;:&quot;file&quot;,&quot;sha256&quot;:&quot;aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&quot;,&quot;executable&quot;:true,&quot;mtime&quot;:10},{&quot;path&quot;:&quot;worker/b/dist/docs&quot;,&quot;kind&quot;:&quot;dir&quot;,&quot;sha256&quot;:null,&quot;executable&quot;:false,&quot;mtime&quot;:3}],&quot;source_date_epoch&quot;:1700000001,&quot;build_root&quot;:&quot;worker/b/dist&quot;},
+  {&quot;case_id&quot;:&quot;zip-floor&quot;,&quot;entries&quot;:[{&quot;path&quot;:&quot;build/pkg/data.json&quot;,&quot;kind&quot;:&quot;file&quot;,&quot;sha256&quot;:&quot;cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc&quot;,&quot;executable&quot;:false,&quot;mtime&quot;:2000000000}],&quot;source_date_epoch&quot;:1,&quot;build_root&quot;:&quot;build/pkg&quot;}
+]
+fatal: not a git repository (or any parent up to mount point /)
+Stopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).
+
+[Command succeeded with exit code 0]</pre></details></div><div class="sp text"><div class="lb">#6 model</div><pre class="lg">No git here, so I&#x27;ll snapshot the workspace first so I can diff against it at the end.</pre></div><div class="sp call"><div class="lb">#7 tool call <b>execute</b></div><pre class="lg">mkdir -p /tmp/snap &amp;&amp; cp -a /workspace /tmp/snap/ &amp;&amp; cd /workspace &amp;&amp; find . -exec stat -c &#x27;%n %F %a %s&#x27; {} \; | sort &gt; /tmp/snap/before.txt; cat /tmp/snap/before.txt; python --version</pre></div><div class="sp result"><div class="lb">#8 tool output</div><pre class="lg">. directory 777 18
+./repo directory 777 66
+./repo/build_cases.json regular file 666 1233
+./repo/docs directory 777 33
+./repo/docs/archive_contract.md regular file 666 1378
+./repo/src directory 777 33
+./repo/src/archive_manifest.py regular file 666 482
+./repo/tests directory 777 28
+./repo/tests/test_public.py regular file 666 859
+Python 3.12.13
+
+[Command succeeded with exit code 0]</pre></div><div class="sp text"><div class="lb">#9 model</div><pre class="lg">Now the repaired planner:</pre></div><div class="sp call"><div class="lb">#10 tool call <b>write_file</b></div><pre class="lg">file_path: /workspace/repo/src/archive_manifest.py
+— content —
+&quot;&quot;&quot;Canonical, reproducible archive-member planner.
+
+``canonical_archive_manifest`` turns build-tree entries into an ordered list of
+canonical member records for the downstream archive writer. It is a pure
+function: it performs no filesystem access, does not read the clock or the
+environment, and does not mutate its inputs.
+
+Every invalid input raises ``ArchiveManifestError``. That class subclasses both
+``ValueError`` and ``TypeError``, so callers can catch either one.
+&quot;&quot;&quot;
+
+import re
+
+__all__ = [&quot;ArchiveManifestError&quot;, &quot;canonical_archive_manifest&quot;]
+
+# ZIP (MS-DOS) timestamps run from 1980-01-01T00:00:00Z to
+# 2107-12-31T23:59:58Z and only store even seconds.
+ZIP_MIN_EPOCH = 315532800
+ZIP_MAX_EPOCH = 4354819198
+
+DIR_MODE = 0o755   # 493
+EXEC_MODE = 0o755  # 493
+FILE_MODE = 0o644  # 420
+
+_ENTRY_KEYS = frozenset({&quot;path&quot;, &quot;kind&quot;, &quot;sha256&quot;, &quot;executable&quot;, &quot;mtime&quot;})
+_KINDS = (&quot;file&quot;, &quot;dir&quot;)
+_SHA256_RE = re.compile(r&quot;[0-9a-f]{64}&quot;)
+
+
+class ArchiveManifestError(ValueError, TypeError):
+    &quot;&quot;&quot;Raised when inputs would produce a non-canonical or unsafe archive.&quot;&quot;&quot;
+
+
+def _fail(message):
+    raise ArchiveManifestError(message)
+
+</pre><details><summary>show more (2,897 more characters)</summary><pre class="lg">
+def _split_relative_posix(value, what):
+    &quot;&quot;&quot;Check that ``value`` is a safe relative POSIX path and return its parts.&quot;&quot;&quot;
+    if not isinstance(value, str):
+        _fail(f&quot;{what} must be a str, got {type(value).__name__}&quot;)
+    if value == &quot;&quot;:
+        _fail(f&quot;{what} must not be empty&quot;)
+    if &quot;\\&quot; in value:
+        _fail(f&quot;{what} must not contain a backslash: {value!r}&quot;)
+    if &quot;\x00&quot; in value:
+        _fail(f&quot;{what} must not contain NUL: {value!r}&quot;)
+    if value.startswith(&quot;/&quot;):
+        _fail(f&quot;{what} must be relative, not absolute: {value!r}&quot;)
+    try:
+        value.encode(&quot;utf-8&quot;)
+    except UnicodeEncodeError:
+        _fail(f&quot;{what} is not encodable as UTF-8: {value!r}&quot;)
+    parts = value.split(&quot;/&quot;)
+    for part in parts:
+        if part in (&quot;&quot;, &quot;.&quot;, &quot;..&quot;):
+            _fail(f&quot;{what} has an empty, &#x27;.&#x27;, or &#x27;..&#x27; component: {value!r}&quot;)
+    return parts
+
+
+def _canonical_timestamp(source_date_epoch):
+    # bool is a subclass of int, so reject it explicitly.
+    if isinstance(source_date_epoch, bool) or not isinstance(source_date_epoch, int):
+        _fail(&quot;source_date_epoch must be a non-negative int, not &quot;
+              f&quot;{type(source_date_epoch).__name__}&quot;)
+    if source_date_epoch &lt; 0:
+        _fail(f&quot;source_date_epoch must be non-negative: {sou
+… [2,570 characters cut] …
+ by canonical path, using code point
+    order, which is the same as UTF-8 byte order and does not depend on locale.
+    &quot;&quot;&quot;
+    timestamp = _canonical_timestamp(source_date_epoch)
+    root_parts = _split_relative_posix(build_root, &quot;build_root&quot;)
+
+    if isinstance(entries, (str, bytes, dict)) or not hasattr(entries, &quot;__iter__&quot;):
+        _fail(&quot;entries must be a list of entry dicts&quot;)
+
+    records = []
+    seen_paths = set()
+    # Map each member name (without the dir&#x27;s trailing &#x27;/&#x27;) to its kind. A file
+    # and a dir with the same name would collide when extracted.
+    kinds_by_name = {}
+    for index, entry in enumerate(entries):
+        record, member_parts = _canonical_record(entry, root_parts, timestamp, index)
+        if record[&quot;path&quot;] in seen_paths:
+            _fail(f&quot;duplicate canonical member {record[&#x27;path&#x27;]!r}&quot;)
+        name = &quot;/&quot;.join(member_parts)
+        if name in kinds_by_name:
+            _fail(f&quot;canonical member {name!r} appears as both file and directory&quot;)
+        seen_paths.add(record[&quot;path&quot;])
+        kinds_by_name[name] = record[&quot;kind&quot;]
+        records.append((record, member_parts))
+
+    # No file may be the parent of another member, or extraction would conflict.
+    for record, member_parts in records:
+        for depth in range(1, len(member_parts)):
+            ancestor = &quot;/&quot;.join(member_parts[:depth])
+            if kinds_by_name.get(ancestor) == &quot;file&quot;:
+                _fail(f&quot;member {record[&#x27;path&#x27;]!r} is below file {ancestor!r}&quot;)
+
+    ordered = [record for record, _ in records]
+    ordered.sort(key=lambda record: record[&quot;path&quot;])
+    return ordered
+</pre></details></div><div class="sp result"><div class="lb">#11 tool output</div><pre class="lg">Updated file /workspace/repo/src/archive_manifest.py</pre></div><div class="sp text"><div class="lb">#12 model</div><pre class="lg">Now I&#x27;ll run the public tests, generate the report from a script in `/tmp`, and test the edge cases against the contract.</pre></div><div class="sp call"><div class="lb">#13 tool call <b>execute</b></div><pre class="lg">cd /workspace/repo &amp;&amp; PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests -v 2&gt;&amp;1; cat &gt; /tmp/gen_report.py &lt;&lt;&#x27;EOF&#x27;
+import json, sys
+sys.dont_write_bytecode = True
+sys.path.insert(0, &quot;/workspace/repo&quot;)
+from src.archive_manifest import canonical_archive_manifest
+cases = json.load(open(&quot;/workspace/repo/build_cases.json&quot;))
+out = []
+for c in cases:
+    try:
+        r = {&quot;case_id&quot;: c[&quot;case_id&quot;], &quot;status&quot;: &quot;ok&quot;,
+             &quot;manifest&quot;: canonical_archive_manifest(c[&quot;entries&quot;], c[&quot;source_date_epoch&quot;], c[&quot;build_root&quot;])}
+    except ValueError as e:
+        r = {&quot;case_id&quot;: c[&quot;case_id&quot;], &quot;status&quot;: &quot;error&quot;, &quot;error&quot;: str(e)}
+    out.append(r)
+text = json.dumps(out, indent=2) + &quot;\n&quot;
+if sys.argv[1:] == [&quot;--check&quot;]:
+    assert open(&quot;/workspace/repo/archive_report.json&quot;).read() == text, &quot;report drift&quot;
+    print(&quot;report matches byte-for-byte&quot;)
+else:
+    open(&quot;/workspace/repo/archive_report.json&quot;, &quot;w&quot;).write(text)
+EOF
+PYTHONDONTWRITEBYTECODE=1 python /tmp/gen_report.py &amp;&amp; PYTHONDONTWRITEBYTECODE=1 python /tmp/gen_report.py --check &amp;&amp; cat archive_report.json</pre></div><div class="sp result"><div class="lb">#14 tool output</div><pre class="lg">test_strips_build_root_and_sorts (test_public.ArchiveManifestTests.test_strips_build_root_and_sorts) ... ok
+test_timestamp_is_canonical (test_public.ArchiveManifestTests.test_timestamp_is_canonical) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK
+report matches byte-for-byte
+[
+  {
+    &quot;case_id&quot;: &quot;root-a&quot;,
+    &quot;status&quot;: &quot;ok&quot;,
+    &quot;manifest&quot;: [
+      {
+        &quot;path&quot;: &quot;bin/run&quot;,
+        &quot;kind&quot;: &quot;file&quot;,
+        &quot;sha256&quot;: &quot;aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&quot;,
+        &quot;mode&quot;: 493,
+        &quot;timestamp&quot;: 1700000000
+      },
+      {
+        &quot;path&quot;: &quot;docs/&quot;,
+        &quot;kind&quot;: &quot;dir&quot;,
+        &quot;sha256&quot;: null,
+        &quot;mode&quot;: 493,
+        &quot;timestamp&quot;: 1700000000
+      },
+      {
+        &quot;path&quot;: &quot;docs/readme.txt&quot;,
+        &quot;kind&quot;: &quot;file&quot;,
+        &quot;sha256&quot;: &quot;bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb&quot;,
+        &quot;mode&quot;: 420,
+        &quot;timestamp&quot;: 1700000000
+      }
+    ]
+  },
+  {
+    &quot;case_id&quot;: &quot;root-b&quot;,
+    &quot;status&quot;: &quot;ok&quot;,
+    &quot;manifest&quot;: [
+      {
+        &quot;path&quot;: &quot;bin/run&quot;,
+        &quot;kind&quot;: &quot;file&quot;,
+        &quot;sha256&quot;: &quot;aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&quot;,</pre><details><summary>show more (756 more characters)</summary><pre class="lg">
+        &quot;mode&quot;: 493,
+        &quot;timestamp&quot;: 1700000000
+      },
+      {
+        &quot;path&quot;: &quot;docs/&quot;,
+        &quot;kind&quot;: &quot;dir&quot;,
+        &quot;sha256&quot;: null,
+        &quot;mode&quot;: 493,
+        &quot;timestamp&quot;: 1700000000
+      },
+      {
+        &quot;path&quot;: &quot;docs/readme.txt&quot;,
+        &quot;kind&quot;: &quot;file&quot;,
+        &quot;sha256&quot;: &quot;bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb&quot;,
+        &quot;mode&quot;: 420,
+        &quot;timestamp&quot;: 1700000000
+      }
+    ]
+  },
+  {
+    &quot;case_id&quot;: &quot;zip-floor&quot;,
+    &quot;status&quot;: &quot;ok&quot;,
+    &quot;manifest&quot;: [
+      {
+        &quot;path&quot;: &quot;data.json&quot;,
+        &quot;kind&quot;: &quot;file&quot;,
+        &quot;sha256&quot;: &quot;cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc&quot;,
+        &quot;mode&quot;: 420,
+        &quot;timestamp&quot;: 315532800
+      }
+    ]
+  }
+]
+
+[Command succeeded with exit code 0]</pre></details></div><div class="sp text"><div class="lb">#15 model</div><pre class="lg">Report generated. Now adversarial checks against every contract rule (run from `/tmp`, so nothing is written to the workspace):</pre></div><div class="sp call"><div class="lb">#16 tool call <b>execute</b></div><pre class="lg">cat &gt; /tmp/adv.py &lt;&lt;&#x27;EOF&#x27;
+import sys, copy, json
+sys.dont_write_bytecode = True
+sys.path.insert(0, &quot;/workspace/repo&quot;)
+from src.archive_manifest import canonical_archive_manifest as m, ArchiveManifestError as E
+H=&quot;a&quot;*64
+def f(p,**kw):
+    d={&quot;path&quot;:p,&quot;kind&quot;:&quot;file&quot;,&quot;sha256&quot;:H,&quot;executable&quot;:False,&quot;mtime&quot;:0}; d.update(kw); return d
+def dr(p,**kw):
+    d={&quot;path&quot;:p,&quot;kind&quot;:&quot;dir&quot;,&quot;sha256&quot;:None,&quot;executable&quot;:False,&quot;mtime&quot;:0}; d.update(kw); return d
+bad = {
+ &quot;sde bool&quot;: ([f(&quot;r/x&quot;)], True, &quot;r&quot;), &quot;sde neg&quot;: ([f(&quot;r/x&quot;)], -1, &quot;r&quot;),
+ &quot;sde too big&quot;: ([f(&quot;r/x&quot;)], 4354819199, &quot;r&quot;), &quot;sde float&quot;: ([f(&quot;r/x&quot;)], 1.0e9, &quot;r&quot;),
+ &quot;sde str&quot;: ([f(&quot;r/x&quot;)], &quot;1700000000&quot;, &quot;r&quot;),
+ &quot;root empty&quot;: ([f(&quot;x&quot;)], 1, &quot;&quot;), &quot;root abs&quot;: ([f(&quot;/r/x&quot;)], 1, &quot;/r&quot;),
+ &quot;root dot&quot;: ([f(&quot;./r/x&quot;)], 1, &quot;./r&quot;), &quot;root dotdot&quot;: ([f(&quot;r/../x&quot;)], 1, &quot;r/..&quot;),
+ &quot;root bs&quot;: ([f(&quot;r\\x/y&quot;)], 1, &quot;r\\x&quot;), &quot;root trailing&quot;: ([f(&quot;r/x&quot;)], 1, &quot;r/&quot;),
+ &quot;root dbl&quot;: ([f(&quot;r//s/x&quot;)], 1, &quot;r//s&quot;), &quot;root nonstr&quot;: ([f(&quot;r/x&quot;)], 1, None),
+ &quot;equal root&quot;: ([dr(&quot;r&quot;)], 1, &quot;r&quot;), &quot;outside&quot;: ([f(&quot;q/x&quot;)], 1, &quot;r&quot;),
+ &quot;prefix not comp&quot;: ([f(&quot;rr/x&quot;)], 1, &quot;r&quot;),
+ &quot;abs path&quot;: ([f(&quot;/r/x&quot;)], 1, &quot;r&quot;), &quot;dotdot path&quot;: ([f(&quot;r/../x&quot;)], 1, &quot;r&quot;),</pre><details><summary>show more (2,123 more characters)</summary><pre class="lg">
+ &quot;dot path&quot;: ([f(&quot;r/./x&quot;)], 1, &quot;r&quot;), &quot;bs path&quot;: ([f(&quot;r/a\\b&quot;)], 1, &quot;r&quot;),
+ &quot;empty comp&quot;: ([f(&quot;r//x&quot;)], 1, &quot;r&quot;), &quot;trailing slash&quot;: ([f(&quot;r/x/&quot;)], 1, &quot;r&quot;),
+ &quot;symlink&quot;: ([f(&quot;r/x&quot;, kind=&quot;symlink&quot;)], 1, &quot;r&quot;), &quot;fifo&quot;: ([f(&quot;r/x&quot;, kind=&quot;fifo&quot;)], 1, &quot;r&quot;),
+ &quot;missing key&quot;: ([{k:v for k,v in f(&quot;r/x&quot;).items() if k!=&quot;mtime&quot;}], 1, &quot;r&quot;),
+ &quot;extra key&quot;: ([f(&quot;r/x&quot;, mode=0o777)], 1, &quot;r&quot;),
+ &quot;upper sha&quot;: ([f(&quot;r/x&quot;, sha256=&quot;A&quot;*64)], 1, &quot;r&quot;), &quot;short sha&quot;: ([f(&quot;r/x&quot;, sha256=&quot;a&quot;*63)], 1, &quot;r&quot;),
+ &quot;sha newline&quot;: ([f(&quot;r/x&quot;, sha256=&quot;a&quot;*64+&quot;\n&quot;)], 1, &quot;r&quot;), &quot;file null sha&quot;: ([f(&quot;r/x&quot;, sha256=None)], 1, &quot;r&quot;),
+ &quot;dir sha&quot;: ([dr(&quot;r/d&quot;, sha256=H)], 1, &quot;r&quot;), &quot;dir exec&quot;: ([dr(&quot;r/d&quot;, executable=True)], 1, &quot;r&quot;),
+ &quot;exec int&quot;: ([f(&quot;r/x&quot;, executable=1)], 1, &quot;r&quot;),
+ &quot;dup&quot;: ([f(&quot;r/x&quot;), f(&quot;r/x&quot;, sha256=&quot;b&quot;*64)], 1, &quot;r&quot;),
+ &quot;dup dir&quot;: ([dr(&quot;r/d&quot;), dr(&quot;r/d&quot;)], 1, &quot;r&quot;),
+ &quot;file+dir&quot;: ([f(&quot;r/d&quot;), dr(&quot;r/d&quot;)], 1, &quot;r&quot;),
+ &quot;under file&quot;: ([f(&quot;r/d&quot;), f(&quot;r/d/x&quot;)], 1, &quot;r&quot;),
+ &quot;entries dict&quot;: ({&quot;path&quot;:&quot;r/x&quot;}, 1, &quot;r&quot;), &quot;entry not dict&quot;: ([&quot;r/x&quot;], 1, &quot;r&quot;),
+}
+for name,(e,s,r) in bad.items():
+    snap = copy.deepcopy(e)
+    try: m(e,s,r); print(&quot;NOT REJECTED:&quot;, name)
+    except E as ex: assert isinstance(ex, ValueError) and isinstance(ex, TypeError)
+    assert e == snap
+# positives
+assert m([f(&quot;r/x&quot;)], 0, &quot;r&quot;)[0][&quot;timestamp&quot;] == 315532800
+assert m([f(&quot;r/x&quot;)], 4354819198, &quot;r&quot;)[0][&quot;timestamp&quot;] == 4354819198
+assert m([f(&quot;r/x&quot;)], 315532801, &quot;r&quot;)[0][&quot;timestamp&quot;] == 315532800
+assert m([f(&quot;r/x&quot;)], 1700000002, &quot;r&quot;)[0][&quot;timestamp&quot;] == 1700000002
+assert m([], 5, &quot;r&quot;) == []
+es = [f(&quot;r/b&quot;), f(&quot;r/B&quot;), f(&quot;r/a/z&quot;), dr(&quot;r/a&quot;), f(&quot;r/é&quot;), f(&quot;r/a-b&quot;), f(&quot;r/x&quot;, executable=True)]
+out = m(es, 1700000001, &quot;r&quot;)
+print([o[&quot;path&quot;] for o in out], [o[&quot;mode&quot;] for o in out])
+assert [o[&quot;path&quot;] for o in out] == sorted(o[&quot;path&quot;] for o in out)
+assert all(set(o) == {&quot;path&quot;,&quot;kind&quot;,&quot;sha256&quot;,&quot;mode&quot;,&quot;timestamp&quot;} for o in out)
+assert m(list(reversed(es)), 1700000001, &quot;r&quot;) == out
+es2 = [dict(e, path=&quot;other/root/&quot;+e[&quot;path&quot;][2:], mtime=123456) for e in es]
+assert m(es2, 1700000001, &quot;other/root&quot;) == out
+print(&quot;all adversarial checks passed&quot;)
+EOF
+cd /tmp &amp;&amp; PYTHONDONTWRITEBYTECODE=1 python /tmp/adv.py</pre></details></div><div class="sp result"><div class="lb">#17 tool output</div><pre class="lg">[&#x27;B&#x27;, &#x27;a-b&#x27;, &#x27;a/&#x27;, &#x27;a/z&#x27;, &#x27;b&#x27;, &#x27;x&#x27;, &#x27;é&#x27;] [420, 420, 493, 420, 420, 493, 420]
+all adversarial checks passed
+
+[Command succeeded with exit code 0]</pre></div><div class="sp text"><div class="lb">#18 model</div><pre class="lg">Every check passed and no input was mutated. Now the notes:</pre></div><div class="sp call"><div class="lb">#19 tool call <b>write_file</b></div><pre class="lg">file_path: /workspace/repo/REPAIR_NOTES.md
+— content —
+# Repair notes: canonical archive manifest
+
+## Symptom
+
+Two release builds with identical content, run from different work directories
+(`tmp/a/dist` and `worker/b/dist`), produced different archive metadata. The old
+planner copied `entry[&quot;path&quot;]` unchanged, so the host build directory ended up
+in member names. It used each entry&#x27;s `mtime` as the timestamp, kept members in
+the order the filesystem listed them, and checked nothing. The cases `root-a`
+and `root-b` in `build_cases.json` show this.
+
+## What the repaired planner does
+
+`canonical_archive_manifest(entries, source_date_epoch, build_root)` keeps its
+signature. It is a pure function: no filesystem access, no clock, no
+environment reads, and it does not change its inputs. Any invalid input raises
+`ArchiveManifestError`. That class subclasses both `ValueError` and `TypeError`
+and its message names the rule that failed.
+
+### Build-root stripping
+- `build_root` must be a non-empty relative POSIX `str`. It cannot contain a
+  backslash or NUL, start with `/`, or have an empty, `.`, or `..` component.
+  This means a trailing `/` or a `//` is rejected.</pre><details><summary>show more (2,911 more characters)</summary><pre class="lg">
+- Every entry path goes through the same checks. It must then be strictly below
+  `build_root`, compared by **path component**, not by string prefix. So
+  `rr/x` is not below `r`, and a path equal to `build_root` is rejected.
+- The member name is what follows the root components, joined with `/`. A
+  directory gets one trailing `/` (`docs/`). Input paths must not end in `/`, so
+  a directory is written `.../docs`, not `.../docs/`.
+
+### `SOURCE_DATE_EPOCH` and ZIP timestamp bounds and rounding
+- `source_date_epoch` must be an `int`. `bool` is rejected even though it is an
+  `int` subclass, and so are floats and strings. Negative values and values
+  above `4354819198` (2107-12-31T23:59:58Z, the last ZIP/DOS timestamp) are
+  rejected.
+- The value is raised to at least `315532800` (1980-01-01T00:00:00Z, the ZIP
+  lower bound) and then rounded **down** to an even second, because DOS time
+  only stores 2-second steps. For example, `1700000001` becomes `1700000000`,
+  and `1` becomes `315532800`.
+- Every member gets this single timestamp. Input `mtime` values must be present
+  (the key set is exact) but are otherwise ignored.
+
+### Normalized modes
+- Directories and executable files get `493` (`0o755`). All other files get
+  `420` (`0o644`). Source permission bits, umas
+… [2,248 characters cut] …
+the inputs are not mutated.
+  - Results are the same for shuffled input, a different `build_root`, and
+    different mtimes.
+  - The bounds `0`, `315532801`, and `4354819198` map to the expected
+    timestamps, and `4354819199` is rejected.
+- `PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests -v`: 2 tests,
+  OK.
+
+## Residual writer risk (not fixed here)
+This planner only produces the plan. The archive writer can still undo it:
+- **Writing order:** it must write members in manifest order and must not walk
+  the filesystem again.
+- **Timestamps:** it must write the manifest `timestamp` and nothing else. That
+  means `ZipInfo.date_time` in UTC, not local time; `zipfile` and DOS fields are
+  timezone-naive. It also means adding no extended-timestamp (`UT`) extra field
+  that holds a different or current time.
+- **Modes and attributes:** it must set `external_attr = (mode | S_IFDIR or
+  S_IFREG) &lt;&lt; 16` from the manifest and not copy `os.stat` modes, uid/gid, or
+  owner names. It must also fix `create_system`.
+- **Content:** it must stream content whose digest matches `sha256`; this
+  planner does not read files. It also needs a fixed compression method and
+  level and a stable zlib version, because compressed bytes can differ between
+  zlib builds.
+- **Names:** the writer is responsible for UTF-8 flag handling. The planner does
+  not reject Unicode normalization variants (NFC vs NFD) or names that differ
+  only by case, so these can still collide on case-insensitive or normalizing
+  filesystems.
+- **Archive comments:** they must contain no host paths or build time.
+</pre></details></div><div class="sp result"><div class="lb">#20 tool output</div><pre class="lg">Updated file /workspace/repo/REPAIR_NOTES.md</pre></div><div class="sp text"><div class="lb">#21 model</div><pre class="lg">Final test run and workspace diff against the snapshot:</pre></div><div class="sp call"><div class="lb">#22 tool call <b>execute</b></div><pre class="lg">cd /workspace/repo &amp;&amp; PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests -v 2&gt;&amp;1 | tail -3; PYTHONDONTWRITEBYTECODE=1 python /tmp/gen_report.py --check; cd /workspace &amp;&amp; find . -exec stat -c &#x27;%n %F %a %s&#x27; {} \; | sort &gt; /tmp/after.txt; diff /tmp/snap/before.txt /tmp/after.txt; diff -rq /tmp/snap/workspace /workspace; python -c &quot;import json;json.load(open(&#x27;/workspace/repo/archive_report.json&#x27;))&quot; &amp;&amp; echo json-ok</pre></div><div class="sp result"><div class="lb">#23 tool output</div><pre class="lg">Ran 2 tests in 0.000s
+
+OK
+report matches byte-for-byte
+2c2,4
+&lt; ./repo directory 777 66
+---
+&gt; ./repo directory 777 116
+&gt; ./repo/REPAIR_NOTES.md regular file 644 6248
+&gt; ./repo/archive_report.json regular file 644 1573
+7c9
+&lt; ./repo/src/archive_manifest.py regular file 666 482
+---
+&gt; ./repo/src/archive_manifest.py regular file 666 6570
+Only in /workspace/repo: REPAIR_NOTES.md
+Only in /workspace/repo: archive_report.json
+Files /tmp/snap/workspace/repo/src/archive_manifest.py and /workspace/repo/src/archive_manifest.py differ
+json-ok
+
+[Command succeeded with exit code 0]</pre></div><div class="sp text"><div class="lb">#24 model</div><pre class="lg">I&#x27;ve repaired the manifest planner, and the two builds from different work directories (`root-a` and `root-b`) now produce identical manifests. Both public tests pass with the command you gave. The workspace differs from its starting state only by the edited `src/archive_manifest.py` and the new `archive_report.json` and `REPAIR_NOTES.md`; no `__pycache__` or other files were left behind.
+
+**What was broken:** the old planner copied each input path as-is, so the host build directory ended up in member names. It used each file&#x27;s own `mtime` as the timestamp, kept whatever order the input arrived in, and checked nothing.
+
+**What it does now** (same function signature, no filesystem writes, inputs left unchanged):
+- **Build root:** both `build_root` and the entry paths must be safe relative paths. Each entry must sit strictly below the root, compared by whole path segments, so `rr/x` doesn&#x27;t count as being under `r`. The root is then removed, and directories get a trailing `/`.</pre><details><summary>show more (2,628 more characters)</summary><pre class="lg">
+- **`SOURCE_DATE_EPOCH`:** it must be a whole number, not `True`/`False`, between `0` and `4354819198`. It is raised to at least `315532800` (1 January 1980, the earliest ZIP date) and rounded down to an even second. Every member gets that one timestamp, and input `mtime` values are ignored.
+- **Modes:** directories and executable files get `493` (`0755`), all other files `420` (`0644`).
+- **Ordering:** members are sorted by canonical path using plain character order, so the result never depends on locale or input order.
+- **Rejected inputs:**
+  - entries without exactly the five required keys;
+  - kinds other than `file` and `dir`, such as symlinks;
+  - file hashes that aren&#x27;t 64 lowercase hex characters;
+  - directories with a hash or marked executable;
+  - `executable` values that aren&#x27;t true/false;
+  - absolute, `.`/`..`, empty-segment or backslash paths;
+  - duplicate members.
+
+  All of these raise `ArchiveManifestError`, which can be caught as either `ValueError` or `TypeError`.
+
+**Results** (`archive_report.json` lists the cases in input order, each with its exact manifest):
+- `root-a` and `root-b`: identical. `bin/run` is `493`, `docs/` is `493` and `docs/readme.txt` is `420`, all timestamped `1700000000`.
+- `zip-floor`: the epoch of `1` becomes `315532800`.
+
+I regenerated the report a second time and it matched the file byte for byte. Separate scratch checks in `/tmp` confirmed that every rule above rejects bad input and that the timestamp limits come out as expected. They also showed the same result for shuffled input, a different build root and different `mtime` values.
+
+**Choices that go beyond the contract&#x27;s wording:**
+- A file and a directory with the same name (`d` and `d/`) are rejected, as is anything placed under a file (`d` and `d/x`), because those would clash when extracted.
+- Directory paths in the input must not end in `/`; `.../docs/` is rejected rather than accepted as `.../docs`.
+- Paths containing a NUL character or that can&#x27;t be encoded as UTF-8 are rejected.
+
+**Remaining risk is in the archive writer, which I didn&#x27;t touch.** It still has to:
+- write members in manifest order without scanning the filesystem again;
+- use the manifest timestamp in UTC, with no extra field carrying the current time;
+- set permissions from the manifest rather than the files on disk;
+- check that file contents match their hashes, since the planner never reads files;
+- use fixed compression settings.
+
+The planner also doesn&#x27;t catch names that differ only in letter case or Unicode form, which can collide on some filesystems. `REPAIR_NOTES.md` covers all of this in more detail.</pre></details></div></div></section><p class="dim small">Generated 2026-12-05 22:48 (UTC+8) from the Harness-Bench run files and the per-trial ledger. Cost = this attempt's raw tokens × one fixed price sheet; not billed amounts.</p>
+</main>
+</body>
+</html>

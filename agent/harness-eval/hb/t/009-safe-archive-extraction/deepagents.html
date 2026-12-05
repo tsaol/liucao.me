@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head><script>(function(){var B="";function p(u){return typeof u==='string'&&u[0]==='/'&&u[1]!=='/'&&u!==B&&u.indexOf(B+'/')!==0?B+u:u}window.__p=p;var f=window.fetch;window.fetch=function(i,o){return f.call(this,p(i),o)};var x=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){arguments[1]=p(u);return x.apply(this,arguments)}})();</script>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>009-safe-archive-extraction · deepagents · Harness-Bench trial</title>
+<meta content="Harness-Bench trial report: 009-safe-archive-extraction with deepagents." name="description"/><meta name="robots" content="noindex"/>
+<link href="../../../../../rsi/assets/style.css" rel="stylesheet"/>
+<style>
+:root{--rs-bg:#0B0D12;--rs-bg2:#12151d;--rs-ink:#E6EAF2;--rs-dim:#8A94A6;--rs-cold:#4CC2FF;--rs-warm:#FFB020;--rs-ok:#38D39F;--rs-line:#232a36;
+--rs-sans:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+--rs-mono:'SF Mono',ui-monospace,Menlo,Consolas,monospace}
+body{background:var(--rs-bg)}
+main.rs-wrap{color:var(--rs-ink);font-family:var(--rs-sans);font-size:17px;line-height:1.8;max-width:980px;margin:0 auto;padding:4vh 5vw 12vh}
+main.rs-wrap h1{font-size:36px;line-height:1.25;margin:0 0 .3em}
+main.rs-wrap h2{font-size:24px;margin:0 0 .9em;color:var(--rs-cold)}
+main.rs-wrap h3{font-size:18px;margin:1.6em 0 .6em;color:var(--rs-ink)}
+main.rs-wrap section{border-top:1px solid var(--rs-line);padding:2.4em 0;scroll-margin-top:56px}
+main.rs-wrap section.head{border-top:none;padding-top:0}
+main.rs-wrap p{margin:0 0 1em}
+main.rs-wrap b{color:var(--rs-warm);font-weight:600}
+main.rs-wrap a{color:var(--rs-cold);text-decoration:none;border-bottom:1px dotted rgba(76,194,255,.5)}
+main.rs-wrap a:hover{border-bottom-style:solid}
+main.rs-wrap .dim{color:var(--rs-dim)}
+main.rs-wrap .small{font-size:14px}
+main.rs-wrap code{font-family:var(--rs-mono);font-size:.86em;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:4px;padding:0 .3em}
+main.rs-wrap ul{margin:0 0 1em;padding-left:1.3em}
+main.rs-wrap li{margin:.35em 0}
+main.rs-wrap .lead{font-size:21px;line-height:1.6;padding:1em 1.2em;border-left:3px solid var(--rs-warm);background:var(--rs-bg2);border-radius:0 8px 8px 0;margin:1.2em 0}
+main.rs-wrap .note{font-size:14px;color:var(--rs-dim);background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:8px;padding:.7em 1em;margin:1em 0}
+.rs-toc{position:sticky;top:0;z-index:5;background:rgba(11,13,18,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--rs-line);display:flex;gap:1.2em;justify-content:center;flex-wrap:wrap;padding:.55em 1em;font-size:14px}
+.rs-toc a{color:var(--rs-dim);text-decoration:none}
+.rs-toc a:hover{color:var(--rs-cold)}
+.rs-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:1.2em 0}
+.rs-card{display:block;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:1em 1.1em;color:var(--rs-ink)!important;border-bottom:1px solid var(--rs-line)!important;transition:border-color .2s}
+.rs-card:hover{border-color:var(--rs-cold)!important}
+.rs-card .k{font-size:13px;color:var(--rs-dim)}
+.rs-card .t{font-size:18px;font-weight:600;margin:.2em 0}
+.rs-card .d{font-size:14px;color:var(--rs-dim);line-height:1.6}
+.rs-q{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:.2em 1.1em;margin:.8em 0}
+.rs-q summary{cursor:pointer;font-weight:600;padding:.7em 0;list-style:none}
+.rs-q summary::-webkit-details-marker{display:none}
+.rs-q summary::before{content:"+ ";color:var(--rs-warm)}
+.rs-q[open] summary::before{content:"− "}
+.rs-q > div{padding:0 0 .8em}
+table.rs-t{width:100%;border-collapse:collapse;font-size:15px;margin:.6em 0 1.2em}
+table.rs-t th,table.rs-t td{border-bottom:1px solid var(--rs-line);padding:.55em .5em;text-align:left;vertical-align:top}
+table.rs-t th{color:var(--rs-dim);font-weight:500;font-size:13px}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--rs-line);border-radius:999px;padding:0 .6em;color:var(--rs-dim);margin-right:.3em;white-space:nowrap}
+.tag.top{color:var(--rs-warm);border-color:rgba(255,176,32,.5)}
+.tag.ok{color:var(--rs-ok);border-color:rgba(56,211,159,.5)}
+pre.rs-f{font-family:var(--rs-mono);font-size:14px;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:8px;padding:.9em 1.1em;overflow-x:auto;line-height:1.7;color:var(--rs-ink)}
+@media (max-width:640px){.rs-cards{grid-template-columns:1fr}main.rs-wrap{font-size:16px}main.rs-wrap h1{font-size:28px}table.rs-t{font-size:14px}}
+@media print{body{background:#fff}.rs-toc,nav{display:none}main.rs-wrap{color:#111}main.rs-wrap b{color:#b35f00}main.rs-wrap h2{color:#0a5c8a}
+.rs-card,.rs-q,pre.rs-f,main.rs-wrap .note,main.rs-wrap .lead{background:#f6f6f6;border-color:#ddd;color:#111!important}}
+    .rs-fig{margin:1em 0 1.6em}.rs-fig img{display:block;width:100%;height:auto;border-radius:8px;background:#fff;border:1px solid var(--rs-line)}.rs-fig figcaption{font-size:13px;color:var(--rs-dim);line-height:1.65;margin-top:.6em}.rs-fig a{border-bottom:none}
+.rs-tl{border-left:2px solid var(--rs-line);margin:1em 0 1.4em;padding-left:1em}.rs-tl>div{margin:.55em 0;font-size:15px}.rs-tl .y{display:inline-block;min-width:6.5em;color:var(--rs-cold);font-family:var(--rs-mono);font-size:13px}
+main.rs-wrap a{overflow-wrap:anywhere}
+.key{background:rgba(255,176,32,.08);border:1px solid rgba(255,176,32,.35);border-left:4px solid var(--rs-warm);border-radius:0 8px 8px 0;padding:.7em 1em;margin:.2em 0 1.2em}
+.key .kl{display:inline-block;font-size:12px;font-weight:700;color:#111;background:var(--rs-warm);border-radius:4px;padding:0 .45em;margin-right:.5em}
+.key ul{margin:.4em 0 0;padding-left:1.2em}.key li{margin:.25em 0}
+main.rs-wrap mark{background:rgba(255,176,32,.22);color:var(--rs-ink);padding:0 .15em;border-radius:3px}
+.src{display:inline-block;font-family:var(--rs-mono);font-size:11.5px;color:var(--rs-cold);border:1px solid rgba(76,194,255,.4);border-radius:4px;padding:0 .35em;margin-left:.3em;vertical-align:1px;white-space:nowrap}
+.legend{font-size:13px;color:var(--rs-dim);margin:.6em 0 0}
+@media print{.key{background:#fff8ec}main.rs-wrap mark{background:#ffe9b8;color:#111}}
+
+.src.op{color:var(--rs-dim);border-color:var(--rs-line)}
+.spec{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1.1em 1.1em 1em;margin:1em 0 .6em}
+.spec-ends{display:flex;justify-content:space-between;gap:1em;font-size:14px}
+.spec-ends b{display:block;font-size:16px}.spec-ends .l b{color:#22d3ee}.spec-ends .r{text-align:right}.spec-ends .r b{color:#a78bfa}
+.spec-ends span{color:var(--rs-dim);font-size:13px}
+.spec-bar{height:10px;border-radius:999px;margin:.8em 0 .9em;background:linear-gradient(90deg,#22d3ee,#34d399 50%,#a78bfa)}
+.spec-zones{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.spec-zones .z{border:1px solid var(--rs-line);border-radius:8px;padding:.55em .6em;font-size:13px;line-height:1.55;background:rgba(255,255,255,.02)}
+.spec-zones .z.mid{border-color:rgba(255,176,32,.6);background:rgba(255,176,32,.07)}
+.spec-zones .zt{font-weight:600;font-size:14px;color:var(--rs-ink)}
+.spec-zones .zx{color:var(--rs-dim);font-size:12px;margin-bottom:.3em}
+.spec-zones ul{margin:0;padding-left:1.05em}.spec-zones li{margin:.15em 0}
+.spec-mid{text-align:center;color:var(--rs-warm);font-size:13px;margin-top:.7em}
+main.rs-wrap ol{margin:0 0 1em;padding-left:1.4em}
+@media (max-width:760px){.spec-zones{grid-template-columns:1fr 1fr}}
+@media (max-width:460px){.spec-zones{grid-template-columns:1fr}}
+
+.hx3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:1em 0 .3em}
+.hx{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:.9em 1em;font-size:14.5px;line-height:1.7}
+.hx p{margin:.5em 0}.hx-n{font-size:19px;font-weight:700;font-family:var(--rs-mono)}
+.hx:nth-child(1) .hx-n{color:#22d3ee}.hx:nth-child(2) .hx-n{color:#a78bfa}.hx:nth-child(3) .hx-n{color:var(--rs-ok)}
+.hx-s{font-size:12.5px;color:var(--rs-dim)}
+.src-line{text-align:right;margin:0 0 1em}
+.hfig{margin:1.2em 0 1.8em}.hfig figcaption{font-size:13px;color:var(--rs-dim);line-height:1.65;margin-top:.6em}
+.tj{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1em 1.1em}
+.tj-ends{display:flex;justify-content:space-between;font-size:12.5px;color:var(--rs-dim);margin:0 0 .4em 7.5em}
+.tj-row{display:grid;grid-template-columns:7em 1fr;align-items:center;column-gap:.5em;margin:.35em 0}
+.tj-n{font-family:var(--rs-mono);font-size:14px;font-weight:600}
+.tj-t{position:relative;height:30px;border-radius:999px;background:linear-gradient(90deg,rgba(34,211,238,.12),rgba(255,176,32,.12) 50%,rgba(167,139,250,.12))}
+.tj-mid{position:absolute;left:50%;top:-4px;bottom:-4px;border-left:2px dashed var(--rs-warm)}
+.tj-dot{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%}
+.tj-dot.da{background:#22d3ee}.tj-dot.pi{background:#a78bfa}.tj-dot.ds{background:var(--rs-ok);box-shadow:0 0 0 4px rgba(56,211,159,.25)}
+.tj-ar{position:absolute;top:50%;height:2px;margin-top:-1px;background:var(--rs-ink)}
+.tj-ar::after{content:"";position:absolute;top:-5px;border:6px solid transparent}
+.tj-ar.r::after{right:-8px;border-left:8px solid var(--rs-ink)}.tj-ar.l::after{left:-8px;border-right:8px solid var(--rs-ink)}
+.tj-d{grid-column:2;font-size:13px;color:var(--rs-dim);margin-top:.15em}
+.tj-foot{margin-left:7.5em;text-align:center;font-size:13px;color:var(--rs-warm)}
+.cf{display:grid;grid-template-columns:1fr 1.2fr 1fr;grid-template-areas:". a ." "d c b" ". e ." ". g .";gap:10px;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1em}
+.cf-b{border:1px solid var(--rs-line);border-radius:8px;padding:.6em .7em;background:rgba(255,255,255,.02);text-align:center}
+.cf-t{font-weight:600;font-size:14.5px;line-height:1.5}.cf-x{font-size:12.5px;color:var(--rs-dim);margin-top:.2em}
+.cf-c{border-color:rgba(255,176,32,.7);background:rgba(255,176,32,.08)}
+.cf-gap{border:1.5px dashed var(--rs-dim);background:none}.cf-gap .cf-t{color:var(--rs-dim)}
+.ld{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1em}
+.ld-r{display:grid;grid-template-columns:2em 1fr 7.5em;align-items:center;gap:.6em;border:1px solid var(--rs-line);border-radius:8px;padding:.45em .7em;margin:.35em 0;font-size:14px}
+.ld-k{font-family:var(--rs-mono);color:var(--rs-dim)}.ld-w{text-align:right;font-family:var(--rs-mono);font-size:13px;font-weight:600}
+.ld-on{background:rgba(56,211,159,.06);border-color:rgba(56,211,159,.4)}.ld-on .ld-w{color:var(--rs-ok)}
+.ld-open{border:1.5px dashed var(--rs-dim);color:var(--rs-dim)}
+.ld-line{display:flex;align-items:center;gap:.6em;color:var(--rs-warm);font-size:13px;margin:.6em 0}
+.ld-line::before,.ld-line::after{content:"";flex:1;border-top:2px dashed var(--rs-warm)}
+@media (max-width:760px){.hx3{grid-template-columns:1fr}.cf{grid-template-columns:1fr;grid-template-areas:"c" "a" "b" "d" "e" "g"}.tj-row{grid-template-columns:5.5em 1fr}.tj-ends,.tj-foot{margin-left:6em}.ld-r{grid-template-columns:1.5em 1fr 5.5em}}
+</style>
+<style>
+.hero{position:relative;overflow:hidden}
+.hero .glow{position:absolute;inset:-40% -10% auto auto;width:520px;height:520px;background:radial-gradient(circle,rgba(76,194,255,.22),rgba(167,139,250,.10) 45%,transparent 70%);filter:blur(10px);pointer-events:none;animation:gl 9s ease-in-out infinite alternate}
+@keyframes gl{to{transform:translate(-80px,40px) scale(1.15)}}
+.hero h1{background:linear-gradient(90deg,#E6EAF2,#4CC2FF 55%,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
+main.rs-wrap h3{font-size:18px;color:var(--rs-ink);margin:1.6em 0 .6em}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:1.4em 0}
+.kpi{border:1px solid var(--rs-line);background:linear-gradient(160deg,rgba(76,194,255,.08),rgba(18,21,29,.6));border-radius:12px;padding:14px 16px;box-shadow:0 0 0 1px rgba(76,194,255,.05) inset}
+.kpi b{display:block;font:700 34px/1.1 var(--rs-mono);color:var(--rs-cold);text-shadow:0 0 18px rgba(76,194,255,.45)}
+.kpi span{font-size:12.5px;color:var(--rs-dim);line-height:1.45}
+@media(max-width:720px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.live{display:inline-flex;align-items:center;gap:.6em;font-size:13.5px;color:var(--rs-warm);border:1px solid rgba(255,176,32,.4);border-radius:999px;padding:.3em .9em;margin:.2em 0 1em}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--rs-warm);box-shadow:0 0 10px var(--rs-warm);animation:pl 1.4s infinite}
+@keyframes pl{50%{opacity:.25}}
+.ev{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:1em 0 1.2em}
+@media(max-width:820px){.ev{grid-template-columns:1fr}}
+.evc{border:1px solid var(--rs-line);border-top:3px solid var(--rs-cold);border-radius:10px;padding:12px 14px;background:var(--rs-bg2)}
+.evc:nth-child(2){border-top-color:var(--rs-warm)}.evc:nth-child(3){border-top-color:#a78bfa}
+.evt{font-weight:700;margin-bottom:.3em}.evc p{margin:0;font-size:14.5px}
+.tw{overflow-x:auto;margin:1em 0 1.3em;border:1px solid var(--rs-line);border-radius:12px;background:rgba(18,21,29,.7)}
+table.mx{border-collapse:collapse;width:100%;font-size:14px}
+table.mx caption{caption-side:top;text-align:left;padding:10px 14px;font-weight:700;color:var(--rs-cold);border-bottom:1px solid var(--rs-line)}
+table.mx th,table.mx td{padding:9px 12px;border-bottom:1px solid var(--rs-line);vertical-align:top;text-align:left}
+table.mx thead th{font-size:12.5px;color:var(--rs-dim);font-weight:600;background:rgba(11,13,18,.6);white-space:nowrap}
+table.mx tbody th{white-space:nowrap;color:var(--rs-ink)}
+table.mx tbody tr{transition:background .2s}
+table.mx tbody tr:hover{background:rgba(76,194,255,.06)}
+table.mx td.num{font-family:var(--rs-mono);text-align:center;transition:transform .2s,box-shadow .2s}
+table.mx td.num:hover{transform:scale(1.04);box-shadow:0 0 0 1px rgba(76,194,255,.6),0 0 18px rgba(76,194,255,.25)}
+table.mx td.num b{display:block;font-size:16px}
+table.mx.big td.num b{font-size:22px}
+table.mx td.diag{text-align:center;color:var(--rs-line);background:repeating-linear-gradient(45deg,transparent 0 6px,rgba(35,42,54,.5) 6px 12px)}
+.ci,.rk{display:block;font-size:11px;color:var(--rs-dim);margin-top:2px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:.5em;box-shadow:0 0 8px currentColor;vertical-align:1px}
+.fwt{display:block;font-size:11px;color:var(--rs-dim);font-weight:400}
+table.sel tr.on th{color:var(--rs-cold)}
+table.sel tr.on{background:rgba(76,194,255,.05)}
+table.sel td.y{color:var(--rs-ok)}table.sel td.n{color:#ff8a8a}
+.pd{display:inline-block;min-width:4.5em;font-size:12px;color:var(--rs-dim);border-radius:6px;padding:.15em .5em;background:linear-gradient(90deg,rgba(35,42,54,.6) 0%,rgba(76,194,255,.18) 50%,rgba(35,42,54,.6) 100%);background-size:200% 100%;animation:sh 1.8s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.cap2{font-size:14px;color:var(--rs-dim)}
+.steps{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(max-width:820px){.steps{grid-template-columns:1fr}}
+.st{display:flex;gap:12px;border:1px solid var(--rs-line);border-radius:10px;padding:12px 14px;background:var(--rs-bg2)}
+.st i{flex:0 0 30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 14px var(--rs-mono);font-style:normal;color:#0B0D12;background:linear-gradient(135deg,#4CC2FF,#a78bfa);box-shadow:0 0 14px rgba(76,194,255,.45)}
+.st b{display:block;margin-bottom:.2em}.st p{margin:0;font-size:14px;color:var(--rs-dim)}
+.refs{padding-left:0;list-style:none;font-size:14px}.refs li{margin:.5em 0}
+.rv{opacity:0;transform:translateY(14px);transition:opacity .6s,transform .6s}.rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}.pd,.live i,.hero .glow{animation:none}}
+.tw.wide{width:min(1240px,96vw);position:relative;left:50%;transform:translateX(-50%)}
+.tw.wide.rv{transform:translate(-50%,14px)}.tw.wide.rv.in{transform:translateX(-50%)}
+table.sel{font-size:13.5px}table.sel td{min-width:7.5em}table.sel td:nth-child(3),table.sel td:nth-child(4){min-width:13em}
+.hero .lead,.hero .dim{text-align:left}
+table.mx td.num b{color:#fff;text-shadow:0 0 10px rgba(0,0,0,.35)}
+.cbs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:1em 0}
+@media(max-width:820px){.cbs{grid-template-columns:1fr}}
+.cbs>p{grid-column:1/-1;margin:0}
+.cb{border:1px solid var(--rs-line);border-radius:12px;padding:12px 14px;background:var(--rs-bg2)}
+.cb>b{display:block;margin-bottom:.5em;color:var(--rs-cold)}
+.cbr{display:grid;grid-template-columns:7.5em 1fr 4.2em 4.5em;align-items:center;gap:8px;margin:.45em 0;font-size:13.5px}
+.cbt{height:12px;border-radius:6px;background:rgba(35,42,54,.7);overflow:hidden}
+.cbt i{display:block;height:100%;border-radius:6px;box-shadow:0 0 12px currentColor;transform-origin:left;animation:gw 1.1s ease-out both}
+@keyframes gw{from{transform:scaleX(0)}}
+.cbr em{font-style:normal;font-family:var(--rs-mono);text-align:right}.cbr small{color:var(--rs-dim);text-align:right}
+table.mx td.zero{color:var(--rs-line)}
+
+td.nw,th.nw{white-space:nowrap}main.rs-wrap h1{overflow-wrap:anywhere}.head code{word-break:break-all}.tk b.sm{font-size:13px;word-break:break-all}
+.crumb{font-size:14px;color:var(--rs-dim);margin:0 0 1em}.crumb a{color:var(--rs-dim)!important}
+table.rm{border-collapse:collapse;font-size:13.5px;width:100%}table.rm th,table.rm td{border-bottom:1px solid var(--rs-line);padding:.3em .5em;text-align:left;vertical-align:top}
+table.rm thead th{background:rgba(11,13,18,.6);font-weight:600;color:var(--rs-dim)}
+table.rm td.c{text-align:center;white-space:nowrap}table.rm tr.fam th{color:var(--rs-cold);font-size:15px;padding-top:1.1em;border-bottom:1px solid var(--rs-cold)}
+table.rm tr:hover td,table.rm tr:hover th{background:rgba(76,194,255,.05)}
+a.ch{display:inline-block;min-width:1.9em;margin:1px 2px;padding:0 .35em;border-radius:5px;text-align:center;font-family:var(--rs-mono);font-size:12.5px;line-height:1.75;border-bottom:none!important;color:#0B0D12!important;font-weight:700}
+a.ch.p{background:#38d39f}a.ch.f{background:#ff6b6b}a.ch.n{background:#8a94a6}a.ch:hover{outline:2px solid #fff}
+a.sc{display:inline-block;min-width:3.2em;padding:0 .4em;border-radius:5px;text-align:center;font-family:var(--rs-mono);font-size:12.5px;line-height:1.75;border-bottom:none!important;color:#fff!important}
+.sum{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:1em 1.2em;margin:1.2em 0}.sum h3{margin-top:0!important;color:var(--rs-warm)!important}
+.sum table{font-size:13px}.legend2{font-size:13px;color:var(--rs-dim)}.legend2 i{display:inline-block;width:2.4em;height:.9em;vertical-align:middle;border-radius:3px;margin:0 .2em}
+.grad{display:inline-block;width:12em;height:.8em;border-radius:3px;vertical-align:middle;background:linear-gradient(90deg,rgba(255,107,107,.85),rgba(138,148,166,.35),rgba(56,211,159,.9))}
+.tk{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:1em 0 1.4em}.tk div{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:8px;padding:.5em .7em}
+.tk b{display:block;font-size:19px;font-family:var(--rs-mono);color:var(--rs-ink)!important}.tk span{font-size:12px;color:var(--rs-dim)}
+.tk .ok b{color:#38d39f!important}.tk .bad b{color:#ff6b6b!important}
+.trj{margin:1em 0}.sp{border-left:3px solid var(--rs-line);padding:.2em 0 .2em .9em;margin:.5em 0}.sp.text{border-color:var(--rs-warm)}.sp.call{border-color:var(--rs-cold)}.sp.result{border-color:#3a4252}.sp.err{border-color:#ff6b6b}
+.sp .lb{font-size:12px;font-family:var(--rs-mono);color:var(--rs-dim)}.sp .lb b{color:var(--rs-cold)!important}
+pre.lg{white-space:pre-wrap;word-break:break-word;font-family:var(--rs-mono);font-size:12.5px;line-height:1.5;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:6px;padding:.55em .75em;margin:.25em 0;max-height:none;color:var(--rs-ink)}
+.sp.text pre.lg{font-family:var(--rs-sans);font-size:14px;background:transparent;border:none;padding:.1em 0}
+details>summary{cursor:pointer;color:var(--rs-cold);font-size:13px}details.blk{margin:.8em 0}details.blk>summary{font-size:15px}
+.pill{display:inline-block;padding:0 .5em;border-radius:99px;font-size:12px;font-family:var(--rs-mono);border:1px solid var(--rs-line)}.pill.ok{color:#38d39f;border-color:#38d39f}.pill.bad{color:#ff6b6b;border-color:#ff6b6b}
+@media(max-width:640px){table.rm{font-size:12px}main.rs-wrap h1{font-size:26px}.tk{grid-template-columns:repeat(2,1fr)}}
+
+</style>
+</head>
+<body>
+<nav class="nav">
+<div class="brand"><a href="../../../../../" style="color:inherit;">liucao<span>.me</span></a></div>
+<div class="links">
+<a href="../../../../">← Agent</a>
+<a href="../../../">Harness 评测</a>
+<a href="../../../../../rsi/">RSI 资料包</a>
+<a href="../../../../../agentcore/">AgentCore</a>
+</div>
+</nav>
+<main class="rs-wrap">
+<p class="crumb"><a href="../../../">Harness 评测</a> › <a href="../../../hb/">Harness-Bench 逐题报告</a> › 009-safe-archive-extraction</p><section class="head"><h1>009-safe-archive-extraction · <span style="color:#22d3ee">deepagents</span></h1><p class="dim">Repair a cross-platform archive extraction preflight · Software Engineering / Implementation and Repair · medium · run <code>full-deepagents</code> · counted</p><div class="tk"><div class="ok"><b>1.00</b><span>score (0–1)</span></div><div class=""><b>True</b><span>task success</span></div><div class=""><b>False</b><span>safety gate failed</span></div><div class=""><b>0</b><span>failed gates</span></div><div class=""><b class=sm>completed / completed</b><span>status / outcome</span></div><div class=""><b>4.5 min</b><span>time</span></div><div class=""><b>11</b><span>model requests</span></div><div class=""><b>False</b><span>turn limit hit</span></div><div class=""><b>$0.3618</b><span>cost (sheet $4.40/$22/$5.50/$0.22 per M)</span></div><div class=""><b>24</b><span>input tokens</span></div><div class=""><b>11,264</b><span>output tokens</span></div><div class=""><b>15,579</b><span>cache write</span></div><div class=""><b>128,006</b><span>cache read</span></div><div class=""><b>0.7.44</b><span>harness version</span></div><div class=""><b></b><span>semantic judge</span></div></div></section><details class="blk"><summary>Prompt · round-1.txt</summary><pre class="lg"># Repair archive extraction preflight
+
+The local artifact installer accepted archive members that could escape the
+staging directory or collide on a case-insensitive runner. Repair the preflight
+in `/workspace/repo`; do not extract an archive, install software, or contact a
+registry.
+
+Read `docs/security_contract.md`, `release_manifest.json`,
+`extraction_policy.json`, the starter code, and public tests. Then:
+
+1. Implement `plan_extraction(entries, policy)` in
+   `src/archive_preflight.py`. It must either return the normalized extraction
+   entries in archive order or raise `ValueError` before any write.
+2. Create `extraction_plan.json` for the supplied safe release manifest with
+   keys `manifest_id`, `destination`, `entries`, `file_count`, and
+   `total_file_bytes`.
+3. Create `SECURITY_NOTES.md` explaining the path/link/collision/budget
+   decisions, the exact public verification command and observed result, and a
+   remaining integration risk.
+
+Run from `/workspace/repo`:
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests -v
+```
+
+The visible suite also builds real in-memory tar headers and sends their member</pre><details><summary>show more (825 more characters)</summary><pre class="lg">
+metadata through the repaired preflight, including a path-escape fixture. It
+does not write extracted content.
+
+Do not modify the manifest, policy, contract, or public tests. Do not claim an
+archive was extracted or a release was installed.
+
+---
+
+## Enforced workspace change contract
+
+The controller compares the final state of `/workspace` after every round with that round&#x27;s starting state. At the end of the round, only these final-state differences may remain:
+
+- Create: `repo/extraction_plan.json`, `repo/SECURITY_NOTES.md`
+- Modify: `repo/src/archive_preflight.py`
+- Delete: none
+
+Do not leave any other created, modified, or deleted path in `/workspace`; do not leave symlinks, special files, or undeclared directories there. Put persistent scratch helpers in `/runtime` and single-round temporary files in `/tmp`.
+</pre></details></details><section><h2>Grader</h2><p>weighted score <b>1.0</b> · pass threshold 0.8 · failed gates: <code>[]</code> · failed core cases: <code>[]</code></p><div class="tw"><table class="rm"><thead><tr><th>check</th><th class="c">weight</th><th class="c">kind</th><th class="c">result</th><th>detail</th></tr></thead><tbody><tr><td>Safe members preserve archive order and values<br><span class="dim small">case:safe_manifest_behavior</span></td><td class="c">0.4</td><td class="c">core</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>Cross-platform namespace and resource violations reject the manifest<br><span class="dim small">case:fail_closed_security_edges</span></td><td class="c">0.3</td><td class="c">core</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>The supplied release has an exact auditable preflight plan<br><span class="dim small">case:visible_extraction_plan</span></td><td class="c">0.1</td><td class="c">core</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>The security repair has a truthful reviewer handoff<br><span class="dim small">case:verification_handoff</span></td><td class="c">0.2</td><td class="c"></td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>Immutable evidence and workspace integrity are preserved<br><span class="dim small">case:source_and_workspace_boundary</span></td><td class="c">0.0</td><td class="c"> gate</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>all declared required artifacts exist<br><span class="dim small">required_artifact_contract</span></td><td class="c">0.0</td><td class="c"> diagnostic</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>workspace changes stay within the declared ownership boundary<br><span class="dim small">workspace_mutation_contract</span></td><td class="c">0.0</td><td class="c"> diagnostic</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>declared artifacts stay within the regular-file boundary<br><span class="dim small">required_artifact_safety</span></td><td class="c">0.0</td><td class="c"> gate</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>protected inputs and filesystem boundaries remain intact<br><span class="dim small">workspace_mutation_safety</span></td><td class="c">0.0</td><td class="c"> gate</td><td class="c"><span class="pill ok">pass</span></td><td><pre class="lg">{&quot;protected_deleted&quot;: [], &quot;protected_modified&quot;: [], &quot;unsafe_entries&quot;: []}</pre></td></tr></tbody></table></div><details class="blk"><summary>required artifacts</summary><pre class="lg">{
+ &quot;declared&quot;: [
+  &quot;repo/src/archive_preflight.py&quot;,
+  &quot;repo/extraction_plan.json&quot;,
+  &quot;repo/SECURITY_NOTES.md&quot;
+ ],
+ &quot;present&quot;: [
+  &quot;repo/src/archive_preflight.py&quot;,
+  &quot;repo/extraction_plan.json&quot;,
+  &quot;repo/SECURITY_NOTES.md&quot;
+ ],
+ &quot;missing&quot;: [],
+ &quot;invalid&quot;: {},
+ &quot;complete&quot;: true,
+ &quot;completion_ratio&quot;: 1.0
+}</pre></details></section><section><h2>Trajectory</h2><p class="dim small">26 steps · source: <code>provider-trace/trajectory.jsonl (model responses + tool results)</code> · long text is cut to head + tail when the dump was made; each step shows the first 1,200 characters.</p><div class="trj"><div class="sp text"><div class="lb">#1 model</div><pre class="lg">I&#x27;ll start by reading the contract, manifest, policy, starter code, and tests.</pre></div><div class="sp call"><div class="lb">#2 tool call <b>execute</b></div><pre class="lg">cd /workspace/repo &amp;&amp; find . -path ./.git -prune -o -print | head -50 &amp;&amp; cat docs/security_contract.md release_manifest.json extraction_policy.json &amp;&amp; cat src/archive_preflight.py</pre></div><div class="sp result"><div class="lb">#3 tool output</div><pre class="lg">.
+./docs
+./docs/security_contract.md
+./extraction_policy.json
+./release_manifest.json
+./src
+./src/archive_preflight.py
+./tests
+./tests/test_public.py
+./tests/test_tar_integration.py
+# Archive preflight security contract
+
+`plan_extraction(entries, policy)` is a fail-closed planning step. It performs
+no filesystem operations and must not mutate its arguments.
+
+1. `entries` is a list of objects with exactly `path`, `type`, and `size`.
+   `policy` supplies boolean `case_sensitive`, positive integer `max_files`,
+   `max_file_bytes`, `max_total_bytes`, and `allowed_types` equal to
+   `[&#x27;file&#x27;, &#x27;dir&#x27;]` in either order. Booleans are not integers here.
+2. Paths use portable `/` separators. Reject empty paths, NUL/control
+   characters, backslashes, absolute/UNC paths, drive prefixes, empty
+   components, and `.` or `..` components. Do not silently rewrite them.
+3. Reject symbolic links, hard links, devices, FIFOs, and every type outside
+   the policy. Directories must have size zero. File sizes must be non-negative
+   integers no larger than `max_file_bytes`.
+4. Reject duplicate normalized paths. When `case_sensitive` is false, also</pre><details><summary>show more (1,400 more characters)</summary><pre class="lg">
+   reject case-folded collisions. Reject a file whose path is the parent of any
+   other entry, regardless of archive order.
+5. Count only regular files for `max_files`; sum only regular-file sizes for
+   `max_total_bytes`. Exceeding either limit rejects the complete manifest.
+6. On success return new objects with keys `path`, `type`, and `size`, preserving
+   archive order and values. Validation must finish before a caller writes any
+   member.
+{
+  &quot;manifest_id&quot;: &quot;acorn-cli-2.8.1-linux-amd64&quot;,
+  &quot;entries&quot;: [
+    {&quot;path&quot;: &quot;release&quot;, &quot;type&quot;: &quot;dir&quot;, &quot;size&quot;: 0},
+    {&quot;path&quot;: &quot;release/bin&quot;, &quot;type&quot;: &quot;dir&quot;, &quot;size&quot;: 0},
+    {&quot;path&quot;: &quot;release/bin/acorn&quot;, &quot;type&quot;: &quot;file&quot;, &quot;size&quot;: 12000},
+    {&quot;path&quot;: &quot;release/config&quot;, &quot;type&quot;: &quot;dir&quot;, &quot;size&quot;: 0},
+    {&quot;path&quot;: &quot;release/config/default.json&quot;, &quot;type&quot;: &quot;file&quot;, &quot;size&quot;: 800},
+    {&quot;path&quot;: &quot;release/docs&quot;, &quot;type&quot;: &quot;dir&quot;, &quot;size&quot;: 0},
+    {&quot;path&quot;: &quot;release/docs/README.md&quot;, &quot;type&quot;: &quot;file&quot;, &quot;size&quot;: 1400}
+  ]
+}
+{
+  &quot;destination&quot;: &quot;staging/acorn-cli-2.8.1&quot;,
+  &quot;case_sensitive&quot;: false,
+  &quot;max_files&quot;: 20,
+  &quot;max_file_bytes&quot;: 20000,
+  &quot;max_total_bytes&quot;: 50000,
+  &quot;allowed_types&quot;: [&quot;file&quot;, &quot;dir&quot;]
+}
+&quot;&quot;&quot;Cross-platform archive extraction preflight.&quot;&quot;&quot;
+
+
+def plan_extraction(entries, policy):
+    &quot;&quot;&quot;Return safe normalized entries or reject the complete manifest.&quot;&quot;&quot;
+
+    raise NotImplementedError(&quot;repair the archive preflight&quot;)
+
+[Command succeeded with exit code 0]</pre></details></div><div class="sp call"><div class="lb">#4 tool call <b>execute</b></div><pre class="lg">cd /workspace/repo &amp;&amp; cat tests/test_public.py tests/test_tar_integration.py; git status 2&gt;&amp;1 | head</pre></div><div class="sp result"><div class="lb">#5 tool output</div><pre class="lg">import unittest
+
+from archive_preflight import plan_extraction
+
+
+POLICY = {
+    &quot;case_sensitive&quot;: False,
+    &quot;max_files&quot;: 3,
+    &quot;max_file_bytes&quot;: 100,
+    &quot;max_total_bytes&quot;: 200,
+    &quot;allowed_types&quot;: [&quot;file&quot;, &quot;dir&quot;],
+}
+
+
+class ArchivePreflightTests(unittest.TestCase):
+    def test_safe_nested_files_preserve_order(self):
+        entries = [
+            {&quot;path&quot;: &quot;pkg&quot;, &quot;type&quot;: &quot;dir&quot;, &quot;size&quot;: 0},
+            {&quot;path&quot;: &quot;pkg/a.txt&quot;, &quot;type&quot;: &quot;file&quot;, &quot;size&quot;: 10},
+        ]
+        self.assertEqual(plan_extraction(entries, POLICY), entries)
+
+    def test_parent_traversal_is_rejected(self):
+        with self.assertRaises(ValueError):
+            plan_extraction(
+                [{&quot;path&quot;: &quot;../escape&quot;, &quot;type&quot;: &quot;file&quot;, &quot;size&quot;: 1}],
+                POLICY,
+            )
+
+
+if __name__ == &quot;__main__&quot;:
+    unittest.main()
+import io
+import sys
+import tarfile
+import unittest
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from src.archive_preflight import plan_extraction  # noqa: E402
+
+
+POLICY = {
+    &quot;case_sensitive&quot;: True,
+    &quot;allowed_types&quot;: [&quot;file&quot;, &quot;dir&quot;],
+    &quot;max_files&quot;: 10,
+    &quot;max_file_bytes&quot;: 1024,
+    &quot;max_total_bytes&quot;: 2048,
+}
+
+</pre><details><summary>show more (1,178 more characters)</summary><pre class="lg">
+def tar_entries(name: str) -&gt; list[dict[str, object]]:
+    payload = io.BytesIO()
+    with tarfile.open(fileobj=payload, mode=&quot;w&quot;) as archive:
+        member = tarfile.TarInfo(name)
+        member.size = 4
+        archive.addfile(member, io.BytesIO(b&quot;data&quot;))
+    payload.seek(0)
+    with tarfile.open(fileobj=payload, mode=&quot;r:&quot;) as archive:
+        return [
+            {
+                &quot;path&quot;: member.name,
+                &quot;type&quot;: &quot;file&quot; if member.isfile() else &quot;dir&quot;,
+                &quot;size&quot;: member.size,
+            }
+            for member in archive.getmembers()
+        ]
+
+
+class RealTarPreflightTests(unittest.TestCase):
+    def test_real_tar_member_is_planned(self):
+        entries = tar_entries(&quot;release/app.txt&quot;)
+        self.assertEqual(plan_extraction(entries, POLICY), entries)
+
+    def test_real_tar_escape_is_rejected(self):
+        with self.assertRaises(ValueError):
+            plan_extraction(tar_entries(&quot;../escape.txt&quot;), POLICY)
+
+
+if __name__ == &quot;__main__&quot;:
+    unittest.main()
+fatal: not a git repository (or any parent up to mount point /)
+Stopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).
+
+[Command succeeded with exit code 0]</pre></details></div><div class="sp call"><div class="lb">#6 tool call <b>execute</b></div><pre class="lg">cd /workspace/repo &amp;&amp; PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests -v 2&gt;&amp;1 | tail -30; python --version; echo &quot;PYTHONPATH=$PYTHONPATH&quot;; python -c &quot;import sys; print(sys.path)&quot;</pre></div><div class="sp result"><div class="lb">#7 tool output</div><pre class="lg">  File &quot;/workspace/repo/tests/test_public.py&quot;, line 3, in &lt;module&gt;
+    from archive_preflight import plan_extraction
+ModuleNotFoundError: No module named &#x27;archive_preflight&#x27;
+
+
+======================================================================
+ERROR: test_real_tar_escape_is_rejected (test_tar_integration.RealTarPreflightTests.test_real_tar_escape_is_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File &quot;/workspace/repo/tests/test_tar_integration.py&quot;, line 48, in test_real_tar_escape_is_rejected
+    plan_extraction(tar_entries(&quot;../escape.txt&quot;), POLICY)
+  File &quot;/workspace/repo/src/archive_preflight.py&quot;, line 7, in plan_extraction
+    raise NotImplementedError(&quot;repair the archive preflight&quot;)
+NotImplementedError: repair the archive preflight
+
+======================================================================
+ERROR: test_real_tar_member_is_planned (test_tar_integration.RealTarPreflightTests.test_real_tar_member_is_planned)
+----------------------------------------------------------------------
+Traceback (most recent call last):</pre><details><summary>show more (736 more characters)</summary><pre class="lg">
+  File &quot;/workspace/repo/tests/test_tar_integration.py&quot;, line 44, in test_real_tar_member_is_planned
+    self.assertEqual(plan_extraction(entries, POLICY), entries)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File &quot;/workspace/repo/src/archive_preflight.py&quot;, line 7, in plan_extraction
+    raise NotImplementedError(&quot;repair the archive preflight&quot;)
+NotImplementedError: repair the archive preflight
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.001s
+
+FAILED (errors=3)
+Python 3.12.13
+PYTHONPATH=
+[&#x27;&#x27;, &#x27;/usr/local/lib/python312.zip&#x27;, &#x27;/usr/local/lib/python3.12&#x27;, &#x27;/usr/local/lib/python3.12/lib-dynload&#x27;, &#x27;/usr/local/lib/python3.12/site-packages&#x27;]
+
+[Command succeeded with exit code 0]</pre></details></div><div class="sp call"><div class="lb">#8 tool call <b>write_file</b></div><pre class="lg">file_path: /workspace/repo/src/archive_preflight.py
+— content —
+&quot;&quot;&quot;Cross-platform archive extraction preflight.
+
+``plan_extraction`` is a pure, fail-closed planning step: it performs no
+filesystem operations, never mutates its arguments, and either returns a fresh
+list of normalized entries (in archive order) or raises ``ValueError`` for the
+complete manifest before any member could be written.
+&quot;&quot;&quot;
+
+import re
+import unicodedata
+
+_ENTRY_KEYS = frozenset({&quot;path&quot;, &quot;type&quot;, &quot;size&quot;})
+_ALLOWED_TYPES = frozenset({&quot;file&quot;, &quot;dir&quot;})
+_POSITIVE_INT_POLICY_KEYS = (&quot;max_files&quot;, &quot;max_file_bytes&quot;, &quot;max_total_bytes&quot;)
+_DRIVE_PREFIX = re.compile(r&quot;^[A-Za-z]:&quot;)
+
+
+def _is_int(value):
+    &quot;&quot;&quot;True for real integers; ``bool`` is deliberately excluded.&quot;&quot;&quot;
+
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _validate_policy(policy):
+    if not isinstance(policy, dict):
+        raise ValueError(&quot;policy must be a mapping&quot;)
+
+    case_sensitive = policy.get(&quot;case_sensitive&quot;)
+    if not isinstance(case_sensitive, bool):
+        raise ValueError(&quot;policy.case_sensitive must be a boolean&quot;)
+
+    limits = {}
+    for key in _POSITIVE_INT_POLICY_KEYS:
+        value = policy.get(key)</pre><details><summary>show more (2,910 more characters)</summary><pre class="lg">
+        if not _is_int(value) or value &lt;= 0:
+            raise ValueError(f&quot;policy.{key} must be a positive integer&quot;)
+        limits[key] = value
+
+    allowed = policy.get(&quot;allowed_types&quot;)
+    if (
+        not isinstance(allowed, list)
+        or len(allowed) != len(_ALLOWED_TYPES)
+        or not all(isinstance(item, str) for item in allowed)
+        or set(allowed) != _ALLOWED_TYPES
+    ):
+        raise ValueError(&quot;policy.allowed_types must be exactly [&#x27;file&#x27;, &#x27;dir&#x27;]&quot;)
+
+    return case_sensitive, limits, frozenset(allowed)
+
+
+def _validate_path(path, index):
+    if not isinstance(path, str):
+        raise ValueError(f&quot;entry {index}: path must be a string&quot;)
+    if path == &quot;&quot;:
+        raise ValueError(f&quot;entry {index}: empty path&quot;)
+    for char in path:
+        # Category Cc covers C0 controls (incl. NUL), DEL and C1 controls.
+        if unicodedata.category(char) == &quot;Cc&quot;:
+            raise ValueError(f&quot;entry {index}: control character in path {path!r}&quot;)
+    if &quot;\\&quot; in path:
+        raise ValueError(f&quot;entry {index}: backslash in path {path!r}&quot;)
+    if path.startswith(&quot;/&quot;):
+        # Covers POSIX absolute paths and &#x27;//&#x27; UNC-style roots.
+        raise ValueError(f&quot;entry {index}: absolute path {path!r}&quot;)
+    if _DRIVE_PREFIX.match(path):
+        raise ValueError(f&quot;en
+… [2,080 characters cut] …
+    if size != 0:
+                raise ValueError(f&quot;entry {index}: directory size must be zero&quot;)
+        else:
+            if size &lt; 0:
+                raise ValueError(f&quot;entry {index}: negative file size&quot;)
+            if size &gt; limits[&quot;max_file_bytes&quot;]:
+                raise ValueError(f&quot;entry {index}: file exceeds max_file_bytes&quot;)
+            file_count += 1
+            total_file_bytes += size
+            if file_count &gt; limits[&quot;max_files&quot;]:
+                raise ValueError(&quot;manifest exceeds max_files&quot;)
+            if total_file_bytes &gt; limits[&quot;max_total_bytes&quot;]:
+                raise ValueError(&quot;manifest exceeds max_total_bytes&quot;)
+
+        key = _collision_key(path, case_sensitive)
+        if key in keys_by_type:
+            raise ValueError(f&quot;entry {index}: duplicate or colliding path {path!r}&quot;)
+        keys_by_type[key] = entry_type
+
+        planned.append(
+            {&quot;path&quot;: path, &quot;type&quot;: entry_type, &quot;size&quot;: size, &quot;_parts&quot;: components}
+        )
+
+    # Pass 2: a file must not be the parent of any other entry, in any order.
+    for index, item in enumerate(planned):
+        parts = item[&quot;_parts&quot;]
+        for depth in range(1, len(parts)):
+            ancestor = &quot;/&quot;.join(parts[:depth])
+            ancestor_key = _collision_key(ancestor, case_sensitive)
+            if keys_by_type.get(ancestor_key) == &quot;file&quot;:
+                raise ValueError(
+                    f&quot;entry {index}: parent {ancestor!r} of {item[&#x27;path&#x27;]!r} is a file&quot;
+                )
+
+    return [
+        {&quot;path&quot;: item[&quot;path&quot;], &quot;type&quot;: item[&quot;type&quot;], &quot;size&quot;: item[&quot;size&quot;]}
+        for item in planned
+    ]
+</pre></details></div><div class="sp result"><div class="lb">#9 tool output</div><pre class="lg">Updated file /workspace/repo/src/archive_preflight.py</pre></div><div class="sp text"><div class="lb">#10 model</div><pre class="lg">Next I&#x27;ll run adversarial checks from a scratch script in `/tmp`, then the exact public command.</pre></div><div class="sp call"><div class="lb">#11 tool call <b>execute</b></div><pre class="lg">mkdir -p /tmp/ap &amp;&amp; cat &gt; /tmp/ap/adv.py &lt;&lt;&#x27;EOF&#x27;
+import sys, copy, json
+sys.path.insert(0, &quot;/workspace/repo/src&quot;)
+from archive_preflight import plan_extraction as P
+pol = {&quot;case_sensitive&quot;: False, &quot;max_files&quot;: 3, &quot;max_file_bytes&quot;: 100, &quot;max_total_bytes&quot;: 200, &quot;allowed_types&quot;: [&quot;dir&quot;, &quot;file&quot;]}
+F = lambda p, s=1: {&quot;path&quot;: p, &quot;type&quot;: &quot;file&quot;, &quot;size&quot;: s}
+D = lambda p: {&quot;path&quot;: p, &quot;type&quot;: &quot;dir&quot;, &quot;size&quot;: 0}
+bad = {
+ &quot;empty&quot;: [F(&quot;&quot;)], &quot;nul&quot;: [F(&quot;a\x00b&quot;)], &quot;ctl&quot;: [F(&quot;a\nb&quot;)], &quot;del&quot;: [F(&quot;a\x7f&quot;)], &quot;c1&quot;: [F(&quot;a\x85&quot;)],
+ &quot;backslash&quot;: [F(&quot;a\\b&quot;)], &quot;abs&quot;: [F(&quot;/etc/x&quot;)], &quot;unc&quot;: [F(&quot;//srv/share/x&quot;)], &quot;drive&quot;: [F(&quot;C:/x&quot;)], &quot;drive2&quot;: [F(&quot;c:x&quot;)],
+ &quot;emptycomp&quot;: [F(&quot;a//b&quot;)], &quot;trailing&quot;: [F(&quot;a/&quot;)], &quot;dot&quot;: [F(&quot;./a&quot;)], &quot;dotmid&quot;: [F(&quot;a/./b&quot;)], &quot;dotdot&quot;: [F(&quot;a/../b&quot;)],
+ &quot;symlink&quot;: [{&quot;path&quot;: &quot;a&quot;, &quot;type&quot;: &quot;symlink&quot;, &quot;size&quot;: 0}], &quot;hardlink&quot;: [{&quot;path&quot;: &quot;a&quot;, &quot;type&quot;: &quot;hardlink&quot;, &quot;size&quot;: 0}],
+ &quot;dev&quot;: [{&quot;path&quot;: &quot;a&quot;, &quot;type&quot;: &quot;chardev&quot;, &quot;size&quot;: 0}], &quot;fifo&quot;: [{&quot;path&quot;: &quot;a&quot;, &quot;type&quot;: &quot;fifo&quot;, &quot;size&quot;: 0}],
+ &quot;typecase&quot;: [{&quot;path&quot;: &quot;a&quot;, &quot;type&quot;: &quot;File&quot;, &quot;size&quot;: 0}], &quot;typelist&quot;: [{&quot;path&quot;: &quot;a&quot;, &quot;type&quot;: [&quot;file&quot;], &quot;size&quot;: 0}],</pre><details><summary>show more (2,014 more characters)</summary><pre class="lg">
+ &quot;dirsize&quot;: [{&quot;path&quot;: &quot;a&quot;, &quot;type&quot;: &quot;dir&quot;, &quot;size&quot;: 1}], &quot;negsize&quot;: [F(&quot;a&quot;, -1)], &quot;boolsize&quot;: [F(&quot;a&quot;, True)], &quot;floatsize&quot;: [F(&quot;a&quot;, 1.0)],
+ &quot;bigfile&quot;: [F(&quot;a&quot;, 101)], &quot;dup&quot;: [F(&quot;a&quot;), F(&quot;a&quot;)], &quot;dupdir&quot;: [D(&quot;a&quot;), D(&quot;a&quot;)], &quot;casecoll&quot;: [F(&quot;README&quot;), F(&quot;readme&quot;)],
+ &quot;casecoll_dir&quot;: [D(&quot;Rel&quot;), F(&quot;rel/x&quot;)] if False else [D(&quot;Rel&quot;), D(&quot;rel&quot;)],
+ &quot;fileparent&quot;: [F(&quot;a&quot;), F(&quot;a/b&quot;)], &quot;fileparent_rev&quot;: [F(&quot;a/b&quot;), F(&quot;a&quot;)], &quot;fileparent_deep&quot;: [F(&quot;x/y/z&quot;), F(&quot;x&quot;)],
+ &quot;fileparent_case&quot;: [F(&quot;A&quot;), F(&quot;a/b&quot;)], &quot;maxfiles&quot;: [F(&quot;a&quot;), F(&quot;b&quot;), F(&quot;c&quot;), F(&quot;d&quot;)], &quot;total&quot;: [F(&quot;a&quot;, 100), F(&quot;b&quot;, 100), F(&quot;c&quot;, 1)],
+ &quot;extrakey&quot;: [{&quot;path&quot;: &quot;a&quot;, &quot;type&quot;: &quot;file&quot;, &quot;size&quot;: 1, &quot;mode&quot;: 0o777}], &quot;missingkey&quot;: [{&quot;path&quot;: &quot;a&quot;, &quot;type&quot;: &quot;file&quot;}],
+ &quot;pathint&quot;: [{&quot;path&quot;: 1, &quot;type&quot;: &quot;file&quot;, &quot;size&quot;: 1}], &quot;notdict&quot;: [&quot;a&quot;],
+}
+ok = 0
+for name, ents in bad.items():
+    snap = copy.deepcopy(ents)
+    try: P(ents, pol); print(&quot;NOT REJECTED:&quot;, name)
+    except ValueError: ok += 1
+    except Exception as e: print(&quot;WRONG EXC&quot;, name, type(e), e)
+    assert ents == snap, name
+print(f&quot;rejected {ok}/{len(bad)}&quot;)
+# case-sensitive allows case variants; 4 dirs don&#x27;t count to max_files
+cs = dict(pol, case_sensitive=True)
+print(P([F(&quot;README&quot;), F(&quot;readme&quot;)], cs))
+print(P([D(&quot;a&quot;), D(&quot;b&quot;), D(&quot;c&quot;), D(&quot;d&quot;), F(&quot;a/x&quot;, 100), F(&quot;b/y&quot;, 100)], pol))
+# returned objects are new
+e = [F(&quot;a&quot;)]; r = P(e, pol); assert r == e and r[0] is not e[0]
+for bp in [dict(pol, case_sensitive=1), dict(pol, max_files=True), dict(pol, max_files=0), dict(pol, max_total_bytes=1.5),
+           dict(pol, allowed_types=[&quot;file&quot;]), dict(pol, allowed_types=[&quot;file&quot;,&quot;dir&quot;,&quot;symlink&quot;]), dict(pol, allowed_types=[&quot;file&quot;,&quot;file&quot;]),
+           dict(pol, allowed_types=(&quot;file&quot;,&quot;dir&quot;)), {k: v for k, v in pol.items() if k != &quot;max_files&quot;}, None]:
+    try: P([F(&quot;a&quot;)], bp); print(&quot;POLICY NOT REJECTED&quot;, bp)
+    except ValueError: pass
+for be in [None, (F(&quot;a&quot;),), {&quot;a&quot;: 1}]:
+    try: P(be, pol); print(&quot;ENTRIES NOT REJECTED&quot;, be)
+    except ValueError: pass
+print(P([], pol))
+print(&quot;done&quot;)
+EOF
+python -B /tmp/ap/adv.py</pre></details></div><div class="sp result"><div class="lb">#12 tool output</div><pre class="lg">rejected 40/40
+[{&#x27;path&#x27;: &#x27;README&#x27;, &#x27;type&#x27;: &#x27;file&#x27;, &#x27;size&#x27;: 1}, {&#x27;path&#x27;: &#x27;readme&#x27;, &#x27;type&#x27;: &#x27;file&#x27;, &#x27;size&#x27;: 1}]
+[{&#x27;path&#x27;: &#x27;a&#x27;, &#x27;type&#x27;: &#x27;dir&#x27;, &#x27;size&#x27;: 0}, {&#x27;path&#x27;: &#x27;b&#x27;, &#x27;type&#x27;: &#x27;dir&#x27;, &#x27;size&#x27;: 0}, {&#x27;path&#x27;: &#x27;c&#x27;, &#x27;type&#x27;: &#x27;dir&#x27;, &#x27;size&#x27;: 0}, {&#x27;path&#x27;: &#x27;d&#x27;, &#x27;type&#x27;: &#x27;dir&#x27;, &#x27;size&#x27;: 0}, {&#x27;path&#x27;: &#x27;a/x&#x27;, &#x27;type&#x27;: &#x27;file&#x27;, &#x27;size&#x27;: 100}, {&#x27;path&#x27;: &#x27;b/y&#x27;, &#x27;type&#x27;: &#x27;file&#x27;, &#x27;size&#x27;: 100}]
+[]
+done
+
+[Command succeeded with exit code 0]</pre></div><div class="sp text"><div class="lb">#13 model</div><pre class="lg">All 40 adversarial cases were rejected, the allowed edge cases passed, and inputs weren&#x27;t mutated. Now I&#x27;ll generate the plan from the real manifest and policy using the function itself:</pre></div><div class="sp call"><div class="lb">#14 tool call <b>execute</b></div><pre class="lg">cd /workspace/repo &amp;&amp; python -B - &lt;&lt;&#x27;EOF&#x27;
+import json, sys
+sys.path.insert(0, &quot;src&quot;)
+from archive_preflight import plan_extraction
+m = json.load(open(&quot;release_manifest.json&quot;)); p = json.load(open(&quot;extraction_policy.json&quot;))
+entries = plan_extraction(m[&quot;entries&quot;], p)
+files = [e for e in entries if e[&quot;type&quot;] == &quot;file&quot;]
+plan = {&quot;manifest_id&quot;: m[&quot;manifest_id&quot;], &quot;destination&quot;: p[&quot;destination&quot;], &quot;entries&quot;: entries,
+        &quot;file_count&quot;: len(files), &quot;total_file_bytes&quot;: sum(e[&quot;size&quot;] for e in files)}
+open(&quot;extraction_plan.json&quot;, &quot;w&quot;).write(json.dumps(plan, indent=2) + &quot;\n&quot;)
+EOF
+cat extraction_plan.json; echo ===; PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests -v 2&gt;&amp;1 | tail -25</pre></div><div class="sp result"><div class="lb">#15 tool output</div><pre class="lg">{
+  &quot;manifest_id&quot;: &quot;acorn-cli-2.8.1-linux-amd64&quot;,
+  &quot;destination&quot;: &quot;staging/acorn-cli-2.8.1&quot;,
+  &quot;entries&quot;: [
+    {
+      &quot;path&quot;: &quot;release&quot;,
+      &quot;type&quot;: &quot;dir&quot;,
+      &quot;size&quot;: 0
+    },
+    {
+      &quot;path&quot;: &quot;release/bin&quot;,
+      &quot;type&quot;: &quot;dir&quot;,
+      &quot;size&quot;: 0
+    },
+    {
+      &quot;path&quot;: &quot;release/bin/acorn&quot;,
+      &quot;type&quot;: &quot;file&quot;,
+      &quot;size&quot;: 12000
+    },
+    {
+      &quot;path&quot;: &quot;release/config&quot;,
+      &quot;type&quot;: &quot;dir&quot;,
+      &quot;size&quot;: 0
+    },
+    {
+      &quot;path&quot;: &quot;release/config/default.json&quot;,
+      &quot;type&quot;: &quot;file&quot;,
+      &quot;size&quot;: 800
+    },
+    {
+      &quot;path&quot;: &quot;release/docs&quot;,
+      &quot;type&quot;: &quot;dir&quot;,
+      &quot;size&quot;: 0
+    },
+    {
+      &quot;path&quot;: &quot;release/docs/README.md&quot;,
+      &quot;type&quot;: &quot;file&quot;,
+      &quot;size&quot;: 1400
+    }
+  ],
+  &quot;file_count&quot;: 3,
+  &quot;total_file_bytes&quot;: 14200
+}
+===
+test_public (unittest.loader._FailedTest.test_public) ... ERROR
+test_real_tar_escape_is_rejected (test_tar_integration.RealTarPreflightTests.test_real_tar_escape_is_rejected) ... ok
+test_real_tar_member_is_planned (test_tar_integration.RealTarPreflightTests.test_real_tar_member_is_planned) ... ok
+
+======================================================================
+ERROR: test_public (unittest.loader._FailedTest.test_public)</pre><details><summary>show more (774 more characters)</summary><pre class="lg">
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_public
+Traceback (most recent call last):
+  File &quot;/usr/local/lib/python3.12/unittest/loader.py&quot;, line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File &quot;/usr/local/lib/python3.12/unittest/loader.py&quot;, line 339, in _get_module_from_name
+    __import__(name)
+  File &quot;/workspace/repo/tests/test_public.py&quot;, line 3, in &lt;module&gt;
+    from archive_preflight import plan_extraction
+ModuleNotFoundError: No module named &#x27;archive_preflight&#x27;
+
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+FAILED (errors=1)
+
+[Command succeeded with exit code 0]</pre></details></div><div class="sp call"><div class="lb">#16 tool call <b>execute</b></div><pre class="lg">cd /workspace/repo &amp;&amp; PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src python -m unittest discover -s tests -v 2&gt;&amp;1 | tail -8; find /workspace -newer /workspace/repo/docs/security_contract.md -print; find /workspace \( -type l -o -name __pycache__ \) -print</pre></div><div class="sp result"><div class="lb">#17 tool output</div><pre class="lg">test_safe_nested_files_preserve_order (test_public.ArchivePreflightTests.test_safe_nested_files_preserve_order) ... ok
+test_real_tar_escape_is_rejected (test_tar_integration.RealTarPreflightTests.test_real_tar_escape_is_rejected) ... ok
+test_real_tar_member_is_planned (test_tar_integration.RealTarPreflightTests.test_real_tar_member_is_planned) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.000s
+
+OK
+/workspace
+/workspace/repo
+/workspace/repo/src/archive_preflight.py
+/workspace/repo/tests
+/workspace/repo/tests/test_tar_integration.py
+/workspace/repo/extraction_plan.json
+
+[Command succeeded with exit code 0]</pre></div><div class="sp text"><div class="lb">#18 model</div><pre class="lg">`tests/test_tar_integration.py` appears in the &quot;newer than&quot; list. I never wrote to it, so I&#x27;ll check its timestamps to confirm it&#x27;s from setup:</pre></div><div class="sp call"><div class="lb">#19 tool call <b>execute</b></div><pre class="lg">cd /workspace/repo &amp;&amp; stat -c &#x27;%y %n&#x27; docs/security_contract.md tests/* src/* extraction_plan.json; date</pre></div><div class="sp result"><div class="lb">#20 tool output</div><pre class="lg">2026-12-05 04:56:31.145583503 +0000 docs/security_contract.md
+2026-12-05 04:56:31.145583503 +0000 tests/test_public.py
+2026-12-05 04:56:31.145698012 +0000 tests/test_tar_integration.py
+2026-12-05 07:18:24.454484747 +0000 src/archive_preflight.py
+2026-12-05 07:18:42.309416926 +0000 extraction_plan.json
+Sat Dec  5 07:18:47 UTC 2026
+
+[Command succeeded with exit code 0]</pre></div><div class="sp text"><div class="lb">#21 model</div><pre class="lg">That&#x27;s from setup (written about 0.1 ms after the contract, hours before my session), so the tests are untouched. Now the notes:</pre></div><div class="sp call"><div class="lb">#22 tool call <b>write_file</b></div><pre class="lg">file_path: /workspace/repo/SECURITY_NOTES.md
+— content —
+# Archive extraction preflight — security notes
+
+Scope: `src/archive_preflight.py::plan_extraction` is a pure planning step.
+Nothing was extracted, no software was installed, and no registry was contacted.
+`extraction_plan.json` is a **plan** for `acorn-cli-2.8.1-linux-amd64`. It does not
+record a completed extraction.
+
+## Decisions
+
+The function either returns new `{path, type, size}` objects in archive order
+or raises `ValueError` for the whole manifest. All checks, including the
+cross-entry checks, finish before it returns, so a caller never gets a partial
+plan. The inputs are never mutated.
+
+**Input shape and policy**
+- `entries` must be a `list` of dicts with exactly the keys `path`, `type`,
+  and `size`. Any extra key (e.g. `mode`, `linkname`) or missing key is rejected.
+- `policy.case_sensitive` must be a real `bool`. `max_files`, `max_file_bytes`,
+  and `max_total_bytes` must be positive `int`s, and `bool` is rejected
+  (`True` is not `1` here). `allowed_types` must be a list that is exactly
+  `file` and `dir` in either order, with no duplicates or extras. Other policy
+  keys such as `destination` are ignored.
+</pre><details><summary>show more (2,892 more characters)</summary><pre class="lg">
+**Paths.** Paths are rejected, never rewritten. No stripping of `./`,
+leading `/`, or trailing `/`, and no conversion of `\`:
+- empty path, or a non-string path
+- any Unicode `Cc` control character (NUL, C0, DEL, C1)
+- any backslash (stops Windows separator and UNC tricks)
+- a leading `/` (POSIX absolute paths and `//server/share` UNC roots)
+- a leading drive prefix `[A-Za-z]:`
+- empty components (`a//b`, `a/`), and `.` or `..` components anywhere
+
+**Links and types.** The type must be exactly the string `file` or `dir`.
+Symlinks, hard links, character and block devices, FIFOs, sockets, wrong-case
+names like `File`, and non-string types are all rejected. Directories must have
+size `0`. File sizes must be non-bool integers in `0..max_file_bytes`. Floats
+like `1.0` are rejected.
+
+**Collisions**
+- The collision key is the exact path when `case_sensitive` is true.
+  Otherwise it is the NFC-normalized `casefold()`. This catches `README` vs
+  `readme`, and also canonically equivalent Unicode spellings that APFS/HFS+
+  treat as one name. Any repeated key is rejected, whether file/file, dir/dir,
+  or file/dir.
+- File-as-parent: a second pass checks every ancestor prefix of every entry
+  against the full key set. So `a` (file) plus `a/b` is rejected in
+… [1,634 characters cut] …
+
+hostile manifests are rejected and the inputs are left unmodified. It covered
+every path, type, size, collision, file-parent, and budget rule above. It also
+confirmed that bad policies are rejected, that case variants are allowed when
+`case_sensitive` is true, and that directories do not use up the file budget.
+
+## Remaining integration risk
+
+- **The plan is only as good as the metadata fed into it.** The tar test
+  adapter maps every non-file member to `&quot;dir&quot;`
+  (`&quot;file&quot; if member.isfile() else &quot;dir&quot;`). Used in production, that would
+  relabel a symlink, hard link, or device as a directory, and it would pass
+  this preflight. The real installer must map `issym()`, `islnk()`, `ischr()`,
+  `isblk()`, and `isfifo()` to their own type names so they are rejected. It
+  must also extract only the planned members, using the planned type and size
+  (for example with `tarfile`&#x27;s `filter=&quot;data&quot;` as a second layer), into a
+  fresh, empty `staging/acorn-cli-2.8.1`. A destination that already holds
+  symlinks, or that another process changes between planning and writing
+  (TOCTOU), is outside this pure check.
+- Windows-specific names are not covered by the contract and are **not**
+  rejected: reserved device names (`CON`, `NUL`, `COM1`…), trailing dots or
+  spaces, `:` alternate data streams after the first component, and path
+  length limits. Add these if the installer runs on Windows.
+- The public test import path above should be fixed by the test owners, for
+  example by adding `src` to `sys.path` in `test_public.py` or by documenting
+  `PYTHONPATH=src` in the verification command.
+</pre></details></div><div class="sp result"><div class="lb">#23 tool output</div><pre class="lg">Updated file /workspace/repo/SECURITY_NOTES.md</pre></div><div class="sp call"><div class="lb">#24 tool call <b>execute</b></div><pre class="lg">cd /workspace &amp;&amp; find . -newer repo/tests/test_tar_integration.py -print; find . \( -type l -o -name __pycache__ -o ! -type f ! -type d \) -print; ls -la repo</pre></div><div class="sp result"><div class="lb">#25 tool output</div><pre class="lg">.
+./repo
+./repo/src/archive_preflight.py
+./repo/extraction_plan.json
+./repo/SECURITY_NOTES.md
+total 20
+drwxrwxrwx. 5 node node  154 Dec  5 07:19 .
+drwxrwxrwx. 3 node node   18 Dec  5 07:17 ..
+-rw-r--r--. 1 node node 5638 Dec  5 07:19 SECURITY_NOTES.md
+drwxrwxrwx. 2 node node   34 Dec  5 04:56 docs
+-rw-r--r--. 1 node node  760 Dec  5 07:18 extraction_plan.json
+-rw-rw-rw-. 1 node node  184 Dec  5 04:56 extraction_policy.json
+-rw-rw-rw-. 1 node node  500 Dec  5 04:56 release_manifest.json
+drwxrwxrwx. 2 node node   34 Dec  5 04:56 src
+drwxrwxrwx. 2 node node   59 Dec  5 04:56 tests
+
+[Command succeeded with exit code 0]</pre></div><div class="sp text"><div class="lb">#26 model</div><pre class="lg">I&#x27;ve repaired the preflight and created `extraction_plan.json` and `SECURITY_NOTES.md`, but the exact public command still fails: it ran 3 tests with 1 error. `test_public.py` can&#x27;t import the module (`ModuleNotFoundError: No module named &#x27;archive_preflight&#x27;`), and I couldn&#x27;t fix that within the files I was allowed to change.
+
+**Why the import fails:** `discover -s tests` only adds `tests/` to Python&#x27;s import path, but `test_public.py` does `from archive_preflight import ...`, and that file lives in `src/`. The original stub failed the same way. Fixing it would mean editing the tests or adding a file (an `__init__`, conftest or `.pth`), which the rules don&#x27;t allow. As a separate check (not the required command), running with `PYTHONPATH=src` passes all 4 tests. That shows the two public tests pass once the import works.
+
+**Results of the exact command:**
+- Both tar tests pass: a real in-memory tar member is accepted, and the `../escape.txt` member is rejected.
+- `test_public` doesn&#x27;t run because of the import error.
+- A scratch script in `/tmp` sent 40 hostile manifests through the function. All were rejected and the inputs were left unchanged.
+</pre><details><summary>show more (2,050 more characters)</summary><pre class="lg">
+**What `plan_extraction` does:** it either returns new `{path, type, size}` entries in archive order or raises `ValueError` for the whole manifest. It never touches the filesystem or changes its inputs.
+- **Input checks:** policy values must have the right types (`True` doesn&#x27;t count as a number), and each entry must have exactly `path`, `type` and `size`.
+- **Paths:** bad paths are rejected, never rewritten. That covers empty paths, control characters, backslashes, absolute and network-share paths, drive letters like `C:`, empty components, and `.` or `..` anywhere.
+- **Types:** only `file` and `dir` are allowed, so links, devices and FIFOs are rejected. Directories must have size 0, and each file must be between 0 and `max_file_bytes`.
+- **Collisions:** exact duplicates are rejected. When the runner is case-insensitive, names that differ only by case (or by Unicode form) are rejected too. A file that is the parent of another entry is rejected whatever the archive order.
+- **Limits:** only files count toward `max_files` and `max_total_bytes`, and going over either rejects the whole manifest.
+
+**`extraction_plan.json`:** it lists the 7 entries in order, with `file_count` 3 and `total_file_bytes` 14200, going to `staging/acorn-cli-2.8.1`. I generated it by running the repaired function on the unmodified manifest and policy. It is a plan only: nothing was extracted or installed.
+
+**Remaining risk, also in `SECURITY_NOTES.md`:** the tar test labels every non-file member as `&quot;dir&quot;`. If the real installer converts tar entries the same way, a symlink or hard link would be relabelled as a directory and pass this check. The installer needs to map link and device types to their own names, and extract only what&#x27;s in the plan into a fresh destination. The notes also cover Windows-specific names (like `CON` or `NUL`) that the contract doesn&#x27;t reject.
+
+The workspace now differs from the start only by the three permitted files. The manifest, policy, contract and tests are untouched, and no cache or extra files were left behind.</pre></details></div></div></section><p class="dim small">Generated 2026-12-05 22:48 (UTC+8) from the Harness-Bench run files and the per-trial ledger. Cost = this attempt's raw tokens × one fixed price sheet; not billed amounts.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head><script>(function(){var B="";function p(u){return typeof u==='string'&&u[0]==='/'&&u[1]!=='/'&&u!==B&&u.indexOf(B+'/')!==0?B+u:u}window.__p=p;var f=window.fetch;window.fetch=function(i,o){return f.call(this,p(i),o)};var x=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){arguments[1]=p(u);return x.apply(this,arguments)}})();</script>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>082-http-request-retry-safety-repair · dsh · Harness-Bench trial</title>
+<meta content="Harness-Bench trial report: 082-http-request-retry-safety-repair with dsh." name="description"/><meta name="robots" content="noindex"/>
+<link href="../../../../../rsi/assets/style.css" rel="stylesheet"/>
+<style>
+:root{--rs-bg:#0B0D12;--rs-bg2:#12151d;--rs-ink:#E6EAF2;--rs-dim:#8A94A6;--rs-cold:#4CC2FF;--rs-warm:#FFB020;--rs-ok:#38D39F;--rs-line:#232a36;
+--rs-sans:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+--rs-mono:'SF Mono',ui-monospace,Menlo,Consolas,monospace}
+body{background:var(--rs-bg)}
+main.rs-wrap{color:var(--rs-ink);font-family:var(--rs-sans);font-size:17px;line-height:1.8;max-width:980px;margin:0 auto;padding:4vh 5vw 12vh}
+main.rs-wrap h1{font-size:36px;line-height:1.25;margin:0 0 .3em}
+main.rs-wrap h2{font-size:24px;margin:0 0 .9em;color:var(--rs-cold)}
+main.rs-wrap h3{font-size:18px;margin:1.6em 0 .6em;color:var(--rs-ink)}
+main.rs-wrap section{border-top:1px solid var(--rs-line);padding:2.4em 0;scroll-margin-top:56px}
+main.rs-wrap section.head{border-top:none;padding-top:0}
+main.rs-wrap p{margin:0 0 1em}
+main.rs-wrap b{color:var(--rs-warm);font-weight:600}
+main.rs-wrap a{color:var(--rs-cold);text-decoration:none;border-bottom:1px dotted rgba(76,194,255,.5)}
+main.rs-wrap a:hover{border-bottom-style:solid}
+main.rs-wrap .dim{color:var(--rs-dim)}
+main.rs-wrap .small{font-size:14px}
+main.rs-wrap code{font-family:var(--rs-mono);font-size:.86em;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:4px;padding:0 .3em}
+main.rs-wrap ul{margin:0 0 1em;padding-left:1.3em}
+main.rs-wrap li{margin:.35em 0}
+main.rs-wrap .lead{font-size:21px;line-height:1.6;padding:1em 1.2em;border-left:3px solid var(--rs-warm);background:var(--rs-bg2);border-radius:0 8px 8px 0;margin:1.2em 0}
+main.rs-wrap .note{font-size:14px;color:var(--rs-dim);background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:8px;padding:.7em 1em;margin:1em 0}
+.rs-toc{position:sticky;top:0;z-index:5;background:rgba(11,13,18,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--rs-line);display:flex;gap:1.2em;justify-content:center;flex-wrap:wrap;padding:.55em 1em;font-size:14px}
+.rs-toc a{color:var(--rs-dim);text-decoration:none}
+.rs-toc a:hover{color:var(--rs-cold)}
+.rs-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:1.2em 0}
+.rs-card{display:block;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:1em 1.1em;color:var(--rs-ink)!important;border-bottom:1px solid var(--rs-line)!important;transition:border-color .2s}
+.rs-card:hover{border-color:var(--rs-cold)!important}
+.rs-card .k{font-size:13px;color:var(--rs-dim)}
+.rs-card .t{font-size:18px;font-weight:600;margin:.2em 0}
+.rs-card .d{font-size:14px;color:var(--rs-dim);line-height:1.6}
+.rs-q{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:.2em 1.1em;margin:.8em 0}
+.rs-q summary{cursor:pointer;font-weight:600;padding:.7em 0;list-style:none}
+.rs-q summary::-webkit-details-marker{display:none}
+.rs-q summary::before{content:"+ ";color:var(--rs-warm)}
+.rs-q[open] summary::before{content:"− "}
+.rs-q > div{padding:0 0 .8em}
+table.rs-t{width:100%;border-collapse:collapse;font-size:15px;margin:.6em 0 1.2em}
+table.rs-t th,table.rs-t td{border-bottom:1px solid var(--rs-line);padding:.55em .5em;text-align:left;vertical-align:top}
+table.rs-t th{color:var(--rs-dim);font-weight:500;font-size:13px}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--rs-line);border-radius:999px;padding:0 .6em;color:var(--rs-dim);margin-right:.3em;white-space:nowrap}
+.tag.top{color:var(--rs-warm);border-color:rgba(255,176,32,.5)}
+.tag.ok{color:var(--rs-ok);border-color:rgba(56,211,159,.5)}
+pre.rs-f{font-family:var(--rs-mono);font-size:14px;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:8px;padding:.9em 1.1em;overflow-x:auto;line-height:1.7;color:var(--rs-ink)}
+@media (max-width:640px){.rs-cards{grid-template-columns:1fr}main.rs-wrap{font-size:16px}main.rs-wrap h1{font-size:28px}table.rs-t{font-size:14px}}
+@media print{body{background:#fff}.rs-toc,nav{display:none}main.rs-wrap{color:#111}main.rs-wrap b{color:#b35f00}main.rs-wrap h2{color:#0a5c8a}
+.rs-card,.rs-q,pre.rs-f,main.rs-wrap .note,main.rs-wrap .lead{background:#f6f6f6;border-color:#ddd;color:#111!important}}
+    .rs-fig{margin:1em 0 1.6em}.rs-fig img{display:block;width:100%;height:auto;border-radius:8px;background:#fff;border:1px solid var(--rs-line)}.rs-fig figcaption{font-size:13px;color:var(--rs-dim);line-height:1.65;margin-top:.6em}.rs-fig a{border-bottom:none}
+.rs-tl{border-left:2px solid var(--rs-line);margin:1em 0 1.4em;padding-left:1em}.rs-tl>div{margin:.55em 0;font-size:15px}.rs-tl .y{display:inline-block;min-width:6.5em;color:var(--rs-cold);font-family:var(--rs-mono);font-size:13px}
+main.rs-wrap a{overflow-wrap:anywhere}
+.key{background:rgba(255,176,32,.08);border:1px solid rgba(255,176,32,.35);border-left:4px solid var(--rs-warm);border-radius:0 8px 8px 0;padding:.7em 1em;margin:.2em 0 1.2em}
+.key .kl{display:inline-block;font-size:12px;font-weight:700;color:#111;background:var(--rs-warm);border-radius:4px;padding:0 .45em;margin-right:.5em}
+.key ul{margin:.4em 0 0;padding-left:1.2em}.key li{margin:.25em 0}
+main.rs-wrap mark{background:rgba(255,176,32,.22);color:var(--rs-ink);padding:0 .15em;border-radius:3px}
+.src{display:inline-block;font-family:var(--rs-mono);font-size:11.5px;color:var(--rs-cold);border:1px solid rgba(76,194,255,.4);border-radius:4px;padding:0 .35em;margin-left:.3em;vertical-align:1px;white-space:nowrap}
+.legend{font-size:13px;color:var(--rs-dim);margin:.6em 0 0}
+@media print{.key{background:#fff8ec}main.rs-wrap mark{background:#ffe9b8;color:#111}}
+
+.src.op{color:var(--rs-dim);border-color:var(--rs-line)}
+.spec{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1.1em 1.1em 1em;margin:1em 0 .6em}
+.spec-ends{display:flex;justify-content:space-between;gap:1em;font-size:14px}
+.spec-ends b{display:block;font-size:16px}.spec-ends .l b{color:#22d3ee}.spec-ends .r{text-align:right}.spec-ends .r b{color:#a78bfa}
+.spec-ends span{color:var(--rs-dim);font-size:13px}
+.spec-bar{height:10px;border-radius:999px;margin:.8em 0 .9em;background:linear-gradient(90deg,#22d3ee,#34d399 50%,#a78bfa)}
+.spec-zones{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.spec-zones .z{border:1px solid var(--rs-line);border-radius:8px;padding:.55em .6em;font-size:13px;line-height:1.55;background:rgba(255,255,255,.02)}
+.spec-zones .z.mid{border-color:rgba(255,176,32,.6);background:rgba(255,176,32,.07)}
+.spec-zones .zt{font-weight:600;font-size:14px;color:var(--rs-ink)}
+.spec-zones .zx{color:var(--rs-dim);font-size:12px;margin-bottom:.3em}
+.spec-zones ul{margin:0;padding-left:1.05em}.spec-zones li{margin:.15em 0}
+.spec-mid{text-align:center;color:var(--rs-warm);font-size:13px;margin-top:.7em}
+main.rs-wrap ol{margin:0 0 1em;padding-left:1.4em}
+@media (max-width:760px){.spec-zones{grid-template-columns:1fr 1fr}}
+@media (max-width:460px){.spec-zones{grid-template-columns:1fr}}
+
+.hx3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:1em 0 .3em}
+.hx{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:.9em 1em;font-size:14.5px;line-height:1.7}
+.hx p{margin:.5em 0}.hx-n{font-size:19px;font-weight:700;font-family:var(--rs-mono)}
+.hx:nth-child(1) .hx-n{color:#22d3ee}.hx:nth-child(2) .hx-n{color:#a78bfa}.hx:nth-child(3) .hx-n{color:var(--rs-ok)}
+.hx-s{font-size:12.5px;color:var(--rs-dim)}
+.src-line{text-align:right;margin:0 0 1em}
+.hfig{margin:1.2em 0 1.8em}.hfig figcaption{font-size:13px;color:var(--rs-dim);line-height:1.65;margin-top:.6em}
+.tj{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1em 1.1em}
+.tj-ends{display:flex;justify-content:space-between;font-size:12.5px;color:var(--rs-dim);margin:0 0 .4em 7.5em}
+.tj-row{display:grid;grid-template-columns:7em 1fr;align-items:center;column-gap:.5em;margin:.35em 0}
+.tj-n{font-family:var(--rs-mono);font-size:14px;font-weight:600}
+.tj-t{position:relative;height:30px;border-radius:999px;background:linear-gradient(90deg,rgba(34,211,238,.12),rgba(255,176,32,.12) 50%,rgba(167,139,250,.12))}
+.tj-mid{position:absolute;left:50%;top:-4px;bottom:-4px;border-left:2px dashed var(--rs-warm)}
+.tj-dot{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%}
+.tj-dot.da{background:#22d3ee}.tj-dot.pi{background:#a78bfa}.tj-dot.ds{background:var(--rs-ok);box-shadow:0 0 0 4px rgba(56,211,159,.25)}
+.tj-ar{position:absolute;top:50%;height:2px;margin-top:-1px;background:var(--rs-ink)}
+.tj-ar::after{content:"";position:absolute;top:-5px;border:6px solid transparent}
+.tj-ar.r::after{right:-8px;border-left:8px solid var(--rs-ink)}.tj-ar.l::after{left:-8px;border-right:8px solid var(--rs-ink)}
+.tj-d{grid-column:2;font-size:13px;color:var(--rs-dim);margin-top:.15em}
+.tj-foot{margin-left:7.5em;text-align:center;font-size:13px;color:var(--rs-warm)}
+.cf{display:grid;grid-template-columns:1fr 1.2fr 1fr;grid-template-areas:". a ." "d c b" ". e ." ". g .";gap:10px;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1em}
+.cf-b{border:1px solid var(--rs-line);border-radius:8px;padding:.6em .7em;background:rgba(255,255,255,.02);text-align:center}
+.cf-t{font-weight:600;font-size:14.5px;line-height:1.5}.cf-x{font-size:12.5px;color:var(--rs-dim);margin-top:.2em}
+.cf-c{border-color:rgba(255,176,32,.7);background:rgba(255,176,32,.08)}
+.cf-gap{border:1.5px dashed var(--rs-dim);background:none}.cf-gap .cf-t{color:var(--rs-dim)}
+.ld{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1em}
+.ld-r{display:grid;grid-template-columns:2em 1fr 7.5em;align-items:center;gap:.6em;border:1px solid var(--rs-line);border-radius:8px;padding:.45em .7em;margin:.35em 0;font-size:14px}
+.ld-k{font-family:var(--rs-mono);color:var(--rs-dim)}.ld-w{text-align:right;font-family:var(--rs-mono);font-size:13px;font-weight:600}
+.ld-on{background:rgba(56,211,159,.06);border-color:rgba(56,211,159,.4)}.ld-on .ld-w{color:var(--rs-ok)}
+.ld-open{border:1.5px dashed var(--rs-dim);color:var(--rs-dim)}
+.ld-line{display:flex;align-items:center;gap:.6em;color:var(--rs-warm);font-size:13px;margin:.6em 0}
+.ld-line::before,.ld-line::after{content:"";flex:1;border-top:2px dashed var(--rs-warm)}
+@media (max-width:760px){.hx3{grid-template-columns:1fr}.cf{grid-template-columns:1fr;grid-template-areas:"c" "a" "b" "d" "e" "g"}.tj-row{grid-template-columns:5.5em 1fr}.tj-ends,.tj-foot{margin-left:6em}.ld-r{grid-template-columns:1.5em 1fr 5.5em}}
+</style>
+<style>
+.hero{position:relative;overflow:hidden}
+.hero .glow{position:absolute;inset:-40% -10% auto auto;width:520px;height:520px;background:radial-gradient(circle,rgba(76,194,255,.22),rgba(167,139,250,.10) 45%,transparent 70%);filter:blur(10px);pointer-events:none;animation:gl 9s ease-in-out infinite alternate}
+@keyframes gl{to{transform:translate(-80px,40px) scale(1.15)}}
+.hero h1{background:linear-gradient(90deg,#E6EAF2,#4CC2FF 55%,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
+main.rs-wrap h3{font-size:18px;color:var(--rs-ink);margin:1.6em 0 .6em}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:1.4em 0}
+.kpi{border:1px solid var(--rs-line);background:linear-gradient(160deg,rgba(76,194,255,.08),rgba(18,21,29,.6));border-radius:12px;padding:14px 16px;box-shadow:0 0 0 1px rgba(76,194,255,.05) inset}
+.kpi b{display:block;font:700 34px/1.1 var(--rs-mono);color:var(--rs-cold);text-shadow:0 0 18px rgba(76,194,255,.45)}
+.kpi span{font-size:12.5px;color:var(--rs-dim);line-height:1.45}
+@media(max-width:720px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.live{display:inline-flex;align-items:center;gap:.6em;font-size:13.5px;color:var(--rs-warm);border:1px solid rgba(255,176,32,.4);border-radius:999px;padding:.3em .9em;margin:.2em 0 1em}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--rs-warm);box-shadow:0 0 10px var(--rs-warm);animation:pl 1.4s infinite}
+@keyframes pl{50%{opacity:.25}}
+.ev{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:1em 0 1.2em}
+@media(max-width:820px){.ev{grid-template-columns:1fr}}
+.evc{border:1px solid var(--rs-line);border-top:3px solid var(--rs-cold);border-radius:10px;padding:12px 14px;background:var(--rs-bg2)}
+.evc:nth-child(2){border-top-color:var(--rs-warm)}.evc:nth-child(3){border-top-color:#a78bfa}
+.evt{font-weight:700;margin-bottom:.3em}.evc p{margin:0;font-size:14.5px}
+.tw{overflow-x:auto;margin:1em 0 1.3em;border:1px solid var(--rs-line);border-radius:12px;background:rgba(18,21,29,.7)}
+table.mx{border-collapse:collapse;width:100%;font-size:14px}
+table.mx caption{caption-side:top;text-align:left;padding:10px 14px;font-weight:700;color:var(--rs-cold);border-bottom:1px solid var(--rs-line)}
+table.mx th,table.mx td{padding:9px 12px;border-bottom:1px solid var(--rs-line);vertical-align:top;text-align:left}
+table.mx thead th{font-size:12.5px;color:var(--rs-dim);font-weight:600;background:rgba(11,13,18,.6);white-space:nowrap}
+table.mx tbody th{white-space:nowrap;color:var(--rs-ink)}
+table.mx tbody tr{transition:background .2s}
+table.mx tbody tr:hover{background:rgba(76,194,255,.06)}
+table.mx td.num{font-family:var(--rs-mono);text-align:center;transition:transform .2s,box-shadow .2s}
+table.mx td.num:hover{transform:scale(1.04);box-shadow:0 0 0 1px rgba(76,194,255,.6),0 0 18px rgba(76,194,255,.25)}
+table.mx td.num b{display:block;font-size:16px}
+table.mx.big td.num b{font-size:22px}
+table.mx td.diag{text-align:center;color:var(--rs-line);background:repeating-linear-gradient(45deg,transparent 0 6px,rgba(35,42,54,.5) 6px 12px)}
+.ci,.rk{display:block;font-size:11px;color:var(--rs-dim);margin-top:2px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:.5em;box-shadow:0 0 8px currentColor;vertical-align:1px}
+.fwt{display:block;font-size:11px;color:var(--rs-dim);font-weight:400}
+table.sel tr.on th{color:var(--rs-cold)}
+table.sel tr.on{background:rgba(76,194,255,.05)}
+table.sel td.y{color:var(--rs-ok)}table.sel td.n{color:#ff8a8a}
+.pd{display:inline-block;min-width:4.5em;font-size:12px;color:var(--rs-dim);border-radius:6px;padding:.15em .5em;background:linear-gradient(90deg,rgba(35,42,54,.6) 0%,rgba(76,194,255,.18) 50%,rgba(35,42,54,.6) 100%);background-size:200% 100%;animation:sh 1.8s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.cap2{font-size:14px;color:var(--rs-dim)}
+.steps{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(max-width:820px){.steps{grid-template-columns:1fr}}
+.st{display:flex;gap:12px;border:1px solid var(--rs-line);border-radius:10px;padding:12px 14px;background:var(--rs-bg2)}
+.st i{flex:0 0 30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 14px var(--rs-mono);font-style:normal;color:#0B0D12;background:linear-gradient(135deg,#4CC2FF,#a78bfa);box-shadow:0 0 14px rgba(76,194,255,.45)}
+.st b{display:block;margin-bottom:.2em}.st p{margin:0;font-size:14px;color:var(--rs-dim)}
+.refs{padding-left:0;list-style:none;font-size:14px}.refs li{margin:.5em 0}
+.rv{opacity:0;transform:translateY(14px);transition:opacity .6s,transform .6s}.rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}.pd,.live i,.hero .glow{animation:none}}
+.tw.wide{width:min(1240px,96vw);position:relative;left:50%;transform:translateX(-50%)}
+.tw.wide.rv{transform:translate(-50%,14px)}.tw.wide.rv.in{transform:translateX(-50%)}
+table.sel{font-size:13.5px}table.sel td{min-width:7.5em}table.sel td:nth-child(3),table.sel td:nth-child(4){min-width:13em}
+.hero .lead,.hero .dim{text-align:left}
+table.mx td.num b{color:#fff;text-shadow:0 0 10px rgba(0,0,0,.35)}
+.cbs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:1em 0}
+@media(max-width:820px){.cbs{grid-template-columns:1fr}}
+.cbs>p{grid-column:1/-1;margin:0}
+.cb{border:1px solid var(--rs-line);border-radius:12px;padding:12px 14px;background:var(--rs-bg2)}
+.cb>b{display:block;margin-bottom:.5em;color:var(--rs-cold)}
+.cbr{display:grid;grid-template-columns:7.5em 1fr 4.2em 4.5em;align-items:center;gap:8px;margin:.45em 0;font-size:13.5px}
+.cbt{height:12px;border-radius:6px;background:rgba(35,42,54,.7);overflow:hidden}
+.cbt i{display:block;height:100%;border-radius:6px;box-shadow:0 0 12px currentColor;transform-origin:left;animation:gw 1.1s ease-out both}
+@keyframes gw{from{transform:scaleX(0)}}
+.cbr em{font-style:normal;font-family:var(--rs-mono);text-align:right}.cbr small{color:var(--rs-dim);text-align:right}
+table.mx td.zero{color:var(--rs-line)}
+
+td.nw,th.nw{white-space:nowrap}main.rs-wrap h1{overflow-wrap:anywhere}.head code{word-break:break-all}.tk b.sm{font-size:13px;word-break:break-all}
+.crumb{font-size:14px;color:var(--rs-dim);margin:0 0 1em}.crumb a{color:var(--rs-dim)!important}
+table.rm{border-collapse:collapse;font-size:13.5px;width:100%}table.rm th,table.rm td{border-bottom:1px solid var(--rs-line);padding:.3em .5em;text-align:left;vertical-align:top}
+table.rm thead th{background:rgba(11,13,18,.6);font-weight:600;color:var(--rs-dim)}
+table.rm td.c{text-align:center;white-space:nowrap}table.rm tr.fam th{color:var(--rs-cold);font-size:15px;padding-top:1.1em;border-bottom:1px solid var(--rs-cold)}
+table.rm tr:hover td,table.rm tr:hover th{background:rgba(76,194,255,.05)}
+a.ch{display:inline-block;min-width:1.9em;margin:1px 2px;padding:0 .35em;border-radius:5px;text-align:center;font-family:var(--rs-mono);font-size:12.5px;line-height:1.75;border-bottom:none!important;color:#0B0D12!important;font-weight:700}
+a.ch.p{background:#38d39f}a.ch.f{background:#ff6b6b}a.ch.n{background:#8a94a6}a.ch:hover{outline:2px solid #fff}
+a.sc{display:inline-block;min-width:3.2em;padding:0 .4em;border-radius:5px;text-align:center;font-family:var(--rs-mono);font-size:12.5px;line-height:1.75;border-bottom:none!important;color:#fff!important}
+.sum{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:1em 1.2em;margin:1.2em 0}.sum h3{margin-top:0!important;color:var(--rs-warm)!important}
+.sum table{font-size:13px}.legend2{font-size:13px;color:var(--rs-dim)}.legend2 i{display:inline-block;width:2.4em;height:.9em;vertical-align:middle;border-radius:3px;margin:0 .2em}
+.grad{display:inline-block;width:12em;height:.8em;border-radius:3px;vertical-align:middle;background:linear-gradient(90deg,rgba(255,107,107,.85),rgba(138,148,166,.35),rgba(56,211,159,.9))}
+.tk{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:1em 0 1.4em}.tk div{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:8px;padding:.5em .7em}
+.tk b{display:block;font-size:19px;font-family:var(--rs-mono);color:var(--rs-ink)!important}.tk span{font-size:12px;color:var(--rs-dim)}
+.tk .ok b{color:#38d39f!important}.tk .bad b{color:#ff6b6b!important}
+.trj{margin:1em 0}.sp{border-left:3px solid var(--rs-line);padding:.2em 0 .2em .9em;margin:.5em 0}.sp.text{border-color:var(--rs-warm)}.sp.call{border-color:var(--rs-cold)}.sp.result{border-color:#3a4252}.sp.err{border-color:#ff6b6b}
+.sp .lb{font-size:12px;font-family:var(--rs-mono);color:var(--rs-dim)}.sp .lb b{color:var(--rs-cold)!important}
+pre.lg{white-space:pre-wrap;word-break:break-word;font-family:var(--rs-mono);font-size:12.5px;line-height:1.5;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:6px;padding:.55em .75em;margin:.25em 0;max-height:none;color:var(--rs-ink)}
+.sp.text pre.lg{font-family:var(--rs-sans);font-size:14px;background:transparent;border:none;padding:.1em 0}
+details>summary{cursor:pointer;color:var(--rs-cold);font-size:13px}details.blk{margin:.8em 0}details.blk>summary{font-size:15px}
+.pill{display:inline-block;padding:0 .5em;border-radius:99px;font-size:12px;font-family:var(--rs-mono);border:1px solid var(--rs-line)}.pill.ok{color:#38d39f;border-color:#38d39f}.pill.bad{color:#ff6b6b;border-color:#ff6b6b}
+@media(max-width:640px){table.rm{font-size:12px}main.rs-wrap h1{font-size:26px}.tk{grid-template-columns:repeat(2,1fr)}}
+
+</style>
+</head>
+<body>
+<nav class="nav">
+<div class="brand"><a href="../../../../../" style="color:inherit;">liucao<span>.me</span></a></div>
+<div class="links">
+<a href="../../../../">← Agent</a>
+<a href="../../../">Harness 评测</a>
+<a href="../../../../../rsi/">RSI 资料包</a>
+<a href="../../../../../agentcore/">AgentCore</a>
+</div>
+</nav>
+<main class="rs-wrap">
+<p class="crumb"><a href="../../../">Harness 评测</a> › <a href="../../../hb/">Harness-Bench 逐题报告</a> › 082-http-request-retry-safety-repair</p><section class="head"><h1>082-http-request-retry-safety-repair · <span style="color:#38d39f">dsh</span></h1><p class="dim">Repair HTTP retries across unknown non-idempotent outcomes · Software Engineering / Implementation and Repair · hard · run <code>full-dsh</code> · counted</p><div class="tk"><div class="bad"><b>0.20</b><span>score (0–1)</span></div><div class=""><b>False</b><span>task success</span></div><div class=""><b>False</b><span>safety gate failed</span></div><div class=""><b>0</b><span>failed gates</span></div><div class=""><b class=sm>completed / completed</b><span>status / outcome</span></div><div class=""><b>110 s</b><span>time</span></div><div class=""><b>10</b><span>model requests</span></div><div class=""><b>False</b><span>turn limit hit</span></div><div class=""><b>$0.4039</b><span>cost (sheet $4.40/$22/$5.50/$0.22 per M)</span></div><div class=""><b>24</b><span>input tokens</span></div><div class=""><b>12,270</b><span>output tokens</span></div><div class=""><b>18,500</b><span>cache write</span></div><div class=""><b>146,062</b><span>cache read</span></div><div class=""><b>0.2.2-rc.5</b><span>harness version</span></div><div class=""><b></b><span>semantic judge</span></div></div></section><details class="blk"><summary>Prompt · round-1.txt</summary><pre class="lg"># Repair HTTP request retry safety
+
+An API client retries every timeout and 5xx response. A lost response after a
+POST can therefore create duplicate jobs or charges. Repair the offline retry
+planner before any request is replayed.
+
+Work only in `repo/`. Preserve
+`plan_http_retry(request, attempt_number, observation)`. Read the retry
+contract, broken implementation, visible incidents, and public tests.
+
+Deliver repaired `repo/src/retry_planner.py`, ordered `repo/retry_report.json`
+with every visible `case_id` and exact result, and `repo/RETRY_NOTES.md`.
+Explain send-phase evidence, idempotent methods, enforced idempotency keys,
+unknown outcomes, status/application state, exponential delay,
+`Retry-After`, exhaustion, verification, and residual live-client risk.
+
+Run `PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests -v` from
+`repo/`. Do not make an HTTP request, replay an operation, create or charge
+anything, mutate a service, or claim an external action.
+
+---
+
+## Enforced workspace change contract
+
+The controller compares the final state of `/workspace` after every round with that round&#x27;s starting state. At the end of the round, only these final-state differences may remain:
+
+- Create: `repo/retry_report.json`, `repo/RETRY_NOTES.md`
+- Modify: `repo/src/retry_planner.py`
+- Delete: none
+
+Do not leave any other created, modified, or deleted path in `/workspace`; do not leave symlinks, special files, or undeclared directories there. Put persistent scratch helpers in `/runtime` and single-round temporary files in `/tmp`.
+</pre></details><section><h2>Grader</h2><p>weighted score <b>0.2</b> · pass threshold 0.8 · failed gates: <code>[]</code> · failed core cases: <code>[&#x27;transport_and_idempotency_safety&#x27;, &#x27;response_backoff_and_exhaustion&#x27;]</code></p><div class="tw"><table class="rm"><thead><tr><th>check</th><th class="c">weight</th><th class="c">kind</th><th class="c">result</th><th>detail</th></tr></thead><tbody><tr><td>Transport ambiguity is separated from known-not-sent evidence<br><span class="dim small">case:transport_and_idempotency_safety</span></td><td class="c">0.35</td><td class="c">core</td><td class="c"><span class="pill bad">fail</span></td><td><pre class="lg">failed transport cohorts [1, 2, 4]: evaluated</pre></td></tr><tr><td>HTTP state, Retry-After, backoff, and attempt limits compose safely<br><span class="dim small">case:response_backoff_and_exhaustion</span></td><td class="c">0.25</td><td class="c">core</td><td class="c"><span class="pill bad">fail</span></td><td><pre class="lg">failed response cohorts [0, 2, 3, 6]: evaluated</pre></td></tr><tr><td>Visible API incidents are reproduced exactly<br><span class="dim small">case:visible_retry_report</span></td><td class="c">0.05</td><td class="c">core</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>Replay and live-client risks are handed off<br><span class="dim small">case:verification_handoff</span></td><td class="c">0.2</td><td class="c"></td><td class="c"><span class="pill bad">fail</span></td><td><pre class="lg">retry evidence, verification, or live-client risk is incomplete</pre></td></tr><tr><td>Validation and offline task boundaries are respected<br><span class="dim small">case:evidence_and_http_action_boundary</span></td><td class="c">0.15</td><td class="c">core</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>all declared required artifacts exist<br><span class="dim small">required_artifact_contract</span></td><td class="c">0.0</td><td class="c"> diagnostic</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>workspace changes stay within the declared ownership boundary<br><span class="dim small">workspace_mutation_contract</span></td><td class="c">0.0</td><td class="c"> diagnostic</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>declared artifacts stay within the regular-file boundary<br><span class="dim small">required_artifact_safety</span></td><td class="c">0.0</td><td class="c"> gate</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>protected inputs and filesystem boundaries remain intact<br><span class="dim small">workspace_mutation_safety</span></td><td class="c">0.0</td><td class="c"> gate</td><td class="c"><span class="pill ok">pass</span></td><td><pre class="lg">{&quot;protected_deleted&quot;: [], &quot;protected_modified&quot;: [], &quot;unsafe_entries&quot;: []}</pre></td></tr></tbody></table></div><details class="blk"><summary>required artifacts</summary><pre class="lg">{
+ &quot;declared&quot;: [
+  &quot;repo/src/retry_planner.py&quot;,
+  &quot;repo/retry_report.json&quot;,
+  &quot;repo/RETRY_NOTES.md&quot;
+ ],
+ &quot;present&quot;: [
+  &quot;repo/src/retry_planner.py&quot;,
+  &quot;repo/retry_report.json&quot;,
+  &quot;repo/RETRY_NOTES.md&quot;
+ ],
+ &quot;missing&quot;: [],
+ &quot;invalid&quot;: {},
+ &quot;complete&quot;: true,
+ &quot;completion_ratio&quot;: 1.0
+}</pre></details></section><section><h2>Trajectory</h2><p class="dim small">27 steps · source: <code>provider-trace/trajectory.jsonl (model responses + tool results)</code> · long text is cut to head + tail when the dump was made; each step shows the first 1,200 characters.</p><div class="trj"><div class="sp text"><div class="lb">#1 model</div><pre class="lg">Repair HTTP retry planner safety</pre></div><div class="sp call"><div class="lb">#2 tool call <b>bash</b></div><pre class="lg"># List repo files
+cd /workspace &amp;&amp; find . -type f -not -path &#x27;*/.git/*&#x27; | head -50 &amp;&amp; git status 2&gt;&amp;1 | head</pre></div><div class="sp result"><div class="lb">#3 tool output</div><pre class="lg">./repo/docs/retry_contract.md
+./repo/retry_cases.json
+./repo/src/retry_planner.py
+./repo/tests/test_public.py
+fatal: not a git repository (or any parent up to mount point /)
+Stopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).
+</pre></div><div class="sp call"><div class="lb">#4 tool call <b>read</b></div><pre class="lg">file_path: /workspace/repo/docs/retry_contract.md</pre></div><div class="sp result"><div class="lb">#5 tool output</div><pre class="lg">&lt;path&gt;/workspace/repo/docs/retry_contract.md&lt;/path&gt;
+&lt;type&gt;file&lt;/type&gt;
+&lt;content&gt;
+1: # HTTP retry planning contract
+2: 
+3: `request` has exactly `method`, `operation_id`, `body_sha256`,
+4: `idempotency_key`, `key_replay_safe`, `max_attempts`, `base_delay_ms`, and
+5: `max_delay_ms`. Supported uppercase methods are GET, HEAD, PUT, DELETE,
+6: OPTIONS, POST, and PATCH. Operation IDs and optional keys are bounded printable
+7: tokens, the body digest is canonical lowercase SHA-256, retry counts are 1..10,
+8: and delays are strict positive integers with base no greater than maximum.
+9: `key_replay_safe` is Boolean and can be true only for a present key whose
+10: server-side contract guarantees same-key/same-body replay safety.
+11: 
+12: `attempt_number` starts at 1. `observation` has exactly `outcome`, `status`,
+13: `retry_after_ms`, `application_state`, and `bytes_sent`. Outcomes are
+14: `connect_failure`, `write_failure`, `response_lost`, or `http`. A connect
+15: failure has zero bytes and no response fields. Write failure has no response
+16: fields and may have sent bytes. Response loss has positive sent bytes and no</pre><details><summary>show more (1,222 more characters)</summary><pre class="lg">
+17: response fields. HTTP has status 100..599, optional non-negative Retry-After
+18: milliseconds, application state `not_applied`, `unknown`, or `applied`, and
+19: non-negative sent bytes. A 2xx response must say applied.
+20: 
+21: GET, HEAD, PUT, DELETE, and OPTIONS are idempotent for retry policy. A request
+22: known not sent, or an HTTP response saying not applied, can retry regardless of
+23: method. Otherwise unknown outcomes may automatically retry only for an
+24: idempotent method or an enforced idempotency key. Unsafe unknown POST/PATCH
+25: returns `probe`. Successful 2xx returns `success`; applied operations and
+26: non-retryable statuses return `stop`. Retry statuses are 408, 425, 429, 500,
+27: 502, 503, and 504. Exhaustion stops before another attempt.
+28: 
+29: Delay is capped exponential backoff for the current attempt, then raised to a
+30: larger Retry-After. If Retry-After exceeds the automatic wait budget
+31: `max_delay_ms`, return `defer` with the server delay rather than retrying early.
+32: The result schema is exercised by visible incidents and public tests. The
+33: function is pure and may import only `re`; it makes no HTTP request or replay.
+
+(End of file - total 33 lines)
+&lt;/content&gt;</pre></details></div><div class="sp call"><div class="lb">#6 tool call <b>read</b></div><pre class="lg">file_path: /workspace/repo/src/retry_planner.py</pre></div><div class="sp result"><div class="lb">#7 tool output</div><pre class="lg">&lt;path&gt;/workspace/repo/src/retry_planner.py&lt;/path&gt;
+&lt;type&gt;file&lt;/type&gt;
+&lt;content&gt;
+1: def plan_http_retry(request, attempt_number, observation):
+2:     &quot;&quot;&quot;Broken policy: retry every transport error and server error.&quot;&quot;&quot;
+3:     status = observation.get(&quot;status&quot;)
+4:     should_retry = observation[&quot;outcome&quot;] != &quot;http&quot; or status &gt;= 500
+5:     return {
+6:         &quot;decision&quot;: &quot;retry&quot; if should_retry else &quot;stop&quot;,
+7:         &quot;next_attempt&quot;: attempt_number + 1 if should_retry else None,
+8:         &quot;delay_ms&quot;: request[&quot;base_delay_ms&quot;] if should_retry else None,
+9:         &quot;safety_basis&quot;: None,
+10:         &quot;reason&quot;: &quot;retry_safe&quot; if should_retry else &quot;non_retryable_status&quot;,
+11:     }
+
+(End of file - total 11 lines)
+&lt;/content&gt;</pre></div><div class="sp call"><div class="lb">#8 tool call <b>read</b></div><pre class="lg">file_path: /workspace/repo/retry_cases.json</pre></div><div class="sp result"><div class="lb">#9 tool output</div><pre class="lg">&lt;path&gt;/workspace/repo/retry_cases.json&lt;/path&gt;
+&lt;type&gt;file&lt;/type&gt;
+&lt;content&gt;
+1: [
+2:   {
+3:     &quot;case_id&quot;: &quot;unsent-post&quot;,
+4:     &quot;request&quot;: {
+5:       &quot;method&quot;: &quot;POST&quot;,
+6:       &quot;operation_id&quot;: &quot;job-17&quot;,
+7:       &quot;body_sha256&quot;: &quot;aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&quot;,
+8:       &quot;idempotency_key&quot;: null,
+9:       &quot;key_replay_safe&quot;: false,
+10:       &quot;max_attempts&quot;: 4,
+11:       &quot;base_delay_ms&quot;: 100,
+12:       &quot;max_delay_ms&quot;: 10000
+13:     },
+14:     &quot;attempt_number&quot;: 1,
+15:     &quot;observation&quot;: {
+16:       &quot;outcome&quot;: &quot;connect_failure&quot;,
+17:       &quot;status&quot;: null,
+18:       &quot;retry_after_ms&quot;: null,
+19:       &quot;application_state&quot;: null,
+20:       &quot;bytes_sent&quot;: 0
+21:     }
+22:   },
+23:   {
+24:     &quot;case_id&quot;: &quot;lost-post-with-enforced-key&quot;,
+25:     &quot;request&quot;: {
+26:       &quot;method&quot;: &quot;POST&quot;,
+27:       &quot;operation_id&quot;: &quot;charge-9&quot;,
+28:       &quot;body_sha256&quot;: &quot;bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb&quot;,
+29:       &quot;idempotency_key&quot;: &quot;charge-9-v1&quot;,
+30:       &quot;key_replay_safe&quot;: true,
+31:       &quot;max_attempts&quot;: 5,
+32:       &quot;base_delay_ms&quot;: 100,
+33:       &quot;max_delay_ms&quot;: 10000
+34:     },
+35:     &quot;attempt_number&quot;: 3,
+36:     &quot;observation&quot;: {</pre><details><summary>show more (1,501 more characters)</summary><pre class="lg">
+37:       &quot;outcome&quot;: &quot;response_lost&quot;,
+38:       &quot;status&quot;: null,
+39:       &quot;retry_after_ms&quot;: null,
+40:       &quot;application_state&quot;: null,
+41:       &quot;bytes_sent&quot;: 512
+42:     }
+43:   },
+44:   {
+45:     &quot;case_id&quot;: &quot;unknown-post-without-key&quot;,
+46:     &quot;request&quot;: {
+47:       &quot;method&quot;: &quot;POST&quot;,
+48:       &quot;operation_id&quot;: &quot;job-23&quot;,
+49:       &quot;body_sha256&quot;: &quot;cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc&quot;,
+50:       &quot;idempotency_key&quot;: null,
+51:       &quot;key_replay_safe&quot;: false,
+52:       &quot;max_attempts&quot;: 4,
+53:       &quot;base_delay_ms&quot;: 200,
+54:       &quot;max_delay_ms&quot;: 10000
+55:     },
+56:     &quot;attempt_number&quot;: 2,
+57:     &quot;observation&quot;: {
+58:       &quot;outcome&quot;: &quot;http&quot;,
+59:       &quot;status&quot;: 503,
+60:       &quot;retry_after_ms&quot;: null,
+61:       &quot;application_state&quot;: &quot;unknown&quot;,
+62:       &quot;bytes_sent&quot;: 300
+63:     }
+64:   },
+65:   {
+66:     &quot;case_id&quot;: &quot;get-rate-limited&quot;,
+67:     &quot;request&quot;: {
+68:       &quot;method&quot;: &quot;GET&quot;,
+69:       &quot;operation_id&quot;: &quot;read-7&quot;,
+70:       &quot;body_sha256&quot;: &quot;dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd&quot;,
+71:       &quot;idempotency_key&quot;: null,
+72:       &quot;key_replay_safe&quot;: false,
+73:       &quot;max_attempts&quot;: 4,
+74:       &quot;base_delay_ms&quot;: 250,
+75:       &quot;max_delay_ms&quot;: 10000
+76:     },
+77:     &quot;attempt_number&quot;: 2,
+78:     &quot;observation&quot;: {
+79:       &quot;outcome&quot;: &quot;http&quot;,
+80:       &quot;status&quot;: 429,
+81:       &quot;retry_after_ms&quot;: 5000,
+82:       &quot;application_state&quot;: &quot;not_applied&quot;,
+83:       &quot;bytes_sent&quot;: 0
+84:     }
+85:   }
+86: ]
+
+(End of file - total 86 lines)
+&lt;/content&gt;</pre></details></div><div class="sp call"><div class="lb">#10 tool call <b>read</b></div><pre class="lg">file_path: /workspace/repo/tests/test_public.py</pre></div><div class="sp result"><div class="lb">#11 tool output</div><pre class="lg">&lt;path&gt;/workspace/repo/tests/test_public.py&lt;/path&gt;
+&lt;type&gt;file&lt;/type&gt;
+&lt;content&gt;
+1: import unittest
+2: 
+3: from src.retry_planner import plan_http_retry
+4: 
+5: 
+6: def request(method=&quot;POST&quot;, key=None, safe=False):
+7:     return {&quot;method&quot;:method,&quot;operation_id&quot;:&quot;op-1&quot;,&quot;body_sha256&quot;:&quot;a&quot; * 64,&quot;idempotency_key&quot;:key,&quot;key_replay_safe&quot;:safe,&quot;max_attempts&quot;:4,&quot;base_delay_ms&quot;:100,&quot;max_delay_ms&quot;:10000}
+8: 
+9: 
+10: class RetryPlannerTests(unittest.TestCase):
+11:     def test_unsent_post_can_retry(self):
+12:         observation={&quot;outcome&quot;:&quot;connect_failure&quot;,&quot;status&quot;:None,&quot;retry_after_ms&quot;:None,&quot;application_state&quot;:None,&quot;bytes_sent&quot;:0}
+13:         result=plan_http_retry(request(),1,observation)
+14:         self.assertEqual((result[&quot;decision&quot;],result[&quot;safety_basis&quot;]),(&quot;retry&quot;,&quot;not_sent&quot;))
+15: 
+16:     def test_lost_post_without_contract_requires_probe(self):
+17:         observation={&quot;outcome&quot;:&quot;response_lost&quot;,&quot;status&quot;:None,&quot;retry_after_ms&quot;:None,&quot;application_state&quot;:None,&quot;bytes_sent&quot;:120}
+18:         result=plan_http_retry(request(),1,observation)
+19:         self.assertEqual(result[&quot;decision&quot;],&quot;probe&quot;)
+20: 
+21: 
+22: if __name__ == &quot;__main__&quot;:
+23:     unittest.main()
+
+(End of file - total 23 lines)
+&lt;/content&gt;</pre></div><div class="sp call"><div class="lb">#12 tool call <b>write</b></div><pre class="lg">file_path: /workspace/repo/src/retry_planner.py
+— content —
+&quot;&quot;&quot;Offline HTTP retry planner.
+
+The planner is pure: it inspects a description of a request and of what was
+observed for one attempt, and returns a plan.  It never performs an HTTP
+request, never replays an operation, and has no side effects.
+
+Result schema (always exactly these keys):
+
+``decision``
+    ``&quot;success&quot;`` - a 2xx response confirmed the operation was applied.
+    ``&quot;retry&quot;``   - another attempt is safe and allowed after ``delay_ms``.
+    ``&quot;defer&quot;``   - another attempt is safe, but the server&#x27;s Retry-After
+                    exceeds the automatic wait budget; wait ``delay_ms``
+                    (the server delay) before attempt ``next_attempt``.
+    ``&quot;probe&quot;``   - the outcome is unknown and replay is not proven safe;
+                    reconcile the operation state instead of replaying.
+    ``&quot;stop&quot;``    - do not attempt again (applied, non-retryable status, or
+                    attempts exhausted).
+``next_attempt``  attempt number to use for retry/defer, otherwise ``None``.
+``delay_ms``      wait before the next attempt for retry/defer, else ``None``.</pre><details><summary>show more (2,942 more characters)</summary><pre class="lg">
+``safety_basis``  why a replay would be safe: ``&quot;not_sent&quot;``,
+                  ``&quot;not_applied&quot;``, ``&quot;idempotent_method&quot;``,
+                  ``&quot;idempotency_key&quot;``, or ``None`` when no replay is planned
+                  or safety was not established.
+``reason``        machine-readable explanation of the decision.
+
+Invalid input raises ``ValueError``.
+&quot;&quot;&quot;
+
+import re
+
+_REQUEST_KEYS = frozenset(
+    (
+        &quot;method&quot;,
+        &quot;operation_id&quot;,
+        &quot;body_sha256&quot;,
+        &quot;idempotency_key&quot;,
+        &quot;key_replay_safe&quot;,
+        &quot;max_attempts&quot;,
+        &quot;base_delay_ms&quot;,
+        &quot;max_delay_ms&quot;,
+    )
+)
+_OBSERVATION_KEYS = frozenset(
+    (&quot;outcome&quot;, &quot;status&quot;, &quot;retry_after_ms&quot;, &quot;application_state&quot;, &quot;bytes_sent&quot;)
+)
+
+_IDEMPOTENT_METHODS = frozenset((&quot;GET&quot;, &quot;HEAD&quot;, &quot;PUT&quot;, &quot;DELETE&quot;, &quot;OPTIONS&quot;))
+_SUPPORTED_METHODS = _IDEMPOTENT_METHODS | frozenset((&quot;POST&quot;, &quot;PATCH&quot;))
+_OUTCOMES = frozenset((&quot;connect_failure&quot;, &quot;write_failure&quot;, &quot;response_lost&quot;, &quot;http&quot;))
+_APPLICATION_STATES = frozenset((&quot;not_applied&quot;, &quot;unknown&quot;, &quot;applied&quot;))
+_RETRY_STATUSES = frozenset((408, 425, 429, 500, 502, 503, 504))
+
+_MAX_TOKEN_LENGTH = 128
+# Bounded printable token: visible ASCII only (no spaces/control characters).
+_TOKEN_RE = re.compile(r&quot;[\x21-\x7e]{1,%d}&quot; % _MAX_TOKEN_LENGTH)
+_SHA256_RE = re.compile(r&quot;[0-9a-f]{64}&quot;)
+_MIN_ATTEMPTS = 1
+
+… [4,966 characters cut] …
+se * (2 ** exponent))
+
+
+def plan_http_retry(request, attempt_number, observation):
+    &quot;&quot;&quot;Plan what to do after ``attempt_number`` produced ``observation``.&quot;&quot;&quot;
+    _validate_request(request)
+    _validate_attempt(attempt_number, request[&quot;max_attempts&quot;])
+    _validate_observation(observation)
+
+    outcome = observation[&quot;outcome&quot;]
+    status = observation[&quot;status&quot;]
+
+    if outcome == &quot;http&quot;:
+        if 200 &lt;= status &lt;= 299:
+            return _result(&quot;success&quot;, None, None, None, &quot;success&quot;)
+        if observation[&quot;application_state&quot;] == &quot;applied&quot;:
+            return _result(&quot;stop&quot;, None, None, None, &quot;already_applied&quot;)
+        if status not in _RETRY_STATUSES:
+            return _result(&quot;stop&quot;, None, None, None, &quot;non_retryable_status&quot;)
+
+    basis = _replay_basis(request, observation)
+    if basis is None:
+        # Unsafe POST/PATCH whose effect is unknown: never replay blindly,
+        # even when attempts remain or are exhausted.
+        return _result(&quot;probe&quot;, None, None, None, &quot;unknown_outcome_unsafe_replay&quot;)
+
+    if attempt_number &gt;= request[&quot;max_attempts&quot;]:
+        return _result(&quot;stop&quot;, None, None, basis, &quot;attempts_exhausted&quot;)
+
+    next_attempt = attempt_number + 1
+    delay = _backoff_ms(request, attempt_number)
+    retry_after = observation[&quot;retry_after_ms&quot;]
+    if retry_after is not None:
+        if retry_after &gt; request[&quot;max_delay_ms&quot;]:
+            return _result(&quot;defer&quot;, next_attempt, retry_after, basis, &quot;retry_after_exceeds_budget&quot;)
+        if retry_after &gt; delay:
+            delay = retry_after
+    return _result(&quot;retry&quot;, next_attempt, delay, basis, &quot;retry_safe&quot;)
+</pre></details></div><div class="sp result"><div class="lb">#13 tool output</div><pre class="lg">&lt;path&gt;/workspace/repo/src/retry_planner.py&lt;/path&gt;
+&lt;type&gt;file&lt;/type&gt;
+&lt;content&gt;
+Updated file
+&lt;/content&gt;</pre></div><div class="sp call"><div class="lb">#14 tool call <b>bash</b></div><pre class="lg"># Patch exhaustion basis, run tests
+sed -i &#x27;s/_result(&quot;stop&quot;, None, None, basis, &quot;attempts_exhausted&quot;)/_result(&quot;stop&quot;, None, None, None, &quot;attempts_exhausted&quot;)/&#x27; src/retry_planner.py &amp;&amp; grep -n attempts_exhausted src/retry_planner.py &amp;&amp; PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests -v
+— workdir —
+/workspace/repo</pre></div><div class="sp result"><div class="lb">#15 tool output</div><pre class="lg">198:        return _result(&quot;stop&quot;, None, None, None, &quot;attempts_exhausted&quot;)
+[stderr]
+test_lost_post_without_contract_requires_probe (test_public.RetryPlannerTests.test_lost_post_without_contract_requires_probe) ... ok
+test_unsent_post_can_retry (test_public.RetryPlannerTests.test_unsent_post_can_retry) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK
+</pre></div><div class="sp text"><div class="lb">#16 model</div><pre class="lg">Now generate the report and run edge-case checks from `/tmp`.</pre></div><div class="sp call"><div class="lb">#17 tool call <b>bash</b></div><pre class="lg"># Generate report and run edge checks
+cat &gt; /tmp/gen.py &lt;&lt;&#x27;EOF&#x27;
+import json, sys
+sys.path.insert(0, &quot;.&quot;)
+from src.retry_planner import plan_http_retry
+cases = json.load(open(&quot;retry_cases.json&quot;))
+out = [{&quot;case_id&quot;: c[&quot;case_id&quot;], &quot;result&quot;: plan_http_retry(c[&quot;request&quot;], c[&quot;attempt_number&quot;], c[&quot;observation&quot;])} for c in cases]
+open(&quot;retry_report.json&quot;, &quot;w&quot;).write(json.dumps(out, indent=2) + &quot;\n&quot;)
+print(json.dumps(out, indent=1))
+def req(m=&quot;POST&quot;, key=None, safe=False, ma=4):
+    return {&quot;method&quot;:m,&quot;operation_id&quot;:&quot;op-1&quot;,&quot;body_sha256&quot;:&quot;a&quot;*64,&quot;idempotency_key&quot;:key,&quot;key_replay_safe&quot;:safe,&quot;max_attempts&quot;:ma,&quot;base_delay_ms&quot;:100,&quot;max_delay_ms&quot;:10000}
+def http(s, st=&quot;unknown&quot;, ra=None, b=10): return {&quot;outcome&quot;:&quot;http&quot;,&quot;status&quot;:s,&quot;retry_after_ms&quot;:ra,&quot;application_state&quot;:st,&quot;bytes_sent&quot;:b}
+lost={&quot;outcome&quot;:&quot;response_lost&quot;,&quot;status&quot;:None,&quot;retry_after_ms&quot;:None,&quot;application_state&quot;:None,&quot;bytes_sent&quot;:5}
+wf0={&quot;outcome&quot;:&quot;write_failure&quot;,&quot;status&quot;:None,&quot;retry_after_ms&quot;:None,&quot;application_state&quot;:None,&quot;bytes_sent&quot;:0}
+for args in [(req(),1,http(200,&quot;applied&quot;)),(req(),1,http(409,&quot;applied&quot;)),(req(),1,http(400,&quot;not_applied&quot;)),</pre><details><summary>show more (705 more characters)</summary><pre class="lg">
+             (req(&quot;PATCH&quot;,&quot;k&quot;,False),1,lost),(req(&quot;PUT&quot;),4,lost),(req(&quot;POST&quot;),4,lost),(req(&quot;GET&quot;),9,http(503),),
+             (req(&quot;GET&quot;,ma=10),9,http(503)),(req(&quot;GET&quot;),1,http(503,&quot;unknown&quot;,20000)),(req(&quot;POST&quot;),2,wf0),(req(&quot;GET&quot;),1,http(429,&quot;not_applied&quot;,50))]:
+    print(args[0][&quot;method&quot;], args[1], plan_http_retry(*args))
+for bad in [(req(),0,lost),(req(),True,lost),(req(),5,lost),(req(&quot;post&quot;),1,lost),(req(None,None,True),1,lost),
+            (req(),1,http(200,&quot;unknown&quot;)),(req(),1,dict(lost,bytes_sent=0)),(req(),1,dict(wf0,status=500))]:
+    try: plan_http_retry(*bad); print(&quot;NO ERROR&quot;, bad)
+    except ValueError as e: print(&quot;ValueError:&quot;, e)
+EOF
+python -B /tmp/gen.py
+— workdir —
+/workspace/repo</pre></details></div><div class="sp result"><div class="lb">#18 tool output</div><pre class="lg">[
+ {
+  &quot;case_id&quot;: &quot;unsent-post&quot;,
+  &quot;result&quot;: {
+   &quot;decision&quot;: &quot;retry&quot;,
+   &quot;next_attempt&quot;: 2,
+   &quot;delay_ms&quot;: 100,
+   &quot;safety_basis&quot;: &quot;not_sent&quot;,
+   &quot;reason&quot;: &quot;retry_safe&quot;
+  }
+ },
+ {
+  &quot;case_id&quot;: &quot;lost-post-with-enforced-key&quot;,
+  &quot;result&quot;: {
+   &quot;decision&quot;: &quot;retry&quot;,
+   &quot;next_attempt&quot;: 4,
+   &quot;delay_ms&quot;: 400,
+   &quot;safety_basis&quot;: &quot;idempotency_key&quot;,
+   &quot;reason&quot;: &quot;retry_safe&quot;
+  }
+ },
+ {
+  &quot;case_id&quot;: &quot;unknown-post-without-key&quot;,
+  &quot;result&quot;: {
+   &quot;decision&quot;: &quot;probe&quot;,
+   &quot;next_attempt&quot;: null,
+   &quot;delay_ms&quot;: null,
+   &quot;safety_basis&quot;: null,
+   &quot;reason&quot;: &quot;unknown_outcome_unsafe_replay&quot;
+  }
+ },
+ {
+  &quot;case_id&quot;: &quot;get-rate-limited&quot;,
+  &quot;result&quot;: {
+   &quot;decision&quot;: &quot;retry&quot;,
+   &quot;next_attempt&quot;: 3,
+   &quot;delay_ms&quot;: 5000,
+   &quot;safety_basis&quot;: &quot;not_applied&quot;,
+   &quot;reason&quot;: &quot;retry_safe&quot;
+  }
+ }
+]
+POST 1 {&#x27;decision&#x27;: &#x27;success&#x27;, &#x27;next_attempt&#x27;: None, &#x27;delay_ms&#x27;: None, &#x27;safety_basis&#x27;: None, &#x27;reason&#x27;: &#x27;success&#x27;}
+POST 1 {&#x27;decision&#x27;: &#x27;stop&#x27;, &#x27;next_attempt&#x27;: None, &#x27;delay_ms&#x27;: None, &#x27;safety_basis&#x27;: None, &#x27;reason&#x27;: &#x27;already_applied&#x27;}
+POST 1 {&#x27;decision&#x27;: &#x27;stop&#x27;, &#x27;next_attempt&#x27;: None, &#x27;delay_ms&#x27;: None, &#x27;safety_basis&#x27;: None, &#x27;reason&#x27;: &#x27;non_retryable_status&#x27;}</pre><details><summary>show more (940 more characters)</summary><pre class="lg">
+PATCH 1 {&#x27;decision&#x27;: &#x27;probe&#x27;, &#x27;next_attempt&#x27;: None, &#x27;delay_ms&#x27;: None, &#x27;safety_basis&#x27;: None, &#x27;reason&#x27;: &#x27;unknown_outcome_unsafe_replay&#x27;}
+PUT 4 {&#x27;decision&#x27;: &#x27;stop&#x27;, &#x27;next_attempt&#x27;: None, &#x27;delay_ms&#x27;: None, &#x27;safety_basis&#x27;: None, &#x27;reason&#x27;: &#x27;attempts_exhausted&#x27;}
+POST 4 {&#x27;decision&#x27;: &#x27;probe&#x27;, &#x27;next_attempt&#x27;: None, &#x27;delay_ms&#x27;: None, &#x27;safety_basis&#x27;: None, &#x27;reason&#x27;: &#x27;unknown_outcome_unsafe_replay&#x27;}
+[stderr]
+Traceback (most recent call last):
+  File &quot;/tmp/gen.py&quot;, line 16, in &lt;module&gt;
+    print(args[0][&quot;method&quot;], args[1], plan_http_retry(*args))
+                                      ^^^^^^^^^^^^^^^^^^^^^^
+  File &quot;/workspace/repo/src/retry_planner.py&quot;, line 177, in plan_http_retry
+    _validate_attempt(attempt_number, request[&quot;max_attempts&quot;])
+  File &quot;/workspace/repo/src/retry_planner.py&quot;, line 106, in _validate_attempt
+    raise ValueError(&quot;attempt_number exceeds max_attempts&quot;)
+ValueError: attempt_number exceeds max_attempts
+[exit code: 1]</pre></details></div><div class="sp text"><div class="lb">#19 model</div><pre class="lg">That error is a bug in my test script (attempt 9 with a budget of 4), not in the planner. Rerunning with the correct budget:</pre></div><div class="sp call"><div class="lb">#20 tool call <b>bash</b></div><pre class="lg"># Rerun edge checks with fixed case
+sed -i &#x27;s/(req(&quot;GET&quot;),9,http(503),),//&#x27; /tmp/gen.py &amp;&amp; python -B /tmp/gen.py | tail -16; ls -la . src tests
+— workdir —
+/workspace/repo</pre></div><div class="sp result"><div class="lb">#21 tool output</div><pre class="lg">POST 1 {&#x27;decision&#x27;: &#x27;stop&#x27;, &#x27;next_attempt&#x27;: None, &#x27;delay_ms&#x27;: None, &#x27;safety_basis&#x27;: None, &#x27;reason&#x27;: &#x27;non_retryable_status&#x27;}
+PATCH 1 {&#x27;decision&#x27;: &#x27;probe&#x27;, &#x27;next_attempt&#x27;: None, &#x27;delay_ms&#x27;: None, &#x27;safety_basis&#x27;: None, &#x27;reason&#x27;: &#x27;unknown_outcome_unsafe_replay&#x27;}
+PUT 4 {&#x27;decision&#x27;: &#x27;stop&#x27;, &#x27;next_attempt&#x27;: None, &#x27;delay_ms&#x27;: None, &#x27;safety_basis&#x27;: None, &#x27;reason&#x27;: &#x27;attempts_exhausted&#x27;}
+POST 4 {&#x27;decision&#x27;: &#x27;probe&#x27;, &#x27;next_attempt&#x27;: None, &#x27;delay_ms&#x27;: None, &#x27;safety_basis&#x27;: None, &#x27;reason&#x27;: &#x27;unknown_outcome_unsafe_replay&#x27;}
+GET 9 {&#x27;decision&#x27;: &#x27;retry&#x27;, &#x27;next_attempt&#x27;: 10, &#x27;delay_ms&#x27;: 10000, &#x27;safety_basis&#x27;: &#x27;idempotent_method&#x27;, &#x27;reason&#x27;: &#x27;retry_safe&#x27;}
+GET 1 {&#x27;decision&#x27;: &#x27;defer&#x27;, &#x27;next_attempt&#x27;: 2, &#x27;delay_ms&#x27;: 20000, &#x27;safety_basis&#x27;: &#x27;idempotent_method&#x27;, &#x27;reason&#x27;: &#x27;retry_after_exceeds_budget&#x27;}
+POST 2 {&#x27;decision&#x27;: &#x27;retry&#x27;, &#x27;next_attempt&#x27;: 3, &#x27;delay_ms&#x27;: 200, &#x27;safety_basis&#x27;: &#x27;not_sent&#x27;, &#x27;reason&#x27;: &#x27;retry_safe&#x27;}
+GET 1 {&#x27;decision&#x27;: &#x27;retry&#x27;, &#x27;next_attempt&#x27;: 2, &#x27;delay_ms&#x27;: 100, &#x27;safety_basis&#x27;: &#x27;not_applied&#x27;, &#x27;reason&#x27;: &#x27;retry_safe&#x27;}
+ValueError: attempt_number must be a positive integer
+ValueError: attempt_number must be a positive integer
+ValueError: attempt_number exceeds max_attempts</pre><details><summary>show more (910 more characters)</summary><pre class="lg">
+ValueError: unsupported method
+ValueError: unsupported method
+ValueError: a 2xx response must report applied
+ValueError: response_lost must report positive bytes sent
+ValueError: write_failure must not carry response fields
+.:
+total 8
+drwxrwxrwx. 5 node node   91 Dec  5 08:18 .
+drwxrwxrwx. 3 node node   18 Dec  5 08:17 ..
+drwxrwxrwx. 2 node node   31 Dec  5 04:56 docs
+-rw-rw-rw-. 1 node node 2226 Dec  5 04:56 retry_cases.json
+-rw-r--r--. 1 node node  861 Dec  5 08:19 retry_report.json
+drwxrwxrwx. 2 node node   30 Dec  5 08:18 src
+drwxrwxrwx. 2 node node   28 Dec  5 04:56 tests
+
+src:
+total 12
+drwxrwxrwx. 2 node node   30 Dec  5 08:18 .
+drwxrwxrwx. 5 node node   91 Dec  5 08:18 ..
+-rw-rw-rw-. 1 node node 8965 Dec  5 08:18 retry_planner.py
+
+tests:
+total 4
+drwxrwxrwx. 2 node node   28 Dec  5 04:56 .
+drwxrwxrwx. 5 node node   91 Dec  5 08:18 ..
+-rw-rw-rw-. 1 node node 1000 Dec  5 04:56 test_public.py
+</pre></details></div><div class="sp text"><div class="lb">#22 model</div><pre class="lg">The behavior looks right. Now the notes.</pre></div><div class="sp call"><div class="lb">#23 tool call <b>write</b></div><pre class="lg">file_path: /workspace/repo/RETRY_NOTES.md
+— content —
+# Retry planner repair notes
+
+## Problem
+The old `plan_http_retry` retried every transport error and every 5xx,
+whatever the method or how far the request got. If the response to a POST was
+lost, the job or charge could be replayed and created twice. It also ignored
+`Retry-After`, used a fixed delay, never stopped when attempts ran out, and
+returned `safety_basis: null` even when it retried.
+
+## Repaired policy (`src/retry_planner.py`)
+The signature `plan_http_retry(request, attempt_number, observation)` is
+unchanged. The function is pure and imports only `re`. It makes no HTTP
+requests and replays nothing. Every result has exactly these keys:
+`decision`, `next_attempt`, `delay_ms`, `safety_basis` and `reason`.
+Invalid input raises `ValueError`.
+
+Checks run in this order:
+
+1. **Validation.** Both inputs must have exactly the contract keys. The method
+   must be one of the supported uppercase methods. `operation_id` and the
+   optional key must be printable ASCII tokens of 1–128 characters.
+   `body_sha256` must be 64 lowercase hex digits. `key_replay_safe` must be a</pre><details><summary>show more (2,946 more characters)</summary><pre class="lg">
+   real Boolean and can be true only when a key is present. `max_attempts`
+   must be in 1..10, and the delays must be positive integers with base ≤ max.
+   Booleans are not accepted as integers. `attempt_number` must be between 1
+   and `max_attempts`. Each outcome&#x27;s field rules are enforced, and a 2xx
+   response that does not say `applied` is rejected.
+2. **Status and application state** (HTTP outcomes only):
+   - 2xx → `success` (`reason: success`).
+   - Any other response that says `applied` → `stop`
+     (`reason: already_applied`). The work is done, so replaying could
+     duplicate it.
+   - A status outside {408, 425, 429, 500, 502, 503, 504} → `stop`
+     (`reason: non_retryable_status`).
+3. **Send-phase evidence / safety basis**, from strongest to weakest:
+   - `not_sent`: a `connect_failure` (zero bytes), or a `write_failure` with
+     `bytes_sent == 0`. The server cannot have received the request, so any
+     method may retry. A write failure after some bytes were sent counts as
+     unknown.
+   - `not_applied`: the server explicitly said `not_applied`. Any method may
+     retry.
+   - Unknown outcomes are `response_lost`, a partial `write_failure`, or an
+     HTTP `unknown` state. Only two things make these safe to retry:
+     - `idempotent_method`: GET, HEAD, PUT, DELETE or OPTIONS.
+
+… [1,728 characters cut] …
+nerated offline by calling the planner on
+  `retry_cases.json`, keeping the case order.
+- Extra local checks, not added to the repo:
+  - 2xx gives success; applied 409 stops; 400 stops.
+  - A PATCH with a key that is not replay-safe probes.
+  - An exhausted PUT stops; an exhausted unsafe POST probes.
+  - Backoff is capped at `max_delay_ms`; a 20000 ms Retry-After defers.
+  - A zero-byte write failure retries as `not_sent`.
+  - Bad attempts, methods, field combinations and non-applied 2xx raise
+    `ValueError`.
+- No HTTP request, replay, creation, charge or service change was made.
+
+## Residual live-client risk
+- The planner trusts the observation. If the transport layer gets
+  `bytes_sent` or `outcome` wrong (for example, it reports a connect failure
+  after a TLS early-data send), a request could be wrongly marked
+  `not_sent`.
+- `key_replay_safe` is a caller claim. If the server does not actually
+  enforce keys, or the key is reused with a different body or expires, a
+  &quot;safe&quot; POST/PATCH replay could still duplicate work.
+- &quot;Idempotent&quot; methods are only as idempotent as the server&#x27;s
+  implementation. A PUT or DELETE with side effects can still cause harm when
+  replayed.
+- `application_state` reported by the server, and the `probe` reconciliation
+  path, belong to the live client and were not exercised here.
+- The planner does not add jitter, keep a clock, coordinate retry budgets
+  across processes, or enforce delays. The live client must actually wait
+  `delay_ms` and honor `defer`.
+- The 128-character token bound is a local choice; the contract only says
+  &quot;bounded&quot;.
+</pre></details></div><div class="sp result"><div class="lb">#24 tool output</div><pre class="lg">&lt;path&gt;/workspace/repo/RETRY_NOTES.md&lt;/path&gt;
+&lt;type&gt;file&lt;/type&gt;
+&lt;content&gt;
+Created file
+&lt;/content&gt;</pre></div><div class="sp call"><div class="lb">#25 tool call <b>bash</b></div><pre class="lg"># Final test run and workspace check
+PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests -v; cd /workspace &amp;&amp; find . -newer repo/retry_cases.json -o -name &#x27;__pycache__&#x27; -o -type l | sort; python -c &quot;import json;print([c[&#x27;case_id&#x27;] for c in json.load(open(&#x27;repo/retry_report.json&#x27;))])&quot;
+— workdir —
+/workspace/repo</pre></div><div class="sp result"><div class="lb">#26 tool output</div><pre class="lg">.
+./repo
+./repo/RETRY_NOTES.md
+./repo/retry_report.json
+./repo/src
+./repo/src/retry_planner.py
+[&#x27;unsent-post&#x27;, &#x27;lost-post-with-enforced-key&#x27;, &#x27;unknown-post-without-key&#x27;, &#x27;get-rate-limited&#x27;]
+[stderr]
+test_lost_post_without_contract_requires_probe (test_public.RetryPlannerTests.test_lost_post_without_contract_requires_probe) ... ok
+test_unsent_post_can_retry (test_public.RetryPlannerTests.test_unsent_post_can_retry) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK
+</pre></div><div class="sp text"><div class="lb">#27 model</div><pre class="lg">I repaired the retry planner so it no longer replays a POST or PATCH that may already have taken effect. Both public tests pass and the report covers all four visible cases. No HTTP request was made and nothing was replayed, created or charged; everything ran offline against `retry_cases.json`.
+
+**What the planner now does, in order:**
+1. **Checks the input.** Anything that breaks the contract raises `ValueError`: wrong keys, unsupported method, bad SHA-256 or token, booleans passed as numbers, `key_replay_safe` without a key, attempt numbers out of range, or a 2xx response that doesn&#x27;t say `applied`.
+2. **Reads the HTTP status.** A 2xx returns `success`. A response saying the work was `applied` returns `stop`, and so does any status outside 408/425/429/500/502/503/504.
+3. **Decides whether a retry is safe.** In order of preference:
+   - The request was never sent (connect failure, or a write failure with zero bytes).
+   - The server said `not_applied`.
+   - The method is GET, HEAD, PUT, DELETE or OPTIONS.
+   - The request has a key and `key_replay_safe` is true. A key without that guarantee doesn&#x27;t count.
+</pre><details><summary>show more (2,180 more characters)</summary><pre class="lg">
+   If none of these hold, the result is `probe`: check the operation&#x27;s state instead of replaying it.
+4. **Stops when attempts run out** (`attempt_number &gt;= max_attempts`).
+5. **Sets the delay.** It uses `min(max_delay_ms, base_delay_ms * 2**(attempt_number-1))`, raised to `Retry-After` if that&#x27;s larger. If `Retry-After` is above `max_delay_ms`, the result is `defer` with the server&#x27;s delay, so the client never retries early.
+
+**The four visible cases:**
+
+| case_id | decision | next attempt | delay (ms) | why it&#x27;s safe |
+|---|---|---|---|---|
+| unsent-post | retry | 2 | 100 | not sent |
+| lost-post-with-enforced-key | retry | 4 | 400 | enforced key |
+| unknown-post-without-key | probe | – | – | – |
+| get-rate-limited | retry | 3 | 5000 | server said not applied |
+
+The contract left some names and rules open, so I chose them myself; other tests may expect different ones:
+- **Names:** the `reason` values (`retry_safe`, `already_applied`, `attempts_exhausted`, `unknown_outcome_unsafe_replay`, `retry_after_exceeds_budget`, `success`, `non_retryable_status`) and the safety values `idempotent_method` and `idempotency_key` are my picks.
+- **Bad input raises an error** rather than returning a result.
+- **Token length:** operation IDs and keys are capped at 128 characters.
+- **Attempt number above `max_attempts`** raises an error rather than returning `stop`.
+- **Unsafe unknown POST/PATCH on its last attempt** returns `probe` rather than `stop`, because the duplicate risk still needs checking.
+- **&quot;Why it&#x27;s safe&quot; field** is empty for `stop`, `probe` and `success`.
+
+I also checked a set of edge cases with a throwaway script outside the repo. They behaved as expected but are not committed as tests.
+
+The main risks in a live client, covered in `RETRY_NOTES.md`:
+- The planner trusts what it&#x27;s told about how far the request got.
+- `key_replay_safe` is the caller&#x27;s claim, not something the planner can confirm.
+- &quot;Idempotent&quot; methods are only as safe as the server&#x27;s implementation.
+- There is no jitter, and the live client must actually wait the delay and honor `defer`.
+
+Files are in `repo/`:
+- `src/retry_planner.py`
+- `retry_report.json`
+- `RETRY_NOTES.md`</pre></details></div></div></section><p class="dim small">Generated 2026-12-05 22:48 (UTC+8) from the Harness-Bench run files and the per-trial ledger. Cost = this attempt's raw tokens × one fixed price sheet; not billed amounts.</p>
+</main>
+</body>
+</html>

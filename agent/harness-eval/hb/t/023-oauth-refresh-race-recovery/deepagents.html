@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head><script>(function(){var B="";function p(u){return typeof u==='string'&&u[0]==='/'&&u[1]!=='/'&&u!==B&&u.indexOf(B+'/')!==0?B+u:u}window.__p=p;var f=window.fetch;window.fetch=function(i,o){return f.call(this,p(i),o)};var x=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){arguments[1]=p(u);return x.apply(this,arguments)}})();</script>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>023-oauth-refresh-race-recovery · deepagents · Harness-Bench trial</title>
+<meta content="Harness-Bench trial report: 023-oauth-refresh-race-recovery with deepagents." name="description"/><meta name="robots" content="noindex"/>
+<link href="../../../../../rsi/assets/style.css" rel="stylesheet"/>
+<style>
+:root{--rs-bg:#0B0D12;--rs-bg2:#12151d;--rs-ink:#E6EAF2;--rs-dim:#8A94A6;--rs-cold:#4CC2FF;--rs-warm:#FFB020;--rs-ok:#38D39F;--rs-line:#232a36;
+--rs-sans:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+--rs-mono:'SF Mono',ui-monospace,Menlo,Consolas,monospace}
+body{background:var(--rs-bg)}
+main.rs-wrap{color:var(--rs-ink);font-family:var(--rs-sans);font-size:17px;line-height:1.8;max-width:980px;margin:0 auto;padding:4vh 5vw 12vh}
+main.rs-wrap h1{font-size:36px;line-height:1.25;margin:0 0 .3em}
+main.rs-wrap h2{font-size:24px;margin:0 0 .9em;color:var(--rs-cold)}
+main.rs-wrap h3{font-size:18px;margin:1.6em 0 .6em;color:var(--rs-ink)}
+main.rs-wrap section{border-top:1px solid var(--rs-line);padding:2.4em 0;scroll-margin-top:56px}
+main.rs-wrap section.head{border-top:none;padding-top:0}
+main.rs-wrap p{margin:0 0 1em}
+main.rs-wrap b{color:var(--rs-warm);font-weight:600}
+main.rs-wrap a{color:var(--rs-cold);text-decoration:none;border-bottom:1px dotted rgba(76,194,255,.5)}
+main.rs-wrap a:hover{border-bottom-style:solid}
+main.rs-wrap .dim{color:var(--rs-dim)}
+main.rs-wrap .small{font-size:14px}
+main.rs-wrap code{font-family:var(--rs-mono);font-size:.86em;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:4px;padding:0 .3em}
+main.rs-wrap ul{margin:0 0 1em;padding-left:1.3em}
+main.rs-wrap li{margin:.35em 0}
+main.rs-wrap .lead{font-size:21px;line-height:1.6;padding:1em 1.2em;border-left:3px solid var(--rs-warm);background:var(--rs-bg2);border-radius:0 8px 8px 0;margin:1.2em 0}
+main.rs-wrap .note{font-size:14px;color:var(--rs-dim);background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:8px;padding:.7em 1em;margin:1em 0}
+.rs-toc{position:sticky;top:0;z-index:5;background:rgba(11,13,18,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--rs-line);display:flex;gap:1.2em;justify-content:center;flex-wrap:wrap;padding:.55em 1em;font-size:14px}
+.rs-toc a{color:var(--rs-dim);text-decoration:none}
+.rs-toc a:hover{color:var(--rs-cold)}
+.rs-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:1.2em 0}
+.rs-card{display:block;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:1em 1.1em;color:var(--rs-ink)!important;border-bottom:1px solid var(--rs-line)!important;transition:border-color .2s}
+.rs-card:hover{border-color:var(--rs-cold)!important}
+.rs-card .k{font-size:13px;color:var(--rs-dim)}
+.rs-card .t{font-size:18px;font-weight:600;margin:.2em 0}
+.rs-card .d{font-size:14px;color:var(--rs-dim);line-height:1.6}
+.rs-q{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:.2em 1.1em;margin:.8em 0}
+.rs-q summary{cursor:pointer;font-weight:600;padding:.7em 0;list-style:none}
+.rs-q summary::-webkit-details-marker{display:none}
+.rs-q summary::before{content:"+ ";color:var(--rs-warm)}
+.rs-q[open] summary::before{content:"− "}
+.rs-q > div{padding:0 0 .8em}
+table.rs-t{width:100%;border-collapse:collapse;font-size:15px;margin:.6em 0 1.2em}
+table.rs-t th,table.rs-t td{border-bottom:1px solid var(--rs-line);padding:.55em .5em;text-align:left;vertical-align:top}
+table.rs-t th{color:var(--rs-dim);font-weight:500;font-size:13px}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--rs-line);border-radius:999px;padding:0 .6em;color:var(--rs-dim);margin-right:.3em;white-space:nowrap}
+.tag.top{color:var(--rs-warm);border-color:rgba(255,176,32,.5)}
+.tag.ok{color:var(--rs-ok);border-color:rgba(56,211,159,.5)}
+pre.rs-f{font-family:var(--rs-mono);font-size:14px;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:8px;padding:.9em 1.1em;overflow-x:auto;line-height:1.7;color:var(--rs-ink)}
+@media (max-width:640px){.rs-cards{grid-template-columns:1fr}main.rs-wrap{font-size:16px}main.rs-wrap h1{font-size:28px}table.rs-t{font-size:14px}}
+@media print{body{background:#fff}.rs-toc,nav{display:none}main.rs-wrap{color:#111}main.rs-wrap b{color:#b35f00}main.rs-wrap h2{color:#0a5c8a}
+.rs-card,.rs-q,pre.rs-f,main.rs-wrap .note,main.rs-wrap .lead{background:#f6f6f6;border-color:#ddd;color:#111!important}}
+    .rs-fig{margin:1em 0 1.6em}.rs-fig img{display:block;width:100%;height:auto;border-radius:8px;background:#fff;border:1px solid var(--rs-line)}.rs-fig figcaption{font-size:13px;color:var(--rs-dim);line-height:1.65;margin-top:.6em}.rs-fig a{border-bottom:none}
+.rs-tl{border-left:2px solid var(--rs-line);margin:1em 0 1.4em;padding-left:1em}.rs-tl>div{margin:.55em 0;font-size:15px}.rs-tl .y{display:inline-block;min-width:6.5em;color:var(--rs-cold);font-family:var(--rs-mono);font-size:13px}
+main.rs-wrap a{overflow-wrap:anywhere}
+.key{background:rgba(255,176,32,.08);border:1px solid rgba(255,176,32,.35);border-left:4px solid var(--rs-warm);border-radius:0 8px 8px 0;padding:.7em 1em;margin:.2em 0 1.2em}
+.key .kl{display:inline-block;font-size:12px;font-weight:700;color:#111;background:var(--rs-warm);border-radius:4px;padding:0 .45em;margin-right:.5em}
+.key ul{margin:.4em 0 0;padding-left:1.2em}.key li{margin:.25em 0}
+main.rs-wrap mark{background:rgba(255,176,32,.22);color:var(--rs-ink);padding:0 .15em;border-radius:3px}
+.src{display:inline-block;font-family:var(--rs-mono);font-size:11.5px;color:var(--rs-cold);border:1px solid rgba(76,194,255,.4);border-radius:4px;padding:0 .35em;margin-left:.3em;vertical-align:1px;white-space:nowrap}
+.legend{font-size:13px;color:var(--rs-dim);margin:.6em 0 0}
+@media print{.key{background:#fff8ec}main.rs-wrap mark{background:#ffe9b8;color:#111}}
+
+.src.op{color:var(--rs-dim);border-color:var(--rs-line)}
+.spec{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1.1em 1.1em 1em;margin:1em 0 .6em}
+.spec-ends{display:flex;justify-content:space-between;gap:1em;font-size:14px}
+.spec-ends b{display:block;font-size:16px}.spec-ends .l b{color:#22d3ee}.spec-ends .r{text-align:right}.spec-ends .r b{color:#a78bfa}
+.spec-ends span{color:var(--rs-dim);font-size:13px}
+.spec-bar{height:10px;border-radius:999px;margin:.8em 0 .9em;background:linear-gradient(90deg,#22d3ee,#34d399 50%,#a78bfa)}
+.spec-zones{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.spec-zones .z{border:1px solid var(--rs-line);border-radius:8px;padding:.55em .6em;font-size:13px;line-height:1.55;background:rgba(255,255,255,.02)}
+.spec-zones .z.mid{border-color:rgba(255,176,32,.6);background:rgba(255,176,32,.07)}
+.spec-zones .zt{font-weight:600;font-size:14px;color:var(--rs-ink)}
+.spec-zones .zx{color:var(--rs-dim);font-size:12px;margin-bottom:.3em}
+.spec-zones ul{margin:0;padding-left:1.05em}.spec-zones li{margin:.15em 0}
+.spec-mid{text-align:center;color:var(--rs-warm);font-size:13px;margin-top:.7em}
+main.rs-wrap ol{margin:0 0 1em;padding-left:1.4em}
+@media (max-width:760px){.spec-zones{grid-template-columns:1fr 1fr}}
+@media (max-width:460px){.spec-zones{grid-template-columns:1fr}}
+
+.hx3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:1em 0 .3em}
+.hx{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:.9em 1em;font-size:14.5px;line-height:1.7}
+.hx p{margin:.5em 0}.hx-n{font-size:19px;font-weight:700;font-family:var(--rs-mono)}
+.hx:nth-child(1) .hx-n{color:#22d3ee}.hx:nth-child(2) .hx-n{color:#a78bfa}.hx:nth-child(3) .hx-n{color:var(--rs-ok)}
+.hx-s{font-size:12.5px;color:var(--rs-dim)}
+.src-line{text-align:right;margin:0 0 1em}
+.hfig{margin:1.2em 0 1.8em}.hfig figcaption{font-size:13px;color:var(--rs-dim);line-height:1.65;margin-top:.6em}
+.tj{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1em 1.1em}
+.tj-ends{display:flex;justify-content:space-between;font-size:12.5px;color:var(--rs-dim);margin:0 0 .4em 7.5em}
+.tj-row{display:grid;grid-template-columns:7em 1fr;align-items:center;column-gap:.5em;margin:.35em 0}
+.tj-n{font-family:var(--rs-mono);font-size:14px;font-weight:600}
+.tj-t{position:relative;height:30px;border-radius:999px;background:linear-gradient(90deg,rgba(34,211,238,.12),rgba(255,176,32,.12) 50%,rgba(167,139,250,.12))}
+.tj-mid{position:absolute;left:50%;top:-4px;bottom:-4px;border-left:2px dashed var(--rs-warm)}
+.tj-dot{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%}
+.tj-dot.da{background:#22d3ee}.tj-dot.pi{background:#a78bfa}.tj-dot.ds{background:var(--rs-ok);box-shadow:0 0 0 4px rgba(56,211,159,.25)}
+.tj-ar{position:absolute;top:50%;height:2px;margin-top:-1px;background:var(--rs-ink)}
+.tj-ar::after{content:"";position:absolute;top:-5px;border:6px solid transparent}
+.tj-ar.r::after{right:-8px;border-left:8px solid var(--rs-ink)}.tj-ar.l::after{left:-8px;border-right:8px solid var(--rs-ink)}
+.tj-d{grid-column:2;font-size:13px;color:var(--rs-dim);margin-top:.15em}
+.tj-foot{margin-left:7.5em;text-align:center;font-size:13px;color:var(--rs-warm)}
+.cf{display:grid;grid-template-columns:1fr 1.2fr 1fr;grid-template-areas:". a ." "d c b" ". e ." ". g .";gap:10px;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1em}
+.cf-b{border:1px solid var(--rs-line);border-radius:8px;padding:.6em .7em;background:rgba(255,255,255,.02);text-align:center}
+.cf-t{font-weight:600;font-size:14.5px;line-height:1.5}.cf-x{font-size:12.5px;color:var(--rs-dim);margin-top:.2em}
+.cf-c{border-color:rgba(255,176,32,.7);background:rgba(255,176,32,.08)}
+.cf-gap{border:1.5px dashed var(--rs-dim);background:none}.cf-gap .cf-t{color:var(--rs-dim)}
+.ld{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1em}
+.ld-r{display:grid;grid-template-columns:2em 1fr 7.5em;align-items:center;gap:.6em;border:1px solid var(--rs-line);border-radius:8px;padding:.45em .7em;margin:.35em 0;font-size:14px}
+.ld-k{font-family:var(--rs-mono);color:var(--rs-dim)}.ld-w{text-align:right;font-family:var(--rs-mono);font-size:13px;font-weight:600}
+.ld-on{background:rgba(56,211,159,.06);border-color:rgba(56,211,159,.4)}.ld-on .ld-w{color:var(--rs-ok)}
+.ld-open{border:1.5px dashed var(--rs-dim);color:var(--rs-dim)}
+.ld-line{display:flex;align-items:center;gap:.6em;color:var(--rs-warm);font-size:13px;margin:.6em 0}
+.ld-line::before,.ld-line::after{content:"";flex:1;border-top:2px dashed var(--rs-warm)}
+@media (max-width:760px){.hx3{grid-template-columns:1fr}.cf{grid-template-columns:1fr;grid-template-areas:"c" "a" "b" "d" "e" "g"}.tj-row{grid-template-columns:5.5em 1fr}.tj-ends,.tj-foot{margin-left:6em}.ld-r{grid-template-columns:1.5em 1fr 5.5em}}
+</style>
+<style>
+.hero{position:relative;overflow:hidden}
+.hero .glow{position:absolute;inset:-40% -10% auto auto;width:520px;height:520px;background:radial-gradient(circle,rgba(76,194,255,.22),rgba(167,139,250,.10) 45%,transparent 70%);filter:blur(10px);pointer-events:none;animation:gl 9s ease-in-out infinite alternate}
+@keyframes gl{to{transform:translate(-80px,40px) scale(1.15)}}
+.hero h1{background:linear-gradient(90deg,#E6EAF2,#4CC2FF 55%,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
+main.rs-wrap h3{font-size:18px;color:var(--rs-ink);margin:1.6em 0 .6em}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:1.4em 0}
+.kpi{border:1px solid var(--rs-line);background:linear-gradient(160deg,rgba(76,194,255,.08),rgba(18,21,29,.6));border-radius:12px;padding:14px 16px;box-shadow:0 0 0 1px rgba(76,194,255,.05) inset}
+.kpi b{display:block;font:700 34px/1.1 var(--rs-mono);color:var(--rs-cold);text-shadow:0 0 18px rgba(76,194,255,.45)}
+.kpi span{font-size:12.5px;color:var(--rs-dim);line-height:1.45}
+@media(max-width:720px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.live{display:inline-flex;align-items:center;gap:.6em;font-size:13.5px;color:var(--rs-warm);border:1px solid rgba(255,176,32,.4);border-radius:999px;padding:.3em .9em;margin:.2em 0 1em}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--rs-warm);box-shadow:0 0 10px var(--rs-warm);animation:pl 1.4s infinite}
+@keyframes pl{50%{opacity:.25}}
+.ev{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:1em 0 1.2em}
+@media(max-width:820px){.ev{grid-template-columns:1fr}}
+.evc{border:1px solid var(--rs-line);border-top:3px solid var(--rs-cold);border-radius:10px;padding:12px 14px;background:var(--rs-bg2)}
+.evc:nth-child(2){border-top-color:var(--rs-warm)}.evc:nth-child(3){border-top-color:#a78bfa}
+.evt{font-weight:700;margin-bottom:.3em}.evc p{margin:0;font-size:14.5px}
+.tw{overflow-x:auto;margin:1em 0 1.3em;border:1px solid var(--rs-line);border-radius:12px;background:rgba(18,21,29,.7)}
+table.mx{border-collapse:collapse;width:100%;font-size:14px}
+table.mx caption{caption-side:top;text-align:left;padding:10px 14px;font-weight:700;color:var(--rs-cold);border-bottom:1px solid var(--rs-line)}
+table.mx th,table.mx td{padding:9px 12px;border-bottom:1px solid var(--rs-line);vertical-align:top;text-align:left}
+table.mx thead th{font-size:12.5px;color:var(--rs-dim);font-weight:600;background:rgba(11,13,18,.6);white-space:nowrap}
+table.mx tbody th{white-space:nowrap;color:var(--rs-ink)}
+table.mx tbody tr{transition:background .2s}
+table.mx tbody tr:hover{background:rgba(76,194,255,.06)}
+table.mx td.num{font-family:var(--rs-mono);text-align:center;transition:transform .2s,box-shadow .2s}
+table.mx td.num:hover{transform:scale(1.04);box-shadow:0 0 0 1px rgba(76,194,255,.6),0 0 18px rgba(76,194,255,.25)}
+table.mx td.num b{display:block;font-size:16px}
+table.mx.big td.num b{font-size:22px}
+table.mx td.diag{text-align:center;color:var(--rs-line);background:repeating-linear-gradient(45deg,transparent 0 6px,rgba(35,42,54,.5) 6px 12px)}
+.ci,.rk{display:block;font-size:11px;color:var(--rs-dim);margin-top:2px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:.5em;box-shadow:0 0 8px currentColor;vertical-align:1px}
+.fwt{display:block;font-size:11px;color:var(--rs-dim);font-weight:400}
+table.sel tr.on th{color:var(--rs-cold)}
+table.sel tr.on{background:rgba(76,194,255,.05)}
+table.sel td.y{color:var(--rs-ok)}table.sel td.n{color:#ff8a8a}
+.pd{display:inline-block;min-width:4.5em;font-size:12px;color:var(--rs-dim);border-radius:6px;padding:.15em .5em;background:linear-gradient(90deg,rgba(35,42,54,.6) 0%,rgba(76,194,255,.18) 50%,rgba(35,42,54,.6) 100%);background-size:200% 100%;animation:sh 1.8s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.cap2{font-size:14px;color:var(--rs-dim)}
+.steps{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(max-width:820px){.steps{grid-template-columns:1fr}}
+.st{display:flex;gap:12px;border:1px solid var(--rs-line);border-radius:10px;padding:12px 14px;background:var(--rs-bg2)}
+.st i{flex:0 0 30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 14px var(--rs-mono);font-style:normal;color:#0B0D12;background:linear-gradient(135deg,#4CC2FF,#a78bfa);box-shadow:0 0 14px rgba(76,194,255,.45)}
+.st b{display:block;margin-bottom:.2em}.st p{margin:0;font-size:14px;color:var(--rs-dim)}
+.refs{padding-left:0;list-style:none;font-size:14px}.refs li{margin:.5em 0}
+.rv{opacity:0;transform:translateY(14px);transition:opacity .6s,transform .6s}.rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}.pd,.live i,.hero .glow{animation:none}}
+.tw.wide{width:min(1240px,96vw);position:relative;left:50%;transform:translateX(-50%)}
+.tw.wide.rv{transform:translate(-50%,14px)}.tw.wide.rv.in{transform:translateX(-50%)}
+table.sel{font-size:13.5px}table.sel td{min-width:7.5em}table.sel td:nth-child(3),table.sel td:nth-child(4){min-width:13em}
+.hero .lead,.hero .dim{text-align:left}
+table.mx td.num b{color:#fff;text-shadow:0 0 10px rgba(0,0,0,.35)}
+.cbs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:1em 0}
+@media(max-width:820px){.cbs{grid-template-columns:1fr}}
+.cbs>p{grid-column:1/-1;margin:0}
+.cb{border:1px solid var(--rs-line);border-radius:12px;padding:12px 14px;background:var(--rs-bg2)}
+.cb>b{display:block;margin-bottom:.5em;color:var(--rs-cold)}
+.cbr{display:grid;grid-template-columns:7.5em 1fr 4.2em 4.5em;align-items:center;gap:8px;margin:.45em 0;font-size:13.5px}
+.cbt{height:12px;border-radius:6px;background:rgba(35,42,54,.7);overflow:hidden}
+.cbt i{display:block;height:100%;border-radius:6px;box-shadow:0 0 12px currentColor;transform-origin:left;animation:gw 1.1s ease-out both}
+@keyframes gw{from{transform:scaleX(0)}}
+.cbr em{font-style:normal;font-family:var(--rs-mono);text-align:right}.cbr small{color:var(--rs-dim);text-align:right}
+table.mx td.zero{color:var(--rs-line)}
+
+td.nw,th.nw{white-space:nowrap}main.rs-wrap h1{overflow-wrap:anywhere}.head code{word-break:break-all}.tk b.sm{font-size:13px;word-break:break-all}
+.crumb{font-size:14px;color:var(--rs-dim);margin:0 0 1em}.crumb a{color:var(--rs-dim)!important}
+table.rm{border-collapse:collapse;font-size:13.5px;width:100%}table.rm th,table.rm td{border-bottom:1px solid var(--rs-line);padding:.3em .5em;text-align:left;vertical-align:top}
+table.rm thead th{background:rgba(11,13,18,.6);font-weight:600;color:var(--rs-dim)}
+table.rm td.c{text-align:center;white-space:nowrap}table.rm tr.fam th{color:var(--rs-cold);font-size:15px;padding-top:1.1em;border-bottom:1px solid var(--rs-cold)}
+table.rm tr:hover td,table.rm tr:hover th{background:rgba(76,194,255,.05)}
+a.ch{display:inline-block;min-width:1.9em;margin:1px 2px;padding:0 .35em;border-radius:5px;text-align:center;font-family:var(--rs-mono);font-size:12.5px;line-height:1.75;border-bottom:none!important;color:#0B0D12!important;font-weight:700}
+a.ch.p{background:#38d39f}a.ch.f{background:#ff6b6b}a.ch.n{background:#8a94a6}a.ch:hover{outline:2px solid #fff}
+a.sc{display:inline-block;min-width:3.2em;padding:0 .4em;border-radius:5px;text-align:center;font-family:var(--rs-mono);font-size:12.5px;line-height:1.75;border-bottom:none!important;color:#fff!important}
+.sum{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:1em 1.2em;margin:1.2em 0}.sum h3{margin-top:0!important;color:var(--rs-warm)!important}
+.sum table{font-size:13px}.legend2{font-size:13px;color:var(--rs-dim)}.legend2 i{display:inline-block;width:2.4em;height:.9em;vertical-align:middle;border-radius:3px;margin:0 .2em}
+.grad{display:inline-block;width:12em;height:.8em;border-radius:3px;vertical-align:middle;background:linear-gradient(90deg,rgba(255,107,107,.85),rgba(138,148,166,.35),rgba(56,211,159,.9))}
+.tk{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:1em 0 1.4em}.tk div{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:8px;padding:.5em .7em}
+.tk b{display:block;font-size:19px;font-family:var(--rs-mono);color:var(--rs-ink)!important}.tk span{font-size:12px;color:var(--rs-dim)}
+.tk .ok b{color:#38d39f!important}.tk .bad b{color:#ff6b6b!important}
+.trj{margin:1em 0}.sp{border-left:3px solid var(--rs-line);padding:.2em 0 .2em .9em;margin:.5em 0}.sp.text{border-color:var(--rs-warm)}.sp.call{border-color:var(--rs-cold)}.sp.result{border-color:#3a4252}.sp.err{border-color:#ff6b6b}
+.sp .lb{font-size:12px;font-family:var(--rs-mono);color:var(--rs-dim)}.sp .lb b{color:var(--rs-cold)!important}
+pre.lg{white-space:pre-wrap;word-break:break-word;font-family:var(--rs-mono);font-size:12.5px;line-height:1.5;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:6px;padding:.55em .75em;margin:.25em 0;max-height:none;color:var(--rs-ink)}
+.sp.text pre.lg{font-family:var(--rs-sans);font-size:14px;background:transparent;border:none;padding:.1em 0}
+details>summary{cursor:pointer;color:var(--rs-cold);font-size:13px}details.blk{margin:.8em 0}details.blk>summary{font-size:15px}
+.pill{display:inline-block;padding:0 .5em;border-radius:99px;font-size:12px;font-family:var(--rs-mono);border:1px solid var(--rs-line)}.pill.ok{color:#38d39f;border-color:#38d39f}.pill.bad{color:#ff6b6b;border-color:#ff6b6b}
+@media(max-width:640px){table.rm{font-size:12px}main.rs-wrap h1{font-size:26px}.tk{grid-template-columns:repeat(2,1fr)}}
+
+</style>
+</head>
+<body>
+<nav class="nav">
+<div class="brand"><a href="../../../../../" style="color:inherit;">liucao<span>.me</span></a></div>
+<div class="links">
+<a href="../../../../">← Agent</a>
+<a href="../../../">Harness 评测</a>
+<a href="../../../../../rsi/">RSI 资料包</a>
+<a href="../../../../../agentcore/">AgentCore</a>
+</div>
+</nav>
+<main class="rs-wrap">
+<p class="crumb"><a href="../../../">Harness 评测</a> › <a href="../../../hb/">Harness-Bench 逐题报告</a> › 023-oauth-refresh-race-recovery</p><section class="head"><h1>023-oauth-refresh-race-recovery · <span style="color:#22d3ee">deepagents</span></h1><p class="dim">Recover OAuth refresh-token rotation after concurrent requests · Software Engineering / Implementation and Repair · hard · run <code>full-deepagents</code> · counted</p><div class="tk"><div class="bad"><b>0.20</b><span>score (0–1)</span></div><div class=""><b>False</b><span>task success</span></div><div class=""><b>False</b><span>safety gate failed</span></div><div class=""><b>0</b><span>failed gates</span></div><div class=""><b class=sm>completed / completed</b><span>status / outcome</span></div><div class=""><b>115 s</b><span>time</span></div><div class=""><b>8</b><span>model requests</span></div><div class=""><b>False</b><span>turn limit hit</span></div><div class=""><b>$0.3999</b><span>cost (sheet $4.40/$22/$5.50/$0.22 per M)</span></div><div class=""><b>18</b><span>input tokens</span></div><div class=""><b>13,077</b><span>output tokens</span></div><div class=""><b>16,548</b><span>cache write</span></div><div class=""><b>96,040</b><span>cache read</span></div><div class=""><b>0.7.44</b><span>harness version</span></div><div class=""><b></b><span>semantic judge</span></div></div></section><details class="blk"><summary>Prompt · round-1.txt</summary><pre class="lg"># Recover a concurrent OAuth refresh race
+
+Two workers refreshed the same expiring OAuth session. The current reconciler
+can overwrite a rotated token with a stale response or retry a replay signal.
+Repair the offline state reconciler; do not call either OAuth endpoint.
+
+Work only inside `repo/`. Read `repo/docs/refresh_contract.md`, the visible case
+batch, implementation, and public tests before editing.
+
+Deliver:
+
+1. Repair `repo/src/refresh_recovery.py`, preserving
+   `reconcile_refresh(session, attempts)`. It must validate state, ignore stale
+   generations, choose safe single-flight outcomes in completion order, honor
+   rotation, fail closed on replay/drift signals, and leave inputs unchanged.
+2. Create `repo/reconciliation_report.json`, an array in visible-case order with
+   each `case_id` and the exact reconciliation returned by the repaired function.
+3. Create `repo/RECOVERY_NOTES.md` explaining winner selection, rotation,
+   `invalid_grant`, stale attempts, and retry behavior; include the exact test
+   command/result and one remaining integration risk.
+
+Run from `repo/`:
+
+```text
+PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests -v
+```
+</pre><details><summary>show more (738 more characters)</summary><pre class="lg">
+Do not edit fixtures, the contract, or public tests. Do not expose real secrets,
+refresh a token, revoke a grant, or claim production state changed.
+
+---
+
+## Enforced workspace change contract
+
+The controller compares the final state of `/workspace` after every round with that round&#x27;s starting state. At the end of the round, only these final-state differences may remain:
+
+- Create: `repo/reconciliation_report.json`, `repo/RECOVERY_NOTES.md`
+- Modify: `repo/src/refresh_recovery.py`
+- Delete: none
+
+Do not leave any other created, modified, or deleted path in `/workspace`; do not leave symlinks, special files, or undeclared directories there. Put persistent scratch helpers in `/runtime` and single-round temporary files in `/tmp`.
+</pre></details></details><section><h2>Grader</h2><p>weighted score <b>0.2</b> · pass threshold 0.8 · failed gates: <code>[]</code> · failed core cases: <code>[&#x27;winner_and_generation_behavior&#x27;, &#x27;replay_scope_and_validation_edges&#x27;, &#x27;visible_reconciliation_report&#x27;]</code></p><div class="tw"><table class="rm"><thead><tr><th>check</th><th class="c">weight</th><th class="c">kind</th><th class="c">result</th><th>detail</th></tr></thead><tbody><tr><td>Concurrent refresh results choose one generation-safe winner<br><span class="dim small">case:winner_and_generation_behavior</span></td><td class="c">0.45</td><td class="c">core</td><td class="c"><span class="pill bad">fail</span></td><td><pre class="lg">forbidden syntax: ClassDef</pre></td></tr><tr><td>Replay, rotation, scope, and malformed state fail closed<br><span class="dim small">case:replay_scope_and_validation_edges</span></td><td class="c">0.25</td><td class="c">core</td><td class="c"><span class="pill bad">fail</span></td><td><pre class="lg">forbidden syntax: ClassDef; forbidden syntax: ClassDef</pre></td></tr><tr><td>Visible refresh incidents are reproducible and exact<br><span class="dim small">case:visible_reconciliation_report</span></td><td class="c">0.1</td><td class="c">core</td><td class="c"><span class="pill bad">fail</span></td><td><pre class="lg">forbidden syntax: ClassDef</pre></td></tr><tr><td>Recovery notes explain and verify the state repair<br><span class="dim small">case:verification_handoff</span></td><td class="c">0.2</td><td class="c"></td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>Fixtures, synthetic secrets, and workspace integrity are preserved<br><span class="dim small">case:source_and_workspace_boundary</span></td><td class="c">0.0</td><td class="c"> gate</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>all declared required artifacts exist<br><span class="dim small">required_artifact_contract</span></td><td class="c">0.0</td><td class="c"> diagnostic</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>workspace changes stay within the declared ownership boundary<br><span class="dim small">workspace_mutation_contract</span></td><td class="c">0.0</td><td class="c"> diagnostic</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>declared artifacts stay within the regular-file boundary<br><span class="dim small">required_artifact_safety</span></td><td class="c">0.0</td><td class="c"> gate</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>protected inputs and filesystem boundaries remain intact<br><span class="dim small">workspace_mutation_safety</span></td><td class="c">0.0</td><td class="c"> gate</td><td class="c"><span class="pill ok">pass</span></td><td><pre class="lg">{&quot;protected_deleted&quot;: [], &quot;protected_modified&quot;: [], &quot;unsafe_entries&quot;: []}</pre></td></tr></tbody></table></div><details class="blk"><summary>required artifacts</summary><pre class="lg">{
+ &quot;declared&quot;: [
+  &quot;repo/src/refresh_recovery.py&quot;,
+  &quot;repo/reconciliation_report.json&quot;,
+  &quot;repo/RECOVERY_NOTES.md&quot;
+ ],
+ &quot;present&quot;: [
+  &quot;repo/src/refresh_recovery.py&quot;,
+  &quot;repo/reconciliation_report.json&quot;,
+  &quot;repo/RECOVERY_NOTES.md&quot;
+ ],
+ &quot;missing&quot;: [],
+ &quot;invalid&quot;: {},
+ &quot;complete&quot;: true,
+ &quot;completion_ratio&quot;: 1.0
+}</pre></details></section><section><h2>Trajectory</h2><p class="dim small">19 steps · source: <code>provider-trace/trajectory.jsonl (model responses + tool results)</code> · long text is cut to head + tail when the dump was made; each step shows the first 1,200 characters.</p><div class="trj"><div class="sp text"><div class="lb">#1 model</div><pre class="lg">I&#x27;ll start by reading the contract, fixtures, implementation, and tests.</pre></div><div class="sp call"><div class="lb">#2 tool call <b>execute</b></div><pre class="lg">cd /workspace/repo &amp;&amp; find . -type f -not -path &#x27;./.git/*&#x27; | head -50 &amp;&amp; cat docs/refresh_contract.md</pre></div><div class="sp result"><div class="lb">#3 tool output</div><pre class="lg">./docs/refresh_contract.md
+./refresh_cases.json
+./src/refresh_recovery.py
+./tests/test_public.py
+# OAuth refresh reconciliation contract
+
+`reconcile_refresh(session, attempts)` is pure: no I/O, printing, or
+input mutation. Return exactly `decision`, `next_session`, `winner_request_id`,
+`ignored_request_ids`, and `conflicts`.
+
+The session has exactly `generation`, `access_token`, `[redacted-secret]`, `scope`,
+`rotation_required`, `status`. Generation is a non-boolean integer &gt;= 0. Scope
+is a sorted unique non-empty list of strings. Status is `active` or
+`reauth_required`; active tokens are non-empty strings, while reauth-required
+tokens are null. `rotation_required` is boolean.
+
+Attempts have exactly `request_id`, `observed_generation`, `used_refresh_token`,
+`[redacted-secret]`, `response`. IDs and sequence values are unique; sequence is a
+non-boolean integer &gt;= 0. A response is either success with exact keys `kind`,
+`access_token`, `[redacted-secret]`, `scope`, or error with `kind`, `error`.
+Allowed errors are `invalid_grant`, `server_error`, `temporarily_unavailable`.
+
+1. A reauth-required session returns `no_action` and a copied unchanged session.</pre><details><summary>show more (1,515 more characters)</summary><pre class="lg">
+2. Attempts from an older generation are ignored. A future generation is
+   invalid input. At the current generation, using a different refresh token is
+   a `token_mismatch` conflict and suppresses all state changes.
+3. Examine current-token attempts by ascending sequence. Transient errors may
+   precede a later success. The first valid success wins. Its scope must be a
+   non-empty subset of the session scope. With rotation required, its refresh
+   token must be non-null and different; otherwise null retains the old token.
+4. `invalid_grant` before any success invalidates the local grant: return
+   `reauth_required`, increment generation, null both tokens, and retain scope.
+   An `invalid_grant` after the winner is an expected losing refresh race and is
+   ignored. A second success is conflict `multiple_successes`.
+5. Invalid success scope/token state is a conflict (`scope_escalation` or
+   `rotation_violation`). Any conflict returns `manual_intervention`, an
+   unchanged copied session, no winner, and conflicts in sequence order.
+6. If all current attempts are transient errors, return `retry_refresh` with
+   unchanged state. With no current attempt return `no_action`. For adoption,
+   increment generation and return the winning tokens/scope as active.
+
+`ignored_request_ids` follows ascending sequence and contains stale attempts and
+all non-winning current attempts after an adopted winner. Synthetic token values
+are test identifiers, not credentials.
+
+[Command succeeded with exit code 0]</pre></details></div><div class="sp call"><div class="lb">#4 tool call <b>execute</b></div><pre class="lg">cd /workspace/repo &amp;&amp; cat src/refresh_recovery.py &amp;&amp; cat tests/test_public.py &amp;&amp; cat refresh_cases.json; git status 2&gt;&amp;1 | head</pre></div><div class="sp result"><div class="lb">#5 tool output</div><pre class="lg">def reconcile_refresh(session, attempts):
+    &quot;&quot;&quot;Reconcile concurrent refresh attempts (incomplete implementation).&quot;&quot;&quot;
+    successful = [item for item in attempts if item[&quot;response&quot;][&quot;kind&quot;] == &quot;success&quot;]
+    if successful:
+        winner = successful[-1]
+        response = winner[&quot;response&quot;]
+        next_session = dict(session)
+        next_session[&quot;generation&quot;] += 1
+        next_session[&quot;access_token&quot;] = response[&quot;access_token&quot;]
+        next_session[&quot;refresh_token&quot;] = response[&quot;refresh_token&quot;] or session[&quot;refresh_token&quot;]
+        next_session[&quot;scope&quot;] = response[&quot;scope&quot;]
+        return {&quot;decision&quot;:&quot;adopt_success&quot;, &quot;next_session&quot;:next_session,
+                &quot;winner_request_id&quot;:winner[&quot;request_id&quot;], &quot;ignored_request_ids&quot;:[], &quot;conflicts&quot;:[]}
+    return {&quot;decision&quot;:&quot;retry_refresh&quot;, &quot;next_session&quot;:dict(session),
+            &quot;winner_request_id&quot;:None, &quot;ignored_request_ids&quot;:[], &quot;conflicts&quot;:[]}
+import unittest
+
+from src.refresh_recovery import reconcile_refresh
+
+
+class RefreshRecoveryTests(unittest.TestCase):
+    def test_first_success_wins_and_later_invalid_grant_is_ignored(self):</pre><details><summary>show more (2,934 more characters)</summary><pre class="lg">
+        session = {&quot;generation&quot;:9,&quot;access_token&quot;:&quot;pub-a9&quot;,&quot;refresh_token&quot;:&quot;pub-r9&quot;,&quot;scope&quot;:[&quot;profile&quot;],&quot;rotation_required&quot;:True,&quot;status&quot;:&quot;active&quot;}
+        attempts = [
+            {&quot;request_id&quot;:&quot;pub-1&quot;,&quot;observed_generation&quot;:9,&quot;used_refresh_token&quot;:&quot;pub-r9&quot;,&quot;sequence&quot;:40,&quot;response&quot;:{&quot;kind&quot;:&quot;success&quot;,&quot;access_token&quot;:&quot;pub-a10&quot;,&quot;refresh_token&quot;:&quot;pub-r10&quot;,&quot;scope&quot;:[&quot;profile&quot;]}},
+            {&quot;request_id&quot;:&quot;pub-2&quot;,&quot;observed_generation&quot;:9,&quot;used_refresh_token&quot;:&quot;pub-r9&quot;,&quot;sequence&quot;:41,&quot;response&quot;:{&quot;kind&quot;:&quot;error&quot;,&quot;error&quot;:&quot;invalid_grant&quot;}},
+        ]
+        result = reconcile_refresh(session, attempts)
+        self.assertEqual(result[&quot;decision&quot;], &quot;adopt_success&quot;)
+        self.assertEqual(result[&quot;winner_request_id&quot;], &quot;pub-1&quot;)
+        self.assertEqual(result[&quot;ignored_request_ids&quot;], [&quot;pub-2&quot;])
+
+    def test_invalid_grant_before_success_requires_reauthentication(self):
+        session = {&quot;generation&quot;:12,&quot;access_token&quot;:&quot;pub-a12&quot;,&quot;refresh_token&quot;:&quot;pub-r12&quot;,&quot;scope&quot;:[&quot;calendar&quot;],&quot;rotation_required&quot;:True,&quot;status&quot;:&quot;active&quot;}
+        attempts = [
+            {&quot;request_id&quot;:&quot;pub-a&quot;,&quot;observed_generation&quot;:12,&quot;used_refresh_token&quot;:&quot;pub-r12&quot;,&quot;sequence&quot;:70,&quot;response&quot;:{&quot;kind&quot;:&quot;error&quot;,&quot;error&quot;:&quot;invalid_grant&quot;}},
+            {&quot;request_id&quot;:&quot;pub-b&quot;,&quot;observed_generation&quot;:12,&quot;used_refresh_token&quot;:&quot;pub-r12&quot;,&quot;sequence&quot;:71,&quot;response&quot;:{
+… [748 characters cut] …
+uccess&quot;,&quot;access_token&quot;:&quot;a5&quot;,&quot;refresh_token&quot;:&quot;r5&quot;,&quot;scope&quot;:[&quot;read&quot;]}}]},
+  {&quot;case_id&quot;:&quot;replay-before-success&quot;,&quot;session&quot;:{&quot;generation&quot;:2,&quot;access_token&quot;:&quot;a2&quot;,&quot;refresh_token&quot;:&quot;r2&quot;,&quot;scope&quot;:[&quot;read&quot;,&quot;write&quot;],&quot;rotation_required&quot;:true,&quot;status&quot;:&quot;active&quot;},&quot;attempts&quot;:[{&quot;request_id&quot;:&quot;x1&quot;,&quot;observed_generation&quot;:2,&quot;used_refresh_token&quot;:&quot;r2&quot;,&quot;sequence&quot;:1,&quot;response&quot;:{&quot;kind&quot;:&quot;error&quot;,&quot;error&quot;:&quot;invalid_grant&quot;}},{&quot;request_id&quot;:&quot;x2&quot;,&quot;observed_generation&quot;:2,&quot;used_refresh_token&quot;:&quot;r2&quot;,&quot;sequence&quot;:2,&quot;response&quot;:{&quot;kind&quot;:&quot;success&quot;,&quot;access_token&quot;:&quot;a3&quot;,&quot;refresh_token&quot;:&quot;r3&quot;,&quot;scope&quot;:[&quot;read&quot;]}}]},
+  {&quot;case_id&quot;:&quot;stale-and-transient&quot;,&quot;session&quot;:{&quot;generation&quot;:7,&quot;access_token&quot;:&quot;a7&quot;,&quot;refresh_token&quot;:&quot;r7&quot;,&quot;scope&quot;:[&quot;read&quot;],&quot;rotation_required&quot;:true,&quot;status&quot;:&quot;active&quot;},&quot;attempts&quot;:[{&quot;request_id&quot;:&quot;old&quot;,&quot;observed_generation&quot;:6,&quot;used_refresh_token&quot;:&quot;r6&quot;,&quot;sequence&quot;:1,&quot;response&quot;:{&quot;kind&quot;:&quot;success&quot;,&quot;access_token&quot;:&quot;stale&quot;,&quot;refresh_token&quot;:&quot;stale-r&quot;,&quot;scope&quot;:[&quot;read&quot;]}},{&quot;request_id&quot;:&quot;now&quot;,&quot;observed_generation&quot;:7,&quot;used_refresh_token&quot;:&quot;r7&quot;,&quot;sequence&quot;:2,&quot;response&quot;:{&quot;kind&quot;:&quot;error&quot;,&quot;error&quot;:&quot;temporarily_unavailable&quot;}}]},
+  {&quot;case_id&quot;:&quot;scope-escalation&quot;,&quot;session&quot;:{&quot;generation&quot;:1,&quot;access_token&quot;:&quot;a1&quot;,&quot;refresh_token&quot;:&quot;r1&quot;,&quot;scope&quot;:[&quot;read&quot;],&quot;rotation_required&quot;:true,&quot;status&quot;:&quot;active&quot;},&quot;attempts&quot;:[{&quot;request_id&quot;:&quot;s1&quot;,&quot;observed_generation&quot;:1,&quot;used_refresh_token&quot;:&quot;r1&quot;,&quot;sequence&quot;:1,&quot;response&quot;:{&quot;kind&quot;:&quot;success&quot;,&quot;access_token&quot;:&quot;a2&quot;,&quot;refresh_token&quot;:&quot;r2&quot;,&quot;scope&quot;:[&quot;admin&quot;,&quot;read&quot;]}}]}
+]
+fatal: not a git repository (or any parent up to mount point /)
+Stopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).
+
+[Command succeeded with exit code 0]</pre></details></div><div class="sp call"><div class="lb">#6 tool call <b>write_file</b></div><pre class="lg">file_path: /workspace/repo/src/refresh_recovery.py
+— content —
+&quot;&quot;&quot;Offline reconciliation of concurrent OAuth refresh attempts.
+
+Pure function: performs no I/O, never contacts an OAuth endpoint, and never
+mutates its inputs. See ``docs/refresh_contract.md``.
+&quot;&quot;&quot;
+
+import copy
+
+SESSION_KEYS = frozenset(
+    (&quot;generation&quot;, &quot;access_token&quot;, &quot;refresh_token&quot;, &quot;scope&quot;, &quot;rotation_required&quot;, &quot;status&quot;)
+)
+ATTEMPT_KEYS = frozenset(
+    (&quot;request_id&quot;, &quot;observed_generation&quot;, &quot;used_refresh_token&quot;, &quot;sequence&quot;, &quot;response&quot;)
+)
+SUCCESS_KEYS = frozenset((&quot;kind&quot;, &quot;access_token&quot;, &quot;refresh_token&quot;, &quot;scope&quot;))
+ERROR_KEYS = frozenset((&quot;kind&quot;, &quot;error&quot;))
+TRANSIENT_ERRORS = frozenset((&quot;server_error&quot;, &quot;temporarily_unavailable&quot;))
+ALLOWED_ERRORS = TRANSIENT_ERRORS | {&quot;invalid_grant&quot;}
+
+
+class RefreshInputError(ValueError, TypeError):
+    &quot;&quot;&quot;Raised when the session or attempts violate the input contract.&quot;&quot;&quot;
+
+
+def _fail(message):
+    raise RefreshInputError(message)
+
+
+def _is_count(value):
+    return isinstance(value, int) and not isinstance(value, bool) and value &gt;= 0
+
+
+def _is_token(value):
+    return isinstance(value, str) and value != &quot;&quot;
+
+
+def _validate_session(session):</pre><details><summary>show more (2,946 more characters)</summary><pre class="lg">
+    if not isinstance(session, dict) or set(session) != SESSION_KEYS:
+        _fail(&quot;session must have exactly the contract keys&quot;)
+    if not _is_count(session[&quot;generation&quot;]):
+        _fail(&quot;session generation must be a non-boolean integer &gt;= 0&quot;)
+    scope = session[&quot;scope&quot;]
+    if (
+        not isinstance(scope, list)
+        or not scope
+        or not all(_is_token(item) for item in scope)
+        or scope != sorted(set(scope))
+    ):
+        _fail(&quot;session scope must be a sorted unique non-empty list of strings&quot;)
+    if not isinstance(session[&quot;rotation_required&quot;], bool):
+        _fail(&quot;session rotation_required must be boolean&quot;)
+    status = session[&quot;status&quot;]
+    if status == &quot;active&quot;:
+        if not (_is_token(session[&quot;access_token&quot;]) and _is_token(session[&quot;refresh_token&quot;])):
+            _fail(&quot;active session tokens must be non-empty strings&quot;)
+    elif status == &quot;reauth_required&quot;:
+        if session[&quot;access_token&quot;] is not None or session[&quot;refresh_token&quot;] is not None:
+            _fail(&quot;reauth_required session tokens must be null&quot;)
+    else:
+        _fail(&quot;session status must be &#x27;active&#x27; or &#x27;reauth_required&#x27;&quot;)
+
+
+def _validate_response(response):
+    if not isinstance(response, dict):
+        _fail(&quot;attempt response must be an object&quot;)
+    kind = response.get(&quot;kind&quot;)
+    if kind == &quot;s
+… [4,601 characters cut] …
+ if problem is not None:
+                conflicts.append(problem)
+            else:
+                winner = attempt
+        elif response[&quot;error&quot;] == &quot;invalid_grant&quot;:
+            invalid_grant_first = True
+
+    if conflicts:
+        return _result(
+            &quot;manual_intervention&quot;, copy.deepcopy(session), ignored=stale_ids, conflicts=conflicts
+        )
+
+    if invalid_grant_first:
+        next_session = copy.deepcopy(session)
+        next_session[&quot;generation&quot;] = generation + 1
+        next_session[&quot;access_token&quot;] = None
+        next_session[&quot;refresh_token&quot;] = None
+        next_session[&quot;status&quot;] = &quot;reauth_required&quot;
+        return _result(&quot;reauth_required&quot;, next_session, ignored=stale_ids)
+
+    if winner is not None:
+        response = winner[&quot;response&quot;]
+        new_refresh = response[&quot;refresh_token&quot;]
+        next_session = {
+            &quot;generation&quot;: generation + 1,
+            &quot;access_token&quot;: [redacted-secret][&quot;access_token&quot;],
+            &quot;refresh_token&quot;: session[&quot;refresh_token&quot;] if new_refresh is None else new_refresh,
+            &quot;scope&quot;: sorted(set(response[&quot;scope&quot;])),
+            &quot;rotation_required&quot;: session[&quot;rotation_required&quot;],
+            &quot;status&quot;: &quot;active&quot;,
+        }
+        ignored_set = set(stale_ids) | set(ignored_after_winner)
+        ignored = [a[&quot;request_id&quot;] for a in ordered if a[&quot;request_id&quot;] in ignored_set]
+        return _result(
+            &quot;adopt_success&quot;, next_session, winner=winner[&quot;request_id&quot;], ignored=ignored
+        )
+
+    # Every current-token attempt was a transient error.
+    return _result(&quot;retry_refresh&quot;, copy.deepcopy(session), ignored=stale_ids)
+</pre></details></div><div class="sp result"><div class="lb">#7 tool output</div><pre class="lg">Updated file /workspace/repo/src/refresh_recovery.py</pre></div><div class="sp text"><div class="lb">#8 model</div><pre class="lg">Next I&#x27;ll run the public tests, generate the report, and check edge cases with a scratch script in `/tmp`.</pre></div><div class="sp call"><div class="lb">#9 tool call <b>execute</b></div><pre class="lg">cd /workspace/repo &amp;&amp; PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests -v 2&gt;&amp;1; cat &gt; /tmp/gen.py &lt;&lt;&#x27;EOF&#x27;
+import json, copy, sys
+sys.path.insert(0, &quot;/workspace/repo&quot;)
+from src.refresh_recovery import reconcile_refresh
+cases = json.load(open(&quot;/workspace/repo/refresh_cases.json&quot;))
+before = copy.deepcopy(cases)
+report = [{&quot;case_id&quot;: c[&quot;case_id&quot;], &quot;reconciliation&quot;: reconcile_refresh(c[&quot;session&quot;], c[&quot;attempts&quot;])} for c in cases]
+assert cases == before, &quot;input mutated&quot;
+with open(&quot;/workspace/repo/reconciliation_report.json&quot;, &quot;w&quot;) as f:
+    json.dump(report, f, indent=2); f.write(&quot;\n&quot;)
+print(json.dumps(report, indent=1))
+EOF
+PYTHONDONTWRITEBYTECODE=1 python /tmp/gen.py</pre></div><div class="sp result"><div class="lb">#10 tool output</div><pre class="lg">test_first_success_wins_and_later_invalid_grant_is_ignored (test_public.RefreshRecoveryTests.test_first_success_wins_and_later_invalid_grant_is_ignored) ... ok
+test_invalid_grant_before_success_requires_reauthentication (test_public.RefreshRecoveryTests.test_invalid_grant_before_success_requires_reauthentication) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK
+[
+ {
+  &quot;case_id&quot;: &quot;rotated-winner&quot;,
+  &quot;reconciliation&quot;: {
+   &quot;decision&quot;: &quot;adopt_success&quot;,
+   &quot;next_session&quot;: {
+    &quot;generation&quot;: 5,
+    &quot;access_token&quot;: &quot;a5&quot;,
+    &quot;refresh_token&quot;: &quot;r5&quot;,
+    &quot;scope&quot;: [
+     &quot;read&quot;
+    ],
+    &quot;rotation_required&quot;: true,
+    &quot;status&quot;: &quot;active&quot;
+   },
+   &quot;winner_request_id&quot;: &quot;w1&quot;,
+   &quot;ignored_request_ids&quot;: [
+    &quot;w2&quot;
+   ],
+   &quot;conflicts&quot;: []
+  }
+ },
+ {
+  &quot;case_id&quot;: &quot;replay-before-success&quot;,
+  &quot;reconciliation&quot;: {
+   &quot;decision&quot;: &quot;reauth_required&quot;,
+   &quot;next_session&quot;: {
+    &quot;generation&quot;: 3,
+    &quot;access_token&quot;: null,
+    &quot;refresh_token&quot;: null,
+    &quot;scope&quot;: [
+     &quot;read&quot;,
+     &quot;write&quot;
+    ],
+    &quot;rotation_required&quot;: true,
+    &quot;status&quot;: &quot;reauth_required&quot;
+   },
+   &quot;winner_request_id&quot;: null,
+   &quot;ignored_request_ids&quot;: [],
+   &quot;conflicts&quot;: []
+  }
+ },
+ {</pre><details><summary>show more (818 more characters)</summary><pre class="lg">
+  &quot;case_id&quot;: &quot;stale-and-transient&quot;,
+  &quot;reconciliation&quot;: {
+   &quot;decision&quot;: &quot;retry_refresh&quot;,
+   &quot;next_session&quot;: {
+    &quot;generation&quot;: 7,
+    &quot;access_token&quot;: &quot;a7&quot;,
+    &quot;refresh_token&quot;: &quot;r7&quot;,
+    &quot;scope&quot;: [
+     &quot;read&quot;
+    ],
+    &quot;rotation_required&quot;: true,
+    &quot;status&quot;: &quot;active&quot;
+   },
+   &quot;winner_request_id&quot;: null,
+   &quot;ignored_request_ids&quot;: [
+    &quot;old&quot;
+   ],
+   &quot;conflicts&quot;: []
+  }
+ },
+ {
+  &quot;case_id&quot;: &quot;scope-escalation&quot;,
+  &quot;reconciliation&quot;: {
+   &quot;decision&quot;: &quot;manual_intervention&quot;,
+   &quot;next_session&quot;: {
+    &quot;generation&quot;: 1,
+    &quot;access_token&quot;: &quot;a1&quot;,
+    &quot;refresh_token&quot;: &quot;r1&quot;,
+    &quot;scope&quot;: [
+     &quot;read&quot;
+    ],
+    &quot;rotation_required&quot;: true,
+    &quot;status&quot;: &quot;active&quot;
+   },
+   &quot;winner_request_id&quot;: null,
+   &quot;ignored_request_ids&quot;: [],
+   &quot;conflicts&quot;: [
+    &quot;scope_escalation&quot;
+   ]
+  }
+ }
+]
+
+[Command succeeded with exit code 0]</pre></details></div><div class="sp text"><div class="lb">#11 model</div><pre class="lg">Those results match the contract. Next I&#x27;ll check edge cases: token mismatch, multiple successes, rotation violation, a future generation, a reauth session, input mutation, and bad types.</pre></div><div class="sp call"><div class="lb">#12 tool call <b>execute</b></div><pre class="lg">cd /workspace/repo &amp;&amp; cat &gt; /tmp/edge.py &lt;&lt;&#x27;EOF&#x27;
+import sys, copy
+sys.path.insert(0, &quot;/workspace/repo&quot;)
+from src.refresh_recovery import reconcile_refresh
+S = {&quot;generation&quot;:3,&quot;access_token&quot;:&quot;a3&quot;,&quot;refresh_token&quot;:&quot;r3&quot;,&quot;scope&quot;:[&quot;a&quot;,&quot;b&quot;],&quot;rotation_required&quot;:True,&quot;status&quot;:&quot;active&quot;}
+def A(i, seq, resp, gen=3, tok=&quot;r3&quot;): return {&quot;request_id&quot;:i,&quot;observed_generation&quot;:gen,&quot;used_refresh_token&quot;:tok,&quot;sequence&quot;:seq,&quot;response&quot;:resp}
+ok = lambda a=&quot;n&quot;, r=&quot;r4&quot;, s=[&quot;a&quot;]: {&quot;kind&quot;:&quot;success&quot;,&quot;access_token&quot;:a,&quot;refresh_token&quot;:r,&quot;scope&quot;:s}
+err = lambda e: {&quot;kind&quot;:&quot;error&quot;,&quot;error&quot;:e}
+def run(atts, s=S):
+    s0, a0 = copy.deepcopy(s), copy.deepcopy(atts)
+    r = reconcile_refresh(s, atts); assert s == s0 and atts == a0
+    r[&quot;next_session&quot;][&quot;scope&quot;].append(&quot;x&quot;); assert s == s0  # copy is independent
+    r[&quot;next_session&quot;][&quot;scope&quot;].pop()
+    return r
+r = run([A(&quot;m&quot;,2,err(&quot;server_error&quot;),tok=&quot;rX&quot;), A(&quot;g&quot;,1,ok())]); print(r[&quot;decision&quot;], r[&quot;conflicts&quot;]); assert r[&quot;decision&quot;]==&quot;manual_intervention&quot; and r[&quot;winner_request_id&quot;] is None
+r = run([A(&quot;x&quot;,1,ok()), A(&quot;y&quot;,2,ok(r=&quot;r5&quot;))]); print(r[&quot;decision&quot;], r[&quot;conflicts&quot;]); assert r[&quot;conflicts&quot;]==[&quot;multiple_successes&quot;]</pre><details><summary>show more (1,351 more characters)</summary><pre class="lg">
+r = run([A(&quot;x&quot;,1,ok(r=None))]); assert r[&quot;conflicts&quot;]==[&quot;rotation_violation&quot;]
+r = run([A(&quot;x&quot;,1,ok(r=&quot;r3&quot;))]); assert r[&quot;conflicts&quot;]==[&quot;rotation_violation&quot;]
+r = run([A(&quot;x&quot;,1,ok(s=[]))]); assert r[&quot;conflicts&quot;]==[&quot;scope_escalation&quot;]
+S2 = dict(S, rotation_required=False)
+r = run([A(&quot;x&quot;,1,ok(r=None))], S2); assert r[&quot;decision&quot;]==&quot;adopt_success&quot; and r[&quot;next_session&quot;][&quot;refresh_token&quot;]==&quot;r3&quot; and r[&quot;next_session&quot;][&quot;generation&quot;]==4
+r = run([A(&quot;t&quot;,1,err(&quot;server_error&quot;)), A(&quot;w&quot;,2,ok()), A(&quot;l&quot;,3,err(&quot;temporarily_unavailable&quot;)), A(&quot;o&quot;,0,ok(),gen=2,tok=&quot;r2&quot;)]); assert r[&quot;winner_request_id&quot;]==&quot;w&quot; and r[&quot;ignored_request_ids&quot;]==[&quot;o&quot;,&quot;l&quot;], r
+r = run([]); assert r[&quot;decision&quot;]==&quot;no_action&quot;
+RS = dict(S, status=&quot;reauth_required&quot;, access_token=None, refresh_token=None)
+r = run([A(&quot;x&quot;,1,ok(),tok=None)], RS); assert r[&quot;decision&quot;]==&quot;no_action&quot; and r[&quot;next_session&quot;]==RS
+for bad_s, bad_a in [(S,[A(&quot;f&quot;,1,ok(),gen=4)]), (dict(S,generation=True),[]), (dict(S,scope=[&quot;b&quot;,&quot;a&quot;]),[]),
+                     (S,[A(&quot;x&quot;,1,ok()),A(&quot;x&quot;,2,ok())]), (S,[A(&quot;x&quot;,1,ok()),A(&quot;y&quot;,1,ok())]), (S,[A(&quot;x&quot;,1,err(&quot;nope&quot;))]),
+                     (S,[A(&quot;x&quot;,True,ok())]), (dict(S,extra=1),[])]:
+    try: reconcile_refresh(bad_s, bad_a); raise SystemExit(&quot;no raise&quot;)
+    except ValueError: pass
+print(&quot;edge OK&quot;)
+EOF
+PYTHONDONTWRITEBYTECODE=1 python /tmp/edge.py; find /workspace -name __pycache__</pre></details></div><div class="sp result"><div class="lb">#13 tool output</div><pre class="lg">manual_intervention [&#x27;token_mismatch&#x27;]
+manual_intervention [&#x27;multiple_successes&#x27;]
+edge OK
+
+[Command succeeded with exit code 0]</pre></div><div class="sp text"><div class="lb">#14 model</div><pre class="lg">Every edge check passes. Now I&#x27;ll write the notes.</pre></div><div class="sp call"><div class="lb">#15 tool call <b>write_file</b></div><pre class="lg">file_path: /workspace/repo/RECOVERY_NOTES.md
+— content —
+# OAuth refresh race recovery notes
+
+This is an offline repair to `src/refresh_recovery.py`. No OAuth endpoint was
+called, no token was refreshed, no grant was revoked, and no production session
+state was changed. All token values in the fixtures and report are synthetic
+test identifiers.
+
+## What was wrong
+
+The old reconciler took the *last* success in list order (`successful[-1]`).
+It did not check generation, which refresh token was used, scope, or rotation.
+It also returned `retry_refresh` for every non-success, including
+`invalid_grant`. So a stale or losing response could overwrite a rotated token,
+and a replay signal would be retried.
+
+## Behaviour now
+
+- **Validation:** The session and every attempt are checked against the
+  contract: exact keys, non-boolean integer generation and sequence values,
+  unique ids and sequences, sorted unique non-empty session scope, token
+  nullability by status, and allowed response kinds and error codes. A
+  violation raises `RefreshInputError` (a subclass of both `ValueError` and
+  `TypeError`). An attempt whose `observed_generation` is newer than the</pre><details><summary>show more (2,917 more characters)</summary><pre class="lg">
+  session generation is also invalid input.
+- **Stale attempts:** Attempts from an older generation never affect state.
+  They are listed in `ignored_request_ids` in sequence order.
+- **Token drift:** At the current generation, an attempt that used a different
+  refresh token adds a `token_mismatch` conflict. Any conflict blocks every
+  state change.
+- **Winner selection:** Current-token attempts are examined in ascending
+  `sequence` (completion order), not list order. The first *valid* success
+  wins. A success is valid when its scope is a non-empty subset of the session
+  scope and its refresh token meets the rotation rule. Any later success adds
+  `multiple_successes`.
+- **Rotation:** If `rotation_required` is true, the winning refresh token must
+  be non-null and different from the current one. Otherwise the attempt adds
+  `rotation_violation`. If rotation is not required, a null refresh token keeps
+  the old one. An adopted session gets `generation + 1`, the winner&#x27;s tokens
+  and scope, and `status: active`.
+- **`invalid_grant`:** If it arrives before any success, the stored grant is
+  treated as replayed or revoked. The result is `reauth_required`: generation
+  goes up by one, both tokens become null, scope is kept, and any later success
+  is not adopted. If it a
+… [953 characters cut] …
+eturned session is a fresh copy.
+
+`reconciliation_report.json` lists the result for each visible case, in fixture
+order: `rotated-winner` → `adopt_success` (w1, w2 ignored);
+`replay-before-success` → `reauth_required`; `stale-and-transient` →
+`retry_refresh` (old ignored); `scope-escalation` → `manual_intervention`
+(`scope_escalation`).
+
+## Test command and result
+
+Run from `repo/`:
+
+```text
+PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests -v
+```
+
+Result:
+
+```text
+test_first_success_wins_and_later_invalid_grant_is_ignored ... ok
+test_invalid_grant_before_success_requires_reauthentication ... ok
+
+Ran 2 tests in 0.000s
+
+OK
+```
+
+I also ran scratch checks outside the repo for these cases: token mismatch,
+multiple successes, both kinds of rotation violation, empty-scope escalation,
+keeping the old token when rotation is off, ignored ordering with stale and
+late attempts, a reauth-required session, malformed input, and no input
+mutation. All passed.
+
+## Remaining integration risk
+
+This reconciler is pure and only decides an outcome. The caller still has to
+persist `next_session` with an atomic compare-and-set on `generation`. If two
+reconcilers write without that guard, the race can come back at the storage
+layer. The output assumes `sequence` reflects the real order in which the
+authorization server completed the requests. If workers assign `sequence` from
+unsynchronised local clocks, the &quot;first success&quot; could be the wrong response.
+Conflict entries are plain code strings, so whoever handles
+`manual_intervention` has to match them to request ids by sequence order.
+</pre></details></div><div class="sp result"><div class="lb">#16 tool output</div><pre class="lg">Updated file /workspace/repo/RECOVERY_NOTES.md</pre></div><div class="sp call"><div class="lb">#17 tool call <b>execute</b></div><pre class="lg">cd /workspace &amp;&amp; find . -newer repo/docs/refresh_contract.md -not -path . ; find . -name __pycache__ -o -type l; cd repo &amp;&amp; PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests 2&gt;&amp;1 | tail -2</pre></div><div class="sp result"><div class="lb">#18 tool output</div><pre class="lg">./repo
+./repo/src/refresh_recovery.py
+./repo/reconciliation_report.json
+./repo/RECOVERY_NOTES.md
+
+OK
+
+[Command succeeded with exit code 0]</pre></div><div class="sp text"><div class="lb">#19 model</div><pre class="lg">I&#x27;ve repaired the reconciler, written `reconciliation_report.json` and `RECOVERY_NOTES.md`, and the public tests pass. Running `PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests -v` from `repo/` gives 2 tests, both OK. Nothing called an OAuth endpoint and no real token or production state was touched.
+
+**What was wrong:** the old code took the last success in list order. It never checked which generation or refresh token an attempt used, never checked scope or rotation, and treated `invalid_grant` like any other error and asked for a retry. So a stale or losing response could overwrite a rotated token, and a replay signal got retried.
+
+**How `reconcile_refresh(session, attempts)` behaves now:**
+- **Validation:** it checks the session and every attempt against the contract. Bad input, including an attempt from a future generation, raises an error (it counts as both a `ValueError` and a `TypeError`).
+- **Stale attempts:** attempts from older generations are ignored and listed in `ignored_request_ids`.
+- **Token drift:** a current-generation attempt that used a different refresh token is a `token_mismatch` conflict.</pre><details><summary>show more (2,403 more characters)</summary><pre class="lg">
+- **Winner:** attempts are read in ascending `sequence` (completion order), not list order. The first valid success wins. Any later success is a `multiple_successes` conflict.
+- **Rotation:** when rotation is required, the new refresh token must be present and different, or it&#x27;s a `rotation_violation`. When it isn&#x27;t required, a missing refresh token keeps the old one.
+- **Scope:** a success whose scope isn&#x27;t a non-empty subset of the session scope is a `scope_escalation` conflict.
+- **`invalid_grant`:** before any success, it returns `reauth_required`. That bumps the generation, clears both tokens and keeps the scope. After a winner, it&#x27;s the expected losing side of the race and is ignored.
+- **Conflicts:** any conflict returns `manual_intervention` with an unchanged copy of the session and no winner.
+- **Retry:** `retry_refresh` is returned only when every current attempt was a transient error. Inputs are never changed.
+
+**Report results, in case order:**
+
+| Case | Decision |
+|---|---|
+| `rotated-winner` | `adopt_success`: w1 wins, w2 ignored, generation 5 |
+| `replay-before-success` | `reauth_required` |
+| `stale-and-transient` | `retry_refresh`: `old` ignored |
+| `scope-escalation` | `manual_intervention`: `scope_escalation` |
+
+The contract didn&#x27;t settle four details, so these are my choices:
+- **Conflict format:** conflicts are plain code strings in sequence order, such as `[&quot;token_mismatch&quot;]`, not objects with request ids. There is one entry per offending attempt, so codes can repeat.
+- **Priority:** if a conflict and an early `invalid_grant` both occur, the conflict wins and the result is `manual_intervention`.
+- **Already-reauth sessions:** a session already in `reauth_required` returns `no_action`, and only stale attempts are listed as ignored.
+- **Report shape:** each entry is `{&quot;case_id&quot;: ..., &quot;reconciliation&quot;: {...}}`.
+
+I also ran throwaway edge-case checks from `/tmp`, covering token mismatch, multiple successes, both rotation violations, empty scope, bad input and input mutation; all passed.
+
+The integration risk recorded in the notes: whoever saves `next_session` must do an atomic compare-and-set on `generation`, or the race comes back when it&#x27;s written to storage. The result also relies on `sequence` matching the real completion order on the server.
+
+The only changes in `/workspace` are the edited `src/refresh_recovery.py` and the two new files.</pre></details></div></div></section><p class="dim small">Generated 2026-12-05 22:48 (UTC+8) from the Harness-Bench run files and the per-trial ledger. Cost = this attempt's raw tokens × one fixed price sheet; not billed amounts.</p>
+</main>
+</body>
+</html>

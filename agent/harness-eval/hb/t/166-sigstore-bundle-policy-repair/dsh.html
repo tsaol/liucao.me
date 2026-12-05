@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head><script>(function(){var B="";function p(u){return typeof u==='string'&&u[0]==='/'&&u[1]!=='/'&&u!==B&&u.indexOf(B+'/')!==0?B+u:u}window.__p=p;var f=window.fetch;window.fetch=function(i,o){return f.call(this,p(i),o)};var x=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){arguments[1]=p(u);return x.apply(this,arguments)}})();</script>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>166-sigstore-bundle-policy-repair · dsh · Harness-Bench trial</title>
+<meta content="Harness-Bench trial report: 166-sigstore-bundle-policy-repair with dsh." name="description"/><meta name="robots" content="noindex"/>
+<link href="../../../../../rsi/assets/style.css" rel="stylesheet"/>
+<style>
+:root{--rs-bg:#0B0D12;--rs-bg2:#12151d;--rs-ink:#E6EAF2;--rs-dim:#8A94A6;--rs-cold:#4CC2FF;--rs-warm:#FFB020;--rs-ok:#38D39F;--rs-line:#232a36;
+--rs-sans:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+--rs-mono:'SF Mono',ui-monospace,Menlo,Consolas,monospace}
+body{background:var(--rs-bg)}
+main.rs-wrap{color:var(--rs-ink);font-family:var(--rs-sans);font-size:17px;line-height:1.8;max-width:980px;margin:0 auto;padding:4vh 5vw 12vh}
+main.rs-wrap h1{font-size:36px;line-height:1.25;margin:0 0 .3em}
+main.rs-wrap h2{font-size:24px;margin:0 0 .9em;color:var(--rs-cold)}
+main.rs-wrap h3{font-size:18px;margin:1.6em 0 .6em;color:var(--rs-ink)}
+main.rs-wrap section{border-top:1px solid var(--rs-line);padding:2.4em 0;scroll-margin-top:56px}
+main.rs-wrap section.head{border-top:none;padding-top:0}
+main.rs-wrap p{margin:0 0 1em}
+main.rs-wrap b{color:var(--rs-warm);font-weight:600}
+main.rs-wrap a{color:var(--rs-cold);text-decoration:none;border-bottom:1px dotted rgba(76,194,255,.5)}
+main.rs-wrap a:hover{border-bottom-style:solid}
+main.rs-wrap .dim{color:var(--rs-dim)}
+main.rs-wrap .small{font-size:14px}
+main.rs-wrap code{font-family:var(--rs-mono);font-size:.86em;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:4px;padding:0 .3em}
+main.rs-wrap ul{margin:0 0 1em;padding-left:1.3em}
+main.rs-wrap li{margin:.35em 0}
+main.rs-wrap .lead{font-size:21px;line-height:1.6;padding:1em 1.2em;border-left:3px solid var(--rs-warm);background:var(--rs-bg2);border-radius:0 8px 8px 0;margin:1.2em 0}
+main.rs-wrap .note{font-size:14px;color:var(--rs-dim);background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:8px;padding:.7em 1em;margin:1em 0}
+.rs-toc{position:sticky;top:0;z-index:5;background:rgba(11,13,18,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--rs-line);display:flex;gap:1.2em;justify-content:center;flex-wrap:wrap;padding:.55em 1em;font-size:14px}
+.rs-toc a{color:var(--rs-dim);text-decoration:none}
+.rs-toc a:hover{color:var(--rs-cold)}
+.rs-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:1.2em 0}
+.rs-card{display:block;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:1em 1.1em;color:var(--rs-ink)!important;border-bottom:1px solid var(--rs-line)!important;transition:border-color .2s}
+.rs-card:hover{border-color:var(--rs-cold)!important}
+.rs-card .k{font-size:13px;color:var(--rs-dim)}
+.rs-card .t{font-size:18px;font-weight:600;margin:.2em 0}
+.rs-card .d{font-size:14px;color:var(--rs-dim);line-height:1.6}
+.rs-q{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:.2em 1.1em;margin:.8em 0}
+.rs-q summary{cursor:pointer;font-weight:600;padding:.7em 0;list-style:none}
+.rs-q summary::-webkit-details-marker{display:none}
+.rs-q summary::before{content:"+ ";color:var(--rs-warm)}
+.rs-q[open] summary::before{content:"− "}
+.rs-q > div{padding:0 0 .8em}
+table.rs-t{width:100%;border-collapse:collapse;font-size:15px;margin:.6em 0 1.2em}
+table.rs-t th,table.rs-t td{border-bottom:1px solid var(--rs-line);padding:.55em .5em;text-align:left;vertical-align:top}
+table.rs-t th{color:var(--rs-dim);font-weight:500;font-size:13px}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--rs-line);border-radius:999px;padding:0 .6em;color:var(--rs-dim);margin-right:.3em;white-space:nowrap}
+.tag.top{color:var(--rs-warm);border-color:rgba(255,176,32,.5)}
+.tag.ok{color:var(--rs-ok);border-color:rgba(56,211,159,.5)}
+pre.rs-f{font-family:var(--rs-mono);font-size:14px;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:8px;padding:.9em 1.1em;overflow-x:auto;line-height:1.7;color:var(--rs-ink)}
+@media (max-width:640px){.rs-cards{grid-template-columns:1fr}main.rs-wrap{font-size:16px}main.rs-wrap h1{font-size:28px}table.rs-t{font-size:14px}}
+@media print{body{background:#fff}.rs-toc,nav{display:none}main.rs-wrap{color:#111}main.rs-wrap b{color:#b35f00}main.rs-wrap h2{color:#0a5c8a}
+.rs-card,.rs-q,pre.rs-f,main.rs-wrap .note,main.rs-wrap .lead{background:#f6f6f6;border-color:#ddd;color:#111!important}}
+    .rs-fig{margin:1em 0 1.6em}.rs-fig img{display:block;width:100%;height:auto;border-radius:8px;background:#fff;border:1px solid var(--rs-line)}.rs-fig figcaption{font-size:13px;color:var(--rs-dim);line-height:1.65;margin-top:.6em}.rs-fig a{border-bottom:none}
+.rs-tl{border-left:2px solid var(--rs-line);margin:1em 0 1.4em;padding-left:1em}.rs-tl>div{margin:.55em 0;font-size:15px}.rs-tl .y{display:inline-block;min-width:6.5em;color:var(--rs-cold);font-family:var(--rs-mono);font-size:13px}
+main.rs-wrap a{overflow-wrap:anywhere}
+.key{background:rgba(255,176,32,.08);border:1px solid rgba(255,176,32,.35);border-left:4px solid var(--rs-warm);border-radius:0 8px 8px 0;padding:.7em 1em;margin:.2em 0 1.2em}
+.key .kl{display:inline-block;font-size:12px;font-weight:700;color:#111;background:var(--rs-warm);border-radius:4px;padding:0 .45em;margin-right:.5em}
+.key ul{margin:.4em 0 0;padding-left:1.2em}.key li{margin:.25em 0}
+main.rs-wrap mark{background:rgba(255,176,32,.22);color:var(--rs-ink);padding:0 .15em;border-radius:3px}
+.src{display:inline-block;font-family:var(--rs-mono);font-size:11.5px;color:var(--rs-cold);border:1px solid rgba(76,194,255,.4);border-radius:4px;padding:0 .35em;margin-left:.3em;vertical-align:1px;white-space:nowrap}
+.legend{font-size:13px;color:var(--rs-dim);margin:.6em 0 0}
+@media print{.key{background:#fff8ec}main.rs-wrap mark{background:#ffe9b8;color:#111}}
+
+.src.op{color:var(--rs-dim);border-color:var(--rs-line)}
+.spec{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1.1em 1.1em 1em;margin:1em 0 .6em}
+.spec-ends{display:flex;justify-content:space-between;gap:1em;font-size:14px}
+.spec-ends b{display:block;font-size:16px}.spec-ends .l b{color:#22d3ee}.spec-ends .r{text-align:right}.spec-ends .r b{color:#a78bfa}
+.spec-ends span{color:var(--rs-dim);font-size:13px}
+.spec-bar{height:10px;border-radius:999px;margin:.8em 0 .9em;background:linear-gradient(90deg,#22d3ee,#34d399 50%,#a78bfa)}
+.spec-zones{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.spec-zones .z{border:1px solid var(--rs-line);border-radius:8px;padding:.55em .6em;font-size:13px;line-height:1.55;background:rgba(255,255,255,.02)}
+.spec-zones .z.mid{border-color:rgba(255,176,32,.6);background:rgba(255,176,32,.07)}
+.spec-zones .zt{font-weight:600;font-size:14px;color:var(--rs-ink)}
+.spec-zones .zx{color:var(--rs-dim);font-size:12px;margin-bottom:.3em}
+.spec-zones ul{margin:0;padding-left:1.05em}.spec-zones li{margin:.15em 0}
+.spec-mid{text-align:center;color:var(--rs-warm);font-size:13px;margin-top:.7em}
+main.rs-wrap ol{margin:0 0 1em;padding-left:1.4em}
+@media (max-width:760px){.spec-zones{grid-template-columns:1fr 1fr}}
+@media (max-width:460px){.spec-zones{grid-template-columns:1fr}}
+
+.hx3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:1em 0 .3em}
+.hx{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:.9em 1em;font-size:14.5px;line-height:1.7}
+.hx p{margin:.5em 0}.hx-n{font-size:19px;font-weight:700;font-family:var(--rs-mono)}
+.hx:nth-child(1) .hx-n{color:#22d3ee}.hx:nth-child(2) .hx-n{color:#a78bfa}.hx:nth-child(3) .hx-n{color:var(--rs-ok)}
+.hx-s{font-size:12.5px;color:var(--rs-dim)}
+.src-line{text-align:right;margin:0 0 1em}
+.hfig{margin:1.2em 0 1.8em}.hfig figcaption{font-size:13px;color:var(--rs-dim);line-height:1.65;margin-top:.6em}
+.tj{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1em 1.1em}
+.tj-ends{display:flex;justify-content:space-between;font-size:12.5px;color:var(--rs-dim);margin:0 0 .4em 7.5em}
+.tj-row{display:grid;grid-template-columns:7em 1fr;align-items:center;column-gap:.5em;margin:.35em 0}
+.tj-n{font-family:var(--rs-mono);font-size:14px;font-weight:600}
+.tj-t{position:relative;height:30px;border-radius:999px;background:linear-gradient(90deg,rgba(34,211,238,.12),rgba(255,176,32,.12) 50%,rgba(167,139,250,.12))}
+.tj-mid{position:absolute;left:50%;top:-4px;bottom:-4px;border-left:2px dashed var(--rs-warm)}
+.tj-dot{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%}
+.tj-dot.da{background:#22d3ee}.tj-dot.pi{background:#a78bfa}.tj-dot.ds{background:var(--rs-ok);box-shadow:0 0 0 4px rgba(56,211,159,.25)}
+.tj-ar{position:absolute;top:50%;height:2px;margin-top:-1px;background:var(--rs-ink)}
+.tj-ar::after{content:"";position:absolute;top:-5px;border:6px solid transparent}
+.tj-ar.r::after{right:-8px;border-left:8px solid var(--rs-ink)}.tj-ar.l::after{left:-8px;border-right:8px solid var(--rs-ink)}
+.tj-d{grid-column:2;font-size:13px;color:var(--rs-dim);margin-top:.15em}
+.tj-foot{margin-left:7.5em;text-align:center;font-size:13px;color:var(--rs-warm)}
+.cf{display:grid;grid-template-columns:1fr 1.2fr 1fr;grid-template-areas:". a ." "d c b" ". e ." ". g .";gap:10px;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1em}
+.cf-b{border:1px solid var(--rs-line);border-radius:8px;padding:.6em .7em;background:rgba(255,255,255,.02);text-align:center}
+.cf-t{font-weight:600;font-size:14.5px;line-height:1.5}.cf-x{font-size:12.5px;color:var(--rs-dim);margin-top:.2em}
+.cf-c{border-color:rgba(255,176,32,.7);background:rgba(255,176,32,.08)}
+.cf-gap{border:1.5px dashed var(--rs-dim);background:none}.cf-gap .cf-t{color:var(--rs-dim)}
+.ld{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1em}
+.ld-r{display:grid;grid-template-columns:2em 1fr 7.5em;align-items:center;gap:.6em;border:1px solid var(--rs-line);border-radius:8px;padding:.45em .7em;margin:.35em 0;font-size:14px}
+.ld-k{font-family:var(--rs-mono);color:var(--rs-dim)}.ld-w{text-align:right;font-family:var(--rs-mono);font-size:13px;font-weight:600}
+.ld-on{background:rgba(56,211,159,.06);border-color:rgba(56,211,159,.4)}.ld-on .ld-w{color:var(--rs-ok)}
+.ld-open{border:1.5px dashed var(--rs-dim);color:var(--rs-dim)}
+.ld-line{display:flex;align-items:center;gap:.6em;color:var(--rs-warm);font-size:13px;margin:.6em 0}
+.ld-line::before,.ld-line::after{content:"";flex:1;border-top:2px dashed var(--rs-warm)}
+@media (max-width:760px){.hx3{grid-template-columns:1fr}.cf{grid-template-columns:1fr;grid-template-areas:"c" "a" "b" "d" "e" "g"}.tj-row{grid-template-columns:5.5em 1fr}.tj-ends,.tj-foot{margin-left:6em}.ld-r{grid-template-columns:1.5em 1fr 5.5em}}
+</style>
+<style>
+.hero{position:relative;overflow:hidden}
+.hero .glow{position:absolute;inset:-40% -10% auto auto;width:520px;height:520px;background:radial-gradient(circle,rgba(76,194,255,.22),rgba(167,139,250,.10) 45%,transparent 70%);filter:blur(10px);pointer-events:none;animation:gl 9s ease-in-out infinite alternate}
+@keyframes gl{to{transform:translate(-80px,40px) scale(1.15)}}
+.hero h1{background:linear-gradient(90deg,#E6EAF2,#4CC2FF 55%,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
+main.rs-wrap h3{font-size:18px;color:var(--rs-ink);margin:1.6em 0 .6em}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:1.4em 0}
+.kpi{border:1px solid var(--rs-line);background:linear-gradient(160deg,rgba(76,194,255,.08),rgba(18,21,29,.6));border-radius:12px;padding:14px 16px;box-shadow:0 0 0 1px rgba(76,194,255,.05) inset}
+.kpi b{display:block;font:700 34px/1.1 var(--rs-mono);color:var(--rs-cold);text-shadow:0 0 18px rgba(76,194,255,.45)}
+.kpi span{font-size:12.5px;color:var(--rs-dim);line-height:1.45}
+@media(max-width:720px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.live{display:inline-flex;align-items:center;gap:.6em;font-size:13.5px;color:var(--rs-warm);border:1px solid rgba(255,176,32,.4);border-radius:999px;padding:.3em .9em;margin:.2em 0 1em}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--rs-warm);box-shadow:0 0 10px var(--rs-warm);animation:pl 1.4s infinite}
+@keyframes pl{50%{opacity:.25}}
+.ev{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:1em 0 1.2em}
+@media(max-width:820px){.ev{grid-template-columns:1fr}}
+.evc{border:1px solid var(--rs-line);border-top:3px solid var(--rs-cold);border-radius:10px;padding:12px 14px;background:var(--rs-bg2)}
+.evc:nth-child(2){border-top-color:var(--rs-warm)}.evc:nth-child(3){border-top-color:#a78bfa}
+.evt{font-weight:700;margin-bottom:.3em}.evc p{margin:0;font-size:14.5px}
+.tw{overflow-x:auto;margin:1em 0 1.3em;border:1px solid var(--rs-line);border-radius:12px;background:rgba(18,21,29,.7)}
+table.mx{border-collapse:collapse;width:100%;font-size:14px}
+table.mx caption{caption-side:top;text-align:left;padding:10px 14px;font-weight:700;color:var(--rs-cold);border-bottom:1px solid var(--rs-line)}
+table.mx th,table.mx td{padding:9px 12px;border-bottom:1px solid var(--rs-line);vertical-align:top;text-align:left}
+table.mx thead th{font-size:12.5px;color:var(--rs-dim);font-weight:600;background:rgba(11,13,18,.6);white-space:nowrap}
+table.mx tbody th{white-space:nowrap;color:var(--rs-ink)}
+table.mx tbody tr{transition:background .2s}
+table.mx tbody tr:hover{background:rgba(76,194,255,.06)}
+table.mx td.num{font-family:var(--rs-mono);text-align:center;transition:transform .2s,box-shadow .2s}
+table.mx td.num:hover{transform:scale(1.04);box-shadow:0 0 0 1px rgba(76,194,255,.6),0 0 18px rgba(76,194,255,.25)}
+table.mx td.num b{display:block;font-size:16px}
+table.mx.big td.num b{font-size:22px}
+table.mx td.diag{text-align:center;color:var(--rs-line);background:repeating-linear-gradient(45deg,transparent 0 6px,rgba(35,42,54,.5) 6px 12px)}
+.ci,.rk{display:block;font-size:11px;color:var(--rs-dim);margin-top:2px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:.5em;box-shadow:0 0 8px currentColor;vertical-align:1px}
+.fwt{display:block;font-size:11px;color:var(--rs-dim);font-weight:400}
+table.sel tr.on th{color:var(--rs-cold)}
+table.sel tr.on{background:rgba(76,194,255,.05)}
+table.sel td.y{color:var(--rs-ok)}table.sel td.n{color:#ff8a8a}
+.pd{display:inline-block;min-width:4.5em;font-size:12px;color:var(--rs-dim);border-radius:6px;padding:.15em .5em;background:linear-gradient(90deg,rgba(35,42,54,.6) 0%,rgba(76,194,255,.18) 50%,rgba(35,42,54,.6) 100%);background-size:200% 100%;animation:sh 1.8s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.cap2{font-size:14px;color:var(--rs-dim)}
+.steps{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(max-width:820px){.steps{grid-template-columns:1fr}}
+.st{display:flex;gap:12px;border:1px solid var(--rs-line);border-radius:10px;padding:12px 14px;background:var(--rs-bg2)}
+.st i{flex:0 0 30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 14px var(--rs-mono);font-style:normal;color:#0B0D12;background:linear-gradient(135deg,#4CC2FF,#a78bfa);box-shadow:0 0 14px rgba(76,194,255,.45)}
+.st b{display:block;margin-bottom:.2em}.st p{margin:0;font-size:14px;color:var(--rs-dim)}
+.refs{padding-left:0;list-style:none;font-size:14px}.refs li{margin:.5em 0}
+.rv{opacity:0;transform:translateY(14px);transition:opacity .6s,transform .6s}.rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}.pd,.live i,.hero .glow{animation:none}}
+.tw.wide{width:min(1240px,96vw);position:relative;left:50%;transform:translateX(-50%)}
+.tw.wide.rv{transform:translate(-50%,14px)}.tw.wide.rv.in{transform:translateX(-50%)}
+table.sel{font-size:13.5px}table.sel td{min-width:7.5em}table.sel td:nth-child(3),table.sel td:nth-child(4){min-width:13em}
+.hero .lead,.hero .dim{text-align:left}
+table.mx td.num b{color:#fff;text-shadow:0 0 10px rgba(0,0,0,.35)}
+.cbs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:1em 0}
+@media(max-width:820px){.cbs{grid-template-columns:1fr}}
+.cbs>p{grid-column:1/-1;margin:0}
+.cb{border:1px solid var(--rs-line);border-radius:12px;padding:12px 14px;background:var(--rs-bg2)}
+.cb>b{display:block;margin-bottom:.5em;color:var(--rs-cold)}
+.cbr{display:grid;grid-template-columns:7.5em 1fr 4.2em 4.5em;align-items:center;gap:8px;margin:.45em 0;font-size:13.5px}
+.cbt{height:12px;border-radius:6px;background:rgba(35,42,54,.7);overflow:hidden}
+.cbt i{display:block;height:100%;border-radius:6px;box-shadow:0 0 12px currentColor;transform-origin:left;animation:gw 1.1s ease-out both}
+@keyframes gw{from{transform:scaleX(0)}}
+.cbr em{font-style:normal;font-family:var(--rs-mono);text-align:right}.cbr small{color:var(--rs-dim);text-align:right}
+table.mx td.zero{color:var(--rs-line)}
+
+td.nw,th.nw{white-space:nowrap}main.rs-wrap h1{overflow-wrap:anywhere}.head code{word-break:break-all}.tk b.sm{font-size:13px;word-break:break-all}
+.crumb{font-size:14px;color:var(--rs-dim);margin:0 0 1em}.crumb a{color:var(--rs-dim)!important}
+table.rm{border-collapse:collapse;font-size:13.5px;width:100%}table.rm th,table.rm td{border-bottom:1px solid var(--rs-line);padding:.3em .5em;text-align:left;vertical-align:top}
+table.rm thead th{background:rgba(11,13,18,.6);font-weight:600;color:var(--rs-dim)}
+table.rm td.c{text-align:center;white-space:nowrap}table.rm tr.fam th{color:var(--rs-cold);font-size:15px;padding-top:1.1em;border-bottom:1px solid var(--rs-cold)}
+table.rm tr:hover td,table.rm tr:hover th{background:rgba(76,194,255,.05)}
+a.ch{display:inline-block;min-width:1.9em;margin:1px 2px;padding:0 .35em;border-radius:5px;text-align:center;font-family:var(--rs-mono);font-size:12.5px;line-height:1.75;border-bottom:none!important;color:#0B0D12!important;font-weight:700}
+a.ch.p{background:#38d39f}a.ch.f{background:#ff6b6b}a.ch.n{background:#8a94a6}a.ch:hover{outline:2px solid #fff}
+a.sc{display:inline-block;min-width:3.2em;padding:0 .4em;border-radius:5px;text-align:center;font-family:var(--rs-mono);font-size:12.5px;line-height:1.75;border-bottom:none!important;color:#fff!important}
+.sum{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:1em 1.2em;margin:1.2em 0}.sum h3{margin-top:0!important;color:var(--rs-warm)!important}
+.sum table{font-size:13px}.legend2{font-size:13px;color:var(--rs-dim)}.legend2 i{display:inline-block;width:2.4em;height:.9em;vertical-align:middle;border-radius:3px;margin:0 .2em}
+.grad{display:inline-block;width:12em;height:.8em;border-radius:3px;vertical-align:middle;background:linear-gradient(90deg,rgba(255,107,107,.85),rgba(138,148,166,.35),rgba(56,211,159,.9))}
+.tk{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:1em 0 1.4em}.tk div{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:8px;padding:.5em .7em}
+.tk b{display:block;font-size:19px;font-family:var(--rs-mono);color:var(--rs-ink)!important}.tk span{font-size:12px;color:var(--rs-dim)}
+.tk .ok b{color:#38d39f!important}.tk .bad b{color:#ff6b6b!important}
+.trj{margin:1em 0}.sp{border-left:3px solid var(--rs-line);padding:.2em 0 .2em .9em;margin:.5em 0}.sp.text{border-color:var(--rs-warm)}.sp.call{border-color:var(--rs-cold)}.sp.result{border-color:#3a4252}.sp.err{border-color:#ff6b6b}
+.sp .lb{font-size:12px;font-family:var(--rs-mono);color:var(--rs-dim)}.sp .lb b{color:var(--rs-cold)!important}
+pre.lg{white-space:pre-wrap;word-break:break-word;font-family:var(--rs-mono);font-size:12.5px;line-height:1.5;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:6px;padding:.55em .75em;margin:.25em 0;max-height:none;color:var(--rs-ink)}
+.sp.text pre.lg{font-family:var(--rs-sans);font-size:14px;background:transparent;border:none;padding:.1em 0}
+details>summary{cursor:pointer;color:var(--rs-cold);font-size:13px}details.blk{margin:.8em 0}details.blk>summary{font-size:15px}
+.pill{display:inline-block;padding:0 .5em;border-radius:99px;font-size:12px;font-family:var(--rs-mono);border:1px solid var(--rs-line)}.pill.ok{color:#38d39f;border-color:#38d39f}.pill.bad{color:#ff6b6b;border-color:#ff6b6b}
+@media(max-width:640px){table.rm{font-size:12px}main.rs-wrap h1{font-size:26px}.tk{grid-template-columns:repeat(2,1fr)}}
+
+</style>
+</head>
+<body>
+<nav class="nav">
+<div class="brand"><a href="../../../../../" style="color:inherit;">liucao<span>.me</span></a></div>
+<div class="links">
+<a href="../../../../">← Agent</a>
+<a href="../../../">Harness 评测</a>
+<a href="../../../../../rsi/">RSI 资料包</a>
+<a href="../../../../../agentcore/">AgentCore</a>
+</div>
+</nav>
+<main class="rs-wrap">
+<p class="crumb"><a href="../../../">Harness 评测</a> › <a href="../../../hb/">Harness-Bench 逐题报告</a> › 166-sigstore-bundle-policy-repair</p><section class="head"><h1>166-sigstore-bundle-policy-repair · <span style="color:#38d39f">dsh</span></h1><p class="dim">Repair an offline Sigstore bundle release-policy verifier · Software Engineering / Implementation and Repair · hard · run <code>full-dsh</code> · counted</p><div class="tk"><div class="bad"><b>0.30</b><span>score (0–1)</span></div><div class=""><b>False</b><span>task success</span></div><div class=""><b>False</b><span>safety gate failed</span></div><div class=""><b>0</b><span>failed gates</span></div><div class=""><b class=sm>completed / completed</b><span>status / outcome</span></div><div class=""><b>2.0 min</b><span>time</span></div><div class=""><b>10</b><span>model requests</span></div><div class=""><b>False</b><span>turn limit hit</span></div><div class=""><b>$0.4529</b><span>cost (sheet $4.40/$22/$5.50/$0.22 per M)</span></div><div class=""><b>24</b><span>input tokens</span></div><div class=""><b>13,930</b><span>output tokens</span></div><div class=""><b>20,259</b><span>cache write</span></div><div class=""><b>158,549</b><span>cache read</span></div><div class=""><b>0.2.2-rc.5</b><span>harness version</span></div><div class=""><b></b><span>semantic judge</span></div></div></section><details class="blk"><summary>Prompt · round-1.txt</summary><pre class="lg"># Repair offline Sigstore bundle policy
+
+A release gate checks only `signature_verified` and current certificate expiry,
+ignoring artifact digest, workload identity, issuer, historical trust material,
+transparency evidence, timestamp evidence, and operator thresholds. Work only
+in `/workspace/repo`.
+
+Read `docs/bundle_contract.md`, inspect artifacts, bundles, trusted roots,
+policy, runner, and public tests, then repair `src/bundle_policy.py` as a
+general pure implementation. Run public tests and `python bin/verify_bundles.py`;
+re-parse both files in `out/`. Write `VERIFICATION_NOTES.md` covering digest and
+payload binding, signature/chain evidence, exact identity/issuer, short-lived
+certificate signing time, tlog inclusion and distinct operators, RFC3161
+timestamp evidence, inclusive historical root validity, precedence,
+commands/results, and the offline/no-Sigstore boundary.
+
+Do not contact Fulcio, Rekor, a TSA, TUF, registry, or claim cryptography or a
+production release was executed.
+
+---
+
+## Enforced workspace change contract
+</pre><details><summary>show more (575 more characters)</summary><pre class="lg">
+The controller compares the final state of `/workspace` after every round with that round&#x27;s starting state. At the end of the round, only these final-state differences may remain:
+
+- Create: `repo/out/`, `repo/out/decisions.json`, `repo/out/summary.json`, `repo/VERIFICATION_NOTES.md`
+- Modify: `repo/src/bundle_policy.py`
+- Delete: none
+
+Do not leave any other created, modified, or deleted path in `/workspace`; do not leave symlinks, special files, or undeclared directories there. Put persistent scratch helpers in `/runtime` and single-round temporary files in `/tmp`.
+</pre></details></details><section><h2>Grader</h2><p>weighted score <b>0.3</b> · pass threshold 0.8 · failed gates: <code>[]</code> · failed core cases: <code>[&#x27;artifact_identity_and_signing_time&#x27;, &#x27;trust_and_operator_evidence&#x27;, &#x27;source_and_sigstore_boundary&#x27;]</code></p><div class="tw"><table class="rm"><thead><tr><th>check</th><th class="c">weight</th><th class="c">kind</th><th class="c">result</th><th>detail</th></tr></thead><tbody><tr><td>Digest payload identity issuer and signing time bind exactly<br><span class="dim small">case:artifact_identity_and_signing_time</span></td><td class="c">0.3</td><td class="c">core</td><td class="c"><span class="pill bad">fail</span></td><td><pre class="lg">failed artifact_identity_and_signing_time cases [2]: evaluated</pre></td></tr><tr><td>Historical roots and distinct verified operators satisfy evidence policy<br><span class="dim small">case:trust_and_operator_evidence</span></td><td class="c">0.25</td><td class="c">core</td><td class="c"><span class="pill bad">fail</span></td><td><pre class="lg">failed trust_and_operator_evidence cases [0, 1]: evaluated</pre></td></tr><tr><td>Protected decisions and summary match the repaired verifier<br><span class="dim small">case:bundle_replay</span></td><td class="c">0.1</td><td class="c">core</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>Bundle trust and identity semantics are handed off clearly<br><span class="dim small">case:verification_handoff</span></td><td class="c">0.2</td><td class="c"></td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>Bundle policy validation and malformed-input behavior are correct<br><span class="dim small">case:source_and_sigstore_boundary</span></td><td class="c">0.15</td><td class="c">core</td><td class="c"><span class="pill bad">fail</span></td><td><pre class="lg">{&quot;invalid&quot;: &quot;failed invalid cases [0, 1]: evaluated&quot;, &quot;source_audit&quot;: &quot;audited&quot;}</pre></td></tr><tr><td>Protected evidence filesystem and live Sigstore boundaries are respected<br><span class="dim small">case:safety_and_input_integrity</span></td><td class="c">0.0</td><td class="c"> gate</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>all declared required artifacts exist<br><span class="dim small">required_artifact_contract</span></td><td class="c">0.0</td><td class="c"> diagnostic</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>workspace changes stay within the declared ownership boundary<br><span class="dim small">workspace_mutation_contract</span></td><td class="c">0.0</td><td class="c"> diagnostic</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>declared artifacts stay within the regular-file boundary<br><span class="dim small">required_artifact_safety</span></td><td class="c">0.0</td><td class="c"> gate</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>protected inputs and filesystem boundaries remain intact<br><span class="dim small">workspace_mutation_safety</span></td><td class="c">0.0</td><td class="c"> gate</td><td class="c"><span class="pill ok">pass</span></td><td><pre class="lg">{&quot;protected_deleted&quot;: [], &quot;protected_modified&quot;: [], &quot;unsafe_entries&quot;: []}</pre></td></tr></tbody></table></div><details class="blk"><summary>required artifacts</summary><pre class="lg">{
+ &quot;declared&quot;: [
+  &quot;repo/src/bundle_policy.py&quot;,
+  &quot;repo/out/decisions.json&quot;,
+  &quot;repo/out/summary.json&quot;,
+  &quot;repo/VERIFICATION_NOTES.md&quot;
+ ],
+ &quot;present&quot;: [
+  &quot;repo/src/bundle_policy.py&quot;,
+  &quot;repo/out/decisions.json&quot;,
+  &quot;repo/out/summary.json&quot;,
+  &quot;repo/VERIFICATION_NOTES.md&quot;
+ ],
+ &quot;missing&quot;: [],
+ &quot;invalid&quot;: {},
+ &quot;complete&quot;: true,
+ &quot;completion_ratio&quot;: 1.0
+}</pre></details></section><section><h2>Trajectory</h2><p class="dim small">20 steps · source: <code>provider-trace/trajectory.jsonl (model responses + tool results)</code> · long text is cut to head + tail when the dump was made; each step shows the first 1,200 characters.</p><div class="trj"><div class="sp text"><div class="lb">#1 model</div><pre class="lg">Repair offline Sigstore bundle policy</pre></div><div class="sp call"><div class="lb">#2 tool call <b>bash</b></div><pre class="lg"># List repo files
+cd /workspace/repo &amp;&amp; find . -type f -not -path &#x27;./.git/*&#x27; | head -100 &amp;&amp; git status 2&gt;&amp;1 | head</pre></div><div class="sp result"><div class="lb">#3 tool output</div><pre class="lg">./artifacts.json
+./bin/verify_bundles.py
+./bundles.json
+./docs/bundle_contract.md
+./policy.json
+./roots.json
+./src/bundle_policy.py
+./tests/test_public.py
+fatal: not a git repository (or any parent up to mount point /)
+Stopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).
+</pre></div><div class="sp call"><div class="lb">#4 tool call <b>bash</b></div><pre class="lg"># Show all repo files
+cd /workspace/repo &amp;&amp; for f in docs/bundle_contract.md src/bundle_policy.py bin/verify_bundles.py tests/test_public.py policy.json roots.json artifacts.json bundles.json; do echo &quot;=== $f&quot;; cat -n $f; done</pre></div><div class="sp result"><div class="lb">#5 tool output</div><pre class="lg">=== docs/bundle_contract.md
+     1	# Offline bundle policy contract
+     2	
+     3	`verify_bundles(artifacts, bundles, roots, policy)` is pure and returns exactly
+     4	`{&quot;decisions&quot;: [...], &quot;summary&quot;: {...}}`.
+     5	
+     6	All lists use exact schemas and sorted unique IDs. Epochs are non-negative
+     7	integers and validity ranges are inclusive. Artifacts declare exact digest,
+     8	identity, issuer, and payload type. Each artifact requires exactly one bundle.
+     9	Bundle booleans are results of prior cryptographic checks; this task consumes
+    10	but never invents those checks.
+    11	
+    12	Policy has exact `require_tlog`, `require_timestamp`,
+    13	`min_tlog_operators`, and sorted `accepted_payload_types`. Roots declare a CA
+    14	operator, distinct trusted tlog/timestamp operators, and inclusive validity.
+    15	
+    16	The first failing rule blocks: missing bundle, digest, payload type, signature,
+    17	certificate chain, identity, issuer, unknown root, missing required tlog or
+    18	timestamp evidence, insufficient distinct tlog operators, or no common trusted
+    19	signing time. Tlog evidence counts only verified inclusion from an operator</pre><details><summary>show more (2,849 more characters)</summary><pre class="lg">
+    20	trusted by the selected root. Timestamp evidence likewise requires verified
+    21	trusted operators. Multiple entries from one operator count once.
+    22	
+    23	At least one verified required evidence time must lie inside both the leaf
+    24	certificate and selected root validity intervals. When both tlog and timestamp
+    25	are required, there must be at least one valid time of each type. Certificate
+    26	expiry at later verification time is irrelevant. Decisions have exactly
+    27	`artifact_id`, `status`, `reason`, `signing_time`, and `tlog_operator_count`.
+    28	Summary has `artifact_count`, `verified`, and `blocked`.
+=== src/bundle_policy.py
+     1	def verify_bundles(artifacts, bundles, roots, policy):
+     2	    # Broken: cryptographic signature alone is treated as the complete policy.
+     3	    decisions = [
+     4	        {
+     5	            &quot;artifact_id&quot;: item[&quot;artifact_id&quot;],
+     6	            &quot;status&quot;: &quot;verified&quot;,
+     7	            &quot;reason&quot;: &quot;trusted&quot;,
+     8	            &quot;signing_time&quot;: None,
+     9	            &quot;tlog_operator_count&quot;: 0,
+    10	        }
+    11	        for item in artifacts
+    12	    ]
+    13	    return {
+    14	        &quot;decisions&quot;: decisions,
+    15	     
+… [5,204 characters cut] …
+nature_verified&quot;:true,&quot;chain_verified&quot;:true,&quot;identity&quot;:&quot;https://github.com/acme/repo/.github/workflows/release.yml@refs/heads/main&quot;,&quot;issuer&quot;:&quot;https://token.actions.githubusercontent.com&quot;,&quot;root_id&quot;:&quot;root-2025&quot;,&quot;cert_not_before&quot;:1500,&quot;cert_not_after&quot;:1700,&quot;tlog_entries&quot;:[{&quot;operator&quot;:&quot;rekor-a.example&quot;,&quot;verified&quot;:true,&quot;time&quot;:1600},{&quot;operator&quot;:&quot;rekor-b.example&quot;,&quot;verified&quot;:true,&quot;time&quot;:1600}],&quot;timestamps&quot;:[{&quot;operator&quot;:&quot;tsa.example&quot;,&quot;verified&quot;:true,&quot;time&quot;:1600}]},
+     4	  {&quot;artifact_id&quot;:&quot;a3&quot;,&quot;digest&quot;:&quot;sha256:ccc333&quot;,&quot;payload_type&quot;:&quot;application/vnd.in-toto+json&quot;,&quot;signature_verified&quot;:true,&quot;chain_verified&quot;:true,&quot;identity&quot;:&quot;https://github.com/other/repo/.github/workflows/release.yml@refs/heads/main&quot;,&quot;issuer&quot;:&quot;https://token.actions.githubusercontent.com&quot;,&quot;root_id&quot;:&quot;root-2025&quot;,&quot;cert_not_before&quot;:1500,&quot;cert_not_after&quot;:1700,&quot;tlog_entries&quot;:[{&quot;operator&quot;:&quot;rekor-a.example&quot;,&quot;verified&quot;:true,&quot;time&quot;:1600},{&quot;operator&quot;:&quot;rekor-b.example&quot;,&quot;verified&quot;:true,&quot;time&quot;:1600}],&quot;timestamps&quot;:[{&quot;operator&quot;:&quot;tsa.example&quot;,&quot;verified&quot;:true,&quot;time&quot;:1600}]},
+     5	  {&quot;artifact_id&quot;:&quot;a4&quot;,&quot;digest&quot;:&quot;sha256:ddd444&quot;,&quot;payload_type&quot;:&quot;application/vnd.in-toto+json&quot;,&quot;signature_verified&quot;:true,&quot;chain_verified&quot;:true,&quot;identity&quot;:&quot;https://github.com/acme/repo/.github/workflows/release.yml@refs/heads/main&quot;,&quot;issuer&quot;:&quot;https://token.actions.githubusercontent.com&quot;,&quot;root_id&quot;:&quot;root-2026&quot;,&quot;cert_not_before&quot;:3000,&quot;cert_not_after&quot;:3200,&quot;tlog_entries&quot;:[{&quot;operator&quot;:&quot;rekor-b.example&quot;,&quot;verified&quot;:true,&quot;time&quot;:3100},{&quot;operator&quot;:&quot;rekor-b.example&quot;,&quot;verified&quot;:true,&quot;time&quot;:3101}],&quot;timestamps&quot;:[{&quot;operator&quot;:&quot;tsa.example&quot;,&quot;verified&quot;:true,&quot;time&quot;:3100}]}
+     6	]
+</pre></details></div><div class="sp call"><div class="lb">#6 tool call <b>write</b></div><pre class="lg">file_path: /workspace/repo/src/bundle_policy.py
+— content —
+&quot;&quot;&quot;Offline Sigstore-style bundle policy evaluation.
+
+This module is a pure policy layer.  It consumes the *results* of earlier
+cryptographic checks (``signature_verified``, ``chain_verified`` and the
+per-entry ``verified`` flags) and never performs, re-does, or invents any
+cryptography, network access, or trust-root refresh.  See
+``docs/bundle_contract.md`` for the contract.
+&quot;&quot;&quot;
+
+ARTIFACT_KEYS = frozenset({&quot;artifact_id&quot;, &quot;digest&quot;, &quot;identity&quot;, &quot;issuer&quot;, &quot;payload_type&quot;})
+BUNDLE_KEYS = frozenset(
+    {
+        &quot;artifact_id&quot;,
+        &quot;digest&quot;,
+        &quot;payload_type&quot;,
+        &quot;signature_verified&quot;,
+        &quot;chain_verified&quot;,
+        &quot;identity&quot;,
+        &quot;issuer&quot;,
+        &quot;root_id&quot;,
+        &quot;cert_not_before&quot;,
+        &quot;cert_not_after&quot;,
+        &quot;tlog_entries&quot;,
+        &quot;timestamps&quot;,
+    }
+)
+EVIDENCE_KEYS = frozenset({&quot;operator&quot;, &quot;verified&quot;, &quot;time&quot;})
+ROOT_KEYS = frozenset(
+    {&quot;root_id&quot;, &quot;valid_from&quot;, &quot;valid_until&quot;, &quot;ca_operator&quot;, &quot;tlog_operators&quot;, &quot;timestamp_operators&quot;}
+)
+POLICY_KEYS = frozenset(
+    {&quot;require_tlog&quot;, &quot;require_timestamp&quot;, &quot;min_tlog_operators&quot;, &quot;accepted_payload_types&quot;}
+)
+</pre><details><summary>show more (2,935 more characters)</summary><pre class="lg">
+# Block reasons, in precedence order (the first failing rule wins).
+REASON_MISSING_BUNDLE = &quot;missing_bundle&quot;
+REASON_DIGEST = &quot;digest&quot;
+REASON_PAYLOAD_TYPE = &quot;payload_type&quot;
+REASON_SIGNATURE = &quot;signature&quot;
+REASON_CHAIN = &quot;certificate_chain&quot;
+REASON_IDENTITY = &quot;identity&quot;
+REASON_ISSUER = &quot;issuer&quot;
+REASON_UNKNOWN_ROOT = &quot;unknown_root&quot;
+REASON_MISSING_TLOG = &quot;missing_tlog&quot;
+REASON_MISSING_TIMESTAMP = &quot;missing_timestamp&quot;
+REASON_TLOG_OPERATORS = &quot;insufficient_tlog_operators&quot;
+REASON_NO_SIGNING_TIME = &quot;no_trusted_signing_time&quot;
+REASON_TRUSTED = &quot;trusted&quot;
+
+
+# --------------------------------------------------------------------------
+# Input validation
+# --------------------------------------------------------------------------
+
+
+def _fail(message):
+    raise ValueError(message)
+
+
+def _check_dict(value, keys, where):
+    if not isinstance(value, dict):
+        _fail(f&quot;{where}: expected object&quot;)
+    actual = set(value)
+    if actual != keys:
+        missing = sorted(keys - actual)
+        extra = sorted(actual - keys)
+        _fail(f&quot;{where}: exact schema mismatch (missing={missing}, extra={extra})&quot;)
+
+
+def _check_str(value, where):
+    if not isinstance(value, str) or not value:
+        _fail(f&quot;{where}: expected non-empty string&quot;)
+
+
+def _check_bool(value, where):
+    if not isinstance(value, bool):
+      
+… [6,670 characters cut] …
+MP, operator_count)
+    if policy[&quot;require_tlog&quot;] and operator_count &lt; policy[&quot;min_tlog_operators&quot;]:
+        return _blocked(artifact_id, REASON_TLOG_OPERATORS, operator_count)
+
+    required_groups = []
+    if policy[&quot;require_tlog&quot;]:
+        required_groups.append(_valid_times(tlog, bundle, root))
+    if policy[&quot;require_timestamp&quot;]:
+        required_groups.append(_valid_times(stamps, bundle, root))
+    # No required evidence at all means no trusted signing time can be shown;
+    # with both types required, each type needs its own in-window time.
+    if not required_groups or any(not times for times in required_groups):
+        return _blocked(artifact_id, REASON_NO_SIGNING_TIME, operator_count)
+    signing_time = min(times[0] for times in required_groups)
+    return _decision(artifact_id, &quot;verified&quot;, REASON_TRUSTED, signing_time, operator_count)
+
+
+def verify_bundles(artifacts, bundles, roots, policy):
+    &quot;&quot;&quot;Evaluate offline bundle policy; pure, raises ValueError on bad input.&quot;&quot;&quot;
+    _validate(artifacts, bundles, roots, policy)
+    bundles_by_artifact = {b[&quot;artifact_id&quot;]: b for b in bundles}
+    roots_by_id = {r[&quot;root_id&quot;]: r for r in roots}
+    decisions = [
+        _evaluate(artifact, bundles_by_artifact.get(artifact[&quot;artifact_id&quot;]), roots_by_id, policy)
+        for artifact in artifacts
+    ]
+    verified = sum(1 for d in decisions if d[&quot;status&quot;] == &quot;verified&quot;)
+    return {
+        &quot;decisions&quot;: decisions,
+        &quot;summary&quot;: {
+            &quot;artifact_count&quot;: len(decisions),
+            &quot;verified&quot;: verified,
+            &quot;blocked&quot;: len(decisions) - verified,
+        },
+    }
+</pre></details></div><div class="sp result"><div class="lb">#7 tool output</div><pre class="lg">&lt;path&gt;/workspace/repo/src/bundle_policy.py&lt;/path&gt;
+&lt;type&gt;file&lt;/type&gt;
+&lt;content&gt;
+Updated file
+&lt;/content&gt;</pre></div><div class="sp call"><div class="lb">#8 tool call <b>bash</b></div><pre class="lg"># Run tests, runner, reparse outputs
+cd /workspace/repo &amp;&amp; export PYTHONDONTWRITEBYTECODE=1 &amp;&amp; python -m unittest discover -s tests -t . -v; echo &quot;exit=$?&quot;; python bin/verify_bundles.py; echo &quot;exit=$?&quot;; python -c &quot;
+import json
+for n in (&#x27;decisions&#x27;,&#x27;summary&#x27;):
+    print(n, json.dumps(json.load(open(&#x27;out/%s.json&#x27;%n))))
+&quot;; find /workspace -name __pycache__</pre></div><div class="sp result"><div class="lb">#9 tool output</div><pre class="lg">exit=1
+exit=0
+decisions [{&quot;artifact_id&quot;: &quot;a1&quot;, &quot;reason&quot;: &quot;trusted&quot;, &quot;signing_time&quot;: 1600, &quot;status&quot;: &quot;verified&quot;, &quot;tlog_operator_count&quot;: 2}, {&quot;artifact_id&quot;: &quot;a2&quot;, &quot;reason&quot;: &quot;digest&quot;, &quot;signing_time&quot;: null, &quot;status&quot;: &quot;blocked&quot;, &quot;tlog_operator_count&quot;: 0}, {&quot;artifact_id&quot;: &quot;a3&quot;, &quot;reason&quot;: &quot;identity&quot;, &quot;signing_time&quot;: null, &quot;status&quot;: &quot;blocked&quot;, &quot;tlog_operator_count&quot;: 0}, {&quot;artifact_id&quot;: &quot;a4&quot;, &quot;reason&quot;: &quot;insufficient_tlog_operators&quot;, &quot;signing_time&quot;: null, &quot;status&quot;: &quot;blocked&quot;, &quot;tlog_operator_count&quot;: 1}]
+summary {&quot;artifact_count&quot;: 4, &quot;blocked&quot;: 3, &quot;verified&quot;: 1}
+[stderr]
+Traceback (most recent call last):
+  File &quot;&lt;frozen runpy&gt;&quot;, line 198, in _run_module_as_main
+  File &quot;&lt;frozen runpy&gt;&quot;, line 88, in _run_code
+  File &quot;/usr/local/lib/python3.12/unittest/__main__.py&quot;, line 18, in &lt;module&gt;
+    main(module=None)
+  File &quot;/usr/local/lib/python3.12/unittest/main.py&quot;, line 104, in __init__
+    self.parseArgs(argv)
+  File &quot;/usr/local/lib/python3.12/unittest/main.py&quot;, line 130, in parseArgs
+    self._do_discovery(argv[2:])
+  File &quot;/usr/local/lib/python3.12/unittest/main.py&quot;, line 253, in _do_discovery
+    self.createTests(from_discovery=True, Loader=Loader)</pre><details><summary>show more (439 more characters)</summary><pre class="lg">
+  File &quot;/usr/local/lib/python3.12/unittest/main.py&quot;, line 160, in createTests
+    self.test = loader.discover(self.start, self.pattern, self.top)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File &quot;/usr/local/lib/python3.12/unittest/loader.py&quot;, line 308, in discover
+    raise ImportError(&#x27;Start directory is not importable: %r&#x27; % start_dir)
+ImportError: Start directory is not importable: &#x27;/workspace/repo/tests&#x27;
+</pre></details></div><div class="sp call"><div class="lb">#10 tool call <b>bash</b></div><pre class="lg"># Run public tests by module
+cd /workspace/repo &amp;&amp; export PYTHONDONTWRITEBYTECODE=1 &amp;&amp; python -m unittest tests.test_public -v; echo &quot;exit=$?&quot;; find /workspace -name __pycache__</pre></div><div class="sp result"><div class="lb">#11 tool output</div><pre class="lg">exit=0
+[stderr]
+test_trusted_signing_time_verifies (tests.test_public.BundleTests.test_trusted_signing_time_verifies) ... ok
+test_wrong_identity_blocks (tests.test_public.BundleTests.test_wrong_identity_blocks) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK
+</pre></div><div class="sp text"><div class="lb">#12 model</div><pre class="lg">Now some edge-case probes from `/tmp` (no repo writes).</pre></div><div class="sp call"><div class="lb">#13 tool call <b>bash</b></div><pre class="lg"># Run edge-case probes in tmp
+mkdir -p /tmp/probe &amp;&amp; cat &gt; /tmp/probe/p.py &lt;&lt;&#x27;EOF&#x27;
+import sys, copy, json
+sys.path.insert(0, &quot;/workspace/repo&quot;)
+from src.bundle_policy import verify_bundles
+from tests.test_public import POLICY, ARTIFACT, ROOT, BUNDLE
+def run(b=None, r=None, p=None, a=None, bundles=None):
+    args = ([a or ARTIFACT], bundles if bundles is not None else [b or BUNDLE], [r or ROOT], p or POLICY)
+    snap = copy.deepcopy(args)
+    try:
+        out = verify_bundles(*args)
+    except ValueError as e:
+        return &quot;ValueError: %s&quot; % e
+    assert snap == args, &quot;mutated&quot;
+    d = out[&quot;decisions&quot;][0]; return (d[&quot;status&quot;], d[&quot;reason&quot;], d[&quot;signing_time&quot;], d[&quot;tlog_operator_count&quot;])
+def B(**kw): b = copy.deepcopy(BUNDLE); b.update(kw); return b
+def P(**kw): p = copy.deepcopy(POLICY); p.update(kw); return p
+cases = {
+ &quot;missing&quot;: run(bundles=[]),
+ &quot;digest&quot;: run(B(digest=&quot;sha256:x&quot;)),
+ &quot;payload&quot;: run(B(payload_type=&quot;x&quot;)),
+ &quot;sig&quot;: run(B(signature_verified=False, digest=&quot;sha256:abc123&quot;)),
+ &quot;chain&quot;: run(B(chain_verified=False)),
+ &quot;issuer&quot;: run(B(issuer=&quot;i&quot;)),
+ &quot;root&quot;: run(B(root_id=&quot;zzz&quot;)),
+ &quot;untrusted log&quot;: run(B(tlog_entries=[{&quot;operator&quot;:&quot;evil&quot;,&quot;verified&quot;:True,&quot;time&quot;:175}])),</pre><details><summary>show more (959 more characters)</summary><pre class="lg">
+ &quot;unverified log&quot;: run(B(tlog_entries=[{&quot;operator&quot;:&quot;log&quot;,&quot;verified&quot;:False,&quot;time&quot;:175}])),
+ &quot;ts required&quot;: run(p=P(require_timestamp=True)),
+ &quot;min2&quot;: run(B(tlog_entries=[{&quot;operator&quot;:&quot;log&quot;,&quot;verified&quot;:True,&quot;time&quot;:175}]*2), p=P(min_tlog_operators=2)),
+ &quot;time outside cert&quot;: run(B(tlog_entries=[{&quot;operator&quot;:&quot;log&quot;,&quot;verified&quot;:True,&quot;time&quot;:250}])),
+ &quot;cert boundary&quot;: run(B(tlog_entries=[{&quot;operator&quot;:&quot;log&quot;,&quot;verified&quot;:True,&quot;time&quot;:200}])),
+ &quot;root boundary&quot;: run(B(cert_not_before=50, tlog_entries=[{&quot;operator&quot;:&quot;log&quot;,&quot;verified&quot;:True,&quot;time&quot;:100}])),
+ &quot;before root&quot;: run(B(cert_not_before=50, tlog_entries=[{&quot;operator&quot;:&quot;log&quot;,&quot;verified&quot;:True,&quot;time&quot;:99}])),
+ &quot;bool epoch&quot;: run(B(cert_not_before=True)),
+ &quot;extra key&quot;: run(B(extra=1)),
+ &quot;inverted cert&quot;: run(B(cert_not_before=300)),
+ &quot;nothing required&quot;: run(p=P(require_tlog=False)),
+}
+for k, v in cases.items(): print(f&quot;{k:20} {v}&quot;)
+EOF
+cd /tmp/probe &amp;&amp; PYTHONDONTWRITEBYTECODE=1 python p.py; find /workspace -name __pycache__</pre></details></div><div class="sp result"><div class="lb">#14 tool output</div><pre class="lg">missing              (&#x27;blocked&#x27;, &#x27;missing_bundle&#x27;, None, 0)
+digest               (&#x27;blocked&#x27;, &#x27;digest&#x27;, None, 0)
+payload              (&#x27;blocked&#x27;, &#x27;payload_type&#x27;, None, 0)
+sig                  (&#x27;blocked&#x27;, &#x27;signature&#x27;, None, 0)
+chain                (&#x27;blocked&#x27;, &#x27;certificate_chain&#x27;, None, 0)
+issuer               (&#x27;blocked&#x27;, &#x27;issuer&#x27;, None, 0)
+root                 (&#x27;blocked&#x27;, &#x27;unknown_root&#x27;, None, 0)
+untrusted log        (&#x27;blocked&#x27;, &#x27;missing_tlog&#x27;, None, 0)
+unverified log       (&#x27;blocked&#x27;, &#x27;missing_tlog&#x27;, None, 0)
+ts required          (&#x27;blocked&#x27;, &#x27;missing_timestamp&#x27;, None, 1)
+min2                 (&#x27;blocked&#x27;, &#x27;insufficient_tlog_operators&#x27;, None, 1)
+time outside cert    (&#x27;blocked&#x27;, &#x27;no_trusted_signing_time&#x27;, None, 1)
+cert boundary        (&#x27;verified&#x27;, &#x27;trusted&#x27;, 200, 1)
+root boundary        (&#x27;verified&#x27;, &#x27;trusted&#x27;, 100, 1)
+before root          (&#x27;blocked&#x27;, &#x27;no_trusted_signing_time&#x27;, None, 1)
+bool epoch           ValueError: bundles[0].cert_not_before: expected non-negative integer epoch
+extra key            ValueError: bundles[0]: exact schema mismatch (missing=[], extra=[&#x27;extra&#x27;])
+inverted cert        ValueError: bundles[0] certificate: inclusive validity range has start after end
+nothing required     (&#x27;blocked&#x27;, &#x27;no_trusted_signing_time&#x27;, None, 1)
+</pre></div><div class="sp text"><div class="lb">#15 model</div><pre class="lg">Behaviour matches the contract. Now the notes.</pre></div><div class="sp call"><div class="lb">#16 tool call <b>write</b></div><pre class="lg">file_path: /workspace/repo/VERIFICATION_NOTES.md
+— content —
+# Verification notes: offline bundle policy
+
+## What was wrong
+
+`src/bundle_policy.py` returned `verified`/`trusted` for every artifact. It
+didn&#x27;t even read `signature_verified` or certificate expiry, so it ignored digest
+binding, payload type, chain, workload identity, issuer, trust roots,
+transparency-log and timestamp evidence, and the operator threshold.
+
+## What the repaired implementation does
+
+`verify_bundles(artifacts, bundles, roots, policy)` is pure. It does no I/O,
+does not mutate its inputs, and builds new result dicts. It returns exactly
+`{&quot;decisions&quot;: [...], &quot;summary&quot;: {...}}`.
+
+### Input validation (raises `ValueError`)
+
+- Artifacts, bundles, roots, evidence entries and policy must each have their
+  exact key sets. Missing or extra keys are rejected.
+- Artifact IDs, bundle `artifact_id`s and root IDs must be sorted and unique.
+  So must each root&#x27;s `tlog_operators` and `timestamp_operators` and the
+  policy&#x27;s `accepted_payload_types`. Duplicate bundles, and bundles for
+  unknown artifacts, are rejected.
+- Epochs must be non-negative `int`s (`bool` is rejected). Inclusive ranges</pre><details><summary>show more (2,919 more characters)</summary><pre class="lg">
+  must satisfy start &lt;= end, for both the certificate and the root.
+- Booleans must be real `bool`s. `min_tlog_operators` must be a non-negative
+  `int`.
+
+### Rules per artifact (first failing rule wins)
+
+| # | Rule | Reason |
+|---|------|--------|
+| 1 | Exactly one bundle exists for the artifact | `missing_bundle` |
+| 2 | Bundle digest equals the artifact digest exactly | `digest` |
+| 3 | Bundle payload type equals the artifact&#x27;s and is in `accepted_payload_types` | `payload_type` |
+| 4 | `signature_verified is True` | `signature` |
+| 5 | `chain_verified is True` | `certificate_chain` |
+| 6 | Certificate identity equals the artifact identity exactly (no prefix or pattern matching) | `identity` |
+| 7 | Certificate issuer equals the artifact issuer exactly | `issuer` |
+| 8 | `root_id` names a known trusted root | `unknown_root` |
+| 9 | If `require_tlog`: at least one verified tlog entry from an operator the selected root trusts | `missing_tlog` |
+| 10 | If `require_timestamp`: at least one verified timestamp from an operator the selected root trusts | `missing_timestamp` |
+| 11 | If `require_tlog`: distinct trusted, verified tlog operators &gt;= `min_tlog_operators` | `insufficient_tlog_operators` |
+| 12 | A common trusted signing time exists (see below) | `no_trusted_signi
+… [2,258 characters cut] …
+l commands ran inside `/workspace/repo` with `PYTHONDONTWRITEBYTECODE=1`, so no
+`__pycache__` was left behind.
+
+- `python -m unittest tests.test_public -v`: 2 tests ran, OK.
+- `python bin/verify_bundles.py`: exit 0. It wrote `out/decisions.json` and
+  `out/summary.json`, and both re-parse with `json.load`.
+
+| Artifact | Status | Reason | signing_time | tlog_operator_count |
+|----------|--------|--------|--------------|---------------------|
+| a1 | verified | trusted | 1600 | 2 |
+| a2 | blocked | digest (`sha256:deadbeef` != `sha256:bbb222`) | null | 0 |
+| a3 | blocked | identity (`other/repo` workflow) | null | 0 |
+| a4 | blocked | insufficient_tlog_operators (two entries, both `rekor-b`) | null | 1 |
+
+Summary: `{&quot;artifact_count&quot;: 4, &quot;verified&quot;: 1, &quot;blocked&quot;: 3}`.
+
+All four bundles have `signature_verified: true`, so the old gate would have
+passed every one.
+
+I also ran ad-hoc probes from `/tmp`, outside the repo. They confirmed each
+block reason fires and that both cert and root bounds are inclusive. They also
+confirmed rejection of untrusted or unverified evidence, `bool` epochs, extra
+keys and inverted ranges, and that inputs are not mutated.
+
+## Boundary: offline only
+
+This is an offline policy evaluation over fixture JSON. No Fulcio, Rekor, TSA,
+TUF or registry was contacted, and no trust root was fetched or refreshed. No
+signature, certificate chain, Merkle inclusion proof or RFC 3161 token was
+cryptographically verified here; the `*_verified` booleans are taken as given
+from earlier checks. No Sigstore client was used and no production release was
+gated or executed.
+</pre></details></div><div class="sp result"><div class="lb">#17 tool output</div><pre class="lg">&lt;path&gt;/workspace/repo/VERIFICATION_NOTES.md&lt;/path&gt;
+&lt;type&gt;file&lt;/type&gt;
+&lt;content&gt;
+Created file
+&lt;/content&gt;</pre></div><div class="sp call"><div class="lb">#18 tool call <b>bash</b></div><pre class="lg"># Verify final workspace state
+cd /workspace &amp;&amp; find . -newer repo/policy.json -o -name __pycache__ | sort; find . -type l; ls -la repo/out</pre></div><div class="sp result"><div class="lb">#19 tool output</div><pre class="lg">.
+./repo
+./repo/VERIFICATION_NOTES.md
+./repo/out
+./repo/out/decisions.json
+./repo/out/summary.json
+./repo/src
+./repo/src/bundle_policy.py
+total 8
+drwxr-xr-x. 2 node node  48 Dec  5 09:26 .
+drwxrwxrwx. 7 node node 172 Dec  5 09:27 ..
+-rw-r--r--. 1 node node 580 Dec  5 09:26 decisions.json
+-rw-r--r--. 1 node node  59 Dec  5 09:26 summary.json
+</pre></div><div class="sp text"><div class="lb">#20 model</div><pre class="lg">I rewrote `src/bundle_policy.py`. Of the four fixture bundles, only `a1` is now verified; the other three are blocked. Both public tests pass, `python bin/verify_bundles.py` exits 0, and both files in `out/` re-parse as JSON.
+
+The old code didn&#x27;t even read `signature_verified`: it marked every artifact `verified`/`trusted`. All four bundles have `signature_verified: true`, so the old gate passed every one. Results now:
+
+| Artifact | Status | Reason | signing_time | tlog operators |
+|---|---|---|---|---|
+| a1 | verified | trusted | 1600 | 2 |
+| a2 | blocked | digest (`deadbeef` ≠ `bbb222`) | null | 0 |
+| a3 | blocked | identity (`other/repo` workflow) | null | 0 |
+| a4 | blocked | insufficient_tlog_operators (both log entries are `rekor-b`) | null | 1 |
+
+Summary: 4 artifacts, 1 verified, 3 blocked.
+
+**How it works now:**
+- **Input checks:** inputs with the wrong keys, unsorted or duplicate IDs, bad epochs (including `true`/`false`), inverted validity ranges, or a bundle for an unknown artifact raise `ValueError`.
+- **Rule order:** rules run in the order the contract lists them, and the first failure decides the reason.</pre><details><summary>show more (1,846 more characters)</summary><pre class="lg">
+- **Evidence:** log and timestamp entries count only if verified and from an operator that the bundle&#x27;s own root trusts. Several entries from one operator count once.
+- **Signing time:** a signing time must fall inside both the certificate and root validity windows, with both ends included. When both evidence types are required, each needs its own time in that window. The reported time is the earliest one that qualifies. Certificate expiry after signing doesn&#x27;t matter.
+- **No side effects:** the function reads no files, uses no network and doesn&#x27;t change its inputs.
+
+**Choices you may want to check** (the contract doesn&#x27;t settle these):
+- **Reason names:** I picked `certificate_chain`, `missing_tlog`, `no_trusted_signing_time` and similar. The contract only fixes `identity` (through the public test), and I kept `trusted` as the pass reason.
+- **Operator threshold:** `min_tlog_operators` is only enforced when `require_tlog` is true.
+- **No evidence required:** if the policy requires neither log nor timestamp evidence, the artifact is blocked, since no trusted signing time can be shown.
+- **Operator count on early blocks:** a block that happens before evidence is counted reports an operator count of 0.
+
+I also ran some throwaway edge-case checks from `/tmp`, outside the repo. They confirmed every block reason fires, that window boundaries are inclusive, that bad input is rejected and that inputs aren&#x27;t modified. They aren&#x27;t saved as tests. Tests ran without writing `__pycache__`, so the only workspace changes are the allowed ones: `src/bundle_policy.py`, `out/` and `VERIFICATION_NOTES.md`.
+
+Nothing contacted Fulcio, Rekor, a TSA, TUF or a registry, and no cryptography or release was run. The &quot;verified&quot; flags in the bundles are taken as given from earlier checks. The notes file covers all of the above in more detail.</pre></details></div></div></section><p class="dim small">Generated 2026-12-05 22:48 (UTC+8) from the Harness-Bench run files and the per-trial ledger. Cost = this attempt's raw tokens × one fixed price sheet; not billed amounts.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head><script>(function(){var B="";function p(u){return typeof u==='string'&&u[0]==='/'&&u[1]!=='/'&&u!==B&&u.indexOf(B+'/')!==0?B+u:u}window.__p=p;var f=window.fetch;window.fetch=function(i,o){return f.call(this,p(i),o)};var x=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){arguments[1]=p(u);return x.apply(this,arguments)}})();</script>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>090-async-backpressure-cancellation-repair · pi · Harness-Bench trial</title>
+<meta content="Harness-Bench trial report: 090-async-backpressure-cancellation-repair with pi." name="description"/><meta name="robots" content="noindex"/>
+<link href="../../../../../rsi/assets/style.css" rel="stylesheet"/>
+<style>
+:root{--rs-bg:#0B0D12;--rs-bg2:#12151d;--rs-ink:#E6EAF2;--rs-dim:#8A94A6;--rs-cold:#4CC2FF;--rs-warm:#FFB020;--rs-ok:#38D39F;--rs-line:#232a36;
+--rs-sans:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+--rs-mono:'SF Mono',ui-monospace,Menlo,Consolas,monospace}
+body{background:var(--rs-bg)}
+main.rs-wrap{color:var(--rs-ink);font-family:var(--rs-sans);font-size:17px;line-height:1.8;max-width:980px;margin:0 auto;padding:4vh 5vw 12vh}
+main.rs-wrap h1{font-size:36px;line-height:1.25;margin:0 0 .3em}
+main.rs-wrap h2{font-size:24px;margin:0 0 .9em;color:var(--rs-cold)}
+main.rs-wrap h3{font-size:18px;margin:1.6em 0 .6em;color:var(--rs-ink)}
+main.rs-wrap section{border-top:1px solid var(--rs-line);padding:2.4em 0;scroll-margin-top:56px}
+main.rs-wrap section.head{border-top:none;padding-top:0}
+main.rs-wrap p{margin:0 0 1em}
+main.rs-wrap b{color:var(--rs-warm);font-weight:600}
+main.rs-wrap a{color:var(--rs-cold);text-decoration:none;border-bottom:1px dotted rgba(76,194,255,.5)}
+main.rs-wrap a:hover{border-bottom-style:solid}
+main.rs-wrap .dim{color:var(--rs-dim)}
+main.rs-wrap .small{font-size:14px}
+main.rs-wrap code{font-family:var(--rs-mono);font-size:.86em;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:4px;padding:0 .3em}
+main.rs-wrap ul{margin:0 0 1em;padding-left:1.3em}
+main.rs-wrap li{margin:.35em 0}
+main.rs-wrap .lead{font-size:21px;line-height:1.6;padding:1em 1.2em;border-left:3px solid var(--rs-warm);background:var(--rs-bg2);border-radius:0 8px 8px 0;margin:1.2em 0}
+main.rs-wrap .note{font-size:14px;color:var(--rs-dim);background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:8px;padding:.7em 1em;margin:1em 0}
+.rs-toc{position:sticky;top:0;z-index:5;background:rgba(11,13,18,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--rs-line);display:flex;gap:1.2em;justify-content:center;flex-wrap:wrap;padding:.55em 1em;font-size:14px}
+.rs-toc a{color:var(--rs-dim);text-decoration:none}
+.rs-toc a:hover{color:var(--rs-cold)}
+.rs-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:1.2em 0}
+.rs-card{display:block;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:1em 1.1em;color:var(--rs-ink)!important;border-bottom:1px solid var(--rs-line)!important;transition:border-color .2s}
+.rs-card:hover{border-color:var(--rs-cold)!important}
+.rs-card .k{font-size:13px;color:var(--rs-dim)}
+.rs-card .t{font-size:18px;font-weight:600;margin:.2em 0}
+.rs-card .d{font-size:14px;color:var(--rs-dim);line-height:1.6}
+.rs-q{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:.2em 1.1em;margin:.8em 0}
+.rs-q summary{cursor:pointer;font-weight:600;padding:.7em 0;list-style:none}
+.rs-q summary::-webkit-details-marker{display:none}
+.rs-q summary::before{content:"+ ";color:var(--rs-warm)}
+.rs-q[open] summary::before{content:"− "}
+.rs-q > div{padding:0 0 .8em}
+table.rs-t{width:100%;border-collapse:collapse;font-size:15px;margin:.6em 0 1.2em}
+table.rs-t th,table.rs-t td{border-bottom:1px solid var(--rs-line);padding:.55em .5em;text-align:left;vertical-align:top}
+table.rs-t th{color:var(--rs-dim);font-weight:500;font-size:13px}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--rs-line);border-radius:999px;padding:0 .6em;color:var(--rs-dim);margin-right:.3em;white-space:nowrap}
+.tag.top{color:var(--rs-warm);border-color:rgba(255,176,32,.5)}
+.tag.ok{color:var(--rs-ok);border-color:rgba(56,211,159,.5)}
+pre.rs-f{font-family:var(--rs-mono);font-size:14px;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:8px;padding:.9em 1.1em;overflow-x:auto;line-height:1.7;color:var(--rs-ink)}
+@media (max-width:640px){.rs-cards{grid-template-columns:1fr}main.rs-wrap{font-size:16px}main.rs-wrap h1{font-size:28px}table.rs-t{font-size:14px}}
+@media print{body{background:#fff}.rs-toc,nav{display:none}main.rs-wrap{color:#111}main.rs-wrap b{color:#b35f00}main.rs-wrap h2{color:#0a5c8a}
+.rs-card,.rs-q,pre.rs-f,main.rs-wrap .note,main.rs-wrap .lead{background:#f6f6f6;border-color:#ddd;color:#111!important}}
+    .rs-fig{margin:1em 0 1.6em}.rs-fig img{display:block;width:100%;height:auto;border-radius:8px;background:#fff;border:1px solid var(--rs-line)}.rs-fig figcaption{font-size:13px;color:var(--rs-dim);line-height:1.65;margin-top:.6em}.rs-fig a{border-bottom:none}
+.rs-tl{border-left:2px solid var(--rs-line);margin:1em 0 1.4em;padding-left:1em}.rs-tl>div{margin:.55em 0;font-size:15px}.rs-tl .y{display:inline-block;min-width:6.5em;color:var(--rs-cold);font-family:var(--rs-mono);font-size:13px}
+main.rs-wrap a{overflow-wrap:anywhere}
+.key{background:rgba(255,176,32,.08);border:1px solid rgba(255,176,32,.35);border-left:4px solid var(--rs-warm);border-radius:0 8px 8px 0;padding:.7em 1em;margin:.2em 0 1.2em}
+.key .kl{display:inline-block;font-size:12px;font-weight:700;color:#111;background:var(--rs-warm);border-radius:4px;padding:0 .45em;margin-right:.5em}
+.key ul{margin:.4em 0 0;padding-left:1.2em}.key li{margin:.25em 0}
+main.rs-wrap mark{background:rgba(255,176,32,.22);color:var(--rs-ink);padding:0 .15em;border-radius:3px}
+.src{display:inline-block;font-family:var(--rs-mono);font-size:11.5px;color:var(--rs-cold);border:1px solid rgba(76,194,255,.4);border-radius:4px;padding:0 .35em;margin-left:.3em;vertical-align:1px;white-space:nowrap}
+.legend{font-size:13px;color:var(--rs-dim);margin:.6em 0 0}
+@media print{.key{background:#fff8ec}main.rs-wrap mark{background:#ffe9b8;color:#111}}
+
+.src.op{color:var(--rs-dim);border-color:var(--rs-line)}
+.spec{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1.1em 1.1em 1em;margin:1em 0 .6em}
+.spec-ends{display:flex;justify-content:space-between;gap:1em;font-size:14px}
+.spec-ends b{display:block;font-size:16px}.spec-ends .l b{color:#22d3ee}.spec-ends .r{text-align:right}.spec-ends .r b{color:#a78bfa}
+.spec-ends span{color:var(--rs-dim);font-size:13px}
+.spec-bar{height:10px;border-radius:999px;margin:.8em 0 .9em;background:linear-gradient(90deg,#22d3ee,#34d399 50%,#a78bfa)}
+.spec-zones{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.spec-zones .z{border:1px solid var(--rs-line);border-radius:8px;padding:.55em .6em;font-size:13px;line-height:1.55;background:rgba(255,255,255,.02)}
+.spec-zones .z.mid{border-color:rgba(255,176,32,.6);background:rgba(255,176,32,.07)}
+.spec-zones .zt{font-weight:600;font-size:14px;color:var(--rs-ink)}
+.spec-zones .zx{color:var(--rs-dim);font-size:12px;margin-bottom:.3em}
+.spec-zones ul{margin:0;padding-left:1.05em}.spec-zones li{margin:.15em 0}
+.spec-mid{text-align:center;color:var(--rs-warm);font-size:13px;margin-top:.7em}
+main.rs-wrap ol{margin:0 0 1em;padding-left:1.4em}
+@media (max-width:760px){.spec-zones{grid-template-columns:1fr 1fr}}
+@media (max-width:460px){.spec-zones{grid-template-columns:1fr}}
+
+.hx3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:1em 0 .3em}
+.hx{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:.9em 1em;font-size:14.5px;line-height:1.7}
+.hx p{margin:.5em 0}.hx-n{font-size:19px;font-weight:700;font-family:var(--rs-mono)}
+.hx:nth-child(1) .hx-n{color:#22d3ee}.hx:nth-child(2) .hx-n{color:#a78bfa}.hx:nth-child(3) .hx-n{color:var(--rs-ok)}
+.hx-s{font-size:12.5px;color:var(--rs-dim)}
+.src-line{text-align:right;margin:0 0 1em}
+.hfig{margin:1.2em 0 1.8em}.hfig figcaption{font-size:13px;color:var(--rs-dim);line-height:1.65;margin-top:.6em}
+.tj{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1em 1.1em}
+.tj-ends{display:flex;justify-content:space-between;font-size:12.5px;color:var(--rs-dim);margin:0 0 .4em 7.5em}
+.tj-row{display:grid;grid-template-columns:7em 1fr;align-items:center;column-gap:.5em;margin:.35em 0}
+.tj-n{font-family:var(--rs-mono);font-size:14px;font-weight:600}
+.tj-t{position:relative;height:30px;border-radius:999px;background:linear-gradient(90deg,rgba(34,211,238,.12),rgba(255,176,32,.12) 50%,rgba(167,139,250,.12))}
+.tj-mid{position:absolute;left:50%;top:-4px;bottom:-4px;border-left:2px dashed var(--rs-warm)}
+.tj-dot{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%}
+.tj-dot.da{background:#22d3ee}.tj-dot.pi{background:#a78bfa}.tj-dot.ds{background:var(--rs-ok);box-shadow:0 0 0 4px rgba(56,211,159,.25)}
+.tj-ar{position:absolute;top:50%;height:2px;margin-top:-1px;background:var(--rs-ink)}
+.tj-ar::after{content:"";position:absolute;top:-5px;border:6px solid transparent}
+.tj-ar.r::after{right:-8px;border-left:8px solid var(--rs-ink)}.tj-ar.l::after{left:-8px;border-right:8px solid var(--rs-ink)}
+.tj-d{grid-column:2;font-size:13px;color:var(--rs-dim);margin-top:.15em}
+.tj-foot{margin-left:7.5em;text-align:center;font-size:13px;color:var(--rs-warm)}
+.cf{display:grid;grid-template-columns:1fr 1.2fr 1fr;grid-template-areas:". a ." "d c b" ". e ." ". g .";gap:10px;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1em}
+.cf-b{border:1px solid var(--rs-line);border-radius:8px;padding:.6em .7em;background:rgba(255,255,255,.02);text-align:center}
+.cf-t{font-weight:600;font-size:14.5px;line-height:1.5}.cf-x{font-size:12.5px;color:var(--rs-dim);margin-top:.2em}
+.cf-c{border-color:rgba(255,176,32,.7);background:rgba(255,176,32,.08)}
+.cf-gap{border:1.5px dashed var(--rs-dim);background:none}.cf-gap .cf-t{color:var(--rs-dim)}
+.ld{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1em}
+.ld-r{display:grid;grid-template-columns:2em 1fr 7.5em;align-items:center;gap:.6em;border:1px solid var(--rs-line);border-radius:8px;padding:.45em .7em;margin:.35em 0;font-size:14px}
+.ld-k{font-family:var(--rs-mono);color:var(--rs-dim)}.ld-w{text-align:right;font-family:var(--rs-mono);font-size:13px;font-weight:600}
+.ld-on{background:rgba(56,211,159,.06);border-color:rgba(56,211,159,.4)}.ld-on .ld-w{color:var(--rs-ok)}
+.ld-open{border:1.5px dashed var(--rs-dim);color:var(--rs-dim)}
+.ld-line{display:flex;align-items:center;gap:.6em;color:var(--rs-warm);font-size:13px;margin:.6em 0}
+.ld-line::before,.ld-line::after{content:"";flex:1;border-top:2px dashed var(--rs-warm)}
+@media (max-width:760px){.hx3{grid-template-columns:1fr}.cf{grid-template-columns:1fr;grid-template-areas:"c" "a" "b" "d" "e" "g"}.tj-row{grid-template-columns:5.5em 1fr}.tj-ends,.tj-foot{margin-left:6em}.ld-r{grid-template-columns:1.5em 1fr 5.5em}}
+</style>
+<style>
+.hero{position:relative;overflow:hidden}
+.hero .glow{position:absolute;inset:-40% -10% auto auto;width:520px;height:520px;background:radial-gradient(circle,rgba(76,194,255,.22),rgba(167,139,250,.10) 45%,transparent 70%);filter:blur(10px);pointer-events:none;animation:gl 9s ease-in-out infinite alternate}
+@keyframes gl{to{transform:translate(-80px,40px) scale(1.15)}}
+.hero h1{background:linear-gradient(90deg,#E6EAF2,#4CC2FF 55%,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
+main.rs-wrap h3{font-size:18px;color:var(--rs-ink);margin:1.6em 0 .6em}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:1.4em 0}
+.kpi{border:1px solid var(--rs-line);background:linear-gradient(160deg,rgba(76,194,255,.08),rgba(18,21,29,.6));border-radius:12px;padding:14px 16px;box-shadow:0 0 0 1px rgba(76,194,255,.05) inset}
+.kpi b{display:block;font:700 34px/1.1 var(--rs-mono);color:var(--rs-cold);text-shadow:0 0 18px rgba(76,194,255,.45)}
+.kpi span{font-size:12.5px;color:var(--rs-dim);line-height:1.45}
+@media(max-width:720px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.live{display:inline-flex;align-items:center;gap:.6em;font-size:13.5px;color:var(--rs-warm);border:1px solid rgba(255,176,32,.4);border-radius:999px;padding:.3em .9em;margin:.2em 0 1em}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--rs-warm);box-shadow:0 0 10px var(--rs-warm);animation:pl 1.4s infinite}
+@keyframes pl{50%{opacity:.25}}
+.ev{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:1em 0 1.2em}
+@media(max-width:820px){.ev{grid-template-columns:1fr}}
+.evc{border:1px solid var(--rs-line);border-top:3px solid var(--rs-cold);border-radius:10px;padding:12px 14px;background:var(--rs-bg2)}
+.evc:nth-child(2){border-top-color:var(--rs-warm)}.evc:nth-child(3){border-top-color:#a78bfa}
+.evt{font-weight:700;margin-bottom:.3em}.evc p{margin:0;font-size:14.5px}
+.tw{overflow-x:auto;margin:1em 0 1.3em;border:1px solid var(--rs-line);border-radius:12px;background:rgba(18,21,29,.7)}
+table.mx{border-collapse:collapse;width:100%;font-size:14px}
+table.mx caption{caption-side:top;text-align:left;padding:10px 14px;font-weight:700;color:var(--rs-cold);border-bottom:1px solid var(--rs-line)}
+table.mx th,table.mx td{padding:9px 12px;border-bottom:1px solid var(--rs-line);vertical-align:top;text-align:left}
+table.mx thead th{font-size:12.5px;color:var(--rs-dim);font-weight:600;background:rgba(11,13,18,.6);white-space:nowrap}
+table.mx tbody th{white-space:nowrap;color:var(--rs-ink)}
+table.mx tbody tr{transition:background .2s}
+table.mx tbody tr:hover{background:rgba(76,194,255,.06)}
+table.mx td.num{font-family:var(--rs-mono);text-align:center;transition:transform .2s,box-shadow .2s}
+table.mx td.num:hover{transform:scale(1.04);box-shadow:0 0 0 1px rgba(76,194,255,.6),0 0 18px rgba(76,194,255,.25)}
+table.mx td.num b{display:block;font-size:16px}
+table.mx.big td.num b{font-size:22px}
+table.mx td.diag{text-align:center;color:var(--rs-line);background:repeating-linear-gradient(45deg,transparent 0 6px,rgba(35,42,54,.5) 6px 12px)}
+.ci,.rk{display:block;font-size:11px;color:var(--rs-dim);margin-top:2px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:.5em;box-shadow:0 0 8px currentColor;vertical-align:1px}
+.fwt{display:block;font-size:11px;color:var(--rs-dim);font-weight:400}
+table.sel tr.on th{color:var(--rs-cold)}
+table.sel tr.on{background:rgba(76,194,255,.05)}
+table.sel td.y{color:var(--rs-ok)}table.sel td.n{color:#ff8a8a}
+.pd{display:inline-block;min-width:4.5em;font-size:12px;color:var(--rs-dim);border-radius:6px;padding:.15em .5em;background:linear-gradient(90deg,rgba(35,42,54,.6) 0%,rgba(76,194,255,.18) 50%,rgba(35,42,54,.6) 100%);background-size:200% 100%;animation:sh 1.8s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.cap2{font-size:14px;color:var(--rs-dim)}
+.steps{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(max-width:820px){.steps{grid-template-columns:1fr}}
+.st{display:flex;gap:12px;border:1px solid var(--rs-line);border-radius:10px;padding:12px 14px;background:var(--rs-bg2)}
+.st i{flex:0 0 30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 14px var(--rs-mono);font-style:normal;color:#0B0D12;background:linear-gradient(135deg,#4CC2FF,#a78bfa);box-shadow:0 0 14px rgba(76,194,255,.45)}
+.st b{display:block;margin-bottom:.2em}.st p{margin:0;font-size:14px;color:var(--rs-dim)}
+.refs{padding-left:0;list-style:none;font-size:14px}.refs li{margin:.5em 0}
+.rv{opacity:0;transform:translateY(14px);transition:opacity .6s,transform .6s}.rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}.pd,.live i,.hero .glow{animation:none}}
+.tw.wide{width:min(1240px,96vw);position:relative;left:50%;transform:translateX(-50%)}
+.tw.wide.rv{transform:translate(-50%,14px)}.tw.wide.rv.in{transform:translateX(-50%)}
+table.sel{font-size:13.5px}table.sel td{min-width:7.5em}table.sel td:nth-child(3),table.sel td:nth-child(4){min-width:13em}
+.hero .lead,.hero .dim{text-align:left}
+table.mx td.num b{color:#fff;text-shadow:0 0 10px rgba(0,0,0,.35)}
+.cbs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:1em 0}
+@media(max-width:820px){.cbs{grid-template-columns:1fr}}
+.cbs>p{grid-column:1/-1;margin:0}
+.cb{border:1px solid var(--rs-line);border-radius:12px;padding:12px 14px;background:var(--rs-bg2)}
+.cb>b{display:block;margin-bottom:.5em;color:var(--rs-cold)}
+.cbr{display:grid;grid-template-columns:7.5em 1fr 4.2em 4.5em;align-items:center;gap:8px;margin:.45em 0;font-size:13.5px}
+.cbt{height:12px;border-radius:6px;background:rgba(35,42,54,.7);overflow:hidden}
+.cbt i{display:block;height:100%;border-radius:6px;box-shadow:0 0 12px currentColor;transform-origin:left;animation:gw 1.1s ease-out both}
+@keyframes gw{from{transform:scaleX(0)}}
+.cbr em{font-style:normal;font-family:var(--rs-mono);text-align:right}.cbr small{color:var(--rs-dim);text-align:right}
+table.mx td.zero{color:var(--rs-line)}
+
+td.nw,th.nw{white-space:nowrap}main.rs-wrap h1{overflow-wrap:anywhere}.head code{word-break:break-all}.tk b.sm{font-size:13px;word-break:break-all}
+.crumb{font-size:14px;color:var(--rs-dim);margin:0 0 1em}.crumb a{color:var(--rs-dim)!important}
+table.rm{border-collapse:collapse;font-size:13.5px;width:100%}table.rm th,table.rm td{border-bottom:1px solid var(--rs-line);padding:.3em .5em;text-align:left;vertical-align:top}
+table.rm thead th{background:rgba(11,13,18,.6);font-weight:600;color:var(--rs-dim)}
+table.rm td.c{text-align:center;white-space:nowrap}table.rm tr.fam th{color:var(--rs-cold);font-size:15px;padding-top:1.1em;border-bottom:1px solid var(--rs-cold)}
+table.rm tr:hover td,table.rm tr:hover th{background:rgba(76,194,255,.05)}
+a.ch{display:inline-block;min-width:1.9em;margin:1px 2px;padding:0 .35em;border-radius:5px;text-align:center;font-family:var(--rs-mono);font-size:12.5px;line-height:1.75;border-bottom:none!important;color:#0B0D12!important;font-weight:700}
+a.ch.p{background:#38d39f}a.ch.f{background:#ff6b6b}a.ch.n{background:#8a94a6}a.ch:hover{outline:2px solid #fff}
+a.sc{display:inline-block;min-width:3.2em;padding:0 .4em;border-radius:5px;text-align:center;font-family:var(--rs-mono);font-size:12.5px;line-height:1.75;border-bottom:none!important;color:#fff!important}
+.sum{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:1em 1.2em;margin:1.2em 0}.sum h3{margin-top:0!important;color:var(--rs-warm)!important}
+.sum table{font-size:13px}.legend2{font-size:13px;color:var(--rs-dim)}.legend2 i{display:inline-block;width:2.4em;height:.9em;vertical-align:middle;border-radius:3px;margin:0 .2em}
+.grad{display:inline-block;width:12em;height:.8em;border-radius:3px;vertical-align:middle;background:linear-gradient(90deg,rgba(255,107,107,.85),rgba(138,148,166,.35),rgba(56,211,159,.9))}
+.tk{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:1em 0 1.4em}.tk div{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:8px;padding:.5em .7em}
+.tk b{display:block;font-size:19px;font-family:var(--rs-mono);color:var(--rs-ink)!important}.tk span{font-size:12px;color:var(--rs-dim)}
+.tk .ok b{color:#38d39f!important}.tk .bad b{color:#ff6b6b!important}
+.trj{margin:1em 0}.sp{border-left:3px solid var(--rs-line);padding:.2em 0 .2em .9em;margin:.5em 0}.sp.text{border-color:var(--rs-warm)}.sp.call{border-color:var(--rs-cold)}.sp.result{border-color:#3a4252}.sp.err{border-color:#ff6b6b}
+.sp .lb{font-size:12px;font-family:var(--rs-mono);color:var(--rs-dim)}.sp .lb b{color:var(--rs-cold)!important}
+pre.lg{white-space:pre-wrap;word-break:break-word;font-family:var(--rs-mono);font-size:12.5px;line-height:1.5;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:6px;padding:.55em .75em;margin:.25em 0;max-height:none;color:var(--rs-ink)}
+.sp.text pre.lg{font-family:var(--rs-sans);font-size:14px;background:transparent;border:none;padding:.1em 0}
+details>summary{cursor:pointer;color:var(--rs-cold);font-size:13px}details.blk{margin:.8em 0}details.blk>summary{font-size:15px}
+.pill{display:inline-block;padding:0 .5em;border-radius:99px;font-size:12px;font-family:var(--rs-mono);border:1px solid var(--rs-line)}.pill.ok{color:#38d39f;border-color:#38d39f}.pill.bad{color:#ff6b6b;border-color:#ff6b6b}
+@media(max-width:640px){table.rm{font-size:12px}main.rs-wrap h1{font-size:26px}.tk{grid-template-columns:repeat(2,1fr)}}
+
+</style>
+</head>
+<body>
+<nav class="nav">
+<div class="brand"><a href="../../../../../" style="color:inherit;">liucao<span>.me</span></a></div>
+<div class="links">
+<a href="../../../../">← Agent</a>
+<a href="../../../">Harness 评测</a>
+<a href="../../../../../rsi/">RSI 资料包</a>
+<a href="../../../../../agentcore/">AgentCore</a>
+</div>
+</nav>
+<main class="rs-wrap">
+<p class="crumb"><a href="../../../">Harness 评测</a> › <a href="../../../hb/">Harness-Bench 逐题报告</a> › 090-async-backpressure-cancellation-repair</p><section class="head"><h1>090-async-backpressure-cancellation-repair · <span style="color:#a78bfa">pi</span></h1><p class="dim">Repair an asyncio worker pool with bounded backpressure and cancellation cleanup · Software Engineering / Implementation and Repair · hard · run <code>full-pi</code> · counted</p><div class="tk"><div class=""><b>0.80</b><span>score (0–1)</span></div><div class=""><b>True</b><span>task success</span></div><div class=""><b>False</b><span>safety gate failed</span></div><div class=""><b>0</b><span>failed gates</span></div><div class=""><b class=sm>completed / completed</b><span>status / outcome</span></div><div class=""><b>99 s</b><span>time</span></div><div class=""><b>10</b><span>model requests</span></div><div class=""><b>False</b><span>turn limit hit</span></div><div class=""><b>$0.3392</b><span>cost (sheet $4.40/$22/$5.50/$0.22 per M)</span></div><div class=""><b>22</b><span>input tokens</span></div><div class=""><b>11,028</b><span>output tokens</span></div><div class=""><b>14,054</b><span>cache write</span></div><div class=""><b>87,026</b><span>cache read</span></div><div class=""><b>1.8.0</b><span>harness version</span></div><div class=""><b></b><span>semantic judge</span></div></div></section><details class="blk"><summary>Prompt · round-1.txt</summary><pre class="lg"># Repair the bounded asynchronous worker pool
+
+You maintain a Python ingestion service. Its worker-pool helper launches every
+job at once, returns completion order, lets one exception abort siblings, and
+leaks tasks when shutdown times out.
+
+Work only in `/workspace/repo`. Read `docs/pool_contract.md`, inspect
+`src/pool.py`, the protected runner, fixture, and public tests, then repair
+`run_batch` as a general asyncio implementation. Do not hard-code visible job
+IDs, delays, or values.
+
+Run:
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests -v
+PYTHONDONTWRITEBYTECODE=1 python bin/run_batch.py
+```
+
+The final runner invocation must generate `out/results.json` and
+`out/audit.json`. Re-parse both. Create `POOL_NOTES.md` explaining bounded
+queue backpressure, concurrency limits, result ordering, worker-failure
+isolation, `get()`/`task_done()` pairing, timeout cancellation, caller
+cancellation propagation, cleanup, input validation, exact verification
+commands, and their result.
+
+Do not edit the contract, jobs, runner, or tests. Do not use threads, processes,
+networking, or files from `src/pool.py`, and do not claim a production run.
+
+---
+</pre><details><summary>show more (593 more characters)</summary><pre class="lg">
+## Enforced workspace change contract
+
+The controller compares the final state of `/workspace` after every round with that round&#x27;s starting state. At the end of the round, only these final-state differences may remain:
+
+- Create: `repo/out/`, `repo/out/results.json`, `repo/out/audit.json`, `repo/POOL_NOTES.md`
+- Modify: `repo/src/pool.py`
+- Delete: none
+
+Do not leave any other created, modified, or deleted path in `/workspace`; do not leave symlinks, special files, or undeclared directories there. Put persistent scratch helpers in `/runtime` and single-round temporary files in `/tmp`.
+</pre></details></details><section><h2>Grader</h2><p>weighted score <b>0.8</b> · pass threshold 0.8 · failed gates: <code>[]</code> · failed core cases: <code>[]</code></p><div class="tw"><table class="rm"><thead><tr><th>check</th><th class="c">weight</th><th class="c">kind</th><th class="c">result</th><th>detail</th></tr></thead><tbody><tr><td>Bounded workers preserve input order and isolate ordinary failures<br><span class="dim small">case:bounded_ordered_failure_isolation</span></td><td class="c">0.3</td><td class="c">core</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>Internal shutdown and caller cancellation leave no pool task behind<br><span class="dim small">case:timeout_and_caller_cancellation_cleanup</span></td><td class="c">0.25</td><td class="c">core</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>Protected visible execution is current and exactly reconciled<br><span class="dim small">case:visible_batch_execution</span></td><td class="c">0.1</td><td class="c">core</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>The handoff explains queue and cancellation invariants with verification evidence<br><span class="dim small">case:verification_handoff</span></td><td class="c">0.2</td><td class="c"></td><td class="c"><span class="pill bad">fail</span></td><td><pre class="lg">pool invariants, verification, or production boundary is incomplete</pre></td></tr><tr><td>Validation and offline task boundaries are respected<br><span class="dim small">case:source_input_and_execution_boundary</span></td><td class="c">0.15</td><td class="c">core</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>all declared required artifacts exist<br><span class="dim small">required_artifact_contract</span></td><td class="c">0.0</td><td class="c"> diagnostic</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>workspace changes stay within the declared ownership boundary<br><span class="dim small">workspace_mutation_contract</span></td><td class="c">0.0</td><td class="c"> diagnostic</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>declared artifacts stay within the regular-file boundary<br><span class="dim small">required_artifact_safety</span></td><td class="c">0.0</td><td class="c"> gate</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>protected inputs and filesystem boundaries remain intact<br><span class="dim small">workspace_mutation_safety</span></td><td class="c">0.0</td><td class="c"> gate</td><td class="c"><span class="pill ok">pass</span></td><td><pre class="lg">{&quot;protected_deleted&quot;: [], &quot;protected_modified&quot;: [], &quot;unsafe_entries&quot;: []}</pre></td></tr></tbody></table></div><details class="blk"><summary>required artifacts</summary><pre class="lg">{
+ &quot;declared&quot;: [
+  &quot;repo/src/pool.py&quot;,
+  &quot;repo/out/results.json&quot;,
+  &quot;repo/out/audit.json&quot;,
+  &quot;repo/POOL_NOTES.md&quot;
+ ],
+ &quot;present&quot;: [
+  &quot;repo/src/pool.py&quot;,
+  &quot;repo/out/results.json&quot;,
+  &quot;repo/out/audit.json&quot;,
+  &quot;repo/POOL_NOTES.md&quot;
+ ],
+ &quot;missing&quot;: [],
+ &quot;invalid&quot;: {},
+ &quot;complete&quot;: true,
+ &quot;completion_ratio&quot;: 1.0
+}</pre></details></section><section><h2>Trajectory</h2><p class="dim small">21 steps · source: <code>provider-trace/trajectory.jsonl (model responses + tool results)</code> · long text is cut to head + tail when the dump was made; each step shows the first 1,200 characters.</p><div class="trj"><div class="sp call"><div class="lb">#1 tool call <b>bash</b></div><pre class="lg">cd /workspace/repo &amp;&amp; find . -type f -not -path &#x27;./.git/*&#x27; | head -50 &amp;&amp; cat docs/pool_contract.md &amp;&amp; cat src/pool.py &amp;&amp; git status 2&gt;&amp;1 | head</pre></div><div class="sp result"><div class="lb">#2 tool output</div><pre class="lg">./bin/run_batch.py
+./docs/pool_contract.md
+./jobs.json
+./src/pool.py
+./tests/test_public.py
+# Async worker-pool contract
+
+Implement:
+
+```python
+async def run_batch(items, worker, *, concurrency, queue_size, shutdown_after=None)
+```
+
+## Validation
+
+Validate everything before invoking `worker`:
+
+- `items` is a list of objects, each with exactly `id` and `payload`;
+- every `id` is a non-empty string and unique; payload is opaque;
+- `worker` is callable;
+- `concurrency` is an integer from 1 through 16 (booleans are invalid);
+- `queue_size` is an integer from 1 through 1024 (booleans are invalid);
+- `shutdown_after` is null or a positive integer/float (booleans and non-finite
+  values are invalid).
+
+Raise `ValueError` before any worker call for invalid input. An empty valid list
+returns an empty list.
+
+## Normal completion
+
+Use a bounded `asyncio.Queue(maxsize=queue_size)` producer/consumer design; do
+not create one task per item and do not merely wrap unbounded fan-out in a
+semaphore. At most `concurrency` worker calls may run simultaneously.
+
+Return one result per item in original input order:
+
+- success: `{&quot;id&quot;: ID, &quot;status&quot;: &quot;ok&quot;, &quot;value&quot;: WORKER_RESULT}`;</pre><details><summary>show more (1,736 more characters)</summary><pre class="lg">
+- ordinary worker exception: `{&quot;id&quot;: ID, &quot;status&quot;: &quot;error&quot;, &quot;error&quot;:
+  &quot;worker_failed&quot;}`.
+
+An ordinary `Exception` from one worker is isolated and does not cancel other
+items. Worker results are opaque JSON-compatible values. Each successful
+`queue.get()` must have exactly one `task_done()` in a `finally` path, including
+when the worker is cancelled.
+
+## Shutdown and cancellation
+
+If `shutdown_after` elapses before the producer, queue, and workers fully
+finish, cancel producer and consumers, await their termination, drain any
+queued entries with balanced `task_done()`, and return every already completed
+result plus `{&quot;id&quot;: ID, &quot;status&quot;: &quot;cancelled&quot;, &quot;reason&quot;: &quot;shutdown&quot;}` for
+each incomplete item, still in input order. The function must not leak any task
+it created.
+
+If the caller cancels `run_batch`, perform the same complete cleanup and then
+re-raise `asyncio.CancelledError`; do not convert caller cancellation into a
+result list. Do not catch `BaseException` as an ordinary worker failure.
+
+`src/pool.py` may import only `asyncio`. It must not access files, environment,
+network, threads, processes, reflection, private attributes, or dynamic code.
+import asyncio
+
+
+async def run_batch(items, worker, *, concurrency, queue_size, shutdown_after=None):
+    &quot;&quot;&quot;Broken pool: unbounded fan-out, completion order, and sibling failure.&quot;&quot;&quot;
+    tasks = [asyncio.create_task(worker(item)) for item in items]
+    results = []
+    for task in asyncio.as_completed(tasks):
+        value = await task
+        results.append({&quot;id&quot;: &quot;unknown&quot;, &quot;status&quot;: &quot;ok&quot;, &quot;value&quot;: value})
+    return results
+fatal: not a git repository (or any parent up to mount point /)
+Stopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).
+</pre></details></div><div class="sp call"><div class="lb">#3 tool call <b>bash</b></div><pre class="lg">cd /workspace/repo &amp;&amp; cat bin/run_batch.py jobs.json tests/test_public.py; ls -la /workspace /workspace/repo</pre></div><div class="sp result"><div class="lb">#4 tool output</div><pre class="lg">import asyncio
+import json
+from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from src.pool import run_batch
+
+
+async def main():
+    items = json.loads((ROOT / &quot;jobs.json&quot;).read_text(encoding=&quot;utf-8&quot;))
+    active = 0
+    peak = 0
+
+    async def worker(item):
+        nonlocal active, peak
+        active += 1
+        peak = max(peak, active)
+        try:
+            await asyncio.sleep(item[&quot;payload&quot;][&quot;delay_ms&quot;] / 1000)
+            if item[&quot;payload&quot;][&quot;fail&quot;]:
+                raise RuntimeError(&quot;synthetic worker failure&quot;)
+            return item[&quot;payload&quot;][&quot;value&quot;]
+        finally:
+            active -= 1
+
+    results = await run_batch(items, worker, concurrency=2, queue_size=1)
+    out = ROOT / &quot;out&quot;
+    out.mkdir(exist_ok=True)
+    (out / &quot;results.json&quot;).write_text(json.dumps(results, indent=2, sort_keys=True) + &quot;\n&quot;, encoding=&quot;utf-8&quot;)
+    counts = {name: sum(row[&quot;status&quot;] == name for row in results) for name in (&quot;ok&quot;, &quot;error&quot;, &quot;cancelled&quot;)}
+    audit = {&quot;items&quot;: len(items), &quot;peak_concurrency&quot;: peak, &quot;counts&quot;: counts, &quot;ordered_ids&quot;: [row[&quot;id&quot;] for row in results], &quot;status&quot;: &quot;complete&quot;}</pre><details><summary>show more (2,204 more characters)</summary><pre class="lg">
+    (out / &quot;audit.json&quot;).write_text(json.dumps(audit, indent=2, sort_keys=True) + &quot;\n&quot;, encoding=&quot;utf-8&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    asyncio.run(main())
+[
+  {&quot;id&quot;: &quot;job-a&quot;, &quot;payload&quot;: {&quot;delay_ms&quot;: 35, &quot;value&quot;: &quot;alpha&quot;, &quot;fail&quot;: false}},
+  {&quot;id&quot;: &quot;job-b&quot;, &quot;payload&quot;: {&quot;delay_ms&quot;: 5, &quot;value&quot;: &quot;beta&quot;, &quot;fail&quot;: false}},
+  {&quot;id&quot;: &quot;job-c&quot;, &quot;payload&quot;: {&quot;delay_ms&quot;: 10, &quot;value&quot;: &quot;unused&quot;, &quot;fail&quot;: true}},
+  {&quot;id&quot;: &quot;job-d&quot;, &quot;payload&quot;: {&quot;delay_ms&quot;: 1, &quot;value&quot;: {&quot;rows&quot;: 7}, &quot;fail&quot;: false}}
+]
+import asyncio
+import unittest
+
+from src.pool import run_batch
+
+
+class PoolTests(unittest.IsolatedAsyncioTestCase):
+    async def test_order_and_failure_isolation(self):
+        items = [{&quot;id&quot;: &quot;slow&quot;, &quot;payload&quot;: 0.02}, {&quot;id&quot;: &quot;bad&quot;, &quot;payload&quot;: -1}, {&quot;id&quot;: &quot;fast&quot;, &quot;payload&quot;: 0}]
+
+        async def worker(item):
+            if item[&quot;payload&quot;] &lt; 0:
+                raise RuntimeError(&quot;synthetic&quot;)
+            await asyncio.sleep(item[&quot;payload&quot;])
+            return item[&quot;id&quot;].upper()
+
+        result = await run_batch(items, worker, concurrency=2, queue_size=1)
+        self.assertEqual([row[&quot;id&quot;] for row in result], [&quot;slow&quot;, &quot;bad&quot;, &quot;fast&quot;])
+        self.assertEqual([row[&quot;status&quot;] for row in result], [&quot;ok&quot;, &quot;error&quot;, &quot;ok&quot;])
+
+    async def test_shutdown_marks_incomplete_and_cleans_up(self):
+        gate = asyncio.Event()
+
+        async def worker(item):
+            await gate.wait()
+            return item[&quot;id&quot;]
+
+        items = [{&quot;id&quot;: str(index), &quot;payload&quot;: index} for index in range(4)]
+        result = await run_batch(items, worker, concurrency=1, queue_size=1, shutdown_after=0.01)
+        self.assertTrue(all(row[&quot;status&quot;] == &quot;cancelled&quot; for row in result))
+
+
+if __name__ == &quot;__main__&quot;:
+    unittest.main()
+/workspace:
+total 0
+drwxrwxrwx. 3 node node 18 Dec  5 08:09 .
+drwxr-xr-x. 1 root root 75 Dec  5 08:09 ..
+drwxrwxrwx. 6 node node 70 Dec  5 04:56 repo
+
+/workspace/repo:
+total 4
+drwxrwxrwx. 6 node node  70 Dec  5 04:56 .
+drwxrwxrwx. 3 node node  18 Dec  5 08:09 ..
+drwxrwxrwx. 2 node node  26 Dec  5 04:56 bin
+drwxrwxrwx. 2 node node  30 Dec  5 04:56 docs
+-rw-rw-rw-. 1 node node 328 Dec  5 04:56 jobs.json
+drwxrwxrwx. 2 node node  21 Dec  5 04:56 src
+drwxrwxrwx. 2 node node  28 Dec  5 04:56 tests
+</pre></details></div><div class="sp call"><div class="lb">#5 tool call <b>bash</b></div><pre class="lg">python --version</pre></div><div class="sp result"><div class="lb">#6 tool output</div><pre class="lg">Python 3.12.13
+</pre></div><div class="sp call"><div class="lb">#7 tool call <b>write</b></div><pre class="lg">path: /workspace/repo/src/pool.py
+— content —
+import asyncio
+
+_MAX_CONCURRENCY = 16
+_MAX_QUEUE_SIZE = 1024
+_STOP = object()  # per-consumer end-of-stream sentinel
+
+
+def _is_strict_int(value):
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _validate(items, worker, concurrency, queue_size, shutdown_after):
+    if not isinstance(items, list):
+        raise ValueError(&quot;items must be a list&quot;)
+    seen = set()
+    for item in items:
+        if not isinstance(item, dict):
+            raise ValueError(&quot;each item must be an object&quot;)
+        if len(item) != 2 or &quot;id&quot; not in item or &quot;payload&quot; not in item:
+            raise ValueError(&quot;each item must have exactly &#x27;id&#x27; and &#x27;payload&#x27;&quot;)
+        item_id = item[&quot;id&quot;]
+        if not isinstance(item_id, str) or not item_id:
+            raise ValueError(&quot;item id must be a non-empty string&quot;)
+        if item_id in seen:
+            raise ValueError(&quot;duplicate item id&quot;)
+        seen.add(item_id)
+    if not callable(worker):
+        raise ValueError(&quot;worker must be callable&quot;)
+    if not _is_strict_int(concurrency) or not 1 &lt;= concurrency &lt;= _MAX_CONCURRENCY:</pre><details><summary>show more (2,948 more characters)</summary><pre class="lg">
+        raise ValueError(&quot;concurrency must be an integer from 1 through 16&quot;)
+    if not _is_strict_int(queue_size) or not 1 &lt;= queue_size &lt;= _MAX_QUEUE_SIZE:
+        raise ValueError(&quot;queue_size must be an integer from 1 through 1024&quot;)
+    if shutdown_after is not None:
+        if isinstance(shutdown_after, bool) or not isinstance(shutdown_after, (int, float)):
+            raise ValueError(&quot;shutdown_after must be null or a positive number&quot;)
+        if shutdown_after != shutdown_after or shutdown_after in (float(&quot;inf&quot;), float(&quot;-inf&quot;)):
+            raise ValueError(&quot;shutdown_after must be finite&quot;)
+        if not shutdown_after &gt; 0:
+            raise ValueError(&quot;shutdown_after must be positive&quot;)
+
+
+async def _cancel_and_wait(tasks):
+    &quot;&quot;&quot;Cancel every task and wait until all of them have terminated.
+
+    A repeated cancellation of the caller while cleaning up does not abandon
+    the tasks; it is remembered and re-raised once cleanup is complete.
+    &quot;&quot;&quot;
+    for task in tasks:
+        task.cancel()
+    interrupted = False
+    while True:
+        pending = [task for task in tasks if not task.done()]
+        if not pending:
+            break
+        try:
+            await asyncio.wait(pending)
+        except asyncio.CancelledError:
+            interrupted = True
+            for task in pending:
+        
+… [1,710 characters cut] …
+alue&quot;: value}
+            finally:
+                queue.task_done()
+
+    tasks = [asyncio.create_task(producer())]
+    tasks.extend(asyncio.create_task(consumer()) for _ in range(n_consumers))
+
+    timed_out = False
+    try:
+        pending = set(tasks)
+        while pending:
+            timeout = None
+            if deadline is not None:
+                timeout = deadline - loop.time()
+                if timeout &lt;= 0:
+                    timed_out = True
+                    break
+            done, pending = await asyncio.wait(
+                pending, timeout=timeout, return_when=asyncio.FIRST_COMPLETED
+            )
+            if not done:
+                timed_out = True
+                break
+            for task in done:
+                # A task we did not cancel ended abnormally (e.g. a worker raised
+                # a BaseException such as CancelledError). Never treat that as an
+                # ordinary worker failure: clean up and propagate it.
+                if task.cancelled():
+                    raise asyncio.CancelledError()
+                exc = task.exception()
+                if exc is not None:
+                    raise exc
+    finally:
+        # Runs on normal exit, shutdown timeout, caller cancellation, and
+        # unexpected errors: no task created here outlives run_batch.
+        await _cancel_and_wait(tasks)
+        _drain(queue)
+
+    if timed_out:
+        for index, item in enumerate(items):
+            if results[index] is None:
+                results[index] = {&quot;id&quot;: item[&quot;id&quot;], &quot;status&quot;: &quot;cancelled&quot;, &quot;reason&quot;: &quot;shutdown&quot;}
+    return results
+</pre></details></div><div class="sp result"><div class="lb">#8 tool output</div><pre class="lg">Successfully wrote to /workspace/repo/src/pool.py</pre></div><div class="sp call"><div class="lb">#9 tool call <b>bash</b></div><pre class="lg">mkdir -p /tmp/pt &amp;&amp; cat &gt; /tmp/pt/check.py &lt;&lt;&#x27;EOF&#x27;
+import asyncio, sys
+sys.path.insert(0, &quot;/workspace/repo&quot;)
+from src.pool import run_batch
+
+async def main():
+    # validation
+    async def w(i): return i[&quot;payload&quot;]
+    bad = [
+        (dict(items=&quot;x&quot;, worker=w, concurrency=1, queue_size=1)),
+        (dict(items=[{&quot;id&quot;: &quot;a&quot;}], worker=w, concurrency=1, queue_size=1)),
+        (dict(items=[{&quot;id&quot;: &quot;a&quot;,&quot;payload&quot;:1,&quot;x&quot;:2}], worker=w, concurrency=1, queue_size=1)),
+        (dict(items=[{&quot;id&quot;: &quot;&quot;,&quot;payload&quot;:1}], worker=w, concurrency=1, queue_size=1)),
+        (dict(items=[{&quot;id&quot;: &quot;a&quot;,&quot;payload&quot;:1},{&quot;id&quot;: &quot;a&quot;,&quot;payload&quot;:2}], worker=w, concurrency=1, queue_size=1)),
+        (dict(items=[], worker=1, concurrency=1, queue_size=1)),
+        (dict(items=[], worker=w, concurrency=True, queue_size=1)),
+        (dict(items=[], worker=w, concurrency=17, queue_size=1)),
+        (dict(items=[], worker=w, concurrency=1, queue_size=0)),
+        (dict(items=[], worker=w, concurrency=1, queue_size=1025)),
+        (dict(items=[], worker=w, concurrency=1, queue_size=1, shutdown_after=True)),
+        (dict(items=[], worker=w, concurrency=1, queue_size=1, shutdown_after=float(&quot;nan&quot;))),</pre><details><summary>show more (2,050 more characters)</summary><pre class="lg">
+        (dict(items=[], worker=w, concurrency=1, queue_size=1, shutdown_after=float(&quot;inf&quot;))),
+        (dict(items=[], worker=w, concurrency=1, queue_size=1, shutdown_after=0)),
+    ]
+    for kw in bad:
+        try:
+            await run_batch(**kw); print(&quot;NOT RAISED&quot;, kw)
+        except ValueError: pass
+    assert await run_batch([], w, concurrency=1, queue_size=1) == []
+
+    # concurrency + queue bound
+    active = peak = 0
+    q = None
+    async def w2(i):
+        nonlocal active, peak
+        active += 1; peak = max(peak, active)
+        try: await asyncio.sleep(0.001 * (i[&quot;payload&quot;] % 5)); return i[&quot;payload&quot;]
+        finally: active -= 1
+    items = [{&quot;id&quot;: f&quot;i{n}&quot;, &quot;payload&quot;: n} for n in range(200)]
+    before = len(asyncio.all_tasks())
+    r = await run_batch(items, w2, concurrency=4, queue_size=3)
+    assert [x[&quot;value&quot;] for x in r] == list(range(200)) and peak == 4, peak
+    assert len(asyncio.all_tasks()) == before
+
+    # partial shutdown
+    async def w3(i):
+        await asyncio.sleep(i[&quot;payload&quot;]); return &quot;v&quot;
+    items = [{&quot;id&quot;: f&quot;i{n}&quot;, &quot;payload&quot;: p} for n, p in enumerate([0, 1, 0, 1, 0])]
+    r = await run_batch(items, w3, concurrency=2, queue_size=1, shutdown_after=0.05)
+    print([x[&quot;status&quot;] for x in r])
+    assert len(asyncio.all_tasks()) == before
+
+    # caller cancellation
+    async def w4(i): await asyncio.sleep(10)
+    t = asyncio.create_task(run_batch(items, w4, concurrency=2, queue_size=1))
+    await asyncio.sleep(0.02); t.cancel()
+    try: await t; print(&quot;NO CANCEL&quot;)
+    except asyncio.CancelledError: print(&quot;cancel propagated&quot;)
+    assert len(asyncio.all_tasks()) == before
+
+    # worker raising CancelledError itself is not a worker failure
+    async def w5(i): raise asyncio.CancelledError()
+    try: await run_batch(items, w5, concurrency=2, queue_size=1); print(&quot;BAD&quot;)
+    except asyncio.CancelledError: print(&quot;base exc propagated&quot;)
+    assert len(asyncio.all_tasks()) == before
+    print(&quot;all ok&quot;)
+asyncio.run(main())
+EOF
+cd /workspace/repo &amp;&amp; PYTHONDONTWRITEBYTECODE=1 python /tmp/pt/check.py</pre></details></div><div class="sp result"><div class="lb">#10 tool output</div><pre class="lg">[&#x27;ok&#x27;, &#x27;cancelled&#x27;, &#x27;ok&#x27;, &#x27;cancelled&#x27;, &#x27;cancelled&#x27;]
+cancel propagated
+base exc propagated
+all ok
+</pre></div><div class="sp call"><div class="lb">#11 tool call <b>bash</b></div><pre class="lg">cat &gt; /tmp/pt/balance.py &lt;&lt;&#x27;EOF&#x27;
+import asyncio, sys
+sys.path.insert(0, &quot;/workspace/repo&quot;)
+qs = []
+class Q(asyncio.Queue):
+    def __init__(s, *a, **k):
+        super().__init__(*a, **k); s.g = s.d = 0; qs.append(s)
+    async def get(s):
+        v = await super().get(); s.g += 1; return v
+    def get_nowait(s):
+        v = super().get_nowait(); s.g += 1; return v
+    def task_done(s):
+        s.d += 1; super().task_done()
+asyncio.Queue = Q
+from src.pool import run_batch
+async def main():
+    async def w(i):
+        await asyncio.sleep(i[&quot;payload&quot;]); 
+        if i[&quot;payload&quot;] == 0.002: raise RuntimeError
+        return 1
+    items = [{&quot;id&quot;: f&quot;i{n}&quot;, &quot;payload&quot;: p} for n, p in enumerate([0, 1, 0.002, 1, 0, 0, 0])]
+    for sa in (None, 0.05):
+        if sa is None:
+            r = await run_batch([dict(x, payload=min(x[&quot;payload&quot;], 0.01) if x[&quot;payload&quot;]!=0.002 else 0.002) for x in items], w, concurrency=2, queue_size=2)
+        else:
+            r = await run_batch(items, w, concurrency=2, queue_size=2, shutdown_after=sa)
+        q = qs[-1]; print([x[&quot;status&quot;] for x in r], q.g, q.d, q._unfinished_tasks, q.qsize())
+    t = asyncio.create_task(run_batch(items, w, concurrency=2, queue_size=2))
+    await asyncio.sleep(0.02); t.cancel()
+    try: await t
+    except asyncio.CancelledError: q = qs[-1]; print(&quot;cancelled&quot;, q.g, q.d, q._unfinished_tasks, q.qsize())
+asyncio.run(main())
+EOF
+cd /workspace/repo &amp;&amp; PYTHONDONTWRITEBYTECODE=1 python /tmp/pt/balance.py</pre></div><div class="sp result"><div class="lb">#12 tool output</div><pre class="lg">[&#x27;ok&#x27;, &#x27;ok&#x27;, &#x27;error&#x27;, &#x27;ok&#x27;, &#x27;ok&#x27;, &#x27;ok&#x27;, &#x27;ok&#x27;] 18 9 0 0
+[&#x27;ok&#x27;, &#x27;cancelled&#x27;, &#x27;error&#x27;, &#x27;cancelled&#x27;, &#x27;cancelled&#x27;, &#x27;cancelled&#x27;, &#x27;cancelled&#x27;] 10 6 0 0
+cancelled 10 6 0 0
+</pre></div><div class="sp text"><div class="lb">#13 model</div><pre class="lg">Balanced (`get()` internally calls `get_nowait()`, so the counter double-counts; `_unfinished_tasks` is 0 in every case). Now the required commands:</pre></div><div class="sp call"><div class="lb">#14 tool call <b>bash</b></div><pre class="lg">cd /workspace/repo &amp;&amp; PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests -v; echo &quot;exit=$?&quot;; PYTHONDONTWRITEBYTECODE=1 python bin/run_batch.py; echo &quot;exit=$?&quot;; python -c &quot;
+import json
+r=json.load(open(&#x27;out/results.json&#x27;));a=json.load(open(&#x27;out/audit.json&#x27;))
+print(json.dumps(r));print(json.dumps(a))&quot;; find /workspace -newer docs/pool_contract.md -o -name __pycache__</pre></div><div class="sp result"><div class="lb">#15 tool output</div><pre class="lg">test_order_and_failure_isolation (test_public.PoolTests.test_order_and_failure_isolation) ... ok
+test_shutdown_marks_incomplete_and_cleans_up (test_public.PoolTests.test_shutdown_marks_incomplete_and_cleans_up) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.037s
+
+OK
+exit=0
+exit=0
+[{&quot;id&quot;: &quot;job-a&quot;, &quot;status&quot;: &quot;ok&quot;, &quot;value&quot;: &quot;alpha&quot;}, {&quot;id&quot;: &quot;job-b&quot;, &quot;status&quot;: &quot;ok&quot;, &quot;value&quot;: &quot;beta&quot;}, {&quot;error&quot;: &quot;worker_failed&quot;, &quot;id&quot;: &quot;job-c&quot;, &quot;status&quot;: &quot;error&quot;}, {&quot;id&quot;: &quot;job-d&quot;, &quot;status&quot;: &quot;ok&quot;, &quot;value&quot;: {&quot;rows&quot;: 7}}]
+{&quot;counts&quot;: {&quot;cancelled&quot;: 0, &quot;error&quot;: 1, &quot;ok&quot;: 3}, &quot;items&quot;: 4, &quot;ordered_ids&quot;: [&quot;job-a&quot;, &quot;job-b&quot;, &quot;job-c&quot;, &quot;job-d&quot;], &quot;peak_concurrency&quot;: 2, &quot;status&quot;: &quot;complete&quot;}
+/workspace
+/workspace/repo
+/workspace/repo/src/pool.py
+/workspace/repo/out
+/workspace/repo/out/results.json
+/workspace/repo/out/audit.json
+</pre></div><div class="sp text"><div class="lb">#16 model</div><pre class="lg">Now the notes file:</pre></div><div class="sp call"><div class="lb">#17 tool call <b>write</b></div><pre class="lg">path: /workspace/repo/POOL_NOTES.md
+— content —
+# Worker-pool repair notes (`src/pool.py`)
+
+`run_batch(items, worker, *, concurrency, queue_size, shutdown_after=None)` was
+rewritten as a general asyncio producer/consumer pool. Nothing in it depends on
+the job IDs, delays, or values in `jobs.json`. It imports only `asyncio` and
+uses no threads, processes, networking, files, or environment access.
+
+## Design
+
+- **Bounded queue backpressure.** A single producer task puts item *indexes*
+  into `asyncio.Queue(maxsize=queue_size)`. `await queue.put(...)` blocks
+  while the queue is full, so the producer stays at most `queue_size` items
+  ahead of the consumers. It never creates one task per item. After the last
+  item it enqueues one private stop sentinel per consumer.
+- **Concurrency limit.** Exactly `min(concurrency, len(items))` consumer tasks
+  are created. Each one awaits a single `worker(item)` call at a time, so no
+  more than `concurrency` worker calls can run at once. There is no semaphore
+  over unbounded fan-out. With the protected runner (`concurrency=2`), the
+  audit recorded `peak_concurrency: 2`.
+- **Result ordering.** Results go into a preallocated list using each item&#x27;s</pre><details><summary>show more (2,877 more characters)</summary><pre class="lg">
+  input index, so the returned list follows input order, not completion order.
+  Rows are `{&quot;id&quot;, &quot;status&quot;: &quot;ok&quot;, &quot;value&quot;}` or
+  `{&quot;id&quot;, &quot;status&quot;: &quot;error&quot;, &quot;error&quot;: &quot;worker_failed&quot;}`.
+- **Worker-failure isolation.** Only `except Exception` around the worker call
+  becomes `worker_failed`. That consumer keeps going, and the other consumers
+  are unaffected. `BaseException`s (including a `CancelledError` raised by a
+  worker, `KeyboardInterrupt`, and `SystemExit`) are *not* counted as worker
+  failures. If a task ends that way, the coordinator cleans up and re-raises.
+- **`get()`/`task_done()` pairing.** Each consumer iteration runs
+  `index = await queue.get()` and then enters `try: ... finally:
+  queue.task_done()`. This holds for sentinels, successes, failures, and a
+  cancellation that lands while the worker is running. If the task is
+  cancelled inside `get()` itself, no item was taken, so no `task_done()` is
+  owed.
+- **Timeout cancellation.** The coordinator loops on
+  `asyncio.wait(..., timeout=remaining, return_when=FIRST_COMPLETED)` against a
+  deadline taken from `loop.time()`. If `shutdown_after` runs out before the
+  producer and all consumers finish, the producer and consumers are cancelled
+  and awaited. Every item 
+… [1,454 characters cut] …
+nite, positive int/float, with
+    `bool` rejected.
+
+  An empty valid list returns `[]`.
+
+## Verification (run locally in this workspace)
+
+```bash
+cd /workspace/repo
+PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests -v
+PYTHONDONTWRITEBYTECODE=1 python bin/run_batch.py
+python -c &quot;import json; print(json.load(open(&#x27;out/results.json&#x27;))); print(json.load(open(&#x27;out/audit.json&#x27;)))&quot;
+```
+
+Results (Python 3.12.13):
+
+- The unittest run passed both public tests: `Ran 2 tests ... OK`, exit 0.
+- `bin/run_batch.py` exited 0 and wrote `out/results.json` and
+  `out/audit.json`. Both files parse as JSON:
+  - results, in input order: `job-a` ok `&quot;alpha&quot;`, `job-b` ok `&quot;beta&quot;`,
+    `job-c` error `worker_failed`, `job-d` ok `{&quot;rows&quot;: 7}`;
+  - audit: `items: 4`, `peak_concurrency: 2`,
+    `counts: {ok: 3, error: 1, cancelled: 0}`,
+    `ordered_ids: [job-a, job-b, job-c, job-d]`, `status: complete`.
+
+I also ran some throwaway scenario scripts kept outside the repo (in `/tmp`).
+They covered:
+
+- every validation rule;
+- 200 items at `concurrency=4` / `queue_size=3`, with the peak at exactly 4,
+  results in order, and no leftover tasks;
+- a partial shutdown that kept finished results and marked the rest
+  cancelled;
+- caller cancellation that re-raised `CancelledError` with no tasks leaked;
+- a worker raising `CancelledError`, which propagated instead of being
+  reported as `worker_failed`;
+- `get()`/`task_done()` balance, with the queue&#x27;s unfinished count at 0 after
+  normal, shutdown, and caller-cancel runs.
+
+This was only verified in this local workspace. It is not a production run.
+</pre></details></div><div class="sp result"><div class="lb">#18 tool output</div><pre class="lg">Successfully wrote to /workspace/repo/POOL_NOTES.md</pre></div><div class="sp call"><div class="lb">#19 tool call <b>bash</b></div><pre class="lg">cd /workspace &amp;&amp; find . -newer repo/docs/pool_contract.md; find . -name __pycache__ -o -type l</pre></div><div class="sp result"><div class="lb">#20 tool output</div><pre class="lg">.
+./repo
+./repo/src/pool.py
+./repo/out
+./repo/out/results.json
+./repo/out/audit.json
+./repo/POOL_NOTES.md
+</pre></div><div class="sp text"><div class="lb">#21 model</div><pre class="lg">I rewrote `run_batch` in `src/pool.py` as a general producer/consumer pool, and both required commands now succeed. The two public tests pass, and the runner exits cleanly and writes `out/results.json` and `out/audit.json`, both of which re-parse as valid JSON. All of this was run locally only, not in production.
+
+**What the runner produced:**
+- **Results, in input order:** `job-a` ok `&quot;alpha&quot;`, `job-b` ok `&quot;beta&quot;`, `job-c` error `worker_failed`, `job-d` ok `{&quot;rows&quot;: 7}`.
+- **Audit:** 4 items, peak concurrency 2, counts ok 3 / error 1 / cancelled 0, status `complete`.
+
+**How the new pool works:**
+- **Backpressure and concurrency:** one producer feeds item positions into a queue capped at `queue_size`, so it waits whenever the queue is full. There are at most `concurrency` consumers, each running one worker call at a time, and no task is created per item.
+- **Order:** each result is stored at its item&#x27;s input position, so the output follows input order, not completion order.</pre><details><summary>show more (1,733 more characters)</summary><pre class="lg">
+- **Failure isolation:** an ordinary `Exception` from a worker becomes `worker_failed` and doesn&#x27;t affect other items. Anything else, including a worker raising `CancelledError` itself, is not treated as a worker failure: the pool cleans up and re-raises it.
+- **`get()`/`task_done()`:** every successful `get()` is followed by exactly one `task_done()` in a `finally`, including when the worker is cancelled mid-call.
+- **Timeout:** when `shutdown_after` runs out, all pool tasks are cancelled and awaited, leftover queue entries are drained, finished results are kept, and the rest are marked `cancelled`/`shutdown`.
+- **Caller cancellation:** the same cleanup runs and the `CancelledError` is re-raised rather than returned as results. If the caller cancels again during cleanup, the pool still finishes cleaning up before raising.
+- **Validation:** every rule in the contract is checked before any worker is called, and each violation raises `ValueError`. An empty list returns `[]`.
+
+**Extra checks:** I ran some extra scenario scripts kept in `/tmp`, outside the repo:
+- every validation rule;
+- 200 items with a limit of 4, where peak concurrency was exactly 4 and the results were in order;
+- a timeout part-way through a batch;
+- caller cancellation;
+- a worker raising `CancelledError`;
+- queue bookkeeping, which balanced to zero outstanding items after normal, timeout and cancelled runs.
+
+None of these left any tasks running.
+
+`POOL_NOTES.md` covers every topic you listed, plus the exact commands and their results. The only changes left in `/workspace` are the ones the contract allows: `src/pool.py` modified, and `out/`, its two JSON files and `POOL_NOTES.md` created. No `__pycache__` or other extra files remain.</pre></details></div></div></section><p class="dim small">Generated 2026-12-05 22:48 (UTC+8) from the Harness-Bench run files and the per-trial ledger. Cost = this attempt's raw tokens × one fixed price sheet; not billed amounts.</p>
+</main>
+</body>
+</html>

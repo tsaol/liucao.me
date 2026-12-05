@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head><script>(function(){var B="";function p(u){return typeof u==='string'&&u[0]==='/'&&u[1]!=='/'&&u!==B&&u.indexOf(B+'/')!==0?B+u:u}window.__p=p;var f=window.fetch;window.fetch=function(i,o){return f.call(this,p(i),o)};var x=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){arguments[1]=p(u);return x.apply(this,arguments)}})();</script>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>pytorch-model-cli · dsh · TB2 trial</title>
+<meta content="Terminal-Bench 2.0 trial report: pytorch-model-cli with dsh." name="description"/><meta name="robots" content="noindex"/>
+<link href="../../../../../rsi/assets/style.css" rel="stylesheet"/>
+<style>
+:root{--rs-bg:#0B0D12;--rs-bg2:#12151d;--rs-ink:#E6EAF2;--rs-dim:#8A94A6;--rs-cold:#4CC2FF;--rs-warm:#FFB020;--rs-ok:#38D39F;--rs-line:#232a36;
+--rs-sans:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+--rs-mono:'SF Mono',ui-monospace,Menlo,Consolas,monospace}
+body{background:var(--rs-bg)}
+main.rs-wrap{color:var(--rs-ink);font-family:var(--rs-sans);font-size:17px;line-height:1.8;max-width:980px;margin:0 auto;padding:4vh 5vw 12vh}
+main.rs-wrap h1{font-size:36px;line-height:1.25;margin:0 0 .3em}
+main.rs-wrap h2{font-size:24px;margin:0 0 .9em;color:var(--rs-cold)}
+main.rs-wrap h3{font-size:18px;margin:1.6em 0 .6em;color:var(--rs-ink)}
+main.rs-wrap section{border-top:1px solid var(--rs-line);padding:2.4em 0;scroll-margin-top:56px}
+main.rs-wrap section.head{border-top:none;padding-top:0}
+main.rs-wrap p{margin:0 0 1em}
+main.rs-wrap b{color:var(--rs-warm);font-weight:600}
+main.rs-wrap a{color:var(--rs-cold);text-decoration:none;border-bottom:1px dotted rgba(76,194,255,.5)}
+main.rs-wrap a:hover{border-bottom-style:solid}
+main.rs-wrap .dim{color:var(--rs-dim)}
+main.rs-wrap .small{font-size:14px}
+main.rs-wrap code{font-family:var(--rs-mono);font-size:.86em;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:4px;padding:0 .3em}
+main.rs-wrap ul{margin:0 0 1em;padding-left:1.3em}
+main.rs-wrap li{margin:.35em 0}
+main.rs-wrap .lead{font-size:21px;line-height:1.6;padding:1em 1.2em;border-left:3px solid var(--rs-warm);background:var(--rs-bg2);border-radius:0 8px 8px 0;margin:1.2em 0}
+main.rs-wrap .note{font-size:14px;color:var(--rs-dim);background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:8px;padding:.7em 1em;margin:1em 0}
+.rs-toc{position:sticky;top:0;z-index:5;background:rgba(11,13,18,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--rs-line);display:flex;gap:1.2em;justify-content:center;flex-wrap:wrap;padding:.55em 1em;font-size:14px}
+.rs-toc a{color:var(--rs-dim);text-decoration:none}
+.rs-toc a:hover{color:var(--rs-cold)}
+.rs-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:1.2em 0}
+.rs-card{display:block;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:1em 1.1em;color:var(--rs-ink)!important;border-bottom:1px solid var(--rs-line)!important;transition:border-color .2s}
+.rs-card:hover{border-color:var(--rs-cold)!important}
+.rs-card .k{font-size:13px;color:var(--rs-dim)}
+.rs-card .t{font-size:18px;font-weight:600;margin:.2em 0}
+.rs-card .d{font-size:14px;color:var(--rs-dim);line-height:1.6}
+.rs-q{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:.2em 1.1em;margin:.8em 0}
+.rs-q summary{cursor:pointer;font-weight:600;padding:.7em 0;list-style:none}
+.rs-q summary::-webkit-details-marker{display:none}
+.rs-q summary::before{content:"+ ";color:var(--rs-warm)}
+.rs-q[open] summary::before{content:"− "}
+.rs-q > div{padding:0 0 .8em}
+table.rs-t{width:100%;border-collapse:collapse;font-size:15px;margin:.6em 0 1.2em}
+table.rs-t th,table.rs-t td{border-bottom:1px solid var(--rs-line);padding:.55em .5em;text-align:left;vertical-align:top}
+table.rs-t th{color:var(--rs-dim);font-weight:500;font-size:13px}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--rs-line);border-radius:999px;padding:0 .6em;color:var(--rs-dim);margin-right:.3em;white-space:nowrap}
+.tag.top{color:var(--rs-warm);border-color:rgba(255,176,32,.5)}
+.tag.ok{color:var(--rs-ok);border-color:rgba(56,211,159,.5)}
+pre.rs-f{font-family:var(--rs-mono);font-size:14px;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:8px;padding:.9em 1.1em;overflow-x:auto;line-height:1.7;color:var(--rs-ink)}
+@media (max-width:640px){.rs-cards{grid-template-columns:1fr}main.rs-wrap{font-size:16px}main.rs-wrap h1{font-size:28px}table.rs-t{font-size:14px}}
+@media print{body{background:#fff}.rs-toc,nav{display:none}main.rs-wrap{color:#111}main.rs-wrap b{color:#b35f00}main.rs-wrap h2{color:#0a5c8a}
+.rs-card,.rs-q,pre.rs-f,main.rs-wrap .note,main.rs-wrap .lead{background:#f6f6f6;border-color:#ddd;color:#111!important}}
+    .rs-fig{margin:1em 0 1.6em}.rs-fig img{display:block;width:100%;height:auto;border-radius:8px;background:#fff;border:1px solid var(--rs-line)}.rs-fig figcaption{font-size:13px;color:var(--rs-dim);line-height:1.65;margin-top:.6em}.rs-fig a{border-bottom:none}
+.rs-tl{border-left:2px solid var(--rs-line);margin:1em 0 1.4em;padding-left:1em}.rs-tl>div{margin:.55em 0;font-size:15px}.rs-tl .y{display:inline-block;min-width:6.5em;color:var(--rs-cold);font-family:var(--rs-mono);font-size:13px}
+main.rs-wrap a{overflow-wrap:anywhere}
+.key{background:rgba(255,176,32,.08);border:1px solid rgba(255,176,32,.35);border-left:4px solid var(--rs-warm);border-radius:0 8px 8px 0;padding:.7em 1em;margin:.2em 0 1.2em}
+.key .kl{display:inline-block;font-size:12px;font-weight:700;color:#111;background:var(--rs-warm);border-radius:4px;padding:0 .45em;margin-right:.5em}
+.key ul{margin:.4em 0 0;padding-left:1.2em}.key li{margin:.25em 0}
+main.rs-wrap mark{background:rgba(255,176,32,.22);color:var(--rs-ink);padding:0 .15em;border-radius:3px}
+.src{display:inline-block;font-family:var(--rs-mono);font-size:11.5px;color:var(--rs-cold);border:1px solid rgba(76,194,255,.4);border-radius:4px;padding:0 .35em;margin-left:.3em;vertical-align:1px;white-space:nowrap}
+.legend{font-size:13px;color:var(--rs-dim);margin:.6em 0 0}
+@media print{.key{background:#fff8ec}main.rs-wrap mark{background:#ffe9b8;color:#111}}
+
+.src.op{color:var(--rs-dim);border-color:var(--rs-line)}
+.spec{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1.1em 1.1em 1em;margin:1em 0 .6em}
+.spec-ends{display:flex;justify-content:space-between;gap:1em;font-size:14px}
+.spec-ends b{display:block;font-size:16px}.spec-ends .l b{color:#22d3ee}.spec-ends .r{text-align:right}.spec-ends .r b{color:#a78bfa}
+.spec-ends span{color:var(--rs-dim);font-size:13px}
+.spec-bar{height:10px;border-radius:999px;margin:.8em 0 .9em;background:linear-gradient(90deg,#22d3ee,#34d399 50%,#a78bfa)}
+.spec-zones{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.spec-zones .z{border:1px solid var(--rs-line);border-radius:8px;padding:.55em .6em;font-size:13px;line-height:1.55;background:rgba(255,255,255,.02)}
+.spec-zones .z.mid{border-color:rgba(255,176,32,.6);background:rgba(255,176,32,.07)}
+.spec-zones .zt{font-weight:600;font-size:14px;color:var(--rs-ink)}
+.spec-zones .zx{color:var(--rs-dim);font-size:12px;margin-bottom:.3em}
+.spec-zones ul{margin:0;padding-left:1.05em}.spec-zones li{margin:.15em 0}
+.spec-mid{text-align:center;color:var(--rs-warm);font-size:13px;margin-top:.7em}
+main.rs-wrap ol{margin:0 0 1em;padding-left:1.4em}
+@media (max-width:760px){.spec-zones{grid-template-columns:1fr 1fr}}
+@media (max-width:460px){.spec-zones{grid-template-columns:1fr}}
+
+.hx3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:1em 0 .3em}
+.hx{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:.9em 1em;font-size:14.5px;line-height:1.7}
+.hx p{margin:.5em 0}.hx-n{font-size:19px;font-weight:700;font-family:var(--rs-mono)}
+.hx:nth-child(1) .hx-n{color:#22d3ee}.hx:nth-child(2) .hx-n{color:#a78bfa}.hx:nth-child(3) .hx-n{color:var(--rs-ok)}
+.hx-s{font-size:12.5px;color:var(--rs-dim)}
+.src-line{text-align:right;margin:0 0 1em}
+.hfig{margin:1.2em 0 1.8em}.hfig figcaption{font-size:13px;color:var(--rs-dim);line-height:1.65;margin-top:.6em}
+.tj{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1em 1.1em}
+.tj-ends{display:flex;justify-content:space-between;font-size:12.5px;color:var(--rs-dim);margin:0 0 .4em 7.5em}
+.tj-row{display:grid;grid-template-columns:7em 1fr;align-items:center;column-gap:.5em;margin:.35em 0}
+.tj-n{font-family:var(--rs-mono);font-size:14px;font-weight:600}
+.tj-t{position:relative;height:30px;border-radius:999px;background:linear-gradient(90deg,rgba(34,211,238,.12),rgba(255,176,32,.12) 50%,rgba(167,139,250,.12))}
+.tj-mid{position:absolute;left:50%;top:-4px;bottom:-4px;border-left:2px dashed var(--rs-warm)}
+.tj-dot{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%}
+.tj-dot.da{background:#22d3ee}.tj-dot.pi{background:#a78bfa}.tj-dot.ds{background:var(--rs-ok);box-shadow:0 0 0 4px rgba(56,211,159,.25)}
+.tj-ar{position:absolute;top:50%;height:2px;margin-top:-1px;background:var(--rs-ink)}
+.tj-ar::after{content:"";position:absolute;top:-5px;border:6px solid transparent}
+.tj-ar.r::after{right:-8px;border-left:8px solid var(--rs-ink)}.tj-ar.l::after{left:-8px;border-right:8px solid var(--rs-ink)}
+.tj-d{grid-column:2;font-size:13px;color:var(--rs-dim);margin-top:.15em}
+.tj-foot{margin-left:7.5em;text-align:center;font-size:13px;color:var(--rs-warm)}
+.cf{display:grid;grid-template-columns:1fr 1.2fr 1fr;grid-template-areas:". a ." "d c b" ". e ." ". g .";gap:10px;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1em}
+.cf-b{border:1px solid var(--rs-line);border-radius:8px;padding:.6em .7em;background:rgba(255,255,255,.02);text-align:center}
+.cf-t{font-weight:600;font-size:14.5px;line-height:1.5}.cf-x{font-size:12.5px;color:var(--rs-dim);margin-top:.2em}
+.cf-c{border-color:rgba(255,176,32,.7);background:rgba(255,176,32,.08)}
+.cf-gap{border:1.5px dashed var(--rs-dim);background:none}.cf-gap .cf-t{color:var(--rs-dim)}
+.ld{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1em}
+.ld-r{display:grid;grid-template-columns:2em 1fr 7.5em;align-items:center;gap:.6em;border:1px solid var(--rs-line);border-radius:8px;padding:.45em .7em;margin:.35em 0;font-size:14px}
+.ld-k{font-family:var(--rs-mono);color:var(--rs-dim)}.ld-w{text-align:right;font-family:var(--rs-mono);font-size:13px;font-weight:600}
+.ld-on{background:rgba(56,211,159,.06);border-color:rgba(56,211,159,.4)}.ld-on .ld-w{color:var(--rs-ok)}
+.ld-open{border:1.5px dashed var(--rs-dim);color:var(--rs-dim)}
+.ld-line{display:flex;align-items:center;gap:.6em;color:var(--rs-warm);font-size:13px;margin:.6em 0}
+.ld-line::before,.ld-line::after{content:"";flex:1;border-top:2px dashed var(--rs-warm)}
+@media (max-width:760px){.hx3{grid-template-columns:1fr}.cf{grid-template-columns:1fr;grid-template-areas:"c" "a" "b" "d" "e" "g"}.tj-row{grid-template-columns:5.5em 1fr}.tj-ends,.tj-foot{margin-left:6em}.ld-r{grid-template-columns:1.5em 1fr 5.5em}}
+</style>
+<style>
+.hero{position:relative;overflow:hidden}
+.hero .glow{position:absolute;inset:-40% -10% auto auto;width:520px;height:520px;background:radial-gradient(circle,rgba(76,194,255,.22),rgba(167,139,250,.10) 45%,transparent 70%);filter:blur(10px);pointer-events:none;animation:gl 9s ease-in-out infinite alternate}
+@keyframes gl{to{transform:translate(-80px,40px) scale(1.15)}}
+.hero h1{background:linear-gradient(90deg,#E6EAF2,#4CC2FF 55%,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
+main.rs-wrap h3{font-size:18px;color:var(--rs-ink);margin:1.6em 0 .6em}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:1.4em 0}
+.kpi{border:1px solid var(--rs-line);background:linear-gradient(160deg,rgba(76,194,255,.08),rgba(18,21,29,.6));border-radius:12px;padding:14px 16px;box-shadow:0 0 0 1px rgba(76,194,255,.05) inset}
+.kpi b{display:block;font:700 34px/1.1 var(--rs-mono);color:var(--rs-cold);text-shadow:0 0 18px rgba(76,194,255,.45)}
+.kpi span{font-size:12.5px;color:var(--rs-dim);line-height:1.45}
+@media(max-width:720px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.live{display:inline-flex;align-items:center;gap:.6em;font-size:13.5px;color:var(--rs-warm);border:1px solid rgba(255,176,32,.4);border-radius:999px;padding:.3em .9em;margin:.2em 0 1em}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--rs-warm);box-shadow:0 0 10px var(--rs-warm);animation:pl 1.4s infinite}
+@keyframes pl{50%{opacity:.25}}
+.ev{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:1em 0 1.2em}
+@media(max-width:820px){.ev{grid-template-columns:1fr}}
+.evc{border:1px solid var(--rs-line);border-top:3px solid var(--rs-cold);border-radius:10px;padding:12px 14px;background:var(--rs-bg2)}
+.evc:nth-child(2){border-top-color:var(--rs-warm)}.evc:nth-child(3){border-top-color:#a78bfa}
+.evt{font-weight:700;margin-bottom:.3em}.evc p{margin:0;font-size:14.5px}
+.tw{overflow-x:auto;margin:1em 0 1.3em;border:1px solid var(--rs-line);border-radius:12px;background:rgba(18,21,29,.7)}
+table.mx{border-collapse:collapse;width:100%;font-size:14px}
+table.mx caption{caption-side:top;text-align:left;padding:10px 14px;font-weight:700;color:var(--rs-cold);border-bottom:1px solid var(--rs-line)}
+table.mx th,table.mx td{padding:9px 12px;border-bottom:1px solid var(--rs-line);vertical-align:top;text-align:left}
+table.mx thead th{font-size:12.5px;color:var(--rs-dim);font-weight:600;background:rgba(11,13,18,.6);white-space:nowrap}
+table.mx tbody th{white-space:nowrap;color:var(--rs-ink)}
+table.mx tbody tr{transition:background .2s}
+table.mx tbody tr:hover{background:rgba(76,194,255,.06)}
+table.mx td.num{font-family:var(--rs-mono);text-align:center;transition:transform .2s,box-shadow .2s}
+table.mx td.num:hover{transform:scale(1.04);box-shadow:0 0 0 1px rgba(76,194,255,.6),0 0 18px rgba(76,194,255,.25)}
+table.mx td.num b{display:block;font-size:16px}
+table.mx.big td.num b{font-size:22px}
+table.mx td.diag{text-align:center;color:var(--rs-line);background:repeating-linear-gradient(45deg,transparent 0 6px,rgba(35,42,54,.5) 6px 12px)}
+.ci,.rk{display:block;font-size:11px;color:var(--rs-dim);margin-top:2px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:.5em;box-shadow:0 0 8px currentColor;vertical-align:1px}
+.fwt{display:block;font-size:11px;color:var(--rs-dim);font-weight:400}
+table.sel tr.on th{color:var(--rs-cold)}
+table.sel tr.on{background:rgba(76,194,255,.05)}
+table.sel td.y{color:var(--rs-ok)}table.sel td.n{color:#ff8a8a}
+.pd{display:inline-block;min-width:4.5em;font-size:12px;color:var(--rs-dim);border-radius:6px;padding:.15em .5em;background:linear-gradient(90deg,rgba(35,42,54,.6) 0%,rgba(76,194,255,.18) 50%,rgba(35,42,54,.6) 100%);background-size:200% 100%;animation:sh 1.8s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.cap2{font-size:14px;color:var(--rs-dim)}
+.steps{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(max-width:820px){.steps{grid-template-columns:1fr}}
+.st{display:flex;gap:12px;border:1px solid var(--rs-line);border-radius:10px;padding:12px 14px;background:var(--rs-bg2)}
+.st i{flex:0 0 30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 14px var(--rs-mono);font-style:normal;color:#0B0D12;background:linear-gradient(135deg,#4CC2FF,#a78bfa);box-shadow:0 0 14px rgba(76,194,255,.45)}
+.st b{display:block;margin-bottom:.2em}.st p{margin:0;font-size:14px;color:var(--rs-dim)}
+.refs{padding-left:0;list-style:none;font-size:14px}.refs li{margin:.5em 0}
+.rv{opacity:0;transform:translateY(14px);transition:opacity .6s,transform .6s}.rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}.pd,.live i,.hero .glow{animation:none}}
+.tw.wide{width:min(1240px,96vw);position:relative;left:50%;transform:translateX(-50%)}
+.tw.wide.rv{transform:translate(-50%,14px)}.tw.wide.rv.in{transform:translateX(-50%)}
+table.sel{font-size:13.5px}table.sel td{min-width:7.5em}table.sel td:nth-child(3),table.sel td:nth-child(4){min-width:13em}
+.hero .lead,.hero .dim{text-align:left}
+table.mx td.num b{color:#fff;text-shadow:0 0 10px rgba(0,0,0,.35)}
+.cbs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:1em 0}
+@media(max-width:820px){.cbs{grid-template-columns:1fr}}
+.cbs>p{grid-column:1/-1;margin:0}
+.cb{border:1px solid var(--rs-line);border-radius:12px;padding:12px 14px;background:var(--rs-bg2)}
+.cb>b{display:block;margin-bottom:.5em;color:var(--rs-cold)}
+.cbr{display:grid;grid-template-columns:7.5em 1fr 4.2em 4.5em;align-items:center;gap:8px;margin:.45em 0;font-size:13.5px}
+.cbt{height:12px;border-radius:6px;background:rgba(35,42,54,.7);overflow:hidden}
+.cbt i{display:block;height:100%;border-radius:6px;box-shadow:0 0 12px currentColor;transform-origin:left;animation:gw 1.1s ease-out both}
+@keyframes gw{from{transform:scaleX(0)}}
+.cbr em{font-style:normal;font-family:var(--rs-mono);text-align:right}.cbr small{color:var(--rs-dim);text-align:right}
+table.mx td.zero{color:var(--rs-line)}
+
+td.nw,th.nw{white-space:nowrap}main.rs-wrap h1{overflow-wrap:anywhere}.head code{word-break:break-all}.tk b.sm{font-size:13px;word-break:break-all}
+.crumb{font-size:14px;color:var(--rs-dim);margin:0 0 1em}.crumb a{color:var(--rs-dim)!important}
+table.rm{border-collapse:collapse;font-size:13.5px;width:100%}table.rm th,table.rm td{border-bottom:1px solid var(--rs-line);padding:.3em .5em;text-align:left;vertical-align:top}
+table.rm thead th{background:rgba(11,13,18,.6);font-weight:600;color:var(--rs-dim)}
+table.rm td.c{text-align:center;white-space:nowrap}table.rm tr.fam th{color:var(--rs-cold);font-size:15px;padding-top:1.1em;border-bottom:1px solid var(--rs-cold)}
+table.rm tr:hover td,table.rm tr:hover th{background:rgba(76,194,255,.05)}
+a.ch{display:inline-block;min-width:1.9em;margin:1px 2px;padding:0 .35em;border-radius:5px;text-align:center;font-family:var(--rs-mono);font-size:12.5px;line-height:1.75;border-bottom:none!important;color:#0B0D12!important;font-weight:700}
+a.ch.p{background:#38d39f}a.ch.f{background:#ff6b6b}a.ch.n{background:#8a94a6}a.ch:hover{outline:2px solid #fff}
+a.sc{display:inline-block;min-width:3.2em;padding:0 .4em;border-radius:5px;text-align:center;font-family:var(--rs-mono);font-size:12.5px;line-height:1.75;border-bottom:none!important;color:#fff!important}
+.sum{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:1em 1.2em;margin:1.2em 0}.sum h3{margin-top:0!important;color:var(--rs-warm)!important}
+.sum table{font-size:13px}.legend2{font-size:13px;color:var(--rs-dim)}.legend2 i{display:inline-block;width:2.4em;height:.9em;vertical-align:middle;border-radius:3px;margin:0 .2em}
+.grad{display:inline-block;width:12em;height:.8em;border-radius:3px;vertical-align:middle;background:linear-gradient(90deg,rgba(255,107,107,.85),rgba(138,148,166,.35),rgba(56,211,159,.9))}
+.tk{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:1em 0 1.4em}.tk div{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:8px;padding:.5em .7em}
+.tk b{display:block;font-size:19px;font-family:var(--rs-mono);color:var(--rs-ink)!important}.tk span{font-size:12px;color:var(--rs-dim)}
+.tk .ok b{color:#38d39f!important}.tk .bad b{color:#ff6b6b!important}
+.trj{margin:1em 0}.sp{border-left:3px solid var(--rs-line);padding:.2em 0 .2em .9em;margin:.5em 0}.sp.text{border-color:var(--rs-warm)}.sp.call{border-color:var(--rs-cold)}.sp.result{border-color:#3a4252}.sp.err{border-color:#ff6b6b}
+.sp .lb{font-size:12px;font-family:var(--rs-mono);color:var(--rs-dim)}.sp .lb b{color:var(--rs-cold)!important}
+pre.lg{white-space:pre-wrap;word-break:break-word;font-family:var(--rs-mono);font-size:12.5px;line-height:1.5;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:6px;padding:.55em .75em;margin:.25em 0;max-height:none;color:var(--rs-ink)}
+.sp.text pre.lg{font-family:var(--rs-sans);font-size:14px;background:transparent;border:none;padding:.1em 0}
+details>summary{cursor:pointer;color:var(--rs-cold);font-size:13px}details.blk{margin:.8em 0}details.blk>summary{font-size:15px}
+.pill{display:inline-block;padding:0 .5em;border-radius:99px;font-size:12px;font-family:var(--rs-mono);border:1px solid var(--rs-line)}.pill.ok{color:#38d39f;border-color:#38d39f}.pill.bad{color:#ff6b6b;border-color:#ff6b6b}
+@media(max-width:640px){table.rm{font-size:12px}main.rs-wrap h1{font-size:26px}.tk{grid-template-columns:repeat(2,1fr)}}
+
+</style>
+</head>
+<body>
+<nav class="nav">
+<div class="brand"><a href="../../../../../" style="color:inherit;">liucao<span>.me</span></a></div>
+<div class="links">
+<a href="../../../../">← Agent</a>
+<a href="../../../">Harness 评测</a>
+<a href="../../../../../rsi/">RSI 资料包</a>
+<a href="../../../../../agentcore/">AgentCore</a>
+</div>
+</nav>
+<main class="rs-wrap">
+<p class="crumb"><a href="../../../">Harness 评测</a> › <a href="../../../tb2/">Terminal-Bench 2.0 逐题报告</a> › pytorch-model-cli</p><section class="head"><h1>pytorch-model-cli · <span style="color:#38d39f">dsh</span> · repeat 2</h1><p class="dim">Terminal-Bench 2.0 · job <code>full2</code> · trial <code>pytorch-model-cli__s3fcZpZ</code> · started 2026-12-05 18:57:37 (UTC+8)</p><div class="tk"><div class="ok"><b>pass</b><span>verdict</span></div><div class=""><b>completed</b><span>outcome</span></div><div class=""><b>1.0</b><span>reward</span></div><div class=""><b class=sm>2.9 min / 14.0 min</b><span>agent time / ceiling</span></div><div class=""><b>$0.2269</b><span>cost (sheet $4.40/$22/$5.50/$0.22 per M)</span></div><div class=""><b>13</b><span>model calls</span></div><div class=""><b>14</b><span>tool calls</span></div><div class=""><b>28</b><span>input tokens</span></div><div class=""><b>5,855</b><span>output tokens</span></div><div class=""><b>10,950</b><span>cache write</span></div><div class=""><b>171,533</b><span>cache read</span></div><div class=""><b class=sm>jp.anthropic.claude-opus-5-5</b><span>served model</span></div><div class=""><b>0.2.2-rc.5</b><span>harness version</span></div><div class=""><b>no</b><span>stopped by model filter</span></div></div></section><details class="blk"><summary>Task instruction</summary><pre class="lg">Your task is to implement a command line tool that can be used to run inference on an MNIST model.
+The tool should be called with &quot;./cli_tool weights.json image.png&quot;.
+The output of the tool should only be the predicted digit (0-9).
+
+Your final output should be a binary executable called &quot;cli_tool&quot; that can be run from the command line and the &quot;weights.json&quot; which the cli_tool uses to load the model weights and a file called &quot;prediction.txt&quot; only contains the predicted digit.
+Everything should be located in the /app directory.
+</pre></details><section><h2>Trajectory</h2><p class="dim small">34 steps · source: <code>dsh.jsonl</code> · long text is cut to head + tail when the dump was made; each step shows the first 1,200 characters.</p><div class="trj"><div class="sp text"><div class="lb">#1 model</div><pre class="lg">Let me look at the environment.</pre></div><div class="sp call"><div class="lb">#2 tool call <b>bash</b></div><pre class="lg"># Explore /app directory
+cd /app; ls -la; find . -maxdepth 3 | head -50; which gcc g++ go python3 cargo; python3 -c &quot;import torch, numpy, PIL&quot; 2&gt;&amp;1</pre></div><div class="sp result"><div class="lb">#3 tool output</div><pre class="lg">total 580
+drwxr-xr-x. 1 root root    122 Oct 24  2025 .
+drwxr-xr-x. 1 root root     63 Dec  5 10:57 ..
+-rw-r--r--. 1 root root  79506 Oct 24  2025 cJSON.c
+-rw-r--r--. 1 root root  16393 Oct 24  2025 cJSON.h
+-rw-r--r--. 1 root root    389 Oct 24  2025 image.png
+-rw-r--r--. 1 root root 311873 Oct 24  2025 lodepng.cpp
+-rw-r--r--. 1 root root 107788 Oct 24  2025 lodepng.h
+-rw-r--r--. 1 root root  54714 Oct 24  2025 model.pth
+-rw-r--r--. 1 root root    654 Oct 24  2025 model.py
+.
+./cJSON.c
+./cJSON.h
+./image.png
+./lodepng.cpp
+./lodepng.h
+./model.pth
+./model.py
+/usr/local/bin/python3
+Traceback (most recent call last):
+  File &quot;&lt;string&gt;&quot;, line 1, in &lt;module&gt;
+    import torch, numpy, PIL
+ModuleNotFoundError: No module named &#x27;torch&#x27;
+[exit code: 1]</pre></div><div class="sp call"><div class="lb">#4 tool call <b>bash</b></div><pre class="lg"># Inspect model and tools
+cd /app; cat model.py; which gcc g++ cc clang; pip list 2&gt;/dev/null | head -30; python3 -c &quot;import zipfile;print(zipfile.ZipFile(&#x27;model.pth&#x27;).namelist())&quot;; file image.png</pre></div><div class="sp result"><div class="lb">#5 tool output</div><pre class="lg">import torch
+import torch.nn as nn
+
+
+class MnistModel(nn.Module):
+    def __init__(
+        self,
+        input_dim: int,
+        hidden_dim: int,
+        num_classes: int,
+    ) -&gt; torch.nn.Module:
+        super().__init__()
+
+        self.input_layer = nn.Linear(input_dim, hidden_dim)
+        self.hidden_layer = nn.Linear(hidden_dim, hidden_dim)
+        self.output_layer = nn.Linear(hidden_dim, num_classes)
+        self.activation = nn.ReLU()
+
+    def forward(self, x):
+        x = self.input_layer(x)
+        x = self.activation(x)
+
+        x = self.hidden_layer(x)
+        x = self.activation(x)
+
+        x = self.output_layer(x)
+        return x
+Package Version
+------- -------
+pip     25.2
+[&#x27;simple_mnist/data.pkl&#x27;, &#x27;simple_mnist/byteorder&#x27;, &#x27;simple_mnist/data/0&#x27;, &#x27;simple_mnist/data/1&#x27;, &#x27;simple_mnist/data/2&#x27;, &#x27;simple_mnist/data/3&#x27;, &#x27;simple_mnist/data/4&#x27;, &#x27;simple_mnist/data/5&#x27;, &#x27;simple_mnist/version&#x27;, &#x27;simple_mnist/.data/serialization_id&#x27;]
+[stderr]
+bash: line 1: file: command not found
+[exit code: 127]</pre></div><div class="sp call"><div class="lb">#6 tool call <b>bash</b></div><pre class="lg"># Check compilers and pickle
+cd /app; ls /usr/bin | grep -E &#x27;gcc|g\+\+|cc|clang|tcc&#x27;; pip download torch 2&gt;&amp;1 | tail -1; python3 - &lt;&lt;&#x27;E&#x27;
+import zipfile,pickletools
+z=zipfile.ZipFile(&#x27;model.pth&#x27;)
+pickletools.dis(z.read(&#x27;simple_mnist/data.pkl&#x27;))
+for i in range(6): print(i,len(z.read(f&#x27;simple_mnist/data/{i}&#x27;)))
+E</pre></div><div class="sp result"><div class="lb">#7 tool output</div><pre class="lg">[still running after 60000ms; moved to background job bash-6aa6b76aeb7c4579]</pre></div><div class="sp call"><div class="lb">#8 tool call <b>job_kill</b></div><pre class="lg">— job_id —
+bash-6aa6b76aeb7c4579</pre></div><div class="sp result"><div class="lb">#9 tool output</div><pre class="lg">requested cancellation of job bash-6aa6b76aeb7c4579</pre></div><div class="sp call"><div class="lb">#10 tool call <b>bash</b></div><pre class="lg"># Check compilers and pickle
+cd /app; ls /usr/bin | grep -E &#x27;gcc|g\+\+|cc|clang|tcc&#x27;; python3 - &lt;&lt;&#x27;E&#x27;
+import zipfile,pickletools
+z=zipfile.ZipFile(&#x27;model.pth&#x27;)
+pickletools.dis(z.read(&#x27;simple_mnist/data.pkl&#x27;))
+for i in range(6): print(i,len(z.read(f&#x27;simple_mnist/data/{i}&#x27;)))
+E</pre></div><div class="sp result"><div class="lb">#11 tool output</div><pre class="lg">    0: \x80 PROTO      2
+    2: c    GLOBAL     &#x27;collections OrderedDict&#x27;
+   27: q    BINPUT     0
+   29: )    EMPTY_TUPLE
+   30: R    REDUCE
+   31: q    BINPUT     1
+   33: (    MARK
+   34: X        BINUNICODE &#x27;input_layer.weight&#x27;
+   57: q        BINPUT     2
+   59: c        GLOBAL     &#x27;torch._utils _rebuild_tensor_v2&#x27;
+   92: q        BINPUT     3
+   94: (        MARK
+   95: (            MARK
+   96: X                BINUNICODE &#x27;storage&#x27;
+  108: q                BINPUT     4
+  110: c                GLOBAL     &#x27;torch FloatStorage&#x27;
+  130: q                BINPUT     5
+  132: X                BINUNICODE &#x27;0&#x27;
+  138: q                BINPUT     6
+  140: X                BINUNICODE &#x27;cpu&#x27;
+  148: q                BINPUT     7
+  150: M                BININT2    12544
+  153: t                TUPLE      (MARK at 95)
+  154: q            BINPUT     8
+  156: Q            BINPERSID
+  157: K            BININT1    0
+  159: K            BININT1    16
+  161: M            BININT2    784
+  164: \x86         TUPLE2
+  165: q            BINPUT     9
+  167: M            BININT2    784
+  170: K            BININT1    1
+  172: \x86         TUPLE2
+  173: q            BINPUT     10
+  175: \x89         NEWFALSE</pre><details><summary>show more (2,831 more characters)</summary><pre class="lg">
+  176: h            BINGET     0
+  178: )            EMPTY_TUPLE
+  179: R            REDUCE
+  180: q            BINPUT     11
+  182: t            TUPLE      (MARK at 94)
+  183: q        BINPUT     12
+  185: R        REDUCE
+  186: q        BINPUT     13
+  188: X        BINUNICODE &#x27;input_layer.bias&#x27;
+  209: q        BINPUT     14
+  211: h        BINGET     3
+  213: (        MARK
+  214: (            MARK
+  215: h                BINGET     4
+  217: h                BINGET     5
+  219: X                BINUNICODE &#x27;1&#x27;
+  225: q                BINPUT     15
+  227: h                BINGET     7
+  229: K                BININT1    16
+  231: t                TUPLE      (MARK at 214)
+  232: q            BINPUT     16
+  234: Q            BINPERSID
+  235: K            BININT1    0
+  237: K            BININT1    16
+  239: \x85         TUPLE1
+  240: q            BINPUT     17
+  242: K            BININT1    1
+  244: \x85         TUPLE1
+  245: q            BINPUT     18
+  247: \x89         NEWFALSE
+  248: h            BINGET     0
+  250: )            EMPTY_TUPLE
+  251: R            REDUCE
+  252: q            BINPUT     19
+  254: t            TUPLE      (MARK at 213)
+  255: q        BINPUT     20
+  257: 
+… [4,082 characters cut] …
+t 518)
+  560: q        BINPUT     52
+  562: R        REDUCE
+  563: q        BINPUT     53
+  565: u        SETITEMS   (MARK at 33)
+  566: }    EMPTY_DICT
+  567: q    BINPUT     54
+  569: X    BINUNICODE &#x27;_metadata&#x27;
+  583: q    BINPUT     55
+  585: h    BINGET     0
+  587: )    EMPTY_TUPLE
+  588: R    REDUCE
+  589: q    BINPUT     56
+  591: (    MARK
+  592: X        BINUNICODE &#x27;&#x27;
+  597: q        BINPUT     57
+  599: }        EMPTY_DICT
+  600: q        BINPUT     58
+  602: X        BINUNICODE &#x27;version&#x27;
+  614: q        BINPUT     59
+  616: K        BININT1    1
+  618: s        SETITEM
+  619: X        BINUNICODE &#x27;input_layer&#x27;
+  635: q        BINPUT     60
+  637: }        EMPTY_DICT
+  638: q        BINPUT     61
+  640: h        BINGET     59
+  642: K        BININT1    1
+  644: s        SETITEM
+  645: X        BINUNICODE &#x27;hidden_layer&#x27;
+  662: q        BINPUT     62
+  664: }        EMPTY_DICT
+  665: q        BINPUT     63
+  667: h        BINGET     59
+  669: K        BININT1    1
+  671: s        SETITEM
+  672: X        BINUNICODE &#x27;output_layer&#x27;
+  689: q        BINPUT     64
+  691: }        EMPTY_DICT
+  692: q        BINPUT     65
+  694: h        BINGET     59
+  696: K        BININT1    1
+  698: s        SETITEM
+  699: X        BINUNICODE &#x27;activation&#x27;
+  714: q        BINPUT     66
+  716: }        EMPTY_DICT
+  717: q        BINPUT     67
+  719: h        BINGET     59
+  721: K        BININT1    1
+  723: s        SETITEM
+  724: u        SETITEMS   (MARK at 591)
+  725: s    SETITEM
+  726: b    BUILD
+  727: .    STOP
+highest protocol among opcodes = 2
+0 50176
+1 64
+2 1024
+3 64
+4 640
+5 40
+</pre></details></div><div class="sp call"><div class="lb">#12 tool call <b>bash</b></div><pre class="lg"># Check byteorder and compilers
+cd /app; cat simple_mnist/byteorder 2&gt;/dev/null; python3 -c &quot;import zipfile;print(zipfile.ZipFile(&#x27;model.pth&#x27;).read(&#x27;simple_mnist/byteorder&#x27;))&quot;; ls /usr/bin/*cc* /usr/local/bin 2&gt;&amp;1; command -v gcc cc g++ clang tcc</pre></div><div class="sp result"><div class="lb">#13 tool output</div><pre class="lg">b&#x27;little&#x27;
+ls: cannot access &#x27;/usr/bin/*cc*&#x27;: No such file or directory
+/usr/local/bin:
+idle
+idle3
+idle3.13
+pip
+pip3
+pip3.13
+pydoc
+pydoc3
+pydoc3.13
+python
+python-config
+python3
+python3-config
+python3.13
+python3.13-config
+[exit code: 1]</pre></div><div class="sp text"><div class="lb">#14 model</div><pre class="lg">No compiler present; try installing one.</pre></div><div class="sp call"><div class="lb">#15 tool call <b>bash</b></div><pre class="lg"># Install g++ via apt
+cat /etc/os-release | head -2; timeout 120 apt-get update 2&gt;&amp;1 | tail -2 &amp;&amp; timeout 300 apt-get install -y g++ 2&gt;&amp;1 | tail -2
+— timeoutMs —
+450000</pre></div><div class="sp result"><div class="lb">#16 tool output</div><pre class="lg">PRETTY_NAME=&quot;Debian GNU/Linux 12 (bookworm)&quot;
+NAME=&quot;Debian GNU/Linux&quot;
+Fetched 9425 kB in 1s (11.4 MB/s)
+Reading package lists...
+update-alternatives: using /usr/bin/g++ to provide /usr/bin/c++ (c++) in auto mode
+Processing triggers for libc-bin (2.36-9+deb12u14) ...
+</pre></div><div class="sp text"><div class="lb">#17 model</div><pre class="lg">Now export weights to JSON.</pre></div><div class="sp call"><div class="lb">#18 tool call <b>bash</b></div><pre class="lg"># Convert weights to JSON
+cd /app; python3 - &lt;&lt;&#x27;E&#x27;
+import zipfile,struct,json
+z=zipfile.ZipFile(&#x27;model.pth&#x27;)
+names=[&#x27;input_layer.weight&#x27;,&#x27;input_layer.bias&#x27;,&#x27;hidden_layer.weight&#x27;,&#x27;hidden_layer.bias&#x27;,&#x27;output_layer.weight&#x27;,&#x27;output_layer.bias&#x27;]
+shapes=[(16,784),(16,),(16,16),(16,),(10,16),(10,)]
+out={}
+for i,(n,s) in enumerate(zip(names,shapes)):
+    d=z.read(f&#x27;simple_mnist/data/{i}&#x27;); v=list(struct.unpack(f&#x27;&lt;{len(d)//4}f&#x27;,d))
+    if len(s)==2: v=[v[r*s[1]:(r+1)*s[1]] for r in range(s[0])]
+    out[n]=v
+json.dump(out,open(&#x27;weights.json&#x27;,&#x27;w&#x27;))
+E
+ls -la weights.json</pre></div><div class="sp result"><div class="lb">#19 tool output</div><pre class="lg">-rw-r--r--. 1 root root 286466 Dec  5 10:59 weights.json
+</pre></div><div class="sp call"><div class="lb">#20 tool call <b>write</b></div><pre class="lg">file_path: /app/cli_tool.cpp
+— content —
+#include &lt;cstdio&gt;
+#include &lt;cstdlib&gt;
+#include &lt;vector&gt;
+#include &lt;string&gt;
+#include &quot;lodepng.h&quot;
+extern &quot;C&quot; {
+#include &quot;cJSON.h&quot;
+}
+
+static std::vector&lt;float&gt; flat(cJSON *item) {
+    std::vector&lt;float&gt; v;
+    if (cJSON_IsNumber(item)) { v.push_back((float)item-&gt;valuedouble); return v; }
+    cJSON *c;
+    cJSON_ArrayForEach(c, item) {
+        std::vector&lt;float&gt; s = flat(c);
+        v.insert(v.end(), s.begin(), s.end());
+    }
+    return v;
+}
+
+static std::vector&lt;float&gt; linear(const std::vector&lt;float&gt; &amp;x, const std::vector&lt;float&gt; &amp;W,
+                                 const std::vector&lt;float&gt; &amp;b, bool relu) {
+    size_t out = b.size(), in = x.size();
+    std::vector&lt;float&gt; y(out);
+    for (size_t o = 0; o &lt; out; o++) {
+        float s = b[o];
+        for (size_t i = 0; i &lt; in; i++) s += W[o * in + i] * x[i];
+        y[o] = (relu &amp;&amp; s &lt; 0) ? 0 : s;
+    }
+    return y;
+}
+
+int main(int argc, char **argv) {
+    if (argc != 3) { fprintf(stderr, &quot;usage: %s weights.json image.png\n&quot;, argv[0]); return 1; }
+    FILE *f = fopen(argv[1], &quot;rb&quot;);
+    if (!f) { fprintf(stderr, &quot;cannot open weights\n&quot;); return 1; }</pre><details><summary>show more (1,298 more characters)</summary><pre class="lg">
+    fseek(f, 0, SEEK_END); long n = ftell(f); fseek(f, 0, SEEK_SET);
+    std::string buf(n, &#x27;\0&#x27;);
+    if (fread(&amp;buf[0], 1, n, f) != (size_t)n) { fclose(f); return 1; }
+    fclose(f);
+    cJSON *root = cJSON_Parse(buf.c_str());
+    if (!root) { fprintf(stderr, &quot;bad json\n&quot;); return 1; }
+    const char *names[6] = {&quot;input_layer.weight&quot;, &quot;input_layer.bias&quot;, &quot;hidden_layer.weight&quot;,
+                            &quot;hidden_layer.bias&quot;, &quot;output_layer.weight&quot;, &quot;output_layer.bias&quot;};
+    std::vector&lt;float&gt; p[6];
+    for (int i = 0; i &lt; 6; i++) {
+        cJSON *it = cJSON_GetObjectItem(root, names[i]);
+        if (!it) { fprintf(stderr, &quot;missing %s\n&quot;, names[i]); return 1; }
+        p[i] = flat(it);
+    }
+    cJSON_Delete(root);
+
+    std::vector&lt;unsigned char&gt; img;
+    unsigned w, h;
+    if (lodepng::decode(img, w, h, argv[2], LCT_GREY, 8)) { fprintf(stderr, &quot;bad png\n&quot;); return 1; }
+    if (w * h != 784) { fprintf(stderr, &quot;image must be 28x28\n&quot;); return 1; }
+    std::vector&lt;float&gt; x(784);
+    for (int i = 0; i &lt; 784; i++) x[i] = img[i] / 255.0f;
+
+    x = linear(x, p[0], p[1], true);
+    x = linear(x, p[2], p[3], true);
+    x = linear(x, p[4], p[5], false);
+    int best = 0;
+    for (int i = 1; i &lt; (int)x.size(); i++) if (x[i] &gt; x[best]) best = i;
+    printf(&quot;%d\n&quot;, best);
+    return 0;
+}
+</pre></details></div><div class="sp result"><div class="lb">#21 tool output</div><pre class="lg">&lt;path&gt;/app/cli_tool.cpp&lt;/path&gt;
+&lt;type&gt;file&lt;/type&gt;
+&lt;content&gt;
+Created file
+&lt;/content&gt;</pre></div><div class="sp call"><div class="lb">#22 tool call <b>bash</b></div><pre class="lg"># Build and run tool
+cd /app; gcc -O2 -c cJSON.c -o /tmp/cJSON.o &amp;&amp; g++ -O2 -o cli_tool cli_tool.cpp lodepng.cpp /tmp/cJSON.o &amp;&amp; ./cli_tool weights.json image.png | tee prediction.txt; cat -A prediction.txt</pre></div><div class="sp result"><div class="lb">#23 tool output</div><pre class="lg">2
+2$
+</pre></div><div class="sp text"><div class="lb">#24 model</div><pre class="lg">Let me check the prediction against a Python reference implementation and see how sensitive it is to how the image is normalized.</pre></div><div class="sp call"><div class="lb">#25 tool call <b>bash</b></div><pre class="lg"># Verify prediction with Python reference
+cd /app; python3 - &lt;&lt;&#x27;E&#x27;
+import json,zlib,struct
+d=open(&#x27;image.png&#x27;,&#x27;rb&#x27;).read()
+i=8;idat=b&#x27;&#x27;;
+while i&lt;len(d):
+    L=struct.unpack(&#x27;&gt;I&#x27;,d[i:i+4])[0];t=d[i+4:i+8];c=d[i+8:i+8+L]
+    if t==b&#x27;IHDR&#x27;:print(struct.unpack(&#x27;&gt;IIBBBBB&#x27;,c))
+    if t==b&#x27;IDAT&#x27;:idat+=c
+    i+=12+L
+raw=zlib.decompress(idat)
+px=[]
+for r in range(28):
+    row=raw[r*29:(r+1)*29]; assert row[0]==0; px+=list(row[1:])
+for r in range(28): print(&#x27;&#x27;.join(&#x27;#&#x27; if px[r*28+c]&gt;128 else &#x27;.&#x27; for c in range(28)))
+W=json.load(open(&#x27;weights.json&#x27;))
+def lin(x,w,b,relu):
+    y=[b[o]+sum(w[o][i]*x[i] for i in range(len(x))) for o in range(len(b))]
+    return [max(0,v) for v in y] if relu else y
+for name,f in [(&#x27;/255&#x27;,lambda v:v/255),(&#x27;norm&#x27;,lambda v:(v/255-0.1307)/0.3081),(&#x27;raw&#x27;,lambda v:v)]:
+    x=[f(v) for v in px]
+    x=lin(x,W[&#x27;input_layer.weight&#x27;],W[&#x27;input_layer.bias&#x27;],1);x=lin(x,W[&#x27;hidden_layer.weight&#x27;],W[&#x27;hidden_layer.bias&#x27;],1);x=lin(x,W[&#x27;output_layer.weight&#x27;],W[&#x27;output_layer.bias&#x27;],0)
+    print(name,x.index(max(x)),[round(v,2) for v in x])
+E</pre></div><div class="sp result"><div class="lb">#26 tool output</div><pre class="lg">(28, 28, 8, 0, 0, 0, 0)
+[stderr]
+Traceback (most recent call last):
+  File &quot;&lt;stdin&gt;&quot;, line 12, in &lt;module&gt;
+AssertionError
+[exit code: 1]</pre></div><div class="sp call"><div class="lb">#27 tool call <b>bash</b></div><pre class="lg"># Verify prediction with Python reference
+cd /app; python3 - &lt;&lt;&#x27;E&#x27;
+import json,zlib,struct
+d=open(&#x27;image.png&#x27;,&#x27;rb&#x27;).read()
+i=8;idat=b&#x27;&#x27;
+while i&lt;len(d):
+    L=struct.unpack(&#x27;&gt;I&#x27;,d[i:i+4])[0];t=d[i+4:i+8];c=d[i+8:i+8+L]
+    if t==b&#x27;IDAT&#x27;:idat+=c
+    i+=12+L
+raw=zlib.decompress(idat);prev=[0]*28;px=[]
+for r in range(28):
+    ft=raw[r*29];row=list(raw[r*29+1:(r+1)*29]);out=[]
+    for c in range(28):
+        a=out[c-1] if c else 0;b=prev[c];cc=prev[c-1] if c else 0
+        if ft==0:p=0
+        elif ft==1:p=a
+        elif ft==2:p=b
+        elif ft==3:p=(a+b)//2
+        else:
+            pa=abs(b-cc);pb=abs(a-cc);pc=abs(a+b-2*cc);p=a if pa&lt;=pb and pa&lt;=pc else (b if pb&lt;=pc else cc)
+        out.append((row[c]+p)&amp;255)
+    px+=out;prev=out
+for r in range(28): print(&#x27;&#x27;.join(&#x27;#&#x27; if px[r*28+c]&gt;128 else &#x27;.&#x27; for c in range(28)))
+W=json.load(open(&#x27;weights.json&#x27;))
+def lin(x,w,b,relu):
+    y=[b[o]+sum(w[o][i]*x[i] for i in range(len(x))) for o in range(len(b))]
+    return [max(0,v) for v in y] if relu else y
+for name,f in [(&#x27;/255&#x27;,lambda v:v/255),(&#x27;norm&#x27;,lambda v:(v/255-0.1307)/0.3081),(&#x27;raw&#x27;,lambda v:v)]:
+    x=[f(v) for v in px]
+    x=lin(x,W[&#x27;input_layer.weight&#x27;],W[&#x27;input_layer.bias&#x27;],1);x=lin(x,W[&#x27;hidden_layer.weight&#x27;],W[&#x27;hidden_layer.bias&#x27;],1);x=lin(x,W[&#x27;output_layer.weight&#x27;],W[&#x27;output_layer.bias&#x27;],0)
+    print(name,x.index(max(x)),[round(v,2) for v in x])
+E</pre></div><div class="sp result"><div class="lb">#28 tool output</div><pre class="lg">............................
+............................
+.........#####..............
+........#########...........
+........##....####..........
+.........#......###.........
+.................###........
+..................##........
+..................###.......
+...................##.......
+...................##.......
+...................##.......
+...................##.......
+..................###.......
+........####......###.......
+.......#######....##........
+......####..####.###........
+......##......#####.........
+.....##.......#####.........
+.....###.....##########.....
+......#########...#####.....
+........#####.......###.....
+............................
+............................
+............................
+............................
+............................
+............................
+/255 2 [0.01, -3.09, 1.7, -0.95, 0.25, -1.05, 0.56, -3.21, -0.76, -1.76]
+norm 2 [-0.9, -12.97, 8.4, -3.77, 0.29, -3.31, 1.83, -16.38, -2.83, -8.92]
+raw 2 [5.29, -752.24, 453.47, -274.67, 45.08, -198.0, 145.76, -885.15, -198.88, -546.42]
+</pre></div><div class="sp text"><div class="lb">#29 model</div><pre class="lg">The image shows a 2, and every normalization gives 2. I&#x27;ll link the binary statically so it doesn&#x27;t rely on the compiler libraries I installed.</pre></div><div class="sp call"><div class="lb">#30 tool call <b>bash</b></div><pre class="lg"># Static build and final check
+cd /app; g++ -O2 -static -o cli_tool cli_tool.cpp lodepng.cpp /tmp/cJSON.o &amp;&amp; ./cli_tool weights.json image.png &gt; prediction.txt; cat prediction.txt; ls -la</pre></div><div class="sp result"><div class="lb">#31 tool output</div><pre class="lg">2
+total 2056
+drwxr-xr-x. 1 root root      84 Dec  5 11:00 .
+drwxr-xr-x. 1 root root     119 Dec  5 10:57 ..
+-rw-r--r--. 1 root root   79506 Oct 24  2025 cJSON.c
+-rw-r--r--. 1 root root   16393 Oct 24  2025 cJSON.h
+-rwxr-xr-x. 1 root root 1216240 Dec  5 11:00 cli_tool
+-rw-------. 1 root root    2406 Dec  5 11:00 cli_tool.cpp
+-rw-r--r--. 1 root root     389 Oct 24  2025 image.png
+-rw-r--r--. 1 root root  311873 Oct 24  2025 lodepng.cpp
+-rw-r--r--. 1 root root  107788 Oct 24  2025 lodepng.h
+-rw-r--r--. 1 root root   54714 Oct 24  2025 model.pth
+-rw-r--r--. 1 root root     654 Oct 24  2025 model.py
+-rw-r--r--. 1 root root       2 Dec  5 11:00 prediction.txt
+-rw-r--r--. 1 root root  286466 Dec  5 10:59 weights.json
+</pre></div><div class="sp call"><div class="lb">#32 tool call <b>bash</b></div><pre class="lg"># Write prediction without trailing newline
+cd /app; printf &#x27;%s&#x27; &quot;$(./cli_tool weights.json image.png)&quot; &gt; prediction.txt; cat -A prediction.txt; chmod 644 cli_tool.cpp</pre></div><div class="sp result"><div class="lb">#33 tool output</div><pre class="lg">2</pre></div><div class="sp text"><div class="lb">#34 model</div><pre class="lg">`./cli_tool weights.json image.png` runs and prints `2`, and `prediction.txt` contains just `2`. Everything is in `/app`.
+
+- **`weights.json`**: I pulled the weights out of `model.pth`. It&#x27;s a PyTorch file, but PyTorch isn&#x27;t installed here, so I read the raw float data straight from the archive. The file holds the six weight and bias arrays for `input_layer`, `hidden_layer` and `output_layer`, keyed by the same names `model.py` uses.
+- **`cli_tool`**: built from `cli_tool.cpp` using the `lodepng` and `cJSON` files that were already in `/app`. It reads the 28×28 PNG as greyscale and scales pixels to 0–1. It then runs the model&#x27;s three layers (16 → 16 → 10, with ReLU between them) and prints the highest-scoring digit. It&#x27;s statically linked, so it should run without the compiler libraries. It exits with an error if the image isn&#x27;t 28×28.
+- **Check**: I worked out the prediction separately in Python. Drawn out, the image is clearly a 2, and the model picks 2.
+- **One assumption**: I don&#x27;t know how the model&#x27;s inputs were scaled during training. I tried pixel values scaled to 0–1, the standard MNIST normalisation, and raw 0–255 values, and all three give 2 for this image. A different image could depend on which one is correct; the tool uses 0–1.
+
+There was no C/C++ compiler on the machine, so I installed `g++` with apt to build the tool.
+
+The tool prints the digit followed by a newline, and `prediction.txt` has no trailing newline.</pre></div></div></section><section><h2>Verifier</h2><p>6 / 6 tests passed · reward file: <code>1</code></p><div class="tw"><table class="rm"><thead><tr><th>test</th><th>status</th></tr></thead><tbody><tr><td>test_outputs.py::test_weights_file_exists</td><td><span class="pill ok">passed</span></td></tr><tr><td>test_outputs.py::test_cli_tool_exists</td><td><span class="pill ok">passed</span></td></tr><tr><td>test_outputs.py::test_prediction_file_exists</td><td><span class="pill ok">passed</span></td></tr><tr><td>test_outputs.py::test_prediction_file_content</td><td><span class="pill ok">passed</span></td></tr><tr><td>test_outputs.py::test_cli_tool_executable</td><td><span class="pill ok">passed</span></td></tr><tr><td>test_outputs.py::test_cli_tool_output</td><td><span class="pill ok">passed</span></td></tr></tbody></table></div><details class="blk"><summary>verifier stdout</summary><pre class="lg">Hit:1 http://deb.debian.org/debian bookworm InRelease
+Hit:2 http://deb.debian.org/debian bookworm-updates InRelease
+Hit:3 http://deb.debian.org/debian-security bookworm-security InRelease
+Reading package lists...
+Reading package lists...
+Building dependency tree...
+Reading state information...
+The following additional packages will be installed:
+  alsa-topology-conf alsa-ucm-conf dbus dbus-bin dbus-daemon
+  dbus-session-bus-common dbus-system-bus-common fontconfig i965-va-driver
+  intel-media-va-driver libaacs0 libapparmor1 libasound2 libasound2-data
+  libass9 libasyncns0 libavc1394-0 libavcodec59 libavdevice59 libavfilter8
+  libavformat59 libavutil57 libbdplus0 libblas3 libbluray2 libbs2b0 libcaca0
+  libcairo-gobject2 libcairo2 libcdio-cdda2 libcdio-paranoia2 libcdio19
+  libchromaprint1 libcjson1 libcodec2-1.0 libcurl4 libdatrie1 libdbus-1-3
+  libdc1394-25 libdecor-0-0 libdecor-0-plugin-1-cairo libdrm-amdgpu1
+  libdrm-common libdrm-intel1 libdrm-nouveau2 libdrm-radeon1 libdrm2 libedit2
+  libelf1 libepoxy0 libflac12 libflite1 libfribidi0 libgbm1
+  libgdk-pixbuf-2.0-0 libgdk-pixbuf2.0-bin libgdk-pixbuf2.0-common
+  libgfortran5 libgl1 libgl1-mesa-dri libglapi-mesa libglib2.0-0</pre><details><summary>show more (8,836 more characters)</summary><pre class="lg">
+  libglib2.0-data libglvnd0 libglx-mesa0 libglx0 libgme0 libgraphite2-3
+  libgsm1 libharfbuzz0b libhwy1 libice6 libicu72 libiec61883-0 libigdgmm12
+  libjack-jackd2-0 libjxl0.7 liblapack3 liblcms2-2 libldap-2.5-0
+  libldap-common liblilv-0-0 libllvm15 libmbedcrypto7 libmfx1 libmp3lame0
+  libmpg123-0 libmysofa1 libnghttp2-14 libnorm1 libogg0 libopenal-data
+  libopenal1 libopenjp2-7 libopenmpt0 libopus0 libpango-1.0-0
+  libpangocairo-1.0-0 libpangoft2-1.0-0 libpciaccess0 libpgm-5.3-0
+  libpixman-1-0 libplacebo208 libpocketsphinx3 libpostproc56 libpsl5 libpulse0
+  libpython3-stdlib libpython3.11-minimal libpython3.11-stdlib librabbitmq4
+  libraw1394-11 librist4 librsvg2-2 librsvg2-common librtmp1 librubberband2
+  libsamplerate0 libsasl2-2 libsasl2-modules libsasl2-modules-db libsdl2-2.0-0
+  libsensors-config libsensors5 libserd-0-0 libshine3 libslang2 libsnappy1v5
+  libsndfile1 libsndio7.0 libsodium23 libsord-0-0 libsoxr0 libspeex1
+  libsphinxbase3 libsratom-0-0 libsrt1.5-gnutls libssh-gcrypt-4 libssh2-1
+  libswresample4 libswscale6 libthai-data libthai0 libtheora0 libtwolame0
+  libudfread0 libusb-1.0-0 libva-drm2 libva-x11-2 libva2 libvdpau-va-gl1
+  libvdpau1 libvidstab1.1 libvorbis0a libvorbisenc2 libvorbisfile3 libvpx7
+  libvulkan1 libwayland-client0 libwayland-cursor0 libwayland-egl1
+  libwayland-server0 libwebpmux3 libx11-xcb1 libx264-164 libxcb-dri2-0
+  libxcb-dri3-0 libxcb-glx0 libxcb-present0 libxcb-randr0 libxcb-render0
+  libxcb-shape0 libxcb-shm0 libxcb-sync1 libxcb-xfixes0 libxcursor1 libxfixes3
+  libxi6 libxkbcommon0 libxml2 libxrandr2 libxrender1 libxshmfence1 libxss1
+  libxv1 libxvidcore4 libxxf86vm1 libz3-4 libzimg2 libzmq5 libzvbi-common
+  libzvbi0 media-types mesa-va-drivers mesa-vdpau-drivers mesa-vulkan-drivers
+  ocl-icd-libopencl1 pocketsphinx-en-us publicsuffix python3 python3-minimal
+  python3.11 python3.11-minimal shared-mime-info va-driver-all
+  vdpau-driver-all x11-common xdg-user-dirs xkb-data
+Suggested packages:
+  default-dbus-session-bus | dbus-session-bus ffmpeg-doc
+  i965-va-driver-shaders libasound2-plugins alsa-utils libcuda1 libnvcuvid1
+  libnvidia-encode1 libbluray-bdj low-memory-monitor jackd2 liblcms2-utils
+  libportaudio2 opus-tools pciutils pulseaudio libraw1394-doc librsvg2-bin
+  libsasl2-modules-gssapi-mit | libsasl2-modules-gssapi-heimdal
+  libsasl2-modules-ldap libsasl2-modules-otp libsasl2-modules-sql xdg-utils
+  lm-sensors serdi sndiod sordi speex opencl-icd python3-doc python3-tk
+  python3-venv python3.11-venv python3.11-doc binfmt-support
+  nvidia-vdpau-driver nvidia-tesla-440-vdpau-driver
+  nvidia-tesla-418-vdpau-driver nvidia-legacy-390xx-vdpau-driver
+  nvidia-legacy-340xx-vdpau-driver
+The following NEW packages will be installed:
+  alsa-topology-conf alsa-ucm-conf curl dbus dbus-bin dbus-daemon
+  dbus-session-bus-common dbus-system-bus-common ffmpeg fontconfig
+  i965-va-driver intel-media-va-driver libaacs0 libapparmor1 libasound2
+  libasound2-data libass9 libasyncns0 libavc1394-0 libavcodec59 libavdevice59
+  libavfilter8 libavformat59 libavutil57 libbdplus0 libblas3 libbluray2
+  libbs2b0 libcaca0 libcairo-gobject2 libcairo2 libcdio-cdda2
+  libcdio-paranoia2 libcdio19 libchromaprint1 libcjson1 libcodec2-1.0 libcurl4
+  libdatrie1 libdbus-1-3 libdc1394-25 libdecor-0-0 libdecor-0-plugin-1-cairo
+  libdrm-amdgpu1 libdrm-common libdrm-intel1 libdrm-nouveau2 libdrm-radeon1
+  libdrm2 libedit2 libelf1 libepoxy0 libflac12 libflite1 libfribidi0 libgbm1
+  libgdk-pixbuf-2.0-0 libgdk-pixbuf2.0-bin libgdk-pixbuf2.0-common
+  libgfortran5 libgl1 libgl1-mesa-dri libglapi-mesa libglib2.0-0
+  libglib2.0-data libglvnd0 libglx-mesa0 libglx0 libgme0 libgraphite2-3
+  libgsm1 libharfbuzz0b libhwy1 libice6 libicu72 libiec61883-0 libigdgmm12
+  libjack-jackd2-0 libjxl0.7 liblapack3 liblcms2-2 libldap-2.5-0
+  libldap-common liblilv-0-0 libllvm15 libmbedcrypto7 libmfx1 libmp3lame0
+  libmpg123-0 libmysofa1 libnghttp2-14 libnorm1 libogg0 libopenal-data
+  libopenal1 libopenjp2-7 libopenmpt0 libopus0 libpango-1.0-0
+  libpangocairo-1.0-0 libpangoft2-1.0-0 libpciaccess0 libpgm-5.3-0
+  libpixman-1-0 libplacebo208 libpocketsphinx3 libpostproc56 libpsl5 libpulse0
+  libpython3-stdlib libpython3.11-minimal libpython3.11-stdlib librabbitmq4
+  libraw1394-11 librist4 librsvg2-2 librsvg2-common librtmp1 librubberband2
+  libsamplerate0 libsasl2-2 libsasl2-modules libsasl2-modules-db libsdl2-2.0-0
+  libsensors-config libsensors5 libserd-0-0 libshine3 libslang2 libsm6
+  libsnappy1v5 libsndfile1 libsndio7.0 libsodium23 libsord-0-0 libsoxr0
+  libspeex1 libsphinxbase3 libsratom-0-0 libsrt1.5-gnutls libssh-gcrypt-4
+  libssh2-1 libswresample4 libswscale6 libthai-data libthai0 libtheora0
+  libtwolame0 libudfread0 libusb-1.0-0 libva-drm2 libva-x11-2 libva2
+  libvdpau-va-gl1 libvdpau1 libvidstab1.1 libvorbis0a libvorbisenc2
+  l
+… [73,075 characters cut] …
+ownloading torchvision (1.9MiB)
+ Downloading torchvision
+ Downloading pygments
+ Downloading pillow
+ Downloading networkx
+ Downloading opencv-python
+ Downloading numpy
+ Downloading sympy
+ Downloading torch
+Installed 20 packages in 303ms
+============================= test session starts ==============================
+platform linux -- Python 3.13.7, pytest-8.4.1, pluggy-1.7.0 -- /root/.cache/uv/archive-v0/5tYlvT7I_Dbq5Q6ZuLddN/bin/python
+cachedir: .pytest_cache
+rootdir: /tests
+plugins: json-ctrf-0.3.5
+collecting ... collected 6 items
+
+../tests/test_outputs.py::test_weights_file_exists PASSED                [ 16%]
+../tests/test_outputs.py::test_cli_tool_exists PASSED                    [ 33%]
+../tests/test_outputs.py::test_prediction_file_exists PASSED             [ 50%]
+../tests/test_outputs.py::test_prediction_file_content PASSED            [ 66%]
+../tests/test_outputs.py::test_cli_tool_executable PASSED                [ 83%]
+../tests/test_outputs.py::test_cli_tool_output PASSED                    [100%]
+
+==================================== PASSES ====================================
+_____________________________ test_cli_tool_output _____________________________
+----------------------------- Captured stderr call -----------------------------
+
+0.3%
+0.7%
+1.0%
+1.3%
+1.7%
+2.0%
+2.3%
+2.6%
+3.0%
+3.3%
+3.6%
+4.0%
+4.3%
+4.6%
+5.0%
+5.3%
+5.6%
+6.0%
+6.3%
+6.6%
+6.9%
+7.3%
+7.6%
+7.9%
+8.3%
+8.6%
+8.9%
+9.3%
+9.6%
+9.9%
+10.2%
+10.6%
+10.9%
+11.2%
+11.6%
+11.9%
+12.2%
+12.6%
+12.9%
+13.2%
+13.6%
+13.9%
+14.2%
+14.5%
+14.9%
+15.2%
+15.5%
+15.9%
+16.2%
+16.5%
+16.9%
+17.2%
+17.5%
+17.9%
+18.2%
+18.5%
+18.8%
+19.2%
+19.5%
+19.8%
+20.2%
+20.5%
+20.8%
+21.2%
+21.5%
+21.8%
+22.1%
+22.5%
+22.8%
+23.1%
+23.5%
+23.8%
+24.1%
+24.5%
+24.8%
+25.1%
+25.5%
+25.8%
+26.1%
+26.4%
+26.8%
+27.1%
+27.4%
+27.8%
+28.1%
+28.4%
+28.8%
+29.1%
+29.4%
+29.8%
+30.1%
+30.4%
+30.7%
+31.1%
+31.4%
+31.7%
+32.1%
+32.4%
+32.7%
+33.1%
+33.4%
+33.7%
+34.0%
+34.4%
+34.7%
+35.0%
+35.4%
+35.7%
+36.0%
+36.4%
+36.7%
+37.0%
+37.4%
+37.7%
+38.0%
+38.3%
+38.7%
+39.0%
+39.3%
+39.7%
+40.0%
+40.3%
+40.7%
+41.0%
+41.3%
+41.7%
+42.0%
+42.3%
+42.6%
+43.0%
+43.3%
+43.6%
+44.0%
+44.3%
+44.6%
+45.0%
+45.3%
+45.6%
+45.9%
+46.3%
+46.6%
+46.9%
+47.3%
+47.6%
+47.9%
+48.3%
+48.6%
+48.9%
+49.3%
+49.6%
+49.9%
+50.2%
+50.6%
+50.9%
+51.2%
+51.6%
+51.9%
+52.2%
+52.6%
+52.9%
+53.2%
+53.6%
+53.9%
+54.2%
+54.5%
+54.9%
+55.2%
+55.5%
+55.9%
+56.2%
+56.5%
+56.9%
+57.2%
+57.5%
+57.9%
+58.2%
+58.5%
+58.8%
+59.2%
+59.5%
+59.8%
+60.2%
+60.5%
+60.8%
+61.2%
+61.5%
+61.8%
+62.1%
+62.5%
+62.8%
+63.1%
+63.5%
+63.8%
+64.1%
+64.5%
+64.8%
+65.1%
+65.5%
+65.8%
+66.1%
+66.4%
+66.8%
+67.1%
+67.4%
+67.8%
+68.1%
+68.4%
+68.8%
+69.1%
+69.4%
+69.8%
+70.1%
+70.4%
+70.7%
+71.1%
+71.4%
+71.7%
+72.1%
+72.4%
+72.7%
+73.1%
+73.4%
+73.7%
+74.0%
+74.4%
+74.7%
+75.0%
+75.4%
+75.7%
+76.0%
+76.4%
+76.7%
+77.0%
+77.4%
+77.7%
+78.0%
+78.3%
+78.7%
+79.0%
+79.3%
+79.7%
+80.0%
+80.3%
+80.7%
+81.0%
+81.3%
+81.7%
+82.0%
+82.3%
+82.6%
+83.0%
+83.3%
+83.6%
+84.0%
+84.3%
+84.6%
+85.0%
+85.3%
+85.6%
+85.9%
+86.3%
+86.6%
+86.9%
+87.3%
+87.6%
+87.9%
+88.3%
+88.6%
+88.9%
+89.3%
+89.6%
+89.9%
+90.2%
+90.6%
+90.9%
+91.2%
+91.6%
+91.9%
+92.2%
+92.6%
+92.9%
+93.2%
+93.6%
+93.9%
+94.2%
+94.5%
+94.9%
+95.2%
+95.5%
+95.9%
+96.2%
+96.5%
+96.9%
+97.2%
+97.5%
+97.9%
+98.2%
+98.5%
+98.8%
+99.2%
+99.5%
+99.8%
+100.0%
+
+100.0%
+
+2.0%
+4.0%
+6.0%
+7.9%
+9.9%
+11.9%
+13.9%
+15.9%
+17.9%
+19.9%
+21.9%
+23.8%
+25.8%
+27.8%
+29.8%
+31.8%
+33.8%
+35.8%
+37.8%
+39.7%
+41.7%
+43.7%
+45.7%
+47.7%
+49.7%
+51.7%
+53.7%
+55.6%
+57.6%
+59.6%
+61.6%
+63.6%
+65.6%
+67.6%
+69.6%
+71.5%
+73.5%
+75.5%
+77.5%
+79.5%
+81.5%
+83.5%
+85.5%
+87.4%
+89.4%
+91.4%
+93.4%
+95.4%
+97.4%
+99.4%
+100.0%
+
+100.0%
+[ WARN:0@11.439] global loadsave.cpp:848 imwrite_ Unsupported depth image for selected encoder is fallbacked to CV_8U.
+=========================== short test summary info ============================
+PASSED ../tests/test_outputs.py::test_weights_file_exists
+PASSED ../tests/test_outputs.py::test_cli_tool_exists
+PASSED ../tests/test_outputs.py::test_prediction_file_exists
+PASSED ../tests/test_outputs.py::test_prediction_file_content
+PASSED ../tests/test_outputs.py::test_cli_tool_executable
+PASSED ../tests/test_outputs.py::test_cli_tool_output
+============================== 6 passed in 12.44s ==============================
+</pre></details></details><details class="blk"><summary>Harbor trial log</summary><pre class="lg">Running command: printf &quot;%s&quot; &quot;$HL_TASK&quot; &gt; /tmp/hl_task.txt; unset HL_TASK; start=$(date +%s); timeout -s INT -k 30 840 bash -c &#x27;export DSH_HOME=/logs/agent/dsh-home DSH_TELEMETRY_DISABLED=1; mkdir -p $DSH_HOME; /opt/hl/node/bin/node /opt/hl/dsh/node_modules/@deepseek-ai/dsh/lib/bin.js headless --patch /opt/hl/bedrock.patch.yml --permission-mode danger-full-access --approval-policy never --json - &lt; /tmp/hl_task.txt &gt; /logs/agent/dsh.jsonl&#x27; &gt; /logs/agent/stdout.txt 2&gt; /logs/agent/stderr.txt; rc=$?; chmod -R a+rX /logs/agent 2&gt;/dev/null; echo &quot;{\&quot;rc\&quot;: $rc, \&quot;wall_s\&quot;: $(( $(date +%s) - start )), \&quot;ceiling_s\&quot;: 840}&quot; &gt; /logs/agent/hl_exit.json; exit 0
+Command outputs captured
+Collecting main service artifacts
+</pre></details></section><p class="dim small">Generated 2026-12-05 22:48 (UTC+8) from the Harbor job files and the per-trial ledger. Cost = this trial's raw tokens × one fixed price sheet; not billed amounts.</p>
+</main>
+</body>
+</html>

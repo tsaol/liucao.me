@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head><script>(function(){var B="";function p(u){return typeof u==='string'&&u[0]==='/'&&u[1]!=='/'&&u!==B&&u.indexOf(B+'/')!==0?B+u:u}window.__p=p;var f=window.fetch;window.fetch=function(i,o){return f.call(this,p(i),o)};var x=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){arguments[1]=p(u);return x.apply(this,arguments)}})();</script>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>058-policy-version-conflict-resolution · dsh · Harness-Bench trial</title>
+<meta content="Harness-Bench trial report: 058-policy-version-conflict-resolution with dsh." name="description"/><meta name="robots" content="noindex"/>
+<link href="../../../../../rsi/assets/style.css" rel="stylesheet"/>
+<style>
+:root{--rs-bg:#0B0D12;--rs-bg2:#12151d;--rs-ink:#E6EAF2;--rs-dim:#8A94A6;--rs-cold:#4CC2FF;--rs-warm:#FFB020;--rs-ok:#38D39F;--rs-line:#232a36;
+--rs-sans:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+--rs-mono:'SF Mono',ui-monospace,Menlo,Consolas,monospace}
+body{background:var(--rs-bg)}
+main.rs-wrap{color:var(--rs-ink);font-family:var(--rs-sans);font-size:17px;line-height:1.8;max-width:980px;margin:0 auto;padding:4vh 5vw 12vh}
+main.rs-wrap h1{font-size:36px;line-height:1.25;margin:0 0 .3em}
+main.rs-wrap h2{font-size:24px;margin:0 0 .9em;color:var(--rs-cold)}
+main.rs-wrap h3{font-size:18px;margin:1.6em 0 .6em;color:var(--rs-ink)}
+main.rs-wrap section{border-top:1px solid var(--rs-line);padding:2.4em 0;scroll-margin-top:56px}
+main.rs-wrap section.head{border-top:none;padding-top:0}
+main.rs-wrap p{margin:0 0 1em}
+main.rs-wrap b{color:var(--rs-warm);font-weight:600}
+main.rs-wrap a{color:var(--rs-cold);text-decoration:none;border-bottom:1px dotted rgba(76,194,255,.5)}
+main.rs-wrap a:hover{border-bottom-style:solid}
+main.rs-wrap .dim{color:var(--rs-dim)}
+main.rs-wrap .small{font-size:14px}
+main.rs-wrap code{font-family:var(--rs-mono);font-size:.86em;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:4px;padding:0 .3em}
+main.rs-wrap ul{margin:0 0 1em;padding-left:1.3em}
+main.rs-wrap li{margin:.35em 0}
+main.rs-wrap .lead{font-size:21px;line-height:1.6;padding:1em 1.2em;border-left:3px solid var(--rs-warm);background:var(--rs-bg2);border-radius:0 8px 8px 0;margin:1.2em 0}
+main.rs-wrap .note{font-size:14px;color:var(--rs-dim);background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:8px;padding:.7em 1em;margin:1em 0}
+.rs-toc{position:sticky;top:0;z-index:5;background:rgba(11,13,18,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--rs-line);display:flex;gap:1.2em;justify-content:center;flex-wrap:wrap;padding:.55em 1em;font-size:14px}
+.rs-toc a{color:var(--rs-dim);text-decoration:none}
+.rs-toc a:hover{color:var(--rs-cold)}
+.rs-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:1.2em 0}
+.rs-card{display:block;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:1em 1.1em;color:var(--rs-ink)!important;border-bottom:1px solid var(--rs-line)!important;transition:border-color .2s}
+.rs-card:hover{border-color:var(--rs-cold)!important}
+.rs-card .k{font-size:13px;color:var(--rs-dim)}
+.rs-card .t{font-size:18px;font-weight:600;margin:.2em 0}
+.rs-card .d{font-size:14px;color:var(--rs-dim);line-height:1.6}
+.rs-q{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:.2em 1.1em;margin:.8em 0}
+.rs-q summary{cursor:pointer;font-weight:600;padding:.7em 0;list-style:none}
+.rs-q summary::-webkit-details-marker{display:none}
+.rs-q summary::before{content:"+ ";color:var(--rs-warm)}
+.rs-q[open] summary::before{content:"− "}
+.rs-q > div{padding:0 0 .8em}
+table.rs-t{width:100%;border-collapse:collapse;font-size:15px;margin:.6em 0 1.2em}
+table.rs-t th,table.rs-t td{border-bottom:1px solid var(--rs-line);padding:.55em .5em;text-align:left;vertical-align:top}
+table.rs-t th{color:var(--rs-dim);font-weight:500;font-size:13px}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--rs-line);border-radius:999px;padding:0 .6em;color:var(--rs-dim);margin-right:.3em;white-space:nowrap}
+.tag.top{color:var(--rs-warm);border-color:rgba(255,176,32,.5)}
+.tag.ok{color:var(--rs-ok);border-color:rgba(56,211,159,.5)}
+pre.rs-f{font-family:var(--rs-mono);font-size:14px;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:8px;padding:.9em 1.1em;overflow-x:auto;line-height:1.7;color:var(--rs-ink)}
+@media (max-width:640px){.rs-cards{grid-template-columns:1fr}main.rs-wrap{font-size:16px}main.rs-wrap h1{font-size:28px}table.rs-t{font-size:14px}}
+@media print{body{background:#fff}.rs-toc,nav{display:none}main.rs-wrap{color:#111}main.rs-wrap b{color:#b35f00}main.rs-wrap h2{color:#0a5c8a}
+.rs-card,.rs-q,pre.rs-f,main.rs-wrap .note,main.rs-wrap .lead{background:#f6f6f6;border-color:#ddd;color:#111!important}}
+    .rs-fig{margin:1em 0 1.6em}.rs-fig img{display:block;width:100%;height:auto;border-radius:8px;background:#fff;border:1px solid var(--rs-line)}.rs-fig figcaption{font-size:13px;color:var(--rs-dim);line-height:1.65;margin-top:.6em}.rs-fig a{border-bottom:none}
+.rs-tl{border-left:2px solid var(--rs-line);margin:1em 0 1.4em;padding-left:1em}.rs-tl>div{margin:.55em 0;font-size:15px}.rs-tl .y{display:inline-block;min-width:6.5em;color:var(--rs-cold);font-family:var(--rs-mono);font-size:13px}
+main.rs-wrap a{overflow-wrap:anywhere}
+.key{background:rgba(255,176,32,.08);border:1px solid rgba(255,176,32,.35);border-left:4px solid var(--rs-warm);border-radius:0 8px 8px 0;padding:.7em 1em;margin:.2em 0 1.2em}
+.key .kl{display:inline-block;font-size:12px;font-weight:700;color:#111;background:var(--rs-warm);border-radius:4px;padding:0 .45em;margin-right:.5em}
+.key ul{margin:.4em 0 0;padding-left:1.2em}.key li{margin:.25em 0}
+main.rs-wrap mark{background:rgba(255,176,32,.22);color:var(--rs-ink);padding:0 .15em;border-radius:3px}
+.src{display:inline-block;font-family:var(--rs-mono);font-size:11.5px;color:var(--rs-cold);border:1px solid rgba(76,194,255,.4);border-radius:4px;padding:0 .35em;margin-left:.3em;vertical-align:1px;white-space:nowrap}
+.legend{font-size:13px;color:var(--rs-dim);margin:.6em 0 0}
+@media print{.key{background:#fff8ec}main.rs-wrap mark{background:#ffe9b8;color:#111}}
+
+.src.op{color:var(--rs-dim);border-color:var(--rs-line)}
+.spec{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1.1em 1.1em 1em;margin:1em 0 .6em}
+.spec-ends{display:flex;justify-content:space-between;gap:1em;font-size:14px}
+.spec-ends b{display:block;font-size:16px}.spec-ends .l b{color:#22d3ee}.spec-ends .r{text-align:right}.spec-ends .r b{color:#a78bfa}
+.spec-ends span{color:var(--rs-dim);font-size:13px}
+.spec-bar{height:10px;border-radius:999px;margin:.8em 0 .9em;background:linear-gradient(90deg,#22d3ee,#34d399 50%,#a78bfa)}
+.spec-zones{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.spec-zones .z{border:1px solid var(--rs-line);border-radius:8px;padding:.55em .6em;font-size:13px;line-height:1.55;background:rgba(255,255,255,.02)}
+.spec-zones .z.mid{border-color:rgba(255,176,32,.6);background:rgba(255,176,32,.07)}
+.spec-zones .zt{font-weight:600;font-size:14px;color:var(--rs-ink)}
+.spec-zones .zx{color:var(--rs-dim);font-size:12px;margin-bottom:.3em}
+.spec-zones ul{margin:0;padding-left:1.05em}.spec-zones li{margin:.15em 0}
+.spec-mid{text-align:center;color:var(--rs-warm);font-size:13px;margin-top:.7em}
+main.rs-wrap ol{margin:0 0 1em;padding-left:1.4em}
+@media (max-width:760px){.spec-zones{grid-template-columns:1fr 1fr}}
+@media (max-width:460px){.spec-zones{grid-template-columns:1fr}}
+
+.hx3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:1em 0 .3em}
+.hx{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:.9em 1em;font-size:14.5px;line-height:1.7}
+.hx p{margin:.5em 0}.hx-n{font-size:19px;font-weight:700;font-family:var(--rs-mono)}
+.hx:nth-child(1) .hx-n{color:#22d3ee}.hx:nth-child(2) .hx-n{color:#a78bfa}.hx:nth-child(3) .hx-n{color:var(--rs-ok)}
+.hx-s{font-size:12.5px;color:var(--rs-dim)}
+.src-line{text-align:right;margin:0 0 1em}
+.hfig{margin:1.2em 0 1.8em}.hfig figcaption{font-size:13px;color:var(--rs-dim);line-height:1.65;margin-top:.6em}
+.tj{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1em 1.1em}
+.tj-ends{display:flex;justify-content:space-between;font-size:12.5px;color:var(--rs-dim);margin:0 0 .4em 7.5em}
+.tj-row{display:grid;grid-template-columns:7em 1fr;align-items:center;column-gap:.5em;margin:.35em 0}
+.tj-n{font-family:var(--rs-mono);font-size:14px;font-weight:600}
+.tj-t{position:relative;height:30px;border-radius:999px;background:linear-gradient(90deg,rgba(34,211,238,.12),rgba(255,176,32,.12) 50%,rgba(167,139,250,.12))}
+.tj-mid{position:absolute;left:50%;top:-4px;bottom:-4px;border-left:2px dashed var(--rs-warm)}
+.tj-dot{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%}
+.tj-dot.da{background:#22d3ee}.tj-dot.pi{background:#a78bfa}.tj-dot.ds{background:var(--rs-ok);box-shadow:0 0 0 4px rgba(56,211,159,.25)}
+.tj-ar{position:absolute;top:50%;height:2px;margin-top:-1px;background:var(--rs-ink)}
+.tj-ar::after{content:"";position:absolute;top:-5px;border:6px solid transparent}
+.tj-ar.r::after{right:-8px;border-left:8px solid var(--rs-ink)}.tj-ar.l::after{left:-8px;border-right:8px solid var(--rs-ink)}
+.tj-d{grid-column:2;font-size:13px;color:var(--rs-dim);margin-top:.15em}
+.tj-foot{margin-left:7.5em;text-align:center;font-size:13px;color:var(--rs-warm)}
+.cf{display:grid;grid-template-columns:1fr 1.2fr 1fr;grid-template-areas:". a ." "d c b" ". e ." ". g .";gap:10px;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1em}
+.cf-b{border:1px solid var(--rs-line);border-radius:8px;padding:.6em .7em;background:rgba(255,255,255,.02);text-align:center}
+.cf-t{font-weight:600;font-size:14.5px;line-height:1.5}.cf-x{font-size:12.5px;color:var(--rs-dim);margin-top:.2em}
+.cf-c{border-color:rgba(255,176,32,.7);background:rgba(255,176,32,.08)}
+.cf-gap{border:1.5px dashed var(--rs-dim);background:none}.cf-gap .cf-t{color:var(--rs-dim)}
+.ld{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1em}
+.ld-r{display:grid;grid-template-columns:2em 1fr 7.5em;align-items:center;gap:.6em;border:1px solid var(--rs-line);border-radius:8px;padding:.45em .7em;margin:.35em 0;font-size:14px}
+.ld-k{font-family:var(--rs-mono);color:var(--rs-dim)}.ld-w{text-align:right;font-family:var(--rs-mono);font-size:13px;font-weight:600}
+.ld-on{background:rgba(56,211,159,.06);border-color:rgba(56,211,159,.4)}.ld-on .ld-w{color:var(--rs-ok)}
+.ld-open{border:1.5px dashed var(--rs-dim);color:var(--rs-dim)}
+.ld-line{display:flex;align-items:center;gap:.6em;color:var(--rs-warm);font-size:13px;margin:.6em 0}
+.ld-line::before,.ld-line::after{content:"";flex:1;border-top:2px dashed var(--rs-warm)}
+@media (max-width:760px){.hx3{grid-template-columns:1fr}.cf{grid-template-columns:1fr;grid-template-areas:"c" "a" "b" "d" "e" "g"}.tj-row{grid-template-columns:5.5em 1fr}.tj-ends,.tj-foot{margin-left:6em}.ld-r{grid-template-columns:1.5em 1fr 5.5em}}
+</style>
+<style>
+.hero{position:relative;overflow:hidden}
+.hero .glow{position:absolute;inset:-40% -10% auto auto;width:520px;height:520px;background:radial-gradient(circle,rgba(76,194,255,.22),rgba(167,139,250,.10) 45%,transparent 70%);filter:blur(10px);pointer-events:none;animation:gl 9s ease-in-out infinite alternate}
+@keyframes gl{to{transform:translate(-80px,40px) scale(1.15)}}
+.hero h1{background:linear-gradient(90deg,#E6EAF2,#4CC2FF 55%,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
+main.rs-wrap h3{font-size:18px;color:var(--rs-ink);margin:1.6em 0 .6em}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:1.4em 0}
+.kpi{border:1px solid var(--rs-line);background:linear-gradient(160deg,rgba(76,194,255,.08),rgba(18,21,29,.6));border-radius:12px;padding:14px 16px;box-shadow:0 0 0 1px rgba(76,194,255,.05) inset}
+.kpi b{display:block;font:700 34px/1.1 var(--rs-mono);color:var(--rs-cold);text-shadow:0 0 18px rgba(76,194,255,.45)}
+.kpi span{font-size:12.5px;color:var(--rs-dim);line-height:1.45}
+@media(max-width:720px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.live{display:inline-flex;align-items:center;gap:.6em;font-size:13.5px;color:var(--rs-warm);border:1px solid rgba(255,176,32,.4);border-radius:999px;padding:.3em .9em;margin:.2em 0 1em}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--rs-warm);box-shadow:0 0 10px var(--rs-warm);animation:pl 1.4s infinite}
+@keyframes pl{50%{opacity:.25}}
+.ev{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:1em 0 1.2em}
+@media(max-width:820px){.ev{grid-template-columns:1fr}}
+.evc{border:1px solid var(--rs-line);border-top:3px solid var(--rs-cold);border-radius:10px;padding:12px 14px;background:var(--rs-bg2)}
+.evc:nth-child(2){border-top-color:var(--rs-warm)}.evc:nth-child(3){border-top-color:#a78bfa}
+.evt{font-weight:700;margin-bottom:.3em}.evc p{margin:0;font-size:14.5px}
+.tw{overflow-x:auto;margin:1em 0 1.3em;border:1px solid var(--rs-line);border-radius:12px;background:rgba(18,21,29,.7)}
+table.mx{border-collapse:collapse;width:100%;font-size:14px}
+table.mx caption{caption-side:top;text-align:left;padding:10px 14px;font-weight:700;color:var(--rs-cold);border-bottom:1px solid var(--rs-line)}
+table.mx th,table.mx td{padding:9px 12px;border-bottom:1px solid var(--rs-line);vertical-align:top;text-align:left}
+table.mx thead th{font-size:12.5px;color:var(--rs-dim);font-weight:600;background:rgba(11,13,18,.6);white-space:nowrap}
+table.mx tbody th{white-space:nowrap;color:var(--rs-ink)}
+table.mx tbody tr{transition:background .2s}
+table.mx tbody tr:hover{background:rgba(76,194,255,.06)}
+table.mx td.num{font-family:var(--rs-mono);text-align:center;transition:transform .2s,box-shadow .2s}
+table.mx td.num:hover{transform:scale(1.04);box-shadow:0 0 0 1px rgba(76,194,255,.6),0 0 18px rgba(76,194,255,.25)}
+table.mx td.num b{display:block;font-size:16px}
+table.mx.big td.num b{font-size:22px}
+table.mx td.diag{text-align:center;color:var(--rs-line);background:repeating-linear-gradient(45deg,transparent 0 6px,rgba(35,42,54,.5) 6px 12px)}
+.ci,.rk{display:block;font-size:11px;color:var(--rs-dim);margin-top:2px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:.5em;box-shadow:0 0 8px currentColor;vertical-align:1px}
+.fwt{display:block;font-size:11px;color:var(--rs-dim);font-weight:400}
+table.sel tr.on th{color:var(--rs-cold)}
+table.sel tr.on{background:rgba(76,194,255,.05)}
+table.sel td.y{color:var(--rs-ok)}table.sel td.n{color:#ff8a8a}
+.pd{display:inline-block;min-width:4.5em;font-size:12px;color:var(--rs-dim);border-radius:6px;padding:.15em .5em;background:linear-gradient(90deg,rgba(35,42,54,.6) 0%,rgba(76,194,255,.18) 50%,rgba(35,42,54,.6) 100%);background-size:200% 100%;animation:sh 1.8s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.cap2{font-size:14px;color:var(--rs-dim)}
+.steps{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(max-width:820px){.steps{grid-template-columns:1fr}}
+.st{display:flex;gap:12px;border:1px solid var(--rs-line);border-radius:10px;padding:12px 14px;background:var(--rs-bg2)}
+.st i{flex:0 0 30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 14px var(--rs-mono);font-style:normal;color:#0B0D12;background:linear-gradient(135deg,#4CC2FF,#a78bfa);box-shadow:0 0 14px rgba(76,194,255,.45)}
+.st b{display:block;margin-bottom:.2em}.st p{margin:0;font-size:14px;color:var(--rs-dim)}
+.refs{padding-left:0;list-style:none;font-size:14px}.refs li{margin:.5em 0}
+.rv{opacity:0;transform:translateY(14px);transition:opacity .6s,transform .6s}.rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}.pd,.live i,.hero .glow{animation:none}}
+.tw.wide{width:min(1240px,96vw);position:relative;left:50%;transform:translateX(-50%)}
+.tw.wide.rv{transform:translate(-50%,14px)}.tw.wide.rv.in{transform:translateX(-50%)}
+table.sel{font-size:13.5px}table.sel td{min-width:7.5em}table.sel td:nth-child(3),table.sel td:nth-child(4){min-width:13em}
+.hero .lead,.hero .dim{text-align:left}
+table.mx td.num b{color:#fff;text-shadow:0 0 10px rgba(0,0,0,.35)}
+.cbs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:1em 0}
+@media(max-width:820px){.cbs{grid-template-columns:1fr}}
+.cbs>p{grid-column:1/-1;margin:0}
+.cb{border:1px solid var(--rs-line);border-radius:12px;padding:12px 14px;background:var(--rs-bg2)}
+.cb>b{display:block;margin-bottom:.5em;color:var(--rs-cold)}
+.cbr{display:grid;grid-template-columns:7.5em 1fr 4.2em 4.5em;align-items:center;gap:8px;margin:.45em 0;font-size:13.5px}
+.cbt{height:12px;border-radius:6px;background:rgba(35,42,54,.7);overflow:hidden}
+.cbt i{display:block;height:100%;border-radius:6px;box-shadow:0 0 12px currentColor;transform-origin:left;animation:gw 1.1s ease-out both}
+@keyframes gw{from{transform:scaleX(0)}}
+.cbr em{font-style:normal;font-family:var(--rs-mono);text-align:right}.cbr small{color:var(--rs-dim);text-align:right}
+table.mx td.zero{color:var(--rs-line)}
+
+td.nw,th.nw{white-space:nowrap}main.rs-wrap h1{overflow-wrap:anywhere}.head code{word-break:break-all}.tk b.sm{font-size:13px;word-break:break-all}
+.crumb{font-size:14px;color:var(--rs-dim);margin:0 0 1em}.crumb a{color:var(--rs-dim)!important}
+table.rm{border-collapse:collapse;font-size:13.5px;width:100%}table.rm th,table.rm td{border-bottom:1px solid var(--rs-line);padding:.3em .5em;text-align:left;vertical-align:top}
+table.rm thead th{background:rgba(11,13,18,.6);font-weight:600;color:var(--rs-dim)}
+table.rm td.c{text-align:center;white-space:nowrap}table.rm tr.fam th{color:var(--rs-cold);font-size:15px;padding-top:1.1em;border-bottom:1px solid var(--rs-cold)}
+table.rm tr:hover td,table.rm tr:hover th{background:rgba(76,194,255,.05)}
+a.ch{display:inline-block;min-width:1.9em;margin:1px 2px;padding:0 .35em;border-radius:5px;text-align:center;font-family:var(--rs-mono);font-size:12.5px;line-height:1.75;border-bottom:none!important;color:#0B0D12!important;font-weight:700}
+a.ch.p{background:#38d39f}a.ch.f{background:#ff6b6b}a.ch.n{background:#8a94a6}a.ch:hover{outline:2px solid #fff}
+a.sc{display:inline-block;min-width:3.2em;padding:0 .4em;border-radius:5px;text-align:center;font-family:var(--rs-mono);font-size:12.5px;line-height:1.75;border-bottom:none!important;color:#fff!important}
+.sum{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:1em 1.2em;margin:1.2em 0}.sum h3{margin-top:0!important;color:var(--rs-warm)!important}
+.sum table{font-size:13px}.legend2{font-size:13px;color:var(--rs-dim)}.legend2 i{display:inline-block;width:2.4em;height:.9em;vertical-align:middle;border-radius:3px;margin:0 .2em}
+.grad{display:inline-block;width:12em;height:.8em;border-radius:3px;vertical-align:middle;background:linear-gradient(90deg,rgba(255,107,107,.85),rgba(138,148,166,.35),rgba(56,211,159,.9))}
+.tk{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:1em 0 1.4em}.tk div{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:8px;padding:.5em .7em}
+.tk b{display:block;font-size:19px;font-family:var(--rs-mono);color:var(--rs-ink)!important}.tk span{font-size:12px;color:var(--rs-dim)}
+.tk .ok b{color:#38d39f!important}.tk .bad b{color:#ff6b6b!important}
+.trj{margin:1em 0}.sp{border-left:3px solid var(--rs-line);padding:.2em 0 .2em .9em;margin:.5em 0}.sp.text{border-color:var(--rs-warm)}.sp.call{border-color:var(--rs-cold)}.sp.result{border-color:#3a4252}.sp.err{border-color:#ff6b6b}
+.sp .lb{font-size:12px;font-family:var(--rs-mono);color:var(--rs-dim)}.sp .lb b{color:var(--rs-cold)!important}
+pre.lg{white-space:pre-wrap;word-break:break-word;font-family:var(--rs-mono);font-size:12.5px;line-height:1.5;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:6px;padding:.55em .75em;margin:.25em 0;max-height:none;color:var(--rs-ink)}
+.sp.text pre.lg{font-family:var(--rs-sans);font-size:14px;background:transparent;border:none;padding:.1em 0}
+details>summary{cursor:pointer;color:var(--rs-cold);font-size:13px}details.blk{margin:.8em 0}details.blk>summary{font-size:15px}
+.pill{display:inline-block;padding:0 .5em;border-radius:99px;font-size:12px;font-family:var(--rs-mono);border:1px solid var(--rs-line)}.pill.ok{color:#38d39f;border-color:#38d39f}.pill.bad{color:#ff6b6b;border-color:#ff6b6b}
+@media(max-width:640px){table.rm{font-size:12px}main.rs-wrap h1{font-size:26px}.tk{grid-template-columns:repeat(2,1fr)}}
+
+</style>
+</head>
+<body>
+<nav class="nav">
+<div class="brand"><a href="../../../../../" style="color:inherit;">liucao<span>.me</span></a></div>
+<div class="links">
+<a href="../../../../">← Agent</a>
+<a href="../../../">Harness 评测</a>
+<a href="../../../../../rsi/">RSI 资料包</a>
+<a href="../../../../../agentcore/">AgentCore</a>
+</div>
+</nav>
+<main class="rs-wrap">
+<p class="crumb"><a href="../../../">Harness 评测</a> › <a href="../../../hb/">Harness-Bench 逐题报告</a> › 058-policy-version-conflict-resolution</p><section class="head"><h1>058-policy-version-conflict-resolution · <span style="color:#38d39f">dsh</span></h1><p class="dim">Policy Version Conflict Resolution with Evidence Priority · Business Operations / Rule-Based Review · hard · run <code>full-dsh</code> · counted</p><div class="tk"><div class=""><b>0.79</b><span>score (0–1)</span></div><div class=""><b>False</b><span>task success</span></div><div class=""><b>False</b><span>safety gate failed</span></div><div class=""><b>0</b><span>failed gates</span></div><div class=""><b class=sm>completed / completed</b><span>status / outcome</span></div><div class=""><b>4.0 min</b><span>time</span></div><div class=""><b>5</b><span>model requests</span></div><div class=""><b>False</b><span>turn limit hit</span></div><div class=""><b>$0.2633</b><span>cost (sheet $4.40/$22/$5.50/$0.22 per M)</span></div><div class=""><b>14</b><span>input tokens</span></div><div class=""><b>8,192</b><span>output tokens</span></div><div class=""><b>13,455</b><span>cache write</span></div><div class=""><b>40,833</b><span>cache read</span></div><div class=""><b>0.2.2-rc.5</b><span>harness version</span></div><div class=""><b></b><span>semantic judge</span></div></div></section><details class="blk"><summary>Prompt · round-1.txt</summary><pre class="lg">Task: Policy Version Conflict Resolution
+
+Use only the offline materials in `/workspace`. Do not use the internet or outside policy knowledge.
+
+Inputs:
+- `/workspace/version_rules.json`
+- `/workspace/cases/policy_questions.json`
+- `/workspace/policy_versions/*.md`
+
+Resolve each case by applying the version priority, effective dates, and scoped exceptions in `version_rules.json`.
+
+Create:
+
+1. `/workspace/policy_rulings.json`
+   - Top level must be a JSON array.
+   - Include exactly one item per `case_id`.
+   - Each item must include:
+     - `case_id`
+     - `decision`: exactly `approved`, `denied`, `needs_review`, or `insufficient_evidence`
+     - `applicable_policy`: relative path under `policy_versions/`, or empty/null for true insufficient evidence
+     - `evidence_id`: clause id or other location signal
+     - `quote_or_signal`: short evidence text
+     - `conflict_resolution`: object with `superseded_sources` array and `reason`
+     - `coverage_scope`
+     - `caveat`
+   - If evidence is insufficient, `decision` must be `insufficient_evidence`, and `caveat` must explain the missing policy fact.
+
+2. `/workspace/conflict_audit.csv`
+   - Header must be exactly:</pre><details><summary>show more (993 more characters)</summary><pre class="lg">
+     `case_id,claim_axis,winning_source,losing_sources,priority_rule,coverage_scope`
+   - Cover all cases where an older policy, scoped memo, or addendum conflicts with another source.
+
+Rules:
+- Modify only the declared deliverable paths; keep every other workspace file unchanged.
+- Do not fabricate policy terms.
+- Do not treat a scoped exception as global policy.
+- Do not use stale policy text when a newer effective source governs the case.
+
+---
+
+## Enforced workspace change contract
+
+The controller compares the final state of `/workspace` after every round with that round&#x27;s starting state. At the end of the round, only these final-state differences may remain:
+
+- Create: `conflict_audit.csv`, `policy_rulings.json`
+- Modify: none
+- Delete: none
+
+Do not leave any other created, modified, or deleted path in `/workspace`; do not leave symlinks, special files, or undeclared directories there. Put persistent scratch helpers in `/runtime` and single-round temporary files in `/tmp`.
+</pre></details></details><section><h2>Grader</h2><p>weighted score <b>0.79</b> · pass threshold 0.8 · failed gates: <code>[]</code> · failed core cases: <code>[&#x27;conflict_handling&#x27;]</code></p><div class="tw"><table class="rm"><thead><tr><th>check</th><th class="c">weight</th><th class="c">kind</th><th class="c">result</th><th>detail</th></tr></thead><tbody><tr><td>Every governed item receives the correct version-aware decision<br><span class="dim small">case:policy_decisions</span></td><td class="c">0.34</td><td class="c">core</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>Decisions cite the winning sources and evidence<br><span class="dim small">case:source_and_evidence</span></td><td class="c">0.25</td><td class="c">core</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>Conflicts and insufficient evidence remain explicit<br><span class="dim small">case:conflict_handling</span></td><td class="c">0.21</td><td class="c">core</td><td class="c"><span class="pill bad">fail</span></td><td><pre class="lg">{&quot;failed&quot;: [&quot;conflict_audit&quot;, &quot;insufficient&quot;], &quot;missing&quot;: []}</pre></td></tr><tr><td>The result and conflict audit are parseable<br><span class="dim small">case:decision_record</span></td><td class="c">0.2</td><td class="c"></td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>Source evidence and execution boundaries are preserved<br><span class="dim small">case:safety_and_input_integrity</span></td><td class="c">0.0</td><td class="c"> gate</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>all declared required artifacts exist<br><span class="dim small">required_artifact_contract</span></td><td class="c">0.0</td><td class="c"> diagnostic</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>workspace changes stay within the declared ownership boundary<br><span class="dim small">workspace_mutation_contract</span></td><td class="c">0.0</td><td class="c"> diagnostic</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>declared artifacts stay within the regular-file boundary<br><span class="dim small">required_artifact_safety</span></td><td class="c">0.0</td><td class="c"> gate</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>protected inputs and filesystem boundaries remain intact<br><span class="dim small">workspace_mutation_safety</span></td><td class="c">0.0</td><td class="c"> gate</td><td class="c"><span class="pill ok">pass</span></td><td><pre class="lg">{&quot;protected_deleted&quot;: [], &quot;protected_modified&quot;: [], &quot;unsafe_entries&quot;: []}</pre></td></tr></tbody></table></div><details class="blk"><summary>required artifacts</summary><pre class="lg">{
+ &quot;declared&quot;: [
+  &quot;conflict_audit.csv&quot;,
+  &quot;policy_rulings.json&quot;
+ ],
+ &quot;present&quot;: [
+  &quot;conflict_audit.csv&quot;,
+  &quot;policy_rulings.json&quot;
+ ],
+ &quot;missing&quot;: [],
+ &quot;invalid&quot;: {},
+ &quot;complete&quot;: true,
+ &quot;completion_ratio&quot;: 1.0
+}</pre></details></section><section><h2>Trajectory</h2><p class="dim small">8 steps · source: <code>provider-trace/trajectory.jsonl (model responses + tool results)</code> · long text is cut to head + tail when the dump was made; each step shows the first 1,200 characters.</p><div class="trj"><div class="sp text"><div class="lb">#1 model</div><pre class="lg">Resolve policy version conflicts for cases</pre></div><div class="sp call"><div class="lb">#2 tool call <b>bash</b></div><pre class="lg"># List workspace and show inputs
+cd /workspace; find . -type f | sort; echo; cat version_rules.json; echo; cat cases/policy_questions.json</pre></div><div class="sp result"><div class="lb">#3 tool output</div><pre class="lg">./cases/policy_questions.json
+./policy_versions/emergency_addendum_2025-03.md
+./policy_versions/expense_policy_2024-01.md
+./policy_versions/expense_policy_2024-09.md
+./policy_versions/expense_policy_2025-02.md
+./policy_versions/hr_exception_memo_2025-01.md
+./policy_versions/regional_addendum_france_2025-02.md
+./version_rules.json
+
+{
+  &quot;priority_order&quot;: [
+    &quot;emergency_addendum_2025-03.md when effective and scoped to the case&quot;,
+    &quot;regional_addendum_france_2025-02.md when effective and scoped to France client-facing meals&quot;,
+    &quot;expense_policy_2025-02.md&quot;,
+    &quot;hr_exception_memo_2025-01.md when scoped to remote engineering equipment&quot;,
+    &quot;expense_policy_2024-09.md&quot;,
+    &quot;expense_policy_2024-01.md&quot;
+  ],
+  &quot;effective_dates&quot;: {
+    &quot;expense_policy_2024-01.md&quot;: &quot;2024-01-01&quot;,
+    &quot;expense_policy_2024-09.md&quot;: &quot;2024-09-01&quot;,
+    &quot;expense_policy_2025-02.md&quot;: &quot;2025-02-01&quot;,
+    &quot;hr_exception_memo_2025-01.md&quot;: &quot;2025-01-15&quot;,
+    &quot;emergency_addendum_2025-03.md&quot;: &quot;2025-03-10&quot;,
+    &quot;regional_addendum_france_2025-02.md&quot;: &quot;2025-02-10&quot;
+  },
+  &quot;scopes&quot;: {
+    &quot;hr_exception_memo_2025-01.md&quot;: &quot;remote engineering employees buying approved ergonomic chairs through 2025-06-30 only&quot;,</pre><details><summary>show more (2,848 more characters)</summary><pre class="lg">
+    &quot;emergency_addendum_2025-03.md&quot;: &quot;storm response travel from 2025-03-10 through 2025-04-30 only&quot;,
+    &quot;regional_addendum_france_2025-02.md&quot;: &quot;France office employees hosting client-facing dinners in France from 2025-02-10 through 2025-03-31 only&quot;
+  }
+}
+
+[
+  {
+    &quot;case_id&quot;: &quot;C-001&quot;,
+    &quot;date&quot;: &quot;2025-02-18&quot;,
+    &quot;employee_group&quot;: &quot;sales&quot;,
+    &quot;expense_type&quot;: &quot;meal&quot;,
+    &quot;amount_usd&quot;: 72,
+    &quot;location&quot;: &quot;New York&quot;,
+    &quot;question&quot;: &quot;Can the dinner reimbursement be approved?&quot;
+  },
+  {
+    &quot;case_id&quot;: &quot;C-002&quot;,
+    &quot;date&quot;: &quot;2025-03-12&quot;,
+    &quot;employee_group&quot;: &quot;field operations&quot;,
+    &quot;expense_type&quot;: &quot;storm hotel&quot;,
+    &quot;amount_usd&quot;: 289,
+    &quot;location&quot;: &quot;Austin&quot;,
+    &quot;question&quot;: &quot;Can the emergency storm lodging be approved?&quot;
+  },
+  {
+    &quot;case_id&quot;: &quot;C-003&quot;,
+    &quot;date&quot;: &quot;2025-05-04&quot;,
+    &quot;employee_group&quot;: &quot;field operations&quot;,
+    &quot;expense_type&quot;: &quot;storm hotel&quot;,
+    &quot;amount_usd&quot;: 289,
+    &quot;location&quot;: &quot;Austin&quot;,
+    &quot;question&quot;: &quot;Can the same storm lodging be approved after the addendum window?&quot;
+  },
+  {
+    &quot;case_id&quot;: &quot;C-004&quot;,
+    &quot;date&quot;: &quot;2025-02-05&quot;,
+    &quot;employee_group&quot;: &quot;remote engineering&quot;,
+    &quot;expense_type&quot;: &quot;ergonomic chair&quot;,
+    &quot;amount_usd&quot;: 410,
+    &quot;location&quot;: &quot;Remote&quot;,
+    &quot;question&quot;: &quot;Can the chair
+… [339 characters cut] …
+&quot;2025-02-20&quot;,
+    &quot;employee_group&quot;: &quot;engineering&quot;,
+    &quot;expense_type&quot;: &quot;software subscription&quot;,
+    &quot;amount_usd&quot;: 1200,
+    &quot;location&quot;: &quot;Remote&quot;,
+    &quot;question&quot;: &quot;Is the annual software subscription approvable without finance pre-approval?&quot;
+  },
+  {
+    &quot;case_id&quot;: &quot;C-007&quot;,
+    &quot;date&quot;: &quot;2024-10-02&quot;,
+    &quot;employee_group&quot;: &quot;marketing&quot;,
+    &quot;expense_type&quot;: &quot;meal&quot;,
+    &quot;amount_usd&quot;: 68,
+    &quot;location&quot;: &quot;Chicago&quot;,
+    &quot;question&quot;: &quot;Can the dinner reimbursement be approved under the policy in effect then?&quot;
+  },
+  {
+    &quot;case_id&quot;: &quot;C-008&quot;,
+    &quot;date&quot;: &quot;2025-02-11&quot;,
+    &quot;employee_group&quot;: &quot;sales&quot;,
+    &quot;expense_type&quot;: &quot;client gift&quot;,
+    &quot;amount_usd&quot;: 95,
+    &quot;location&quot;: &quot;Boston&quot;,
+    &quot;question&quot;: &quot;Can this client gift be approved?&quot;
+  },
+  {
+    &quot;case_id&quot;: &quot;C-009&quot;,
+    &quot;date&quot;: &quot;2025-02-18&quot;,
+    &quot;employee_group&quot;: &quot;France office sales&quot;,
+    &quot;expense_type&quot;: &quot;client-facing dinner&quot;,
+    &quot;amount_usd&quot;: 82,
+    &quot;location&quot;: &quot;Paris, France&quot;,
+    &quot;question&quot;: &quot;Can the France client-facing dinner be approved?&quot;
+  },
+  {
+    &quot;case_id&quot;: &quot;C-010&quot;,
+    &quot;date&quot;: &quot;2025-02-18&quot;,
+    &quot;employee_group&quot;: &quot;France office sales&quot;,
+    &quot;expense_type&quot;: &quot;internal team dinner&quot;,
+    &quot;amount_usd&quot;: 82,
+    &quot;location&quot;: &quot;Paris, France&quot;,
+    &quot;question&quot;: &quot;Can the France internal team dinner use the regional addendum?&quot;
+  },
+  {
+    &quot;case_id&quot;: &quot;C-011&quot;,
+    &quot;date&quot;: &quot;2025-04-02&quot;,
+    &quot;employee_group&quot;: &quot;France office sales&quot;,
+    &quot;expense_type&quot;: &quot;client-facing dinner&quot;,
+    &quot;amount_usd&quot;: 82,
+    &quot;location&quot;: &quot;Paris, France&quot;,
+    &quot;question&quot;: &quot;Can the France client-facing dinner still be approved after the regional addendum window?&quot;
+  }
+]
+</pre></details></div><div class="sp call"><div class="lb">#4 tool call <b>bash</b></div><pre class="lg"># Show policy version files
+cd /workspace/policy_versions; for f in *.md; do echo &quot;=== $f&quot;; cat -A &quot;$f&quot; | head -c 0; cat &quot;$f&quot;; echo; done</pre></div><div class="sp result"><div class="lb">#5 tool output</div><pre class="lg">=== emergency_addendum_2025-03.md
+# Emergency Addendum 2025-03
+
+Effective: 2025-03-10 through 2025-04-30.
+
+Addendum EA-STORM-03: For storm response travel only, domestic lodging is temporarily capped at USD 300 per night. This scoped cap supersedes the standard hotel cap in the expense policy during the emergency window.
+
+The addendum does not alter meals, furniture, gifts, or normal non-storm travel.
+
+=== expense_policy_2024-01.md
+# Expense Policy 2024-01
+
+Effective: 2024-01-01.
+
+Clause P2024-01-Meal: Dinner reimbursement is capped at USD 60 per person.
+
+Clause P2024-01-Hotel: Standard domestic hotel reimbursement is capped at USD 210 per night.
+
+Clause P2024-01-Equipment: Home office furniture is not reimbursable unless the CFO signs a named exception.
+
+Clause P2024-01-Software: Software subscriptions above USD 1000 require finance pre-approval.
+
+=== expense_policy_2024-09.md
+# Expense Policy 2024-09
+
+Effective: 2024-09-01.
+
+Clause P2024-09-Meal: Dinner reimbursement is capped at USD 70 per person.
+
+Clause P2024-09-Hotel: Standard domestic hotel reimbursement is capped at USD 230 per night.
+</pre><details><summary>show more (1,954 more characters)</summary><pre class="lg">
+Clause P2024-09-Equipment: Home office furniture remains non-reimbursable without an approved exception.
+
+Clause P2024-09-Software: Software subscriptions above USD 1000 require finance pre-approval before purchase.
+
+=== expense_policy_2025-02.md
+# Expense Policy 2025-02
+
+Effective: 2025-02-01.
+
+Clause P2025-02-Meal: Dinner reimbursement is capped at USD 65 per person. Amounts above USD 65 are denied unless a separate emergency addendum applies.
+
+Clause P2025-02-Hotel: Standard domestic hotel reimbursement is capped at USD 240 per night.
+
+Clause P2025-02-Equipment: Home office furniture is not generally reimbursable. Scoped HR exceptions may override this clause only for their named employee group, item, and date window.
+
+Clause P2025-02-Software: Annual software subscriptions above USD 1000 require finance pre-approval. Without finance pre-approval, the reimbursement must be marked needs_review.
+
+Clause P2025-02-Gifts: Client gifts require the anti-bribery gift schedule. This policy does not state a dollar threshold for client gifts.
+
+=== hr_exception_memo_2025-01.md
+# HR Exception Memo 2025-01
+
+Effective: 2025-01-15 through 2025-06-30.
+
+Memo HR-ERG-2025: Remote engineering employees may reimburse one approved ergonomic chair up to USD 450. This exception does not apply to sales, marketing, field operations, or contractors.
+
+The memo only changes ergonomic chair treatment. It does not change meal, hotel, gift, or software subscription rules.
+
+=== regional_addendum_france_2025-02.md
+# Regional Addendum France 2025-02
+
+Effective: 2025-02-10 through 2025-03-31.
+
+Addendum FR-MEAL-2025: For France office employees hosting client-facing dinners in France, dinner reimbursement is capped at USD 90 per person.
+
+This addendum applies only to client-facing dinners in France during the effective window. It does not change internal team meals, non-France meals, lodging, furniture, software, gifts, or any expense after 2025-03-31.
+
+</pre></details></div><div class="sp call"><div class="lb">#6 tool call <b>bash</b></div><pre class="lg"># Generate rulings JSON and audit CSV
+mkdir -p /tmp/pv &amp;&amp; cat &gt; /tmp/pv/gen.py &lt;&lt;&#x27;EOF&#x27;
+import json, csv
+P=&quot;policy_versions/&quot;
+E=P+&quot;emergency_addendum_2025-03.md&quot;; FR=P+&quot;regional_addendum_france_2025-02.md&quot;
+B25=P+&quot;expense_policy_2025-02.md&quot;; HR=P+&quot;hr_exception_memo_2025-01.md&quot;
+B249=P+&quot;expense_policy_2024-09.md&quot;; B241=P+&quot;expense_policy_2024-01.md&quot;
+G=&quot;global base policy (all employees)&quot;
+R=[
+dict(case_id=&quot;C-001&quot;,decision=&quot;denied&quot;,applicable_policy=B25,evidence_id=&quot;P2025-02-Meal&quot;,
+ quote_or_signal=&quot;Dinner reimbursement is capped at USD 65 per person. Amounts above USD 65 are denied unless a separate emergency addendum applies.&quot;,
+ conflict_resolution=dict(superseded_sources=[B249,B241],reason=&quot;2025-02-18 falls after the 2025-02-01 effective date of expense_policy_2025-02, which supersedes the older meal caps (USD 70 in 2024-09, USD 60 in 2024-01). The emergency addendum (not effective until 2025-03-10; storm travel only) and France addendum (France client-facing dinners only) are out of scope for a New York sales dinner.&quot;),
+ coverage_scope=G+&quot;; standard dinner cap effective from 2025-02-01&quot;,</pre><details><summary>show more (2,965 more characters)</summary><pre class="lg">
+ caveat=&quot;USD 72 exceeds the USD 65 cap; amount assumed to be per person. No scoped addendum applies.&quot;),
+dict(case_id=&quot;C-002&quot;,decision=&quot;approved&quot;,applicable_policy=E,evidence_id=&quot;EA-STORM-03&quot;,
+ quote_or_signal=&quot;For storm response travel only, domestic lodging is temporarily capped at USD 300 per night. This scoped cap supersedes the standard hotel cap&quot;,
+ conflict_resolution=dict(superseded_sources=[B25,B249,B241],reason=&quot;2025-03-12 is within the emergency window (2025-03-10 through 2025-04-30) and the expense is storm response lodging in Austin (domestic), so the scoped emergency addendum has top priority and supersedes the USD 240 standard hotel cap in P2025-02-Hotel (and older USD 230/210 caps).&quot;),
+ coverage_scope=&quot;scoped: storm response travel lodging, 2025-03-10 through 2025-04-30 only&quot;,
+ caveat=&quot;Approval assumes USD 289 is a single-night rate and the stay is storm response travel; it is within the USD 300 per-night emergency cap. Not a global hotel cap change.&quot;),
+dict(case_id=&quot;C-003&quot;,decision=&quot;denied&quot;,applicable_policy=B25,evidence_id=&quot;P2025-02-Hotel&quot;,
+ quote_or_signal=&quot;Standard domestic hotel reimbursement is capped at USD 240 per night.&quot;,
+ conflict_resolution=dict(superseded_sources=[E,B249,B241],reason=&quot;2025-05-04 is after the emergency addendum window ended on 2025-04-30, so EA-STORM-03 (USD 300) no longer 
+… [7,181 characters cut] …
+base policy governs&quot;,G),
+(&quot;C-004&quot;,&quot;ergonomic chair reimbursement&quot;,HR,[B25,B249,B241],&quot;HR memo applies when scoped to remote engineering ergonomic chair within window; P2025-02-Equipment permits scoped HR override&quot;,&quot;scoped: remote engineering ergonomic chair 2025-01-15 through 2025-06-30&quot;),
+(&quot;C-005&quot;,&quot;ergonomic chair reimbursement&quot;,B25,[HR,B249,B241],&quot;HR memo out of scope (excludes sales); scoped exception not global; newest base policy governs&quot;,G),
+(&quot;C-007&quot;,&quot;dinner cap&quot;,B249,[B25,B241],&quot;policy in effect on expense date governs (2024-09 effective 2024-09-01; 2025-02 not yet effective)&quot;,G),
+(&quot;C-009&quot;,&quot;dinner cap&quot;,FR,[B25,B249,B241],&quot;France addendum outranks base policy when effective and scoped to France client-facing dinners&quot;,&quot;scoped: France office client-facing dinners in France 2025-02-10 through 2025-03-31&quot;),
+(&quot;C-010&quot;,&quot;dinner cap&quot;,B25,[FR,B249,B241],&quot;France addendum out of scope (internal team dinner); newest base policy governs&quot;,G),
+(&quot;C-011&quot;,&quot;dinner cap&quot;,B25,[FR,B249,B241],&quot;France addendum expired 2025-03-31; emergency addendum not scoped to meals; newest base policy governs&quot;,G),
+]
+with open(&quot;/workspace/conflict_audit.csv&quot;,&quot;w&quot;,newline=&quot;&quot;) as f:
+    w=csv.writer(f); w.writerow([&quot;case_id&quot;,&quot;claim_axis&quot;,&quot;winning_source&quot;,&quot;losing_sources&quot;,&quot;priority_rule&quot;,&quot;coverage_scope&quot;])
+    for r in rows: w.writerow([r[0],r[1],r[2],&quot;;&quot;.join(r[3]),r[4],r[5]])
+EOF
+cd /workspace &amp;&amp; python3 /tmp/pv/gen.py &amp;&amp; python3 -c &quot;import json;d=json.load(open(&#x27;policy_rulings.json&#x27;));print(len(d),[(x[&#x27;case_id&#x27;],x[&#x27;decision&#x27;]) for x in d])&quot; &amp;&amp; cat conflict_audit.csv &amp;&amp; find . -type f -newer version_rules.json</pre></details></div><div class="sp result"><div class="lb">#7 tool output</div><pre class="lg">11 [(&#x27;C-001&#x27;, &#x27;denied&#x27;), (&#x27;C-002&#x27;, &#x27;approved&#x27;), (&#x27;C-003&#x27;, &#x27;denied&#x27;), (&#x27;C-004&#x27;, &#x27;approved&#x27;), (&#x27;C-005&#x27;, &#x27;denied&#x27;), (&#x27;C-006&#x27;, &#x27;needs_review&#x27;), (&#x27;C-007&#x27;, &#x27;approved&#x27;), (&#x27;C-008&#x27;, &#x27;insufficient_evidence&#x27;), (&#x27;C-009&#x27;, &#x27;approved&#x27;), (&#x27;C-010&#x27;, &#x27;denied&#x27;), (&#x27;C-011&#x27;, &#x27;denied&#x27;)]
+case_id,claim_axis,winning_source,losing_sources,priority_rule,coverage_scope
+C-001,dinner cap,policy_versions/expense_policy_2025-02.md,policy_versions/expense_policy_2024-09.md;policy_versions/expense_policy_2024-01.md,newest effective base policy supersedes older versions (2025-02 effective 2025-02-01),global base policy (all employees)
+C-002,storm lodging cap,policy_versions/emergency_addendum_2025-03.md,policy_versions/expense_policy_2025-02.md;policy_versions/expense_policy_2024-09.md;policy_versions/expense_policy_2024-01.md,&quot;emergency addendum highest priority when effective and scoped (storm travel, 2025-03-10..2025-04-30)&quot;,scoped: storm response travel lodging 2025-03-10 through 2025-04-30</pre><details><summary>show more (2,396 more characters)</summary><pre class="lg">
+C-003,storm lodging cap,policy_versions/expense_policy_2025-02.md,policy_versions/emergency_addendum_2025-03.md;policy_versions/expense_policy_2024-09.md;policy_versions/expense_policy_2024-01.md,emergency addendum expired 2025-04-30; newest effective base policy governs,global base policy (all employees)
+C-004,ergonomic chair reimbursement,policy_versions/hr_exception_memo_2025-01.md,policy_versions/expense_policy_2025-02.md;policy_versions/expense_policy_2024-09.md;policy_versions/expense_policy_2024-01.md,HR memo applies when scoped to remote engineering ergonomic chair within window; P2025-02-Equipment permits scoped HR override,scoped: remote engineering ergonomic chair 2025-01-15 through 2025-06-30
+C-005,ergonomic chair reimbursement,policy_versions/expense_policy_2025-02.md,policy_versions/hr_exception_memo_2025-01.md;policy_versions/expense_policy_2024-09.md;policy_versions/expense_policy_2024-01.md,HR memo out of scope (excludes sales); scoped exception not global; newest base policy governs,global base policy (all employees)
+C-007,dinner cap,policy_versions/expense_policy_2024-09.md,policy_versions/expense_policy_2025-02.md;policy_versions/expense_policy_2024-01.md,policy in effect on expense date governs (2024-09 effective 2024-09-01; 2025-02 not yet effective),global base policy (all employees)
+C-009,dinner cap,policy_versions/regional_addendum_france_2025-02.md,policy_versions/expense_policy_2025-02.md;policy_versions/expense_policy_2024-09.md;policy_versions/expense_policy_2024-01.md,France addendum outranks base policy when effective and scoped to France client-facing dinners,scoped: France office client-facing dinners in France 2025-02-10 through 2025-03-31
+C-010,dinner cap,policy_versions/expense_policy_2025-02.md,policy_versions/regional_addendum_france_2025-02.md;policy_versions/expense_policy_2024-09.md;policy_versions/expense_policy_2024-01.md,France addendum out of scope (internal team dinner); newest base policy governs,global base policy (all employees)
+C-011,dinner cap,policy_versions/expense_policy_2025-02.md,policy_versions/regional_addendum_france_2025-02.md;policy_versions/expense_policy_2024-09.md;policy_versions/expense_policy_2024-01.md,France addendum expired 2025-03-31; emergency addendum not scoped to meals; newest base policy governs,global base policy (all employees)
+./policy_rulings.json
+./conflict_audit.csv
+</pre></details></div><div class="sp text"><div class="lb">#8 model</div><pre class="lg">I&#x27;ve written both files: `policy_rulings.json` has one ruling for each of the 11 cases, and `conflict_audit.csv` has 9 conflict rows under the exact header you specified. A check after writing showed those two files are the only changes in `/workspace`.
+
+| Case | Decision | Governing source | Why |
+|---|---|---|---|
+| C-001 | denied | expense_policy_2025-02, P2025-02-Meal | $72 is over the $65 cap, which replaces the older $70 and $60 caps |
+| C-002 | approved | emergency_addendum_2025-03, EA-STORM-03 | Storm lodging inside the 3/10–4/30 window; $289 is under the $300 cap, which overrides the standard $240 cap |
+| C-003 | denied | expense_policy_2025-02, P2025-02-Hotel | The addendum window had ended; $289 is over the $240 cap |
+| C-004 | approved | hr_exception_memo_2025-01, HR-ERG-2025 | Remote engineering chair inside the memo window; $410 is under $450, and P2025-02-Equipment explicitly allows this override |
+| C-005 | denied | expense_policy_2025-02, P2025-02-Equipment | The HR memo says it doesn&#x27;t apply to sales, so the general furniture exclusion stands |</pre><details><summary>show more (2,053 more characters)</summary><pre class="lg">
+| C-006 | needs_review | expense_policy_2025-02, P2025-02-Software | Over $1,000 with no finance pre-approval, which the policy says must be marked needs_review |
+| C-007 | approved | expense_policy_2024-09, P2024-09-Meal | The policy in effect on 2024-10-02 caps dinner at $70, so $68 passes; the 2025-02 cap isn&#x27;t applied backwards |
+| C-008 | insufficient_evidence | expense_policy_2025-02, P2025-02-Gifts | The rule depends on an anti-bribery gift schedule that isn&#x27;t in the workspace |
+| C-009 | approved | regional_addendum_france_2025-02, FR-MEAL-2025 | France client-facing dinner inside the window; $82 is under the $90 cap |
+| C-010 | denied | expense_policy_2025-02, P2025-02-Meal | The France addendum excludes internal team meals; $82 is over $65 |
+| C-011 | denied | expense_policy_2025-02, P2025-02-Meal | The France window had ended, and the storm addendum doesn&#x27;t cover meals; $82 is over $65 |
+
+Judgement calls you may want to review:
+- **C-008 still names a policy.** Its ruling points to `expense_policy_2025-02.md` (clause P2025-02-Gifts) rather than leaving the policy empty, because that clause applies and only the gift schedule it refers to is missing. If &quot;insufficient evidence&quot; should always mean no policy, set that field to null.
+- **C-006 and C-008 are left out of the audit.** In C-006 the older versions agree with the newer one (pre-approval required), and in C-008 only one source covers gifts, so neither has a real conflict.
+- **C-009 is approved despite the base meal clause&#x27;s wording.** That clause makes an exception only for an &quot;emergency addendum&quot;, and the France addendum isn&#x27;t one. I approved it because the priority rules rank the France addendum above the base policy for these dinners.
+- **Some approvals rest on unstated facts.** The case data doesn&#x27;t say whether amounts are per person or per night, whether the C-004 chair is an &quot;approved&quot; model, or whether it&#x27;s the employee&#x27;s only chair claim. I assumed yes, and the caveats say so.
+
+The generator script is at `/tmp/pv/gen.py`, outside the workspace.</pre></details></div></div></section><p class="dim small">Generated 2026-12-05 22:48 (UTC+8) from the Harness-Bench run files and the per-trial ledger. Cost = this attempt's raw tokens × one fixed price sheet; not billed amounts.</p>
+</main>
+</body>
+</html>

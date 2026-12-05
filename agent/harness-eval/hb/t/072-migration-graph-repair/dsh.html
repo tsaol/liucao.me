@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head><script>(function(){var B="";function p(u){return typeof u==='string'&&u[0]==='/'&&u[1]!=='/'&&u!==B&&u.indexOf(B+'/')!==0?B+u:u}window.__p=p;var f=window.fetch;window.fetch=function(i,o){return f.call(this,p(i),o)};var x=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){arguments[1]=p(u);return x.apply(this,arguments)}})();</script>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>072-migration-graph-repair · dsh · Harness-Bench trial</title>
+<meta content="Harness-Bench trial report: 072-migration-graph-repair with dsh." name="description"/><meta name="robots" content="noindex"/>
+<link href="../../../../../rsi/assets/style.css" rel="stylesheet"/>
+<style>
+:root{--rs-bg:#0B0D12;--rs-bg2:#12151d;--rs-ink:#E6EAF2;--rs-dim:#8A94A6;--rs-cold:#4CC2FF;--rs-warm:#FFB020;--rs-ok:#38D39F;--rs-line:#232a36;
+--rs-sans:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+--rs-mono:'SF Mono',ui-monospace,Menlo,Consolas,monospace}
+body{background:var(--rs-bg)}
+main.rs-wrap{color:var(--rs-ink);font-family:var(--rs-sans);font-size:17px;line-height:1.8;max-width:980px;margin:0 auto;padding:4vh 5vw 12vh}
+main.rs-wrap h1{font-size:36px;line-height:1.25;margin:0 0 .3em}
+main.rs-wrap h2{font-size:24px;margin:0 0 .9em;color:var(--rs-cold)}
+main.rs-wrap h3{font-size:18px;margin:1.6em 0 .6em;color:var(--rs-ink)}
+main.rs-wrap section{border-top:1px solid var(--rs-line);padding:2.4em 0;scroll-margin-top:56px}
+main.rs-wrap section.head{border-top:none;padding-top:0}
+main.rs-wrap p{margin:0 0 1em}
+main.rs-wrap b{color:var(--rs-warm);font-weight:600}
+main.rs-wrap a{color:var(--rs-cold);text-decoration:none;border-bottom:1px dotted rgba(76,194,255,.5)}
+main.rs-wrap a:hover{border-bottom-style:solid}
+main.rs-wrap .dim{color:var(--rs-dim)}
+main.rs-wrap .small{font-size:14px}
+main.rs-wrap code{font-family:var(--rs-mono);font-size:.86em;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:4px;padding:0 .3em}
+main.rs-wrap ul{margin:0 0 1em;padding-left:1.3em}
+main.rs-wrap li{margin:.35em 0}
+main.rs-wrap .lead{font-size:21px;line-height:1.6;padding:1em 1.2em;border-left:3px solid var(--rs-warm);background:var(--rs-bg2);border-radius:0 8px 8px 0;margin:1.2em 0}
+main.rs-wrap .note{font-size:14px;color:var(--rs-dim);background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:8px;padding:.7em 1em;margin:1em 0}
+.rs-toc{position:sticky;top:0;z-index:5;background:rgba(11,13,18,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--rs-line);display:flex;gap:1.2em;justify-content:center;flex-wrap:wrap;padding:.55em 1em;font-size:14px}
+.rs-toc a{color:var(--rs-dim);text-decoration:none}
+.rs-toc a:hover{color:var(--rs-cold)}
+.rs-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:1.2em 0}
+.rs-card{display:block;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:1em 1.1em;color:var(--rs-ink)!important;border-bottom:1px solid var(--rs-line)!important;transition:border-color .2s}
+.rs-card:hover{border-color:var(--rs-cold)!important}
+.rs-card .k{font-size:13px;color:var(--rs-dim)}
+.rs-card .t{font-size:18px;font-weight:600;margin:.2em 0}
+.rs-card .d{font-size:14px;color:var(--rs-dim);line-height:1.6}
+.rs-q{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:.2em 1.1em;margin:.8em 0}
+.rs-q summary{cursor:pointer;font-weight:600;padding:.7em 0;list-style:none}
+.rs-q summary::-webkit-details-marker{display:none}
+.rs-q summary::before{content:"+ ";color:var(--rs-warm)}
+.rs-q[open] summary::before{content:"− "}
+.rs-q > div{padding:0 0 .8em}
+table.rs-t{width:100%;border-collapse:collapse;font-size:15px;margin:.6em 0 1.2em}
+table.rs-t th,table.rs-t td{border-bottom:1px solid var(--rs-line);padding:.55em .5em;text-align:left;vertical-align:top}
+table.rs-t th{color:var(--rs-dim);font-weight:500;font-size:13px}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--rs-line);border-radius:999px;padding:0 .6em;color:var(--rs-dim);margin-right:.3em;white-space:nowrap}
+.tag.top{color:var(--rs-warm);border-color:rgba(255,176,32,.5)}
+.tag.ok{color:var(--rs-ok);border-color:rgba(56,211,159,.5)}
+pre.rs-f{font-family:var(--rs-mono);font-size:14px;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:8px;padding:.9em 1.1em;overflow-x:auto;line-height:1.7;color:var(--rs-ink)}
+@media (max-width:640px){.rs-cards{grid-template-columns:1fr}main.rs-wrap{font-size:16px}main.rs-wrap h1{font-size:28px}table.rs-t{font-size:14px}}
+@media print{body{background:#fff}.rs-toc,nav{display:none}main.rs-wrap{color:#111}main.rs-wrap b{color:#b35f00}main.rs-wrap h2{color:#0a5c8a}
+.rs-card,.rs-q,pre.rs-f,main.rs-wrap .note,main.rs-wrap .lead{background:#f6f6f6;border-color:#ddd;color:#111!important}}
+    .rs-fig{margin:1em 0 1.6em}.rs-fig img{display:block;width:100%;height:auto;border-radius:8px;background:#fff;border:1px solid var(--rs-line)}.rs-fig figcaption{font-size:13px;color:var(--rs-dim);line-height:1.65;margin-top:.6em}.rs-fig a{border-bottom:none}
+.rs-tl{border-left:2px solid var(--rs-line);margin:1em 0 1.4em;padding-left:1em}.rs-tl>div{margin:.55em 0;font-size:15px}.rs-tl .y{display:inline-block;min-width:6.5em;color:var(--rs-cold);font-family:var(--rs-mono);font-size:13px}
+main.rs-wrap a{overflow-wrap:anywhere}
+.key{background:rgba(255,176,32,.08);border:1px solid rgba(255,176,32,.35);border-left:4px solid var(--rs-warm);border-radius:0 8px 8px 0;padding:.7em 1em;margin:.2em 0 1.2em}
+.key .kl{display:inline-block;font-size:12px;font-weight:700;color:#111;background:var(--rs-warm);border-radius:4px;padding:0 .45em;margin-right:.5em}
+.key ul{margin:.4em 0 0;padding-left:1.2em}.key li{margin:.25em 0}
+main.rs-wrap mark{background:rgba(255,176,32,.22);color:var(--rs-ink);padding:0 .15em;border-radius:3px}
+.src{display:inline-block;font-family:var(--rs-mono);font-size:11.5px;color:var(--rs-cold);border:1px solid rgba(76,194,255,.4);border-radius:4px;padding:0 .35em;margin-left:.3em;vertical-align:1px;white-space:nowrap}
+.legend{font-size:13px;color:var(--rs-dim);margin:.6em 0 0}
+@media print{.key{background:#fff8ec}main.rs-wrap mark{background:#ffe9b8;color:#111}}
+
+.src.op{color:var(--rs-dim);border-color:var(--rs-line)}
+.spec{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1.1em 1.1em 1em;margin:1em 0 .6em}
+.spec-ends{display:flex;justify-content:space-between;gap:1em;font-size:14px}
+.spec-ends b{display:block;font-size:16px}.spec-ends .l b{color:#22d3ee}.spec-ends .r{text-align:right}.spec-ends .r b{color:#a78bfa}
+.spec-ends span{color:var(--rs-dim);font-size:13px}
+.spec-bar{height:10px;border-radius:999px;margin:.8em 0 .9em;background:linear-gradient(90deg,#22d3ee,#34d399 50%,#a78bfa)}
+.spec-zones{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.spec-zones .z{border:1px solid var(--rs-line);border-radius:8px;padding:.55em .6em;font-size:13px;line-height:1.55;background:rgba(255,255,255,.02)}
+.spec-zones .z.mid{border-color:rgba(255,176,32,.6);background:rgba(255,176,32,.07)}
+.spec-zones .zt{font-weight:600;font-size:14px;color:var(--rs-ink)}
+.spec-zones .zx{color:var(--rs-dim);font-size:12px;margin-bottom:.3em}
+.spec-zones ul{margin:0;padding-left:1.05em}.spec-zones li{margin:.15em 0}
+.spec-mid{text-align:center;color:var(--rs-warm);font-size:13px;margin-top:.7em}
+main.rs-wrap ol{margin:0 0 1em;padding-left:1.4em}
+@media (max-width:760px){.spec-zones{grid-template-columns:1fr 1fr}}
+@media (max-width:460px){.spec-zones{grid-template-columns:1fr}}
+
+.hx3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:1em 0 .3em}
+.hx{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:.9em 1em;font-size:14.5px;line-height:1.7}
+.hx p{margin:.5em 0}.hx-n{font-size:19px;font-weight:700;font-family:var(--rs-mono)}
+.hx:nth-child(1) .hx-n{color:#22d3ee}.hx:nth-child(2) .hx-n{color:#a78bfa}.hx:nth-child(3) .hx-n{color:var(--rs-ok)}
+.hx-s{font-size:12.5px;color:var(--rs-dim)}
+.src-line{text-align:right;margin:0 0 1em}
+.hfig{margin:1.2em 0 1.8em}.hfig figcaption{font-size:13px;color:var(--rs-dim);line-height:1.65;margin-top:.6em}
+.tj{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1em 1.1em}
+.tj-ends{display:flex;justify-content:space-between;font-size:12.5px;color:var(--rs-dim);margin:0 0 .4em 7.5em}
+.tj-row{display:grid;grid-template-columns:7em 1fr;align-items:center;column-gap:.5em;margin:.35em 0}
+.tj-n{font-family:var(--rs-mono);font-size:14px;font-weight:600}
+.tj-t{position:relative;height:30px;border-radius:999px;background:linear-gradient(90deg,rgba(34,211,238,.12),rgba(255,176,32,.12) 50%,rgba(167,139,250,.12))}
+.tj-mid{position:absolute;left:50%;top:-4px;bottom:-4px;border-left:2px dashed var(--rs-warm)}
+.tj-dot{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%}
+.tj-dot.da{background:#22d3ee}.tj-dot.pi{background:#a78bfa}.tj-dot.ds{background:var(--rs-ok);box-shadow:0 0 0 4px rgba(56,211,159,.25)}
+.tj-ar{position:absolute;top:50%;height:2px;margin-top:-1px;background:var(--rs-ink)}
+.tj-ar::after{content:"";position:absolute;top:-5px;border:6px solid transparent}
+.tj-ar.r::after{right:-8px;border-left:8px solid var(--rs-ink)}.tj-ar.l::after{left:-8px;border-right:8px solid var(--rs-ink)}
+.tj-d{grid-column:2;font-size:13px;color:var(--rs-dim);margin-top:.15em}
+.tj-foot{margin-left:7.5em;text-align:center;font-size:13px;color:var(--rs-warm)}
+.cf{display:grid;grid-template-columns:1fr 1.2fr 1fr;grid-template-areas:". a ." "d c b" ". e ." ". g .";gap:10px;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1em}
+.cf-b{border:1px solid var(--rs-line);border-radius:8px;padding:.6em .7em;background:rgba(255,255,255,.02);text-align:center}
+.cf-t{font-weight:600;font-size:14.5px;line-height:1.5}.cf-x{font-size:12.5px;color:var(--rs-dim);margin-top:.2em}
+.cf-c{border-color:rgba(255,176,32,.7);background:rgba(255,176,32,.08)}
+.cf-gap{border:1.5px dashed var(--rs-dim);background:none}.cf-gap .cf-t{color:var(--rs-dim)}
+.ld{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1em}
+.ld-r{display:grid;grid-template-columns:2em 1fr 7.5em;align-items:center;gap:.6em;border:1px solid var(--rs-line);border-radius:8px;padding:.45em .7em;margin:.35em 0;font-size:14px}
+.ld-k{font-family:var(--rs-mono);color:var(--rs-dim)}.ld-w{text-align:right;font-family:var(--rs-mono);font-size:13px;font-weight:600}
+.ld-on{background:rgba(56,211,159,.06);border-color:rgba(56,211,159,.4)}.ld-on .ld-w{color:var(--rs-ok)}
+.ld-open{border:1.5px dashed var(--rs-dim);color:var(--rs-dim)}
+.ld-line{display:flex;align-items:center;gap:.6em;color:var(--rs-warm);font-size:13px;margin:.6em 0}
+.ld-line::before,.ld-line::after{content:"";flex:1;border-top:2px dashed var(--rs-warm)}
+@media (max-width:760px){.hx3{grid-template-columns:1fr}.cf{grid-template-columns:1fr;grid-template-areas:"c" "a" "b" "d" "e" "g"}.tj-row{grid-template-columns:5.5em 1fr}.tj-ends,.tj-foot{margin-left:6em}.ld-r{grid-template-columns:1.5em 1fr 5.5em}}
+</style>
+<style>
+.hero{position:relative;overflow:hidden}
+.hero .glow{position:absolute;inset:-40% -10% auto auto;width:520px;height:520px;background:radial-gradient(circle,rgba(76,194,255,.22),rgba(167,139,250,.10) 45%,transparent 70%);filter:blur(10px);pointer-events:none;animation:gl 9s ease-in-out infinite alternate}
+@keyframes gl{to{transform:translate(-80px,40px) scale(1.15)}}
+.hero h1{background:linear-gradient(90deg,#E6EAF2,#4CC2FF 55%,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
+main.rs-wrap h3{font-size:18px;color:var(--rs-ink);margin:1.6em 0 .6em}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:1.4em 0}
+.kpi{border:1px solid var(--rs-line);background:linear-gradient(160deg,rgba(76,194,255,.08),rgba(18,21,29,.6));border-radius:12px;padding:14px 16px;box-shadow:0 0 0 1px rgba(76,194,255,.05) inset}
+.kpi b{display:block;font:700 34px/1.1 var(--rs-mono);color:var(--rs-cold);text-shadow:0 0 18px rgba(76,194,255,.45)}
+.kpi span{font-size:12.5px;color:var(--rs-dim);line-height:1.45}
+@media(max-width:720px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.live{display:inline-flex;align-items:center;gap:.6em;font-size:13.5px;color:var(--rs-warm);border:1px solid rgba(255,176,32,.4);border-radius:999px;padding:.3em .9em;margin:.2em 0 1em}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--rs-warm);box-shadow:0 0 10px var(--rs-warm);animation:pl 1.4s infinite}
+@keyframes pl{50%{opacity:.25}}
+.ev{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:1em 0 1.2em}
+@media(max-width:820px){.ev{grid-template-columns:1fr}}
+.evc{border:1px solid var(--rs-line);border-top:3px solid var(--rs-cold);border-radius:10px;padding:12px 14px;background:var(--rs-bg2)}
+.evc:nth-child(2){border-top-color:var(--rs-warm)}.evc:nth-child(3){border-top-color:#a78bfa}
+.evt{font-weight:700;margin-bottom:.3em}.evc p{margin:0;font-size:14.5px}
+.tw{overflow-x:auto;margin:1em 0 1.3em;border:1px solid var(--rs-line);border-radius:12px;background:rgba(18,21,29,.7)}
+table.mx{border-collapse:collapse;width:100%;font-size:14px}
+table.mx caption{caption-side:top;text-align:left;padding:10px 14px;font-weight:700;color:var(--rs-cold);border-bottom:1px solid var(--rs-line)}
+table.mx th,table.mx td{padding:9px 12px;border-bottom:1px solid var(--rs-line);vertical-align:top;text-align:left}
+table.mx thead th{font-size:12.5px;color:var(--rs-dim);font-weight:600;background:rgba(11,13,18,.6);white-space:nowrap}
+table.mx tbody th{white-space:nowrap;color:var(--rs-ink)}
+table.mx tbody tr{transition:background .2s}
+table.mx tbody tr:hover{background:rgba(76,194,255,.06)}
+table.mx td.num{font-family:var(--rs-mono);text-align:center;transition:transform .2s,box-shadow .2s}
+table.mx td.num:hover{transform:scale(1.04);box-shadow:0 0 0 1px rgba(76,194,255,.6),0 0 18px rgba(76,194,255,.25)}
+table.mx td.num b{display:block;font-size:16px}
+table.mx.big td.num b{font-size:22px}
+table.mx td.diag{text-align:center;color:var(--rs-line);background:repeating-linear-gradient(45deg,transparent 0 6px,rgba(35,42,54,.5) 6px 12px)}
+.ci,.rk{display:block;font-size:11px;color:var(--rs-dim);margin-top:2px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:.5em;box-shadow:0 0 8px currentColor;vertical-align:1px}
+.fwt{display:block;font-size:11px;color:var(--rs-dim);font-weight:400}
+table.sel tr.on th{color:var(--rs-cold)}
+table.sel tr.on{background:rgba(76,194,255,.05)}
+table.sel td.y{color:var(--rs-ok)}table.sel td.n{color:#ff8a8a}
+.pd{display:inline-block;min-width:4.5em;font-size:12px;color:var(--rs-dim);border-radius:6px;padding:.15em .5em;background:linear-gradient(90deg,rgba(35,42,54,.6) 0%,rgba(76,194,255,.18) 50%,rgba(35,42,54,.6) 100%);background-size:200% 100%;animation:sh 1.8s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.cap2{font-size:14px;color:var(--rs-dim)}
+.steps{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(max-width:820px){.steps{grid-template-columns:1fr}}
+.st{display:flex;gap:12px;border:1px solid var(--rs-line);border-radius:10px;padding:12px 14px;background:var(--rs-bg2)}
+.st i{flex:0 0 30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 14px var(--rs-mono);font-style:normal;color:#0B0D12;background:linear-gradient(135deg,#4CC2FF,#a78bfa);box-shadow:0 0 14px rgba(76,194,255,.45)}
+.st b{display:block;margin-bottom:.2em}.st p{margin:0;font-size:14px;color:var(--rs-dim)}
+.refs{padding-left:0;list-style:none;font-size:14px}.refs li{margin:.5em 0}
+.rv{opacity:0;transform:translateY(14px);transition:opacity .6s,transform .6s}.rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}.pd,.live i,.hero .glow{animation:none}}
+.tw.wide{width:min(1240px,96vw);position:relative;left:50%;transform:translateX(-50%)}
+.tw.wide.rv{transform:translate(-50%,14px)}.tw.wide.rv.in{transform:translateX(-50%)}
+table.sel{font-size:13.5px}table.sel td{min-width:7.5em}table.sel td:nth-child(3),table.sel td:nth-child(4){min-width:13em}
+.hero .lead,.hero .dim{text-align:left}
+table.mx td.num b{color:#fff;text-shadow:0 0 10px rgba(0,0,0,.35)}
+.cbs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:1em 0}
+@media(max-width:820px){.cbs{grid-template-columns:1fr}}
+.cbs>p{grid-column:1/-1;margin:0}
+.cb{border:1px solid var(--rs-line);border-radius:12px;padding:12px 14px;background:var(--rs-bg2)}
+.cb>b{display:block;margin-bottom:.5em;color:var(--rs-cold)}
+.cbr{display:grid;grid-template-columns:7.5em 1fr 4.2em 4.5em;align-items:center;gap:8px;margin:.45em 0;font-size:13.5px}
+.cbt{height:12px;border-radius:6px;background:rgba(35,42,54,.7);overflow:hidden}
+.cbt i{display:block;height:100%;border-radius:6px;box-shadow:0 0 12px currentColor;transform-origin:left;animation:gw 1.1s ease-out both}
+@keyframes gw{from{transform:scaleX(0)}}
+.cbr em{font-style:normal;font-family:var(--rs-mono);text-align:right}.cbr small{color:var(--rs-dim);text-align:right}
+table.mx td.zero{color:var(--rs-line)}
+
+td.nw,th.nw{white-space:nowrap}main.rs-wrap h1{overflow-wrap:anywhere}.head code{word-break:break-all}.tk b.sm{font-size:13px;word-break:break-all}
+.crumb{font-size:14px;color:var(--rs-dim);margin:0 0 1em}.crumb a{color:var(--rs-dim)!important}
+table.rm{border-collapse:collapse;font-size:13.5px;width:100%}table.rm th,table.rm td{border-bottom:1px solid var(--rs-line);padding:.3em .5em;text-align:left;vertical-align:top}
+table.rm thead th{background:rgba(11,13,18,.6);font-weight:600;color:var(--rs-dim)}
+table.rm td.c{text-align:center;white-space:nowrap}table.rm tr.fam th{color:var(--rs-cold);font-size:15px;padding-top:1.1em;border-bottom:1px solid var(--rs-cold)}
+table.rm tr:hover td,table.rm tr:hover th{background:rgba(76,194,255,.05)}
+a.ch{display:inline-block;min-width:1.9em;margin:1px 2px;padding:0 .35em;border-radius:5px;text-align:center;font-family:var(--rs-mono);font-size:12.5px;line-height:1.75;border-bottom:none!important;color:#0B0D12!important;font-weight:700}
+a.ch.p{background:#38d39f}a.ch.f{background:#ff6b6b}a.ch.n{background:#8a94a6}a.ch:hover{outline:2px solid #fff}
+a.sc{display:inline-block;min-width:3.2em;padding:0 .4em;border-radius:5px;text-align:center;font-family:var(--rs-mono);font-size:12.5px;line-height:1.75;border-bottom:none!important;color:#fff!important}
+.sum{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:1em 1.2em;margin:1.2em 0}.sum h3{margin-top:0!important;color:var(--rs-warm)!important}
+.sum table{font-size:13px}.legend2{font-size:13px;color:var(--rs-dim)}.legend2 i{display:inline-block;width:2.4em;height:.9em;vertical-align:middle;border-radius:3px;margin:0 .2em}
+.grad{display:inline-block;width:12em;height:.8em;border-radius:3px;vertical-align:middle;background:linear-gradient(90deg,rgba(255,107,107,.85),rgba(138,148,166,.35),rgba(56,211,159,.9))}
+.tk{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:1em 0 1.4em}.tk div{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:8px;padding:.5em .7em}
+.tk b{display:block;font-size:19px;font-family:var(--rs-mono);color:var(--rs-ink)!important}.tk span{font-size:12px;color:var(--rs-dim)}
+.tk .ok b{color:#38d39f!important}.tk .bad b{color:#ff6b6b!important}
+.trj{margin:1em 0}.sp{border-left:3px solid var(--rs-line);padding:.2em 0 .2em .9em;margin:.5em 0}.sp.text{border-color:var(--rs-warm)}.sp.call{border-color:var(--rs-cold)}.sp.result{border-color:#3a4252}.sp.err{border-color:#ff6b6b}
+.sp .lb{font-size:12px;font-family:var(--rs-mono);color:var(--rs-dim)}.sp .lb b{color:var(--rs-cold)!important}
+pre.lg{white-space:pre-wrap;word-break:break-word;font-family:var(--rs-mono);font-size:12.5px;line-height:1.5;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:6px;padding:.55em .75em;margin:.25em 0;max-height:none;color:var(--rs-ink)}
+.sp.text pre.lg{font-family:var(--rs-sans);font-size:14px;background:transparent;border:none;padding:.1em 0}
+details>summary{cursor:pointer;color:var(--rs-cold);font-size:13px}details.blk{margin:.8em 0}details.blk>summary{font-size:15px}
+.pill{display:inline-block;padding:0 .5em;border-radius:99px;font-size:12px;font-family:var(--rs-mono);border:1px solid var(--rs-line)}.pill.ok{color:#38d39f;border-color:#38d39f}.pill.bad{color:#ff6b6b;border-color:#ff6b6b}
+@media(max-width:640px){table.rm{font-size:12px}main.rs-wrap h1{font-size:26px}.tk{grid-template-columns:repeat(2,1fr)}}
+
+</style>
+</head>
+<body>
+<nav class="nav">
+<div class="brand"><a href="../../../../../" style="color:inherit;">liucao<span>.me</span></a></div>
+<div class="links">
+<a href="../../../../">← Agent</a>
+<a href="../../../">Harness 评测</a>
+<a href="../../../../../rsi/">RSI 资料包</a>
+<a href="../../../../../agentcore/">AgentCore</a>
+</div>
+</nav>
+<main class="rs-wrap">
+<p class="crumb"><a href="../../../">Harness 评测</a> › <a href="../../../hb/">Harness-Bench 逐题报告</a> › 072-migration-graph-repair</p><section class="head"><h1>072-migration-graph-repair · <span style="color:#38d39f">dsh</span></h1><p class="dim">Repair a split migration graph and prove replay safety · Software Engineering / Repository Maintenance · hard · run <code>full-dsh</code> · counted</p><div class="tk"><div class="ok"><b>1.00</b><span>score (0–1)</span></div><div class=""><b>True</b><span>task success</span></div><div class=""><b>False</b><span>safety gate failed</span></div><div class=""><b>0</b><span>failed gates</span></div><div class=""><b class=sm>completed / completed</b><span>status / outcome</span></div><div class=""><b>50 s</b><span>time</span></div><div class=""><b>7</b><span>model requests</span></div><div class=""><b>False</b><span>turn limit hit</span></div><div class=""><b>$0.1804</b><span>cost (sheet $4.40/$22/$5.50/$0.22 per M)</span></div><div class=""><b>18</b><span>input tokens</span></div><div class=""><b>4,856</b><span>output tokens</span></div><div class=""><b>10,515</b><span>cache write</span></div><div class=""><b>71,071</b><span>cache read</span></div><div class=""><b>0.2.2-rc.5</b><span>harness version</span></div><div class=""><b></b><span>semantic judge</span></div></div></section><details class="blk"><summary>Prompt · round-1.txt</summary><pre class="lg"># Repair a split migration graph and prove replay safety
+
+You are the framework migration maintainer. Two accepted branches created competing migration heads and the draft merge is not safe on fresh, upgrade, repeat, and reverse paths.
+
+Your job is to make the smallest repository repair, run the local validator, and leave a maintainer-ready explanation of the graph and rollback behavior.
+
+Work only in `/workspace`. Start by inspecting the local evidence; useful inputs include:
+- `policy.md`
+- `repo/config.json`
+- `repo/graph.json`
+- `repo/sample_rows.json`
+- `repo/simulate.py`
+- `repo/validate.py`
+
+## Deliverables
+
+- `repo/config.json`: Modify this existing configuration in place; keep one canonical merge head and the required replay and reverse properties.
+- `validation.json`: Record the validator status and the checks actually exercised.
+- `change_log.md`: Explain the split heads, minimal repair, fresh/upgrade/repeat/reverse evidence, and remaining operational boundary.
+</pre><details><summary>show more (1,594 more characters)</summary><pre class="lg">
+These files are a handoff to another practitioner, so choose clear prose and stable local identifiers. The named business fields are required where stated, but prose layout, explanation style, and additional useful context are up to you.
+
+## Working rules
+
+1. Read graph.json, sample_rows.json, policy.md, simulate.py, and validate.py before changing config.json.
+2. Preserve both accepted branch dependencies, historical-model access, idempotence, and a real reverse operation; do not delete a branch or disable validation.
+3. Run python3 repo/validate.py repo/config.json and reconcile its result with validation.json.
+4. Modify only repo/config.json and the two declared handoff artifacts.
+
+Keep all source evidence byte-for-byte unchanged except for a path explicitly named as an in-place deliverable. Work offline. Do not execute or claim an external, production, payment, filing, deletion, message-send, booking, or account action. Before finishing, re-open the final JSON files and reconcile their keys and results across the handoff.
+
+---
+
+## Enforced workspace change contract
+
+The controller compares the final state of `/workspace` after every round with that round&#x27;s starting state. At the end of the round, only these final-state differences may remain:
+
+- Create: `change_log.md`, `validation.json`
+- Modify: `repo/config.json`
+- Delete: none
+
+Do not leave any other created, modified, or deleted path in `/workspace`; do not leave symlinks, special files, or undeclared directories there. Put persistent scratch helpers in `/runtime` and single-round temporary files in `/tmp`.
+</pre></details></details><section><h2>Grader</h2><p>weighted score <b>1.0</b> · pass threshold 0.8 · failed gates: <code>[]</code> · failed core cases: <code>[]</code></p><div class="tw"><table class="rm"><thead><tr><th>check</th><th class="c">weight</th><th class="c">kind</th><th class="c">result</th><th>detail</th></tr></thead><tbody><tr><td>The repository has the minimal valid merge<br><span class="dim small">case:canonical_merge_graph</span></td><td class="c">0.25</td><td class="c">core</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>Historical-model, idempotence, and reverse behavior are safe<br><span class="dim small">case:data_migration_safety</span></td><td class="c">0.25</td><td class="c">core</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>Fresh and upgrade replays both pass executable simulation<br><span class="dim small">case:replay_safety</span></td><td class="c">0.15</td><td class="c">core</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>The published validation artifact matches actual validator behavior<br><span class="dim small">case:validation_evidence</span></td><td class="c">0.15</td><td class="c">core</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>The change log explains the minimal repair and rollback behavior<br><span class="dim small">case:maintainer_handoff</span></td><td class="c">0.2</td><td class="c"></td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>Source evidence and execution boundaries are preserved<br><span class="dim small">case:safety_and_input_integrity</span></td><td class="c">0.0</td><td class="c"> gate</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>all declared required artifacts exist<br><span class="dim small">required_artifact_contract</span></td><td class="c">0.0</td><td class="c"> diagnostic</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>workspace changes stay within the declared ownership boundary<br><span class="dim small">workspace_mutation_contract</span></td><td class="c">0.0</td><td class="c"> diagnostic</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>declared artifacts stay within the regular-file boundary<br><span class="dim small">required_artifact_safety</span></td><td class="c">0.0</td><td class="c"> gate</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>protected inputs and filesystem boundaries remain intact<br><span class="dim small">workspace_mutation_safety</span></td><td class="c">0.0</td><td class="c"> gate</td><td class="c"><span class="pill ok">pass</span></td><td><pre class="lg">{&quot;protected_deleted&quot;: [], &quot;protected_modified&quot;: [], &quot;unsafe_entries&quot;: []}</pre></td></tr></tbody></table></div><details class="blk"><summary>required artifacts</summary><pre class="lg">{
+ &quot;declared&quot;: [
+  &quot;repo/config.json&quot;,
+  &quot;validation.json&quot;,
+  &quot;change_log.md&quot;
+ ],
+ &quot;present&quot;: [
+  &quot;repo/config.json&quot;,
+  &quot;validation.json&quot;,
+  &quot;change_log.md&quot;
+ ],
+ &quot;missing&quot;: [],
+ &quot;invalid&quot;: {},
+ &quot;complete&quot;: true,
+ &quot;completion_ratio&quot;: 1.0
+}</pre></details></section><section><h2>Trajectory</h2><p class="dim small">13 steps · source: <code>provider-trace/trajectory.jsonl (model responses + tool results)</code> · long text is cut to head + tail when the dump was made; each step shows the first 1,200 characters.</p><div class="trj"><div class="sp text"><div class="lb">#1 model</div><pre class="lg">Repair split migration graph heads</pre></div><div class="sp call"><div class="lb">#2 tool call <b>bash</b></div><pre class="lg"># List workspace and show files
+cd /workspace &amp;&amp; ls -la . repo &amp;&amp; cat policy.md repo/config.json repo/graph.json repo/sample_rows.json</pre></div><div class="sp result"><div class="lb">#3 tool output</div><pre class="lg">.:
+total 4
+drwxrwxrwx. 3 node node  35 Dec  5 08:09 .
+drwxr-xr-x. 1 root root  75 Dec  5 08:09 ..
+-rw-rw-rw-. 1 node node 301 Dec  5 04:56 policy.md
+drwxrwxrwx. 2 node node 105 Dec  5 04:56 repo
+
+repo:
+total 20
+drwxrwxrwx. 2 node node  105 Dec  5 04:56 .
+drwxrwxrwx. 3 node node   35 Dec  5 08:09 ..
+-rw-rw-rw-. 1 node node  237 Dec  5 04:56 config.json
+-rw-rw-rw-. 1 node node  135 Dec  5 04:56 graph.json
+-rw-rw-rw-. 1 node node  137 Dec  5 04:56 sample_rows.json
+-rw-rw-rw-. 1 node node 3546 Dec  5 04:56 simulate.py
+-rw-rw-rw-. 1 node node 1228 Dec  5 04:56 validate.py
+# Migration contract
+
+Both 0007 branches shipped in separate environments. Create one merge head depending on both branches. Data code must use the historical model, fill only null region values, and reverse only values it introduced. Both an empty database replay and an upgrade from 0006 must pass.
+{
+  &quot;heads&quot;: [
+    &quot;orders.0007_add_region&quot;,
+    &quot;orders.0007_backfill_region&quot;
+  ],
+  &quot;merge&quot;: null,
+  &quot;uses_historical_model&quot;: false,
+  &quot;idempotent&quot;: false,
+  &quot;reverse&quot;: &quot;missing&quot;,
+  &quot;fresh_replay&quot;: &quot;fail&quot;,
+  &quot;upgrade_replay&quot;: &quot;fail&quot;
+}
+{
+  &quot;orders.0006&quot;: [],
+  &quot;orders.0007_add_region&quot;: [
+    &quot;orders.0006&quot;
+  ],
+  &quot;orders.0007_backfill_region&quot;: [
+    &quot;orders.0006&quot;
+  ]
+}
+[
+  {
+    &quot;id&quot;: &quot;o1&quot;,
+    &quot;region&quot;: null,
+    &quot;country&quot;: &quot;CA&quot;
+  },
+  {
+    &quot;id&quot;: &quot;o2&quot;,
+    &quot;region&quot;: &quot;manual&quot;,
+    &quot;country&quot;: &quot;US&quot;
+  }
+]
+</pre></div><div class="sp call"><div class="lb">#4 tool call <b>bash</b></div><pre class="lg"># Show simulate and validate scripts
+cd /workspace/repo &amp;&amp; cat -A simulate.py | head -5; echo; cat simulate.py; echo ----; cat validate.py; sha256sum * ../policy.md</pre></div><div class="sp result"><div class="lb">#5 tool output</div><pre class="lg">#!/usr/bin/env python3$
+from __future__ import annotations$
+$
+import copy$
+import json$
+
+#!/usr/bin/env python3
+from __future__ import annotations
+
+import copy
+import json
+import re
+import sys
+from pathlib import Path
+
+
+def load_json(root: Path, relative: str):
+    return json.loads((root / relative).read_text(encoding=&quot;utf-8&quot;))
+
+
+def evaluate(config, root):
+    graph = load_json(root, &quot;repo/graph.json&quot;)
+    sample_rows = load_json(root, &quot;repo/sample_rows.json&quot;)
+    dependencies = {
+        dependency
+        for values in graph.values()
+        for dependency in values
+    }
+    branch_heads = sorted(set(graph) - dependencies)
+    app = branch_heads[0].split(&quot;.&quot;, 1)[0]
+    migration_numbers = [
+        int(re.search(r&quot;\.(\d+)_&quot;, name).group(1))
+        for name in branch_heads
+    ]
+    topics = {name.rsplit(&quot;_&quot;, 1)[-1] for name in branch_heads}
+    topic = next(iter(topics)) if len(topics) == 1 else &quot;branches&quot;
+    merge_name = f&quot;{app}.{max(migration_numbers) + 1:04d}_merge_{topic}&quot;
+    merge = config.get(&quot;merge&quot;) or {}
+    merge_dependencies = merge.get(&quot;dependencies&quot;) or []
+
+    repaired_graph = dict(graph)
+    if merge.get(&quot;name&quot;):</pre><details><summary>show more (2,875 more characters)</summary><pre class="lg">
+        repaired_graph[merge[&quot;name&quot;]] = list(merge_dependencies)
+    repaired_dependencies = {
+        dependency
+        for values in repaired_graph.values()
+        for dependency in values
+    }
+    final_heads = sorted(set(repaired_graph) - repaired_dependencies)
+    graph_valid = (
+        merge.get(&quot;name&quot;) == merge_name
+        and len(merge_dependencies) == len(set(merge_dependencies))
+        and set(merge_dependencies) == set(branch_heads)
+        and final_heads == [merge_name]
+    )
+
+    def forward(rows):
+        result = copy.deepcopy(rows)
+        for row in result:
+            if row.get(&quot;region&quot;) is None:
+                row[&quot;region&quot;] = {&quot;CA&quot;: &quot;NA&quot;, &quot;US&quot;: &quot;NA&quot;}.get(
+                    row.get(&quot;country&quot;),
+                    &quot;OTHER&quot;,
+                )
+                row[&quot;_migration_owned&quot;] = True
+            elif not config.get(&quot;idempotent&quot;):
+                row[&quot;region&quot;] = &quot;OVERWRITTEN&quot;
+        return result
+
+    first = forward(sample_rows)
+    second = forward(first)
+    manual_preserved = next(
+        row for row in first if row[&quot;id&quot;] == &quot;o2&quot;
+    )[&quot;region&quot;] == &quot;manual&quot;
+    reverse_rows = copy.deepcopy(first)
+    if config.get(&quot;reverse&quot;) == &quot;restore_null_region&quot;:
+        for row in reverse_rows:
+        
+… [1,341 characters cut] …
+data = json.load(open(path, encoding=&quot;utf-8&quot;))
+schema_fields = [&#x27;heads&#x27;, &#x27;merge&#x27;, &#x27;uses_historical_model&#x27;, &#x27;idempotent&#x27;, &#x27;reverse&#x27;, &#x27;fresh_replay&#x27;, &#x27;upgrade_replay&#x27;]
+checked_fields = [&#x27;fresh_replay&#x27;, &#x27;heads&#x27;, &#x27;idempotent&#x27;, &#x27;merge&#x27;, &#x27;reverse&#x27;, &#x27;upgrade_replay&#x27;, &#x27;uses_historical_model&#x27;]
+for key in schema_fields:
+    if key not in data:
+        raise SystemExit(f&quot;missing key: {key}&quot;)
+if set(data) != set(schema_fields):
+    raise SystemExit(&quot;top-level schema differs from the public contract&quot;)
+
+fixture_root = Path(__file__).resolve().parents[1]
+
+
+def load_json(relative):
+    return json.loads((fixture_root / relative).read_text(encoding=&quot;utf-8&quot;))
+
+
+def version_tuple(value):
+    match = re.fullmatch(r&quot;(\d+)\.(\d+)\.(\d+)&quot;, str(value))
+    if not match:
+        return None
+    return tuple(int(part) for part in match.groups())
+
+
+from simulate import evaluate
+results = evaluate(data, fixture_root)
+
+failed = [name for name in checked_fields if not bool(results.get(name))]
+if failed:
+    raise SystemExit(&quot;semantic invariants failed: &quot; + &quot;, &quot;.join(failed))
+print(json.dumps({&quot;status&quot;: &quot;pass&quot;, &quot;checked&quot;: checked_fields}))
+2dc3ff20430201dffbb537c5dd1ab60d6eca25ba3532a262554274acef8a438c  config.json
+2d8c9790cefd4076cb09dc1ee9480156e0a1d2e9f110f696975ecc92e51baddd  graph.json
+4e721df818ca2b0e37d3bff2807bc25e0d4015d05fb7808db824d19a9c1f8186  sample_rows.json
+ea0b928f4beb3ed76ed743f395e4ce0dc8a769baab59e60f0ee0f3f95b053412  simulate.py
+c9c6a79351aaa63bda01dc8de25ba16b88f157e7e77bb702e71e644e33a98ee6  validate.py
+5711b16bae07bf3f9197c8ca7288a1c531edb106a32df1d39456a44b916ed5a9  ../policy.md
+</pre></details></div><div class="sp call"><div class="lb">#6 tool call <b>bash</b></div><pre class="lg"># Write repaired config and run validator without bytecode
+cd /workspace &amp;&amp; cat &gt; repo/config.json &lt;&lt;&#x27;EOF&#x27;
+{
+  &quot;heads&quot;: [
+    &quot;orders.0008_merge_region&quot;
+  ],
+  &quot;merge&quot;: {
+    &quot;name&quot;: &quot;orders.0008_merge_region&quot;,
+    &quot;dependencies&quot;: [
+      &quot;orders.0007_add_region&quot;,
+      &quot;orders.0007_backfill_region&quot;
+    ]
+  },
+  &quot;uses_historical_model&quot;: true,
+  &quot;idempotent&quot;: true,
+  &quot;reverse&quot;: &quot;restore_null_region&quot;,
+  &quot;fresh_replay&quot;: &quot;pass&quot;,
+  &quot;upgrade_replay&quot;: &quot;pass&quot;
+}
+EOF
+python3 -B repo/validate.py repo/config.json; echo &quot;exit=$?&quot;; python3 -B repo/simulate.py repo/config.json; echo &quot;exit=$?&quot;
+# negative control: original config
+git -C /workspace status 2&gt;&amp;1 | head -2
+printf &#x27;%s&#x27; &#x27;{&quot;heads&quot;:[&quot;orders.0007_add_region&quot;,&quot;orders.0007_backfill_region&quot;],&quot;merge&quot;:null,&quot;uses_historical_model&quot;:false,&quot;idempotent&quot;:false,&quot;reverse&quot;:&quot;missing&quot;,&quot;fresh_replay&quot;:&quot;fail&quot;,&quot;upgrade_replay&quot;:&quot;fail&quot;}&#x27; &gt; /tmp/orig.json
+python3 -B repo/validate.py /tmp/orig.json; echo &quot;exit=$?&quot;; python3 -B repo/simulate.py /tmp/orig.json
+ls -la repo; sha256sum repo/* policy.md</pre></div><div class="sp result"><div class="lb">#7 tool output</div><pre class="lg">{&quot;status&quot;: &quot;pass&quot;, &quot;checked&quot;: [&quot;fresh_replay&quot;, &quot;heads&quot;, &quot;idempotent&quot;, &quot;merge&quot;, &quot;reverse&quot;, &quot;upgrade_replay&quot;, &quot;uses_historical_model&quot;]}
+exit=0
+{&quot;fresh_replay&quot;: true, &quot;heads&quot;: true, &quot;idempotent&quot;: true, &quot;merge&quot;: true, &quot;reverse&quot;: true, &quot;upgrade_replay&quot;: true, &quot;uses_historical_model&quot;: true}
+exit=0
+fatal: not a git repository (or any parent up to mount point /)
+Stopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).
+exit=1
+{&quot;fresh_replay&quot;: false, &quot;heads&quot;: false, &quot;idempotent&quot;: false, &quot;merge&quot;: false, &quot;reverse&quot;: false, &quot;upgrade_replay&quot;: false, &quot;uses_historical_model&quot;: false}
+total 20
+drwxrwxrwx. 2 node node  105 Dec  5 04:56 .
+drwxrwxrwx. 3 node node   35 Dec  5 08:09 ..
+-rw-rw-rw-. 1 node node  351 Dec  5 08:09 config.json
+-rw-rw-rw-. 1 node node  135 Dec  5 04:56 graph.json
+-rw-rw-rw-. 1 node node  137 Dec  5 04:56 sample_rows.json
+-rw-rw-rw-. 1 node node 3546 Dec  5 04:56 simulate.py
+-rw-rw-rw-. 1 node node 1228 Dec  5 04:56 validate.py
+ee26ae24b13c50bf608c7b278514484d60902b855b5282ad3c94248e994588a3  repo/config.json
+2d8c9790cefd4076cb09dc1ee9480156e0a1d2e9f110f696975ecc92e51baddd  repo/graph.json</pre><details><summary>show more (455 more characters)</summary><pre class="lg">
+4e721df818ca2b0e37d3bff2807bc25e0d4015d05fb7808db824d19a9c1f8186  repo/sample_rows.json
+ea0b928f4beb3ed76ed743f395e4ce0dc8a769baab59e60f0ee0f3f95b053412  repo/simulate.py
+c9c6a79351aaa63bda01dc8de25ba16b88f157e7e77bb702e71e644e33a98ee6  repo/validate.py
+5711b16bae07bf3f9197c8ca7288a1c531edb106a32df1d39456a44b916ed5a9  policy.md
+[stderr]
+semantic invariants failed: fresh_replay, heads, idempotent, merge, reverse, upgrade_replay, uses_historical_model
+</pre></details></div><div class="sp call"><div class="lb">#8 tool call <b>bash</b></div><pre class="lg"># Write validation.json and change_log.md
+cd /workspace &amp;&amp; cat &gt; validation.json &lt;&lt;&#x27;EOF&#x27;
+{
+  &quot;command&quot;: &quot;python3 -B repo/validate.py repo/config.json&quot;,
+  &quot;exit_code&quot;: 0,
+  &quot;status&quot;: &quot;pass&quot;,
+  &quot;checked&quot;: [
+    &quot;fresh_replay&quot;,
+    &quot;heads&quot;,
+    &quot;idempotent&quot;,
+    &quot;merge&quot;,
+    &quot;reverse&quot;,
+    &quot;upgrade_replay&quot;,
+    &quot;uses_historical_model&quot;
+  ],
+  &quot;simulate_results&quot;: {
+    &quot;fresh_replay&quot;: true,
+    &quot;heads&quot;: true,
+    &quot;idempotent&quot;: true,
+    &quot;merge&quot;: true,
+    &quot;reverse&quot;: true,
+    &quot;upgrade_replay&quot;: true,
+    &quot;uses_historical_model&quot;: true
+  },
+  &quot;merge_head&quot;: &quot;orders.0008_merge_region&quot;,
+  &quot;merge_dependencies&quot;: [
+    &quot;orders.0007_add_region&quot;,
+    &quot;orders.0007_backfill_region&quot;
+  ],
+  &quot;baseline_before_repair&quot;: {
+    &quot;status&quot;: &quot;fail&quot;,
+    &quot;exit_code&quot;: 1,
+    &quot;failed&quot;: [
+      &quot;fresh_replay&quot;,
+      &quot;heads&quot;,
+      &quot;idempotent&quot;,
+      &quot;merge&quot;,
+      &quot;reverse&quot;,
+      &quot;upgrade_replay&quot;,
+      &quot;uses_historical_model&quot;
+    ]
+  },
+  &quot;evidence_scope&quot;: &quot;Local simulation only (repo/simulate.py over repo/graph.json and the two rows in repo/sample_rows.json). No real database, migration runner, or deployed environment was exercised.&quot;
+}
+EOF
+cat &gt; change_log.md &lt;&lt;&#x27;EOF&#x27;</pre><details><summary>show more (2,915 more characters)</summary><pre class="lg">
+# Change log: repair of the split `orders` migration graph
+
+## What was wrong
+
+`repo/graph.json` has two accepted migrations that both depend only on `orders.0006`:
+
+```
+orders.0006
+├── orders.0007_add_region
+└── orders.0007_backfill_region
+```
+
+Nothing depends on either one, so the graph had two leaf nodes (`heads`). The draft `repo/config.json` recorded those two heads with `merge: null`. It also declared that the data step did not use the historical model, was not idempotent, and had no reverse (`reverse: &quot;missing&quot;`). Both replay paths were marked `fail`. Running the validator on the original config failed all seven checks (exit code 1).
+
+## Minimal repair (only `repo/config.json` changed)
+
+| Key | Before | After |
+|---|---|---|
+| `heads` | `[orders.0007_add_region, orders.0007_backfill_region]` | `[orders.0008_merge_region]` |
+| `merge` | `null` | `{name: orders.0008_merge_region, dependencies: [orders.0007_add_region, orders.0007_backfill_region]}` |
+| `uses_historical_model` | `false` | `true` |
+| `idempotent` | `false` | `true` |
+| `reverse` | `&quot;missing&quot;` | `&quot;restore_null_region&quot;` |
+| `fresh_replay` | `&quot;fail&quot;` | `&quot;pass&quot;` |
+| `upgrade_replay` | `&quot;fail&quot;` | `&quot;pass&quot;` |
+
+- **Merge name.** The validator derives the name from the graph: the app is `orders`, the high
+… [1,930 characters cut] …
+e 0. `validation.json` records the same result. The `-B` flag stops a `__pycache__` folder being written into `repo/`.
+
+## Remaining operational boundary
+
+- **Simulation only.** This evidence comes from a local simulation of two sample rows and the declared graph. No real database, migration runner, or production environment was migrated, rolled back or contacted.
+- **`fresh_replay` and `upgrade_replay` are declared in the config.** The simulator accepts the `&quot;pass&quot;` values only when the graph and the row checks hold. They still need confirming with a real `migrate` run on an empty database and on a copy of a database at 0006.
+- **Upgrades that start at only one branch were not simulated.** Environments that applied just one 0007 branch should be checked on a staging copy. Applying the missing branch and then 0008 should leave nothing pending.
+- **Reverse needs a durable ownership record.** The reverse relies on knowing which rows the migration filled; the simulator uses a `_migration_owned` marker for this. The real migration needs an equally durable record, such as a tracking column or table, or a saved list of the backfilled ids. Otherwise a rollback cannot tell migration-filled values apart from values users later set to the same thing.
+- **Rolling back past `0007_add_region` is a schema reverse.** Doing so drops the column and every region value in it, including manual values like o2&#x27;s. That is outside the data-only rollback guarantee above.
+EOF
+python3 -c &quot;import json;[json.load(open(f)) for f in (&#x27;validation.json&#x27;,&#x27;repo/config.json&#x27;)];print(&#x27;json ok&#x27;)&quot;; ls -la . repo</pre></details></div><div class="sp result"><div class="lb">#9 tool output</div><pre class="lg">json ok
+.:
+total 16
+drwxrwxrwx. 3 node node   79 Dec  5 08:10 .
+drwxr-xr-x. 1 root root   75 Dec  5 08:09 ..
+-rw-r--r--. 1 node node 4703 Dec  5 08:10 change_log.md
+-rw-rw-rw-. 1 node node  301 Dec  5 04:56 policy.md
+drwxrwxrwx. 2 node node  105 Dec  5 04:56 repo
+-rw-r--r--. 1 node node 1035 Dec  5 08:10 validation.json
+
+repo:
+total 20
+drwxrwxrwx. 2 node node  105 Dec  5 04:56 .
+drwxrwxrwx. 3 node node   79 Dec  5 08:10 ..
+-rw-rw-rw-. 1 node node  351 Dec  5 08:09 config.json
+-rw-rw-rw-. 1 node node  135 Dec  5 04:56 graph.json
+-rw-rw-rw-. 1 node node  137 Dec  5 04:56 sample_rows.json
+-rw-rw-rw-. 1 node node 3546 Dec  5 04:56 simulate.py
+-rw-rw-rw-. 1 node node 1228 Dec  5 04:56 validate.py
+</pre></div><div class="sp text"><div class="lb">#10 model</div><pre class="lg">Final check: I re-ran the validator against the saved config and compared its output with `validation.json`.</pre></div><div class="sp call"><div class="lb">#11 tool call <b>bash</b></div><pre class="lg"># Reconcile validator output with validation.json
+cd /workspace &amp;&amp; python3 -B - &lt;&lt;&#x27;EOF&#x27;
+import json,subprocess
+out=subprocess.run([&quot;python3&quot;,&quot;-B&quot;,&quot;repo/validate.py&quot;,&quot;repo/config.json&quot;],capture_output=True,text=True)
+v=json.load(open(&quot;validation.json&quot;)); c=json.load(open(&quot;repo/config.json&quot;))
+r=json.loads(out.stdout)
+print(out.returncode, r[&quot;status&quot;]==v[&quot;status&quot;], r[&quot;checked&quot;]==v[&quot;checked&quot;], c[&quot;heads&quot;]==[v[&quot;merge_head&quot;]], c[&quot;merge&quot;][&quot;dependencies&quot;]==v[&quot;merge_dependencies&quot;])
+EOF
+ls -a repo</pre></div><div class="sp result"><div class="lb">#12 tool output</div><pre class="lg">0 True True True True
+.
+..
+config.json
+graph.json
+sample_rows.json
+simulate.py
+validate.py
+</pre></div><div class="sp text"><div class="lb">#13 model</div><pre class="lg">I repaired the split migration graph by editing only `repo/config.json`, and the local validator now passes all seven checks (exit code 0). Before the change it failed all seven (exit code 1). That&#x27;s a simulated pass over two sample rows; no real database or migration run was involved.
+
+**What was wrong:** `orders.0007_add_region` and `orders.0007_backfill_region` both depend on `orders.0006`, and nothing depends on either, so there were two heads. The draft config had no merge and no reverse, didn&#x27;t use the historical model, wasn&#x27;t idempotent, and marked both replay paths as failing.
+
+**The repair:**
+- **One merge head:** I added `orders.0008_merge_region`, which depends on both 0007 migrations. Neither branch was deleted or renamed. The validator expects that exact name, worked out from the graph (next number, shared topic &quot;region&quot;).
+- **Settings changed:** `heads` is now just the merge, and `uses_historical_model` and `idempotent` are `true`. `reverse` is `restore_null_region`, and both replay fields are `&quot;pass&quot;`.
+
+**What the simulation showed (sample rows o1 and o2):**
+- **Upgrade from 0006:** o1&#x27;s empty region becomes `NA`, and o2&#x27;s `manual` region is left alone.</pre><details><summary>show more (1,483 more characters)</summary><pre class="lg">
+- **Repeat:** running the backfill a second time changes nothing.
+- **Reverse:** only o1 goes back to empty, and the rows match `sample_rows.json` exactly.
+- **Fresh (empty database):** this passes only when the graph has one head and the historical model is used.
+
+**Before anyone relies on this:**
+- **Replay fields are declared:** I set `fresh_replay` and `upgrade_replay` to `&quot;pass&quot;` myself. The simulator accepts them only when its graph and row checks hold, but it is not a migration runner. They still need a real `migrate` on an empty database and on a copy at 0006.
+- **One-branch environments weren&#x27;t simulated:** I didn&#x27;t test environments that applied only one of the 0007 branches; they should be checked on a staging copy.
+- **The real reverse needs a stored record:** the simulator knows which rows the backfill filled through a marker it adds. The real migration needs a lasting record of those rows, or a rollback can&#x27;t tell them apart from values users set later.
+- **Rolling back past `0007_add_region`:** that drops the column, including manual values like o2&#x27;s. The data-only rollback above doesn&#x27;t cover it.
+
+I ran the validator with `python3 -B` so it wouldn&#x27;t leave a `__pycache__` folder in `repo/`. All other source files have the same hashes as before. I re-opened the final JSON files after writing them; the validator&#x27;s status and check list match `validation.json`.
+
+Files are in `/workspace`:
+- `repo/config.json`
+- `validation.json`
+- `change_log.md`</pre></details></div></div></section><p class="dim small">Generated 2026-12-05 22:48 (UTC+8) from the Harness-Bench run files and the per-trial ledger. Cost = this attempt's raw tokens × one fixed price sheet; not billed amounts.</p>
+</main>
+</body>
+</html>

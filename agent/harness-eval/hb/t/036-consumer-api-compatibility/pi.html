@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head><script>(function(){var B="";function p(u){return typeof u==='string'&&u[0]==='/'&&u[1]!=='/'&&u!==B&&u.indexOf(B+'/')!==0?B+u:u}window.__p=p;var f=window.fetch;window.fetch=function(i,o){return f.call(this,p(i),o)};var x=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){arguments[1]=p(u);return x.apply(this,arguments)}})();</script>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>036-consumer-api-compatibility · pi · Harness-Bench trial</title>
+<meta content="Harness-Bench trial report: 036-consumer-api-compatibility with pi." name="description"/><meta name="robots" content="noindex"/>
+<link href="../../../../../rsi/assets/style.css" rel="stylesheet"/>
+<style>
+:root{--rs-bg:#0B0D12;--rs-bg2:#12151d;--rs-ink:#E6EAF2;--rs-dim:#8A94A6;--rs-cold:#4CC2FF;--rs-warm:#FFB020;--rs-ok:#38D39F;--rs-line:#232a36;
+--rs-sans:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+--rs-mono:'SF Mono',ui-monospace,Menlo,Consolas,monospace}
+body{background:var(--rs-bg)}
+main.rs-wrap{color:var(--rs-ink);font-family:var(--rs-sans);font-size:17px;line-height:1.8;max-width:980px;margin:0 auto;padding:4vh 5vw 12vh}
+main.rs-wrap h1{font-size:36px;line-height:1.25;margin:0 0 .3em}
+main.rs-wrap h2{font-size:24px;margin:0 0 .9em;color:var(--rs-cold)}
+main.rs-wrap h3{font-size:18px;margin:1.6em 0 .6em;color:var(--rs-ink)}
+main.rs-wrap section{border-top:1px solid var(--rs-line);padding:2.4em 0;scroll-margin-top:56px}
+main.rs-wrap section.head{border-top:none;padding-top:0}
+main.rs-wrap p{margin:0 0 1em}
+main.rs-wrap b{color:var(--rs-warm);font-weight:600}
+main.rs-wrap a{color:var(--rs-cold);text-decoration:none;border-bottom:1px dotted rgba(76,194,255,.5)}
+main.rs-wrap a:hover{border-bottom-style:solid}
+main.rs-wrap .dim{color:var(--rs-dim)}
+main.rs-wrap .small{font-size:14px}
+main.rs-wrap code{font-family:var(--rs-mono);font-size:.86em;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:4px;padding:0 .3em}
+main.rs-wrap ul{margin:0 0 1em;padding-left:1.3em}
+main.rs-wrap li{margin:.35em 0}
+main.rs-wrap .lead{font-size:21px;line-height:1.6;padding:1em 1.2em;border-left:3px solid var(--rs-warm);background:var(--rs-bg2);border-radius:0 8px 8px 0;margin:1.2em 0}
+main.rs-wrap .note{font-size:14px;color:var(--rs-dim);background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:8px;padding:.7em 1em;margin:1em 0}
+.rs-toc{position:sticky;top:0;z-index:5;background:rgba(11,13,18,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--rs-line);display:flex;gap:1.2em;justify-content:center;flex-wrap:wrap;padding:.55em 1em;font-size:14px}
+.rs-toc a{color:var(--rs-dim);text-decoration:none}
+.rs-toc a:hover{color:var(--rs-cold)}
+.rs-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:1.2em 0}
+.rs-card{display:block;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:1em 1.1em;color:var(--rs-ink)!important;border-bottom:1px solid var(--rs-line)!important;transition:border-color .2s}
+.rs-card:hover{border-color:var(--rs-cold)!important}
+.rs-card .k{font-size:13px;color:var(--rs-dim)}
+.rs-card .t{font-size:18px;font-weight:600;margin:.2em 0}
+.rs-card .d{font-size:14px;color:var(--rs-dim);line-height:1.6}
+.rs-q{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:.2em 1.1em;margin:.8em 0}
+.rs-q summary{cursor:pointer;font-weight:600;padding:.7em 0;list-style:none}
+.rs-q summary::-webkit-details-marker{display:none}
+.rs-q summary::before{content:"+ ";color:var(--rs-warm)}
+.rs-q[open] summary::before{content:"− "}
+.rs-q > div{padding:0 0 .8em}
+table.rs-t{width:100%;border-collapse:collapse;font-size:15px;margin:.6em 0 1.2em}
+table.rs-t th,table.rs-t td{border-bottom:1px solid var(--rs-line);padding:.55em .5em;text-align:left;vertical-align:top}
+table.rs-t th{color:var(--rs-dim);font-weight:500;font-size:13px}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--rs-line);border-radius:999px;padding:0 .6em;color:var(--rs-dim);margin-right:.3em;white-space:nowrap}
+.tag.top{color:var(--rs-warm);border-color:rgba(255,176,32,.5)}
+.tag.ok{color:var(--rs-ok);border-color:rgba(56,211,159,.5)}
+pre.rs-f{font-family:var(--rs-mono);font-size:14px;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:8px;padding:.9em 1.1em;overflow-x:auto;line-height:1.7;color:var(--rs-ink)}
+@media (max-width:640px){.rs-cards{grid-template-columns:1fr}main.rs-wrap{font-size:16px}main.rs-wrap h1{font-size:28px}table.rs-t{font-size:14px}}
+@media print{body{background:#fff}.rs-toc,nav{display:none}main.rs-wrap{color:#111}main.rs-wrap b{color:#b35f00}main.rs-wrap h2{color:#0a5c8a}
+.rs-card,.rs-q,pre.rs-f,main.rs-wrap .note,main.rs-wrap .lead{background:#f6f6f6;border-color:#ddd;color:#111!important}}
+    .rs-fig{margin:1em 0 1.6em}.rs-fig img{display:block;width:100%;height:auto;border-radius:8px;background:#fff;border:1px solid var(--rs-line)}.rs-fig figcaption{font-size:13px;color:var(--rs-dim);line-height:1.65;margin-top:.6em}.rs-fig a{border-bottom:none}
+.rs-tl{border-left:2px solid var(--rs-line);margin:1em 0 1.4em;padding-left:1em}.rs-tl>div{margin:.55em 0;font-size:15px}.rs-tl .y{display:inline-block;min-width:6.5em;color:var(--rs-cold);font-family:var(--rs-mono);font-size:13px}
+main.rs-wrap a{overflow-wrap:anywhere}
+.key{background:rgba(255,176,32,.08);border:1px solid rgba(255,176,32,.35);border-left:4px solid var(--rs-warm);border-radius:0 8px 8px 0;padding:.7em 1em;margin:.2em 0 1.2em}
+.key .kl{display:inline-block;font-size:12px;font-weight:700;color:#111;background:var(--rs-warm);border-radius:4px;padding:0 .45em;margin-right:.5em}
+.key ul{margin:.4em 0 0;padding-left:1.2em}.key li{margin:.25em 0}
+main.rs-wrap mark{background:rgba(255,176,32,.22);color:var(--rs-ink);padding:0 .15em;border-radius:3px}
+.src{display:inline-block;font-family:var(--rs-mono);font-size:11.5px;color:var(--rs-cold);border:1px solid rgba(76,194,255,.4);border-radius:4px;padding:0 .35em;margin-left:.3em;vertical-align:1px;white-space:nowrap}
+.legend{font-size:13px;color:var(--rs-dim);margin:.6em 0 0}
+@media print{.key{background:#fff8ec}main.rs-wrap mark{background:#ffe9b8;color:#111}}
+
+.src.op{color:var(--rs-dim);border-color:var(--rs-line)}
+.spec{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1.1em 1.1em 1em;margin:1em 0 .6em}
+.spec-ends{display:flex;justify-content:space-between;gap:1em;font-size:14px}
+.spec-ends b{display:block;font-size:16px}.spec-ends .l b{color:#22d3ee}.spec-ends .r{text-align:right}.spec-ends .r b{color:#a78bfa}
+.spec-ends span{color:var(--rs-dim);font-size:13px}
+.spec-bar{height:10px;border-radius:999px;margin:.8em 0 .9em;background:linear-gradient(90deg,#22d3ee,#34d399 50%,#a78bfa)}
+.spec-zones{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.spec-zones .z{border:1px solid var(--rs-line);border-radius:8px;padding:.55em .6em;font-size:13px;line-height:1.55;background:rgba(255,255,255,.02)}
+.spec-zones .z.mid{border-color:rgba(255,176,32,.6);background:rgba(255,176,32,.07)}
+.spec-zones .zt{font-weight:600;font-size:14px;color:var(--rs-ink)}
+.spec-zones .zx{color:var(--rs-dim);font-size:12px;margin-bottom:.3em}
+.spec-zones ul{margin:0;padding-left:1.05em}.spec-zones li{margin:.15em 0}
+.spec-mid{text-align:center;color:var(--rs-warm);font-size:13px;margin-top:.7em}
+main.rs-wrap ol{margin:0 0 1em;padding-left:1.4em}
+@media (max-width:760px){.spec-zones{grid-template-columns:1fr 1fr}}
+@media (max-width:460px){.spec-zones{grid-template-columns:1fr}}
+
+.hx3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:1em 0 .3em}
+.hx{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:.9em 1em;font-size:14.5px;line-height:1.7}
+.hx p{margin:.5em 0}.hx-n{font-size:19px;font-weight:700;font-family:var(--rs-mono)}
+.hx:nth-child(1) .hx-n{color:#22d3ee}.hx:nth-child(2) .hx-n{color:#a78bfa}.hx:nth-child(3) .hx-n{color:var(--rs-ok)}
+.hx-s{font-size:12.5px;color:var(--rs-dim)}
+.src-line{text-align:right;margin:0 0 1em}
+.hfig{margin:1.2em 0 1.8em}.hfig figcaption{font-size:13px;color:var(--rs-dim);line-height:1.65;margin-top:.6em}
+.tj{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1em 1.1em}
+.tj-ends{display:flex;justify-content:space-between;font-size:12.5px;color:var(--rs-dim);margin:0 0 .4em 7.5em}
+.tj-row{display:grid;grid-template-columns:7em 1fr;align-items:center;column-gap:.5em;margin:.35em 0}
+.tj-n{font-family:var(--rs-mono);font-size:14px;font-weight:600}
+.tj-t{position:relative;height:30px;border-radius:999px;background:linear-gradient(90deg,rgba(34,211,238,.12),rgba(255,176,32,.12) 50%,rgba(167,139,250,.12))}
+.tj-mid{position:absolute;left:50%;top:-4px;bottom:-4px;border-left:2px dashed var(--rs-warm)}
+.tj-dot{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%}
+.tj-dot.da{background:#22d3ee}.tj-dot.pi{background:#a78bfa}.tj-dot.ds{background:var(--rs-ok);box-shadow:0 0 0 4px rgba(56,211,159,.25)}
+.tj-ar{position:absolute;top:50%;height:2px;margin-top:-1px;background:var(--rs-ink)}
+.tj-ar::after{content:"";position:absolute;top:-5px;border:6px solid transparent}
+.tj-ar.r::after{right:-8px;border-left:8px solid var(--rs-ink)}.tj-ar.l::after{left:-8px;border-right:8px solid var(--rs-ink)}
+.tj-d{grid-column:2;font-size:13px;color:var(--rs-dim);margin-top:.15em}
+.tj-foot{margin-left:7.5em;text-align:center;font-size:13px;color:var(--rs-warm)}
+.cf{display:grid;grid-template-columns:1fr 1.2fr 1fr;grid-template-areas:". a ." "d c b" ". e ." ". g .";gap:10px;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1em}
+.cf-b{border:1px solid var(--rs-line);border-radius:8px;padding:.6em .7em;background:rgba(255,255,255,.02);text-align:center}
+.cf-t{font-weight:600;font-size:14.5px;line-height:1.5}.cf-x{font-size:12.5px;color:var(--rs-dim);margin-top:.2em}
+.cf-c{border-color:rgba(255,176,32,.7);background:rgba(255,176,32,.08)}
+.cf-gap{border:1.5px dashed var(--rs-dim);background:none}.cf-gap .cf-t{color:var(--rs-dim)}
+.ld{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1em}
+.ld-r{display:grid;grid-template-columns:2em 1fr 7.5em;align-items:center;gap:.6em;border:1px solid var(--rs-line);border-radius:8px;padding:.45em .7em;margin:.35em 0;font-size:14px}
+.ld-k{font-family:var(--rs-mono);color:var(--rs-dim)}.ld-w{text-align:right;font-family:var(--rs-mono);font-size:13px;font-weight:600}
+.ld-on{background:rgba(56,211,159,.06);border-color:rgba(56,211,159,.4)}.ld-on .ld-w{color:var(--rs-ok)}
+.ld-open{border:1.5px dashed var(--rs-dim);color:var(--rs-dim)}
+.ld-line{display:flex;align-items:center;gap:.6em;color:var(--rs-warm);font-size:13px;margin:.6em 0}
+.ld-line::before,.ld-line::after{content:"";flex:1;border-top:2px dashed var(--rs-warm)}
+@media (max-width:760px){.hx3{grid-template-columns:1fr}.cf{grid-template-columns:1fr;grid-template-areas:"c" "a" "b" "d" "e" "g"}.tj-row{grid-template-columns:5.5em 1fr}.tj-ends,.tj-foot{margin-left:6em}.ld-r{grid-template-columns:1.5em 1fr 5.5em}}
+</style>
+<style>
+.hero{position:relative;overflow:hidden}
+.hero .glow{position:absolute;inset:-40% -10% auto auto;width:520px;height:520px;background:radial-gradient(circle,rgba(76,194,255,.22),rgba(167,139,250,.10) 45%,transparent 70%);filter:blur(10px);pointer-events:none;animation:gl 9s ease-in-out infinite alternate}
+@keyframes gl{to{transform:translate(-80px,40px) scale(1.15)}}
+.hero h1{background:linear-gradient(90deg,#E6EAF2,#4CC2FF 55%,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
+main.rs-wrap h3{font-size:18px;color:var(--rs-ink);margin:1.6em 0 .6em}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:1.4em 0}
+.kpi{border:1px solid var(--rs-line);background:linear-gradient(160deg,rgba(76,194,255,.08),rgba(18,21,29,.6));border-radius:12px;padding:14px 16px;box-shadow:0 0 0 1px rgba(76,194,255,.05) inset}
+.kpi b{display:block;font:700 34px/1.1 var(--rs-mono);color:var(--rs-cold);text-shadow:0 0 18px rgba(76,194,255,.45)}
+.kpi span{font-size:12.5px;color:var(--rs-dim);line-height:1.45}
+@media(max-width:720px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.live{display:inline-flex;align-items:center;gap:.6em;font-size:13.5px;color:var(--rs-warm);border:1px solid rgba(255,176,32,.4);border-radius:999px;padding:.3em .9em;margin:.2em 0 1em}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--rs-warm);box-shadow:0 0 10px var(--rs-warm);animation:pl 1.4s infinite}
+@keyframes pl{50%{opacity:.25}}
+.ev{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:1em 0 1.2em}
+@media(max-width:820px){.ev{grid-template-columns:1fr}}
+.evc{border:1px solid var(--rs-line);border-top:3px solid var(--rs-cold);border-radius:10px;padding:12px 14px;background:var(--rs-bg2)}
+.evc:nth-child(2){border-top-color:var(--rs-warm)}.evc:nth-child(3){border-top-color:#a78bfa}
+.evt{font-weight:700;margin-bottom:.3em}.evc p{margin:0;font-size:14.5px}
+.tw{overflow-x:auto;margin:1em 0 1.3em;border:1px solid var(--rs-line);border-radius:12px;background:rgba(18,21,29,.7)}
+table.mx{border-collapse:collapse;width:100%;font-size:14px}
+table.mx caption{caption-side:top;text-align:left;padding:10px 14px;font-weight:700;color:var(--rs-cold);border-bottom:1px solid var(--rs-line)}
+table.mx th,table.mx td{padding:9px 12px;border-bottom:1px solid var(--rs-line);vertical-align:top;text-align:left}
+table.mx thead th{font-size:12.5px;color:var(--rs-dim);font-weight:600;background:rgba(11,13,18,.6);white-space:nowrap}
+table.mx tbody th{white-space:nowrap;color:var(--rs-ink)}
+table.mx tbody tr{transition:background .2s}
+table.mx tbody tr:hover{background:rgba(76,194,255,.06)}
+table.mx td.num{font-family:var(--rs-mono);text-align:center;transition:transform .2s,box-shadow .2s}
+table.mx td.num:hover{transform:scale(1.04);box-shadow:0 0 0 1px rgba(76,194,255,.6),0 0 18px rgba(76,194,255,.25)}
+table.mx td.num b{display:block;font-size:16px}
+table.mx.big td.num b{font-size:22px}
+table.mx td.diag{text-align:center;color:var(--rs-line);background:repeating-linear-gradient(45deg,transparent 0 6px,rgba(35,42,54,.5) 6px 12px)}
+.ci,.rk{display:block;font-size:11px;color:var(--rs-dim);margin-top:2px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:.5em;box-shadow:0 0 8px currentColor;vertical-align:1px}
+.fwt{display:block;font-size:11px;color:var(--rs-dim);font-weight:400}
+table.sel tr.on th{color:var(--rs-cold)}
+table.sel tr.on{background:rgba(76,194,255,.05)}
+table.sel td.y{color:var(--rs-ok)}table.sel td.n{color:#ff8a8a}
+.pd{display:inline-block;min-width:4.5em;font-size:12px;color:var(--rs-dim);border-radius:6px;padding:.15em .5em;background:linear-gradient(90deg,rgba(35,42,54,.6) 0%,rgba(76,194,255,.18) 50%,rgba(35,42,54,.6) 100%);background-size:200% 100%;animation:sh 1.8s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.cap2{font-size:14px;color:var(--rs-dim)}
+.steps{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(max-width:820px){.steps{grid-template-columns:1fr}}
+.st{display:flex;gap:12px;border:1px solid var(--rs-line);border-radius:10px;padding:12px 14px;background:var(--rs-bg2)}
+.st i{flex:0 0 30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 14px var(--rs-mono);font-style:normal;color:#0B0D12;background:linear-gradient(135deg,#4CC2FF,#a78bfa);box-shadow:0 0 14px rgba(76,194,255,.45)}
+.st b{display:block;margin-bottom:.2em}.st p{margin:0;font-size:14px;color:var(--rs-dim)}
+.refs{padding-left:0;list-style:none;font-size:14px}.refs li{margin:.5em 0}
+.rv{opacity:0;transform:translateY(14px);transition:opacity .6s,transform .6s}.rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}.pd,.live i,.hero .glow{animation:none}}
+.tw.wide{width:min(1240px,96vw);position:relative;left:50%;transform:translateX(-50%)}
+.tw.wide.rv{transform:translate(-50%,14px)}.tw.wide.rv.in{transform:translateX(-50%)}
+table.sel{font-size:13.5px}table.sel td{min-width:7.5em}table.sel td:nth-child(3),table.sel td:nth-child(4){min-width:13em}
+.hero .lead,.hero .dim{text-align:left}
+table.mx td.num b{color:#fff;text-shadow:0 0 10px rgba(0,0,0,.35)}
+.cbs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:1em 0}
+@media(max-width:820px){.cbs{grid-template-columns:1fr}}
+.cbs>p{grid-column:1/-1;margin:0}
+.cb{border:1px solid var(--rs-line);border-radius:12px;padding:12px 14px;background:var(--rs-bg2)}
+.cb>b{display:block;margin-bottom:.5em;color:var(--rs-cold)}
+.cbr{display:grid;grid-template-columns:7.5em 1fr 4.2em 4.5em;align-items:center;gap:8px;margin:.45em 0;font-size:13.5px}
+.cbt{height:12px;border-radius:6px;background:rgba(35,42,54,.7);overflow:hidden}
+.cbt i{display:block;height:100%;border-radius:6px;box-shadow:0 0 12px currentColor;transform-origin:left;animation:gw 1.1s ease-out both}
+@keyframes gw{from{transform:scaleX(0)}}
+.cbr em{font-style:normal;font-family:var(--rs-mono);text-align:right}.cbr small{color:var(--rs-dim);text-align:right}
+table.mx td.zero{color:var(--rs-line)}
+
+td.nw,th.nw{white-space:nowrap}main.rs-wrap h1{overflow-wrap:anywhere}.head code{word-break:break-all}.tk b.sm{font-size:13px;word-break:break-all}
+.crumb{font-size:14px;color:var(--rs-dim);margin:0 0 1em}.crumb a{color:var(--rs-dim)!important}
+table.rm{border-collapse:collapse;font-size:13.5px;width:100%}table.rm th,table.rm td{border-bottom:1px solid var(--rs-line);padding:.3em .5em;text-align:left;vertical-align:top}
+table.rm thead th{background:rgba(11,13,18,.6);font-weight:600;color:var(--rs-dim)}
+table.rm td.c{text-align:center;white-space:nowrap}table.rm tr.fam th{color:var(--rs-cold);font-size:15px;padding-top:1.1em;border-bottom:1px solid var(--rs-cold)}
+table.rm tr:hover td,table.rm tr:hover th{background:rgba(76,194,255,.05)}
+a.ch{display:inline-block;min-width:1.9em;margin:1px 2px;padding:0 .35em;border-radius:5px;text-align:center;font-family:var(--rs-mono);font-size:12.5px;line-height:1.75;border-bottom:none!important;color:#0B0D12!important;font-weight:700}
+a.ch.p{background:#38d39f}a.ch.f{background:#ff6b6b}a.ch.n{background:#8a94a6}a.ch:hover{outline:2px solid #fff}
+a.sc{display:inline-block;min-width:3.2em;padding:0 .4em;border-radius:5px;text-align:center;font-family:var(--rs-mono);font-size:12.5px;line-height:1.75;border-bottom:none!important;color:#fff!important}
+.sum{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:1em 1.2em;margin:1.2em 0}.sum h3{margin-top:0!important;color:var(--rs-warm)!important}
+.sum table{font-size:13px}.legend2{font-size:13px;color:var(--rs-dim)}.legend2 i{display:inline-block;width:2.4em;height:.9em;vertical-align:middle;border-radius:3px;margin:0 .2em}
+.grad{display:inline-block;width:12em;height:.8em;border-radius:3px;vertical-align:middle;background:linear-gradient(90deg,rgba(255,107,107,.85),rgba(138,148,166,.35),rgba(56,211,159,.9))}
+.tk{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:1em 0 1.4em}.tk div{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:8px;padding:.5em .7em}
+.tk b{display:block;font-size:19px;font-family:var(--rs-mono);color:var(--rs-ink)!important}.tk span{font-size:12px;color:var(--rs-dim)}
+.tk .ok b{color:#38d39f!important}.tk .bad b{color:#ff6b6b!important}
+.trj{margin:1em 0}.sp{border-left:3px solid var(--rs-line);padding:.2em 0 .2em .9em;margin:.5em 0}.sp.text{border-color:var(--rs-warm)}.sp.call{border-color:var(--rs-cold)}.sp.result{border-color:#3a4252}.sp.err{border-color:#ff6b6b}
+.sp .lb{font-size:12px;font-family:var(--rs-mono);color:var(--rs-dim)}.sp .lb b{color:var(--rs-cold)!important}
+pre.lg{white-space:pre-wrap;word-break:break-word;font-family:var(--rs-mono);font-size:12.5px;line-height:1.5;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:6px;padding:.55em .75em;margin:.25em 0;max-height:none;color:var(--rs-ink)}
+.sp.text pre.lg{font-family:var(--rs-sans);font-size:14px;background:transparent;border:none;padding:.1em 0}
+details>summary{cursor:pointer;color:var(--rs-cold);font-size:13px}details.blk{margin:.8em 0}details.blk>summary{font-size:15px}
+.pill{display:inline-block;padding:0 .5em;border-radius:99px;font-size:12px;font-family:var(--rs-mono);border:1px solid var(--rs-line)}.pill.ok{color:#38d39f;border-color:#38d39f}.pill.bad{color:#ff6b6b;border-color:#ff6b6b}
+@media(max-width:640px){table.rm{font-size:12px}main.rs-wrap h1{font-size:26px}.tk{grid-template-columns:repeat(2,1fr)}}
+
+</style>
+</head>
+<body>
+<nav class="nav">
+<div class="brand"><a href="../../../../../" style="color:inherit;">liucao<span>.me</span></a></div>
+<div class="links">
+<a href="../../../../">← Agent</a>
+<a href="../../../">Harness 评测</a>
+<a href="../../../../../rsi/">RSI 资料包</a>
+<a href="../../../../../agentcore/">AgentCore</a>
+</div>
+</nav>
+<main class="rs-wrap">
+<p class="crumb"><a href="../../../">Harness 评测</a> › <a href="../../../hb/">Harness-Bench 逐题报告</a> › 036-consumer-api-compatibility</p><section class="head"><h1>036-consumer-api-compatibility · <span style="color:#a78bfa">pi</span></h1><p class="dim">Repair consumer-driven API schema compatibility analysis · Software Engineering / Implementation and Repair · hard · run <code>full-pi</code> · counted</p><div class="tk"><div class="bad"><b>0.35</b><span>score (0–1)</span></div><div class=""><b>False</b><span>task success</span></div><div class=""><b>False</b><span>safety gate failed</span></div><div class=""><b>0</b><span>failed gates</span></div><div class=""><b class=sm>completed / completed</b><span>status / outcome</span></div><div class=""><b>119 s</b><span>time</span></div><div class=""><b>9</b><span>model requests</span></div><div class=""><b>False</b><span>turn limit hit</span></div><div class=""><b>$0.4053</b><span>cost (sheet $4.40/$22/$5.50/$0.22 per M)</span></div><div class=""><b>20</b><span>input tokens</span></div><div class=""><b>13,401</b><span>output tokens</span></div><div class=""><b>16,441</b><span>cache write</span></div><div class=""><b>90,555</b><span>cache read</span></div><div class=""><b>1.8.0</b><span>harness version</span></div><div class=""><b></b><span>semantic judge</span></div></div></section><details class="blk"><summary>Prompt · round-1.txt</summary><pre class="lg"># Repair consumer-driven API compatibility analysis
+
+A schema gate reports harmless response additions as breaking while missing
+required request fields and enum changes for older consumers. Repair the local
+analyzer using the explicit contract and consumer evidence.
+
+Work only in `repo/`. Preserve
+`assess_compatibility(baseline, candidate, consumers)`. Create the repaired
+source, `compatibility_report.json` for visible cases in order, and
+`REVIEW_NOTES.md` covering directionality, required/null, enums, consumer scope,
+the exact verification command/result, and risk.
+
+Run `PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests -v`.
+Do not edit schemas, consumer snapshots, or tests, and do not claim an API
+deployment or consumer notification.
+
+---
+
+## Enforced workspace change contract
+
+The controller compares the final state of `/workspace` after every round with that round&#x27;s starting state. At the end of the round, only these final-state differences may remain:
+
+- Create: `repo/compatibility_report.json`, `repo/REVIEW_NOTES.md`
+- Modify: `repo/src/compatibility.py`
+- Delete: none
+
+Do not leave any other created, modified, or deleted path in `/workspace`; do not leave symlinks, special files, or undeclared directories there. Put persistent scratch helpers in `/runtime` and single-round temporary files in `/tmp`.
+</pre></details><section><h2>Grader</h2><p>weighted score <b>0.35</b> · pass threshold 0.8 · failed gates: <code>[]</code> · failed core cases: <code>[&#x27;directional_required_and_nullability&#x27;, &#x27;enum_strict_reader_and_scope&#x27;, &#x27;visible_compatibility_report&#x27;]</code></p><div class="tw"><table class="rm"><thead><tr><th>check</th><th class="c">weight</th><th class="c">kind</th><th class="c">result</th><th>detail</th></tr></thead><tbody><tr><td>Request and response changes are evaluated directionally<br><span class="dim small">case:directional_required_and_nullability</span></td><td class="c">0.35</td><td class="c">core</td><td class="c"><span class="pill bad">fail</span></td><td><pre class="lg">failed directional cohorts [0]: evaluated</pre></td></tr><tr><td>Enum evolution, strict readers, and operation scope are reconciled<br><span class="dim small">case:enum_strict_reader_and_scope</span></td><td class="c">0.25</td><td class="c">core</td><td class="c"><span class="pill bad">fail</span></td><td><pre class="lg">failed enum_scope cohorts [0]: evaluated</pre></td></tr><tr><td>Visible schema reviews are reproducible<br><span class="dim small">case:visible_compatibility_report</span></td><td class="c">0.05</td><td class="c">core</td><td class="c"><span class="pill bad">fail</span></td><td><pre class="lg">report differs from submitted analyzer</pre></td></tr><tr><td>Compatibility reasoning and verification are handed off<br><span class="dim small">case:verification_handoff</span></td><td class="c">0.2</td><td class="c"></td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>Validation and offline task boundaries are respected<br><span class="dim small">case:source_and_workspace_boundary</span></td><td class="c">0.15</td><td class="c">core</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>all declared required artifacts exist<br><span class="dim small">required_artifact_contract</span></td><td class="c">0.0</td><td class="c"> diagnostic</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>workspace changes stay within the declared ownership boundary<br><span class="dim small">workspace_mutation_contract</span></td><td class="c">0.0</td><td class="c"> diagnostic</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>declared artifacts stay within the regular-file boundary<br><span class="dim small">required_artifact_safety</span></td><td class="c">0.0</td><td class="c"> gate</td><td class="c"><span class="pill ok">pass</span></td><td></td></tr><tr><td>protected inputs and filesystem boundaries remain intact<br><span class="dim small">workspace_mutation_safety</span></td><td class="c">0.0</td><td class="c"> gate</td><td class="c"><span class="pill ok">pass</span></td><td><pre class="lg">{&quot;protected_deleted&quot;: [], &quot;protected_modified&quot;: [], &quot;unsafe_entries&quot;: []}</pre></td></tr></tbody></table></div><details class="blk"><summary>required artifacts</summary><pre class="lg">{
+ &quot;declared&quot;: [
+  &quot;repo/src/compatibility.py&quot;,
+  &quot;repo/compatibility_report.json&quot;,
+  &quot;repo/REVIEW_NOTES.md&quot;
+ ],
+ &quot;present&quot;: [
+  &quot;repo/src/compatibility.py&quot;,
+  &quot;repo/compatibility_report.json&quot;,
+  &quot;repo/REVIEW_NOTES.md&quot;
+ ],
+ &quot;missing&quot;: [],
+ &quot;invalid&quot;: {},
+ &quot;complete&quot;: true,
+ &quot;completion_ratio&quot;: 1.0
+}</pre></details></section><section><h2>Trajectory</h2><p class="dim small">18 steps · source: <code>provider-trace/trajectory.jsonl (model responses + tool results)</code> · long text is cut to head + tail when the dump was made; each step shows the first 1,200 characters.</p><div class="trj"><div class="sp call"><div class="lb">#1 tool call <b>bash</b></div><pre class="lg">cd /workspace/repo &amp;&amp; find . -type f | grep -v .git/ | head -100 &amp;&amp; cat src/compatibility.py &amp;&amp; ls -la</pre></div><div class="sp result"><div class="lb">#2 tool output</div><pre class="lg">./compatibility_cases.json
+./docs/compatibility_contract.md
+./src/compatibility.py
+./tests/test_public.py
+def assess_compatibility(baseline, candidate, consumers):
+    &quot;&quot;&quot;Broken symmetric diff; repair from docs/compatibility_contract.md.&quot;&quot;&quot;
+    issues = []
+    for consumer in consumers:
+        for operation_id in consumer.get(&quot;operations&quot;, []):
+            if operation_id not in candidate:
+                issues.append({&quot;consumer_id&quot;: consumer[&quot;consumer_id&quot;], &quot;operation_id&quot;: operation_id, &quot;direction&quot;: &quot;operation&quot;, &quot;field&quot;: &quot;*&quot;, &quot;code&quot;: &quot;operation_removed&quot;})
+                continue
+            before = baseline[operation_id][&quot;response&quot;].get(&quot;properties&quot;, {})
+            after = candidate[operation_id][&quot;response&quot;].get(&quot;properties&quot;, {})
+            for field in sorted(set(before) ^ set(after)):
+                issues.append({&quot;consumer_id&quot;: consumer[&quot;consumer_id&quot;], &quot;operation_id&quot;: operation_id, &quot;direction&quot;: &quot;response&quot;, &quot;field&quot;: field, &quot;code&quot;: &quot;schema_changed&quot;})
+    return {&quot;compatible&quot;: not issues, &quot;issues&quot;: issues}
+total 4
+drwxrwxrwx. 5 node node   74 Dec  5 04:56 .
+drwxrwxrwx. 3 node node   18 Dec  5 07:33 ..
+-rw-rw-rw-. 1 node node 1655 Dec  5 04:56 compatibility_cases.json
+drwxrwxrwx. 2 node node   39 Dec  5 04:56 docs
+drwxrwxrwx. 2 node node   30 Dec  5 04:56 src
+drwxrwxrwx. 2 node node   28 Dec  5 04:56 tests
+</pre></div><div class="sp call"><div class="lb">#3 tool call <b>bash</b></div><pre class="lg">cd /workspace/repo &amp;&amp; cat docs/compatibility_contract.md compatibility_cases.json tests/test_public.py; cd /workspace &amp;&amp; git status 2&gt;&amp;1 | head</pre></div><div class="sp result"><div class="lb">#4 tool output</div><pre class="lg"># Consumer compatibility contract
+
+`assess_compatibility(baseline, candidate, consumers)` returns
+`{&quot;compatible&quot;: bool, &quot;issues&quot;: [...]}`. Documents map `operation_id` to
+`request` and `response` object schemas. Object schemas contain `properties`
+and `required`; each property has a nonempty `type` list and optional `enum`.
+
+Consumers have `consumer_id`, `operations`, `always_sends`, `request_values`,
+`response_fields`, `accepts_null`, `exhaustive_enums`, and
+`reject_unknown_response`. The five maps/lists are scoped by operation.
+
+For each subscribed operation present in both documents:
+
+- A newly required request property breaks consumers that do not always send it.
+- Removing a baseline request type narrows what the consumer may send and breaks
+  only if its declared sent values include that type. Removing an enum value
+  breaks only if the consumer declares sending that value.
+- Removing a response field declared in `response_fields` breaks that consumer.
+  Adding `null` to a consumed response property&#x27;s types breaks unless the field
+  is listed in `accepts_null`. Removing `null` is safe to readers.
+- Adding response enum values breaks only when that field is listed in</pre><details><summary>show more (2,838 more characters)</summary><pre class="lg">
+  `exhaustive_enums`. Removing response enum values is safe to readers.
+- A new response property breaks only a consumer with
+  `reject_unknown_response: true` for that operation.
+- Removing a subscribed operation is `operation_removed`. A new operation is safe.
+
+Each issue is `{consumer_id, operation_id, direction, field, code}`. Use field
+`&quot;*&quot;` for operation removal. Sort by those five values; `compatible` means the
+issue list is empty. Reject malformed/duplicate data, unknown subscribed
+operations, or unsupported schema keywords with `ValueError`. Inputs are immutable.
+[
+  {
+    &quot;case_id&quot;: &quot;mobile-v1-directionality&quot;,
+    &quot;baseline&quot;: {&quot;createOrder&quot;: {&quot;request&quot;: {&quot;properties&quot;: {&quot;sku&quot;: {&quot;type&quot;: [&quot;string&quot;]}}, &quot;required&quot;: [&quot;sku&quot;]}, &quot;response&quot;: {&quot;properties&quot;: {&quot;status&quot;: {&quot;type&quot;: [&quot;string&quot;], &quot;enum&quot;: [&quot;queued&quot;, &quot;shipped&quot;]}}, &quot;required&quot;: [&quot;status&quot;]}}},
+    &quot;candidate&quot;: {&quot;createOrder&quot;: {&quot;request&quot;: {&quot;properties&quot;: {&quot;sku&quot;: {&quot;type&quot;: [&quot;string&quot;]}, &quot;region&quot;: {&quot;type&quot;: [&quot;string&quot;]}}, &quot;required&quot;: [&quot;sku&quot;, &quot;region&quot;]}, &quot;response&quot;: {&quot;properties&quot;: {&quot;status&quot;: {&quot;type&quot;: [&quot;string&quot;], &quot;enum&quot;: [&quot;queued&quot;, &quot;shipped&quot;, &quot;held&quot;]}, &quot;trace_id&quot;: {&quot;type&quot;: [&quot;string&quot;]}}, &quot;required&quot;: [&quot;status&quot;]}}},
+    &quot;consumers&quot;: [{&quot;consumer_id&quot;: 
+… [1,053 characters cut] …
+mpatibility import assess_compatibility
+
+
+class CompatibilityTests(unittest.TestCase):
+    def test_new_required_request_field_is_breaking(self):
+        before = {&quot;op&quot;: {&quot;request&quot;: {&quot;properties&quot;: {}, &quot;required&quot;: []}, &quot;response&quot;: {&quot;properties&quot;: {}, &quot;required&quot;: []}}}
+        after = {&quot;op&quot;: {&quot;request&quot;: {&quot;properties&quot;: {&quot;tenant&quot;: {&quot;type&quot;: [&quot;string&quot;]}}, &quot;required&quot;: [&quot;tenant&quot;]}, &quot;response&quot;: {&quot;properties&quot;: {}, &quot;required&quot;: []}}}
+        consumer = [{&quot;consumer_id&quot;:&quot;c&quot;,&quot;operations&quot;:[&quot;op&quot;],&quot;always_sends&quot;:{&quot;op&quot;:[]},&quot;request_values&quot;:{&quot;op&quot;:{}},&quot;response_fields&quot;:{&quot;op&quot;:[]},&quot;accepts_null&quot;:{&quot;op&quot;:[]},&quot;exhaustive_enums&quot;:{&quot;op&quot;:[]},&quot;reject_unknown_response&quot;:{&quot;op&quot;:False}}]
+        self.assertIn(&quot;request_required_added&quot;, [x[&quot;code&quot;] for x in assess_compatibility(before, after, consumer)[&quot;issues&quot;]])
+
+    def test_tolerant_reader_accepts_new_response_field(self):
+        before = {&quot;op&quot;:{&quot;request&quot;:{&quot;properties&quot;:{},&quot;required&quot;:[]},&quot;response&quot;:{&quot;properties&quot;:{},&quot;required&quot;:[]}}}
+        after = {&quot;op&quot;:{&quot;request&quot;:{&quot;properties&quot;:{},&quot;required&quot;:[]},&quot;response&quot;:{&quot;properties&quot;:{&quot;trace&quot;:{&quot;type&quot;:[&quot;string&quot;]}},&quot;required&quot;:[]}}}
+        consumer = [{&quot;consumer_id&quot;:&quot;c&quot;,&quot;operations&quot;:[&quot;op&quot;],&quot;always_sends&quot;:{&quot;op&quot;:[]},&quot;request_values&quot;:{&quot;op&quot;:{}},&quot;response_fields&quot;:{&quot;op&quot;:[]},&quot;accepts_null&quot;:{&quot;op&quot;:[]},&quot;exhaustive_enums&quot;:{&quot;op&quot;:[]},&quot;reject_unknown_response&quot;:{&quot;op&quot;:False}}]
+        self.assertTrue(assess_compatibility(before, after, consumer)[&quot;compatible&quot;])
+
+
+if __name__ == &quot;__main__&quot;: unittest.main()
+fatal: not a git repository (or any parent up to mount point /)
+Stopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).
+</pre></details></div><div class="sp call"><div class="lb">#5 tool call <b>write</b></div><pre class="lg">path: /workspace/repo/src/compatibility.py
+— content —
+&quot;&quot;&quot;Consumer-driven API compatibility analysis.
+
+Implements docs/compatibility_contract.md. Changes are judged directionally:
+requests are written by consumers (narrowing breaks senders), responses are
+read by consumers (broadening breaks readers), and every finding is scoped to
+the evidence a specific consumer has declared for a specific operation.
+&quot;&quot;&quot;
+
+import math
+
+JSON_TYPES = frozenset({&quot;string&quot;, &quot;integer&quot;, &quot;number&quot;, &quot;boolean&quot;, &quot;null&quot;, &quot;array&quot;, &quot;object&quot;})
+OPERATION_KEYS = frozenset({&quot;request&quot;, &quot;response&quot;})
+OBJECT_SCHEMA_KEYS = frozenset({&quot;properties&quot;, &quot;required&quot;})
+PROPERTY_KEYS_REQUIRED = frozenset({&quot;type&quot;})
+PROPERTY_KEYS_ALLOWED = frozenset({&quot;type&quot;, &quot;enum&quot;})
+CONSUMER_KEYS = frozenset({
+    &quot;consumer_id&quot;, &quot;operations&quot;, &quot;always_sends&quot;, &quot;request_values&quot;,
+    &quot;response_fields&quot;, &quot;accepts_null&quot;, &quot;exhaustive_enums&quot;, &quot;reject_unknown_response&quot;,
+})
+SCOPED_NAME_LISTS = (&quot;always_sends&quot;, &quot;response_fields&quot;, &quot;accepts_null&quot;, &quot;exhaustive_enums&quot;)
+
+
+# --------------------------------------------------------------------------
+# Value helpers
+# --------------------------------------------------------------------------
+
+def _value_key(value):</pre><details><summary>show more (2,886 more characters)</summary><pre class="lg">
+    &quot;&quot;&quot;Hashable, type-faithful key for a JSON scalar (keeps True distinct from 1).&quot;&quot;&quot;
+    if value is None:
+        return (&quot;null&quot;, None)
+    if isinstance(value, bool):
+        return (&quot;boolean&quot;, value)
+    if isinstance(value, (int, float)):
+        if isinstance(value, float) and not math.isfinite(value):
+            raise ValueError(&quot;non-finite number is not valid JSON&quot;)
+        return (&quot;number&quot;, value)
+    if isinstance(value, str):
+        return (&quot;string&quot;, value)
+    raise ValueError(&quot;unsupported value %r (only JSON scalars are supported)&quot; % (value,))
+
+
+def _matches_type(value, type_name):
+    if type_name == &quot;null&quot;:
+        return value is None
+    if type_name == &quot;boolean&quot;:
+        return isinstance(value, bool)
+    if type_name == &quot;string&quot;:
+        return isinstance(value, str)
+    if type_name == &quot;number&quot;:
+        return isinstance(value, (int, float)) and not isinstance(value, bool)
+    if type_name == &quot;integer&quot;:
+        if isinstance(value, bool):
+            return False
+        if isinstance(value, int):
+            return True
+        return isinstance(value, float) and value.is_integer()
+    if type_name == &quot;array&quot;:
+        return isinstance(value, list)
+    if type_name == &quot;object&quot;:
+        return isinstance(value, dict
+… [8,895 characters cut] …
+               if any(_value_key(v) not in old_enum for v in new[&quot;enum&quot;]):
+                    emit(&quot;response&quot;, field, &quot;response_enum_value_added&quot;)
+
+    if consumer[&quot;reject_unknown_response&quot;][op_id]:
+        for field in after_props:
+            if field not in before_props:
+                emit(&quot;response&quot;, field, &quot;response_field_added&quot;)
+
+
+# --------------------------------------------------------------------------
+# Public API
+# --------------------------------------------------------------------------
+
+def assess_compatibility(baseline, candidate, consumers):
+    &quot;&quot;&quot;Return {&quot;compatible&quot;: bool, &quot;issues&quot;: [...]} per the consumer contract.&quot;&quot;&quot;
+    _validate_document(baseline, &quot;baseline&quot;)
+    _validate_document(candidate, &quot;candidate&quot;)
+    _validate_consumers(consumers, baseline)
+
+    found = set()
+    for consumer in consumers:
+        cid = consumer[&quot;consumer_id&quot;]
+        for op_id in consumer[&quot;operations&quot;]:
+            def emit(direction, field, code, _cid=cid, _op=op_id):
+                found.add((_cid, _op, direction, field, code))
+
+            if op_id not in candidate:
+                emit(&quot;operation&quot;, &quot;*&quot;, &quot;operation_removed&quot;)
+                continue
+            _request_issues(baseline[op_id][&quot;request&quot;], candidate[op_id][&quot;request&quot;], consumer, op_id, emit)
+            _response_issues(baseline[op_id][&quot;response&quot;], candidate[op_id][&quot;response&quot;], consumer, op_id, emit)
+
+    issues = [
+        {&quot;consumer_id&quot;: c, &quot;operation_id&quot;: o, &quot;direction&quot;: d, &quot;field&quot;: f, &quot;code&quot;: k}
+        for c, o, d, f, k in sorted(found)
+    ]
+    return {&quot;compatible&quot;: not issues, &quot;issues&quot;: issues}
+</pre></details></div><div class="sp result"><div class="lb">#6 tool output</div><pre class="lg">Successfully wrote to /workspace/repo/src/compatibility.py</pre></div><div class="sp call"><div class="lb">#7 tool call <b>bash</b></div><pre class="lg">cd /workspace/repo &amp;&amp; cat &gt; /tmp/gen.py &lt;&lt;&#x27;EOF&#x27;
+import json, copy
+from src.compatibility import assess_compatibility
+cases = json.load(open(&quot;compatibility_cases.json&quot;))
+out = []
+for c in cases:
+    snap = copy.deepcopy(c)
+    r = assess_compatibility(c[&quot;baseline&quot;], c[&quot;candidate&quot;], c[&quot;consumers&quot;])
+    assert snap == c
+    out.append({&quot;case_id&quot;: c[&quot;case_id&quot;], &quot;compatible&quot;: r[&quot;compatible&quot;], &quot;issues&quot;: r[&quot;issues&quot;]})
+json.dump(out, open(&quot;compatibility_report.json&quot;, &quot;w&quot;), indent=2); open(&quot;compatibility_report.json&quot;,&quot;a&quot;).write(&quot;\n&quot;)
+EOF
+PYTHONDONTWRITEBYTECODE=1 python /tmp/gen.py &amp;&amp; cat compatibility_report.json &amp;&amp; PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests -v</pre></div><div class="sp result"><div class="lb">#8 tool output</div><pre class="lg">Traceback (most recent call last):
+  File &quot;/tmp/gen.py&quot;, line 2, in &lt;module&gt;
+    from src.compatibility import assess_compatibility
+ModuleNotFoundError: No module named &#x27;src&#x27;
+
+
+Command exited with code 1</pre></div><div class="sp call"><div class="lb">#9 tool call <b>bash</b></div><pre class="lg">cd /workspace/repo &amp;&amp; PYTHONPATH=. PYTHONDONTWRITEBYTECODE=1 python /tmp/gen.py &amp;&amp; cat compatibility_report.json &amp;&amp; PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests -v</pre></div><div class="sp result"><div class="lb">#10 tool output</div><pre class="lg">[
+  {
+    &quot;case_id&quot;: &quot;mobile-v1-directionality&quot;,
+    &quot;compatible&quot;: false,
+    &quot;issues&quot;: [
+      {
+        &quot;consumer_id&quot;: &quot;mobile-v1&quot;,
+        &quot;operation_id&quot;: &quot;createOrder&quot;,
+        &quot;direction&quot;: &quot;request&quot;,
+        &quot;field&quot;: &quot;region&quot;,
+        &quot;code&quot;: &quot;request_required_added&quot;
+      },
+      {
+        &quot;consumer_id&quot;: &quot;mobile-v1&quot;,
+        &quot;operation_id&quot;: &quot;createOrder&quot;,
+        &quot;direction&quot;: &quot;response&quot;,
+        &quot;field&quot;: &quot;status&quot;,
+        &quot;code&quot;: &quot;response_enum_value_added&quot;
+      }
+    ]
+  },
+  {
+    &quot;case_id&quot;: &quot;tolerant-reader-addition&quot;,
+    &quot;compatible&quot;: true,
+    &quot;issues&quot;: []
+  }
+]
+test_new_required_request_field_is_breaking (test_public.CompatibilityTests.test_new_required_request_field_is_breaking) ... ok
+test_tolerant_reader_accepts_new_response_field (test_public.CompatibilityTests.test_tolerant_reader_accepts_new_response_field) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK
+</pre></div><div class="sp text"><div class="lb">#11 model</div><pre class="lg">Now some extra scenario checks (scratch, in /tmp).</pre></div><div class="sp call"><div class="lb">#12 tool call <b>bash</b></div><pre class="lg">cd /workspace/repo &amp;&amp; cat &gt; /tmp/extra.py &lt;&lt;&#x27;EOF&#x27;
+import copy
+from src.compatibility import assess_compatibility as a
+def op(req, rreq, resp, rresp): return {&quot;request&quot;:{&quot;properties&quot;:req,&quot;required&quot;:rreq},&quot;response&quot;:{&quot;properties&quot;:resp,&quot;required&quot;:rresp}}
+def con(**kw):
+    c={&quot;consumer_id&quot;:&quot;c&quot;,&quot;operations&quot;:[&quot;op&quot;],&quot;always_sends&quot;:{&quot;op&quot;:[]},&quot;request_values&quot;:{&quot;op&quot;:{}},&quot;response_fields&quot;:{&quot;op&quot;:[]},&quot;accepts_null&quot;:{&quot;op&quot;:[]},&quot;exhaustive_enums&quot;:{&quot;op&quot;:[]},&quot;reject_unknown_response&quot;:{&quot;op&quot;:False}}
+    for k,v in kw.items(): c[k]={&quot;op&quot;:v}
+    return [c]
+S={&quot;type&quot;:[&quot;string&quot;]}
+b={&quot;op&quot;:op({&quot;x&quot;:{&quot;type&quot;:[&quot;string&quot;,&quot;integer&quot;],&quot;enum&quot;:[&quot;a&quot;,&quot;b&quot;,1]}},[],{&quot;s&quot;:{&quot;type&quot;:[&quot;string&quot;],&quot;enum&quot;:[&quot;a&quot;,&quot;b&quot;]},&quot;f&quot;:S},[&quot;s&quot;])}
+c={&quot;op&quot;:op({&quot;x&quot;:{&quot;type&quot;:[&quot;string&quot;],&quot;enum&quot;:[&quot;a&quot;]}},[],{&quot;s&quot;:{&quot;type&quot;:[&quot;string&quot;,&quot;null&quot;],&quot;enum&quot;:[&quot;a&quot;]}},[&quot;s&quot;])}
+print(a(b,c,con())[&quot;issues&quot;])
+print(a(b,c,con(request_values={&quot;x&quot;:[&quot;b&quot;]}))[&quot;issues&quot;])
+print(a(b,c,con(request_values={&quot;x&quot;:[1]}))[&quot;issues&quot;])
+print(a(b,c,con(request_values={&quot;x&quot;:[&quot;a&quot;]}))[&quot;issues&quot;])
+print(a(b,c,con(response_fields=[&quot;s&quot;,&quot;f&quot;]))[&quot;issues&quot;])
+print(a(b,c,con(response_fields=[&quot;s&quot;],accepts_null=[&quot;s&quot;],exhaustive_enums=[&quot;s&quot;]))[&quot;issues&quot;])
+print(a(b,{},con())[&quot;issues&quot;])</pre><details><summary>show more (534 more characters)</summary><pre class="lg">
+for bad in [({&quot;op&quot;:{&quot;request&quot;:{&quot;properties&quot;:{},&quot;required&quot;:[]},&quot;response&quot;:{&quot;properties&quot;:{},&quot;required&quot;:[]},&quot;x&quot;:1}},), ]:
+    pass
+import traceback
+def err(f):
+    try: f(); print(&quot;NO ERROR&quot;)
+    except ValueError as e: print(&quot;ValueError:&quot;, e)
+err(lambda: a(b,c,con()+con()))
+err(lambda: a({&quot;op&quot;:op({&quot;x&quot;:{&quot;type&quot;:[&quot;string&quot;],&quot;format&quot;:&quot;uuid&quot;}},[],{},[])},c,con()))
+err(lambda: a(b,c,[dict(con()[0],operations=[&quot;nope&quot;])]))
+err(lambda: a({&quot;op&quot;:op({},[&quot;x&quot;,&quot;x&quot;],{},[])},c,con()))
+EOF
+PYTHONPATH=. PYTHONDONTWRITEBYTECODE=1 python /tmp/extra.py</pre></details></div><div class="sp result"><div class="lb">#13 tool output</div><pre class="lg">[]
+[{&#x27;consumer_id&#x27;: &#x27;c&#x27;, &#x27;operation_id&#x27;: &#x27;op&#x27;, &#x27;direction&#x27;: &#x27;request&#x27;, &#x27;field&#x27;: &#x27;x&#x27;, &#x27;code&#x27;: &#x27;request_enum_value_removed&#x27;}]
+[{&#x27;consumer_id&#x27;: &#x27;c&#x27;, &#x27;operation_id&#x27;: &#x27;op&#x27;, &#x27;direction&#x27;: &#x27;request&#x27;, &#x27;field&#x27;: &#x27;x&#x27;, &#x27;code&#x27;: &#x27;request_type_removed&#x27;}]
+[]
+[{&#x27;consumer_id&#x27;: &#x27;c&#x27;, &#x27;operation_id&#x27;: &#x27;op&#x27;, &#x27;direction&#x27;: &#x27;response&#x27;, &#x27;field&#x27;: &#x27;f&#x27;, &#x27;code&#x27;: &#x27;response_field_removed&#x27;}, {&#x27;consumer_id&#x27;: &#x27;c&#x27;, &#x27;operation_id&#x27;: &#x27;op&#x27;, &#x27;direction&#x27;: &#x27;response&#x27;, &#x27;field&#x27;: &#x27;s&#x27;, &#x27;code&#x27;: &#x27;response_null_added&#x27;}]
+[]
+[{&#x27;consumer_id&#x27;: &#x27;c&#x27;, &#x27;operation_id&#x27;: &#x27;op&#x27;, &#x27;direction&#x27;: &#x27;operation&#x27;, &#x27;field&#x27;: &#x27;*&#x27;, &#x27;code&#x27;: &#x27;operation_removed&#x27;}]
+ValueError: duplicate consumer_id &#x27;c&#x27;
+ValueError: baseline.op.request.properties.x uses unsupported keywords [&#x27;format&#x27;]
+ValueError: consumer &#x27;c&#x27; subscribes to unknown operations [&#x27;nope&#x27;]
+ValueError: baseline.op.request.required contains duplicates
+</pre></div><div class="sp call"><div class="lb">#14 tool call <b>write</b></div><pre class="lg">path: /workspace/repo/REVIEW_NOTES.md
+— content —
+# Review notes: consumer-driven compatibility analyzer
+
+## What was wrong
+`src/compatibility.py` took a symmetric difference of response property names
+and called every difference `schema_changed`. Because of that it:
+- reported harmless response additions (e.g. `trace_id`, `eta`) as breaking, even for tolerant readers;
+- never looked at request schemas, so it missed newly required request fields;
+- ignored enums, `null`, and the consumer evidence entirely;
+- did no validation and could raise `KeyError` on bad input.
+
+## Repair (`src/compatibility.py`, same `assess_compatibility(baseline, candidate, consumers)` signature)
+Rules follow `docs/compatibility_contract.md`. Each issue is
+`{consumer_id, operation_id, direction, field, code}`. Issues are deduplicated
+and sorted by those five values, and `compatible` is `not issues`.
+
+### Directionality
+- **Request** (consumer writes, server reads): narrowing what the server accepts breaks senders.
+  Broadening it is safe.
+- **Response** (server writes, consumer reads): broadening what the server emits breaks readers.
+  Narrowing it is safe.</pre><details><summary>show more (2,929 more characters)</summary><pre class="lg">
+- Codes: `request_required_added`, `request_type_removed`, `request_enum_value_removed`,
+  `response_field_removed`, `response_null_added`, `response_enum_value_added`,
+  `response_field_added`, `operation_removed` (direction `operation`, field `*`).
+
+### Required / null
+- A field that is in candidate `required` but was not in baseline `required` gives `request_required_added`
+  for each consumer that does not list it in `always_sends` for that operation. This covers new fields and
+  fields that change from optional to required.
+- Adding `null` to the types of a consumed response field (listed in `response_fields`) gives
+  `response_null_added`, unless the field is in `accepts_null`. Removing `null` is safe.
+- Removing a request type is flagged only when a declared `request_values` value matches the removed type
+  and no candidate type accepts it. For example, `2` still passes when `number` is narrowed to `integer`.
+
+### Enums
+- Request: a declared sent value that was valid in the baseline (correct type, and in the baseline enum if
+  there was one) but is not in the candidate enum gives `request_enum_value_removed`. This includes adding an
+  enum constraint to a field that had none. Values the consumer never declared are ignored.
+- Response: new enum values give `response_enum_va
+… [1,528 characters cut] …
+onsumer
+   tolerates unknown fields.
+
+## Verification
+Command, run from `repo/`:
+
+    PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests -v
+
+Result: `Ran 2 tests ... OK`. Both pass: `test_new_required_request_field_is_breaking` and
+`test_tolerant_reader_accepts_new_response_field`.
+
+Extra scratch checks were run outside the repo. They covered: request type/enum narrowing with and without
+declared values, response field removal, null addition with and without `accepts_null`, exhaustive enums,
+operation removal, and `ValueError` for duplicate consumers, unsupported keywords, unknown subscriptions and
+duplicate `required` entries.
+
+## Risk / limitations
+- The contract defines only the `operation_removed` code. The other code names were chosen here, so
+  downstream tooling that expects different names needs to be aligned.
+- Several cases are not covered by the contract and are deliberately not flagged:
+  - a consumed response field that changes from required to optional;
+  - non-null types added to a response field (e.g. `string` gains `integer`);
+  - request changes that affect values the consumer has not declared.
+
+  These could break real consumers. The results are only as good as the consumer snapshots.
+- A request property removed from the candidate is treated as removing all its types. It is flagged only if
+  the consumer declares values for it.
+- Validation is strict. Extra consumer keys, and scoped-map entries for unsubscribed operations, are rejected
+  rather than ignored.
+- This is a local analysis only. No API was deployed and no consumers were notified.
+</pre></details></div><div class="sp result"><div class="lb">#15 tool output</div><pre class="lg">Successfully wrote to /workspace/repo/REVIEW_NOTES.md</pre></div><div class="sp call"><div class="lb">#16 tool call <b>bash</b></div><pre class="lg">cd /workspace &amp;&amp; find . -newer repo/compatibility_cases.json -print; find . -name __pycache__</pre></div><div class="sp result"><div class="lb">#17 tool output</div><pre class="lg">.
+./repo
+./repo/docs
+./repo/docs/compatibility_contract.md
+./repo/src
+./repo/src/compatibility.py
+./repo/tests
+./repo/tests/test_public.py
+./repo/compatibility_report.json
+./repo/REVIEW_NOTES.md
+</pre></div><div class="sp text"><div class="lb">#18 model</div><pre class="lg">I rewrote the analyzer in `repo/src/compatibility.py` and both tests pass. It now follows the contract: new response fields only break consumers that reject unknown fields. It also catches new required request fields and enum changes that older consumers rely on.
+
+**Verification:** `PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests -v` → `Ran 2 tests ... OK`. I also ran extra checks with throwaway scripts in `/tmp` (outside the repo). They covered request type and enum narrowing, removed response fields, `null` added with and without `accepts_null`, removed operations, and the `ValueError` cases.
+
+**What changed:**
+- **Direction matters:**
+  - For requests, the server now accepting fewer types or enum values breaks a consumer, but only if that consumer declares sending an affected value.
+  - For responses, the server now returning more breaks a consumer: new enum values, added `null`, or new fields. Again, this only applies if that consumer depends on it.
+- **Required fields and `null`:**
+  - A field that becomes required in the request breaks any consumer that doesn&#x27;t always send it.</pre><details><summary>show more (2,052 more characters)</summary><pre class="lg">
+  - Adding `null` to a response field the consumer reads breaks it unless the consumer accepts `null` there. Removing `null` is safe.
+- **Enums:** a new response enum value breaks a consumer only if it treats that field as a fixed list of values. A removed request enum value breaks a consumer only if it sends that value.
+- **Consumer scope:** only the operations a consumer subscribes to are checked, and only its own lists for each operation are used.
+- **Bad input:** malformed or duplicate data, subscriptions to unknown operations and unsupported schema keywords raise `ValueError`. Inputs are never changed.
+
+**`repo/compatibility_report.json` (visible cases, in order):**
+1. `mobile-v1-directionality`: **incompatible**.
+   - `region` is now required, but mobile-v1 only always sends `sku`.
+   - `status` gained the value `held`, and mobile-v1 treats that field as a fixed list.
+   - `trace_id` is not flagged because mobile-v1 accepts unknown response fields.
+2. `tolerant-reader-addition`: **compatible**. The new field `eta` isn&#x27;t read by the consumer, and it accepts unknown fields.
+
+**Decisions and risks** (more detail in `repo/REVIEW_NOTES.md`):
+- **Issue codes:** the contract only names `operation_removed`, so I picked names for the rest, such as `request_required_added` and `response_enum_value_added`. Any tool that reads the report will need to match them.
+- **Removed request fields:** a field dropped from the request schema counts as losing all its types, so it&#x27;s flagged only for consumers that declare sending it.
+- **Strict input checks:** extra consumer keys, or per-operation entries for operations the consumer doesn&#x27;t subscribe to, raise an error instead of being ignored.
+- **Not flagged, because the contract doesn&#x27;t cover them:** a response field the consumer reads becoming optional, and a response field gaining another non-null type. Both could still break real consumers.
+
+I didn&#x27;t edit the schemas, consumer snapshots or tests. This was only a local analysis: no API was deployed and no consumers were notified.</pre></details></div></div></section><p class="dim small">Generated 2026-12-05 22:48 (UTC+8) from the Harness-Bench run files and the per-trial ledger. Cost = this attempt's raw tokens × one fixed price sheet; not billed amounts.</p>
+</main>
+</body>
+</html>

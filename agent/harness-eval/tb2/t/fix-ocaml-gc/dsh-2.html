@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head><script>(function(){var B="";function p(u){return typeof u==='string'&&u[0]==='/'&&u[1]!=='/'&&u!==B&&u.indexOf(B+'/')!==0?B+u:u}window.__p=p;var f=window.fetch;window.fetch=function(i,o){return f.call(this,p(i),o)};var x=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){arguments[1]=p(u);return x.apply(this,arguments)}})();</script>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>fix-ocaml-gc · dsh · TB2 trial</title>
+<meta content="Terminal-Bench 2.0 trial report: fix-ocaml-gc with dsh." name="description"/><meta name="robots" content="noindex"/>
+<link href="../../../../../rsi/assets/style.css" rel="stylesheet"/>
+<style>
+:root{--rs-bg:#0B0D12;--rs-bg2:#12151d;--rs-ink:#E6EAF2;--rs-dim:#8A94A6;--rs-cold:#4CC2FF;--rs-warm:#FFB020;--rs-ok:#38D39F;--rs-line:#232a36;
+--rs-sans:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+--rs-mono:'SF Mono',ui-monospace,Menlo,Consolas,monospace}
+body{background:var(--rs-bg)}
+main.rs-wrap{color:var(--rs-ink);font-family:var(--rs-sans);font-size:17px;line-height:1.8;max-width:980px;margin:0 auto;padding:4vh 5vw 12vh}
+main.rs-wrap h1{font-size:36px;line-height:1.25;margin:0 0 .3em}
+main.rs-wrap h2{font-size:24px;margin:0 0 .9em;color:var(--rs-cold)}
+main.rs-wrap h3{font-size:18px;margin:1.6em 0 .6em;color:var(--rs-ink)}
+main.rs-wrap section{border-top:1px solid var(--rs-line);padding:2.4em 0;scroll-margin-top:56px}
+main.rs-wrap section.head{border-top:none;padding-top:0}
+main.rs-wrap p{margin:0 0 1em}
+main.rs-wrap b{color:var(--rs-warm);font-weight:600}
+main.rs-wrap a{color:var(--rs-cold);text-decoration:none;border-bottom:1px dotted rgba(76,194,255,.5)}
+main.rs-wrap a:hover{border-bottom-style:solid}
+main.rs-wrap .dim{color:var(--rs-dim)}
+main.rs-wrap .small{font-size:14px}
+main.rs-wrap code{font-family:var(--rs-mono);font-size:.86em;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:4px;padding:0 .3em}
+main.rs-wrap ul{margin:0 0 1em;padding-left:1.3em}
+main.rs-wrap li{margin:.35em 0}
+main.rs-wrap .lead{font-size:21px;line-height:1.6;padding:1em 1.2em;border-left:3px solid var(--rs-warm);background:var(--rs-bg2);border-radius:0 8px 8px 0;margin:1.2em 0}
+main.rs-wrap .note{font-size:14px;color:var(--rs-dim);background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:8px;padding:.7em 1em;margin:1em 0}
+.rs-toc{position:sticky;top:0;z-index:5;background:rgba(11,13,18,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--rs-line);display:flex;gap:1.2em;justify-content:center;flex-wrap:wrap;padding:.55em 1em;font-size:14px}
+.rs-toc a{color:var(--rs-dim);text-decoration:none}
+.rs-toc a:hover{color:var(--rs-cold)}
+.rs-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:1.2em 0}
+.rs-card{display:block;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:1em 1.1em;color:var(--rs-ink)!important;border-bottom:1px solid var(--rs-line)!important;transition:border-color .2s}
+.rs-card:hover{border-color:var(--rs-cold)!important}
+.rs-card .k{font-size:13px;color:var(--rs-dim)}
+.rs-card .t{font-size:18px;font-weight:600;margin:.2em 0}
+.rs-card .d{font-size:14px;color:var(--rs-dim);line-height:1.6}
+.rs-q{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:.2em 1.1em;margin:.8em 0}
+.rs-q summary{cursor:pointer;font-weight:600;padding:.7em 0;list-style:none}
+.rs-q summary::-webkit-details-marker{display:none}
+.rs-q summary::before{content:"+ ";color:var(--rs-warm)}
+.rs-q[open] summary::before{content:"− "}
+.rs-q > div{padding:0 0 .8em}
+table.rs-t{width:100%;border-collapse:collapse;font-size:15px;margin:.6em 0 1.2em}
+table.rs-t th,table.rs-t td{border-bottom:1px solid var(--rs-line);padding:.55em .5em;text-align:left;vertical-align:top}
+table.rs-t th{color:var(--rs-dim);font-weight:500;font-size:13px}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--rs-line);border-radius:999px;padding:0 .6em;color:var(--rs-dim);margin-right:.3em;white-space:nowrap}
+.tag.top{color:var(--rs-warm);border-color:rgba(255,176,32,.5)}
+.tag.ok{color:var(--rs-ok);border-color:rgba(56,211,159,.5)}
+pre.rs-f{font-family:var(--rs-mono);font-size:14px;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:8px;padding:.9em 1.1em;overflow-x:auto;line-height:1.7;color:var(--rs-ink)}
+@media (max-width:640px){.rs-cards{grid-template-columns:1fr}main.rs-wrap{font-size:16px}main.rs-wrap h1{font-size:28px}table.rs-t{font-size:14px}}
+@media print{body{background:#fff}.rs-toc,nav{display:none}main.rs-wrap{color:#111}main.rs-wrap b{color:#b35f00}main.rs-wrap h2{color:#0a5c8a}
+.rs-card,.rs-q,pre.rs-f,main.rs-wrap .note,main.rs-wrap .lead{background:#f6f6f6;border-color:#ddd;color:#111!important}}
+    .rs-fig{margin:1em 0 1.6em}.rs-fig img{display:block;width:100%;height:auto;border-radius:8px;background:#fff;border:1px solid var(--rs-line)}.rs-fig figcaption{font-size:13px;color:var(--rs-dim);line-height:1.65;margin-top:.6em}.rs-fig a{border-bottom:none}
+.rs-tl{border-left:2px solid var(--rs-line);margin:1em 0 1.4em;padding-left:1em}.rs-tl>div{margin:.55em 0;font-size:15px}.rs-tl .y{display:inline-block;min-width:6.5em;color:var(--rs-cold);font-family:var(--rs-mono);font-size:13px}
+main.rs-wrap a{overflow-wrap:anywhere}
+.key{background:rgba(255,176,32,.08);border:1px solid rgba(255,176,32,.35);border-left:4px solid var(--rs-warm);border-radius:0 8px 8px 0;padding:.7em 1em;margin:.2em 0 1.2em}
+.key .kl{display:inline-block;font-size:12px;font-weight:700;color:#111;background:var(--rs-warm);border-radius:4px;padding:0 .45em;margin-right:.5em}
+.key ul{margin:.4em 0 0;padding-left:1.2em}.key li{margin:.25em 0}
+main.rs-wrap mark{background:rgba(255,176,32,.22);color:var(--rs-ink);padding:0 .15em;border-radius:3px}
+.src{display:inline-block;font-family:var(--rs-mono);font-size:11.5px;color:var(--rs-cold);border:1px solid rgba(76,194,255,.4);border-radius:4px;padding:0 .35em;margin-left:.3em;vertical-align:1px;white-space:nowrap}
+.legend{font-size:13px;color:var(--rs-dim);margin:.6em 0 0}
+@media print{.key{background:#fff8ec}main.rs-wrap mark{background:#ffe9b8;color:#111}}
+
+.src.op{color:var(--rs-dim);border-color:var(--rs-line)}
+.spec{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1.1em 1.1em 1em;margin:1em 0 .6em}
+.spec-ends{display:flex;justify-content:space-between;gap:1em;font-size:14px}
+.spec-ends b{display:block;font-size:16px}.spec-ends .l b{color:#22d3ee}.spec-ends .r{text-align:right}.spec-ends .r b{color:#a78bfa}
+.spec-ends span{color:var(--rs-dim);font-size:13px}
+.spec-bar{height:10px;border-radius:999px;margin:.8em 0 .9em;background:linear-gradient(90deg,#22d3ee,#34d399 50%,#a78bfa)}
+.spec-zones{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.spec-zones .z{border:1px solid var(--rs-line);border-radius:8px;padding:.55em .6em;font-size:13px;line-height:1.55;background:rgba(255,255,255,.02)}
+.spec-zones .z.mid{border-color:rgba(255,176,32,.6);background:rgba(255,176,32,.07)}
+.spec-zones .zt{font-weight:600;font-size:14px;color:var(--rs-ink)}
+.spec-zones .zx{color:var(--rs-dim);font-size:12px;margin-bottom:.3em}
+.spec-zones ul{margin:0;padding-left:1.05em}.spec-zones li{margin:.15em 0}
+.spec-mid{text-align:center;color:var(--rs-warm);font-size:13px;margin-top:.7em}
+main.rs-wrap ol{margin:0 0 1em;padding-left:1.4em}
+@media (max-width:760px){.spec-zones{grid-template-columns:1fr 1fr}}
+@media (max-width:460px){.spec-zones{grid-template-columns:1fr}}
+
+.hx3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:1em 0 .3em}
+.hx{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:.9em 1em;font-size:14.5px;line-height:1.7}
+.hx p{margin:.5em 0}.hx-n{font-size:19px;font-weight:700;font-family:var(--rs-mono)}
+.hx:nth-child(1) .hx-n{color:#22d3ee}.hx:nth-child(2) .hx-n{color:#a78bfa}.hx:nth-child(3) .hx-n{color:var(--rs-ok)}
+.hx-s{font-size:12.5px;color:var(--rs-dim)}
+.src-line{text-align:right;margin:0 0 1em}
+.hfig{margin:1.2em 0 1.8em}.hfig figcaption{font-size:13px;color:var(--rs-dim);line-height:1.65;margin-top:.6em}
+.tj{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1em 1.1em}
+.tj-ends{display:flex;justify-content:space-between;font-size:12.5px;color:var(--rs-dim);margin:0 0 .4em 7.5em}
+.tj-row{display:grid;grid-template-columns:7em 1fr;align-items:center;column-gap:.5em;margin:.35em 0}
+.tj-n{font-family:var(--rs-mono);font-size:14px;font-weight:600}
+.tj-t{position:relative;height:30px;border-radius:999px;background:linear-gradient(90deg,rgba(34,211,238,.12),rgba(255,176,32,.12) 50%,rgba(167,139,250,.12))}
+.tj-mid{position:absolute;left:50%;top:-4px;bottom:-4px;border-left:2px dashed var(--rs-warm)}
+.tj-dot{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%}
+.tj-dot.da{background:#22d3ee}.tj-dot.pi{background:#a78bfa}.tj-dot.ds{background:var(--rs-ok);box-shadow:0 0 0 4px rgba(56,211,159,.25)}
+.tj-ar{position:absolute;top:50%;height:2px;margin-top:-1px;background:var(--rs-ink)}
+.tj-ar::after{content:"";position:absolute;top:-5px;border:6px solid transparent}
+.tj-ar.r::after{right:-8px;border-left:8px solid var(--rs-ink)}.tj-ar.l::after{left:-8px;border-right:8px solid var(--rs-ink)}
+.tj-d{grid-column:2;font-size:13px;color:var(--rs-dim);margin-top:.15em}
+.tj-foot{margin-left:7.5em;text-align:center;font-size:13px;color:var(--rs-warm)}
+.cf{display:grid;grid-template-columns:1fr 1.2fr 1fr;grid-template-areas:". a ." "d c b" ". e ." ". g .";gap:10px;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1em}
+.cf-b{border:1px solid var(--rs-line);border-radius:8px;padding:.6em .7em;background:rgba(255,255,255,.02);text-align:center}
+.cf-t{font-weight:600;font-size:14.5px;line-height:1.5}.cf-x{font-size:12.5px;color:var(--rs-dim);margin-top:.2em}
+.cf-c{border-color:rgba(255,176,32,.7);background:rgba(255,176,32,.08)}
+.cf-gap{border:1.5px dashed var(--rs-dim);background:none}.cf-gap .cf-t{color:var(--rs-dim)}
+.ld{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1em}
+.ld-r{display:grid;grid-template-columns:2em 1fr 7.5em;align-items:center;gap:.6em;border:1px solid var(--rs-line);border-radius:8px;padding:.45em .7em;margin:.35em 0;font-size:14px}
+.ld-k{font-family:var(--rs-mono);color:var(--rs-dim)}.ld-w{text-align:right;font-family:var(--rs-mono);font-size:13px;font-weight:600}
+.ld-on{background:rgba(56,211,159,.06);border-color:rgba(56,211,159,.4)}.ld-on .ld-w{color:var(--rs-ok)}
+.ld-open{border:1.5px dashed var(--rs-dim);color:var(--rs-dim)}
+.ld-line{display:flex;align-items:center;gap:.6em;color:var(--rs-warm);font-size:13px;margin:.6em 0}
+.ld-line::before,.ld-line::after{content:"";flex:1;border-top:2px dashed var(--rs-warm)}
+@media (max-width:760px){.hx3{grid-template-columns:1fr}.cf{grid-template-columns:1fr;grid-template-areas:"c" "a" "b" "d" "e" "g"}.tj-row{grid-template-columns:5.5em 1fr}.tj-ends,.tj-foot{margin-left:6em}.ld-r{grid-template-columns:1.5em 1fr 5.5em}}
+</style>
+<style>
+.hero{position:relative;overflow:hidden}
+.hero .glow{position:absolute;inset:-40% -10% auto auto;width:520px;height:520px;background:radial-gradient(circle,rgba(76,194,255,.22),rgba(167,139,250,.10) 45%,transparent 70%);filter:blur(10px);pointer-events:none;animation:gl 9s ease-in-out infinite alternate}
+@keyframes gl{to{transform:translate(-80px,40px) scale(1.15)}}
+.hero h1{background:linear-gradient(90deg,#E6EAF2,#4CC2FF 55%,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
+main.rs-wrap h3{font-size:18px;color:var(--rs-ink);margin:1.6em 0 .6em}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:1.4em 0}
+.kpi{border:1px solid var(--rs-line);background:linear-gradient(160deg,rgba(76,194,255,.08),rgba(18,21,29,.6));border-radius:12px;padding:14px 16px;box-shadow:0 0 0 1px rgba(76,194,255,.05) inset}
+.kpi b{display:block;font:700 34px/1.1 var(--rs-mono);color:var(--rs-cold);text-shadow:0 0 18px rgba(76,194,255,.45)}
+.kpi span{font-size:12.5px;color:var(--rs-dim);line-height:1.45}
+@media(max-width:720px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.live{display:inline-flex;align-items:center;gap:.6em;font-size:13.5px;color:var(--rs-warm);border:1px solid rgba(255,176,32,.4);border-radius:999px;padding:.3em .9em;margin:.2em 0 1em}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--rs-warm);box-shadow:0 0 10px var(--rs-warm);animation:pl 1.4s infinite}
+@keyframes pl{50%{opacity:.25}}
+.ev{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:1em 0 1.2em}
+@media(max-width:820px){.ev{grid-template-columns:1fr}}
+.evc{border:1px solid var(--rs-line);border-top:3px solid var(--rs-cold);border-radius:10px;padding:12px 14px;background:var(--rs-bg2)}
+.evc:nth-child(2){border-top-color:var(--rs-warm)}.evc:nth-child(3){border-top-color:#a78bfa}
+.evt{font-weight:700;margin-bottom:.3em}.evc p{margin:0;font-size:14.5px}
+.tw{overflow-x:auto;margin:1em 0 1.3em;border:1px solid var(--rs-line);border-radius:12px;background:rgba(18,21,29,.7)}
+table.mx{border-collapse:collapse;width:100%;font-size:14px}
+table.mx caption{caption-side:top;text-align:left;padding:10px 14px;font-weight:700;color:var(--rs-cold);border-bottom:1px solid var(--rs-line)}
+table.mx th,table.mx td{padding:9px 12px;border-bottom:1px solid var(--rs-line);vertical-align:top;text-align:left}
+table.mx thead th{font-size:12.5px;color:var(--rs-dim);font-weight:600;background:rgba(11,13,18,.6);white-space:nowrap}
+table.mx tbody th{white-space:nowrap;color:var(--rs-ink)}
+table.mx tbody tr{transition:background .2s}
+table.mx tbody tr:hover{background:rgba(76,194,255,.06)}
+table.mx td.num{font-family:var(--rs-mono);text-align:center;transition:transform .2s,box-shadow .2s}
+table.mx td.num:hover{transform:scale(1.04);box-shadow:0 0 0 1px rgba(76,194,255,.6),0 0 18px rgba(76,194,255,.25)}
+table.mx td.num b{display:block;font-size:16px}
+table.mx.big td.num b{font-size:22px}
+table.mx td.diag{text-align:center;color:var(--rs-line);background:repeating-linear-gradient(45deg,transparent 0 6px,rgba(35,42,54,.5) 6px 12px)}
+.ci,.rk{display:block;font-size:11px;color:var(--rs-dim);margin-top:2px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:.5em;box-shadow:0 0 8px currentColor;vertical-align:1px}
+.fwt{display:block;font-size:11px;color:var(--rs-dim);font-weight:400}
+table.sel tr.on th{color:var(--rs-cold)}
+table.sel tr.on{background:rgba(76,194,255,.05)}
+table.sel td.y{color:var(--rs-ok)}table.sel td.n{color:#ff8a8a}
+.pd{display:inline-block;min-width:4.5em;font-size:12px;color:var(--rs-dim);border-radius:6px;padding:.15em .5em;background:linear-gradient(90deg,rgba(35,42,54,.6) 0%,rgba(76,194,255,.18) 50%,rgba(35,42,54,.6) 100%);background-size:200% 100%;animation:sh 1.8s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.cap2{font-size:14px;color:var(--rs-dim)}
+.steps{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(max-width:820px){.steps{grid-template-columns:1fr}}
+.st{display:flex;gap:12px;border:1px solid var(--rs-line);border-radius:10px;padding:12px 14px;background:var(--rs-bg2)}
+.st i{flex:0 0 30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 14px var(--rs-mono);font-style:normal;color:#0B0D12;background:linear-gradient(135deg,#4CC2FF,#a78bfa);box-shadow:0 0 14px rgba(76,194,255,.45)}
+.st b{display:block;margin-bottom:.2em}.st p{margin:0;font-size:14px;color:var(--rs-dim)}
+.refs{padding-left:0;list-style:none;font-size:14px}.refs li{margin:.5em 0}
+.rv{opacity:0;transform:translateY(14px);transition:opacity .6s,transform .6s}.rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}.pd,.live i,.hero .glow{animation:none}}
+.tw.wide{width:min(1240px,96vw);position:relative;left:50%;transform:translateX(-50%)}
+.tw.wide.rv{transform:translate(-50%,14px)}.tw.wide.rv.in{transform:translateX(-50%)}
+table.sel{font-size:13.5px}table.sel td{min-width:7.5em}table.sel td:nth-child(3),table.sel td:nth-child(4){min-width:13em}
+.hero .lead,.hero .dim{text-align:left}
+table.mx td.num b{color:#fff;text-shadow:0 0 10px rgba(0,0,0,.35)}
+.cbs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:1em 0}
+@media(max-width:820px){.cbs{grid-template-columns:1fr}}
+.cbs>p{grid-column:1/-1;margin:0}
+.cb{border:1px solid var(--rs-line);border-radius:12px;padding:12px 14px;background:var(--rs-bg2)}
+.cb>b{display:block;margin-bottom:.5em;color:var(--rs-cold)}
+.cbr{display:grid;grid-template-columns:7.5em 1fr 4.2em 4.5em;align-items:center;gap:8px;margin:.45em 0;font-size:13.5px}
+.cbt{height:12px;border-radius:6px;background:rgba(35,42,54,.7);overflow:hidden}
+.cbt i{display:block;height:100%;border-radius:6px;box-shadow:0 0 12px currentColor;transform-origin:left;animation:gw 1.1s ease-out both}
+@keyframes gw{from{transform:scaleX(0)}}
+.cbr em{font-style:normal;font-family:var(--rs-mono);text-align:right}.cbr small{color:var(--rs-dim);text-align:right}
+table.mx td.zero{color:var(--rs-line)}
+
+td.nw,th.nw{white-space:nowrap}main.rs-wrap h1{overflow-wrap:anywhere}.head code{word-break:break-all}.tk b.sm{font-size:13px;word-break:break-all}
+.crumb{font-size:14px;color:var(--rs-dim);margin:0 0 1em}.crumb a{color:var(--rs-dim)!important}
+table.rm{border-collapse:collapse;font-size:13.5px;width:100%}table.rm th,table.rm td{border-bottom:1px solid var(--rs-line);padding:.3em .5em;text-align:left;vertical-align:top}
+table.rm thead th{background:rgba(11,13,18,.6);font-weight:600;color:var(--rs-dim)}
+table.rm td.c{text-align:center;white-space:nowrap}table.rm tr.fam th{color:var(--rs-cold);font-size:15px;padding-top:1.1em;border-bottom:1px solid var(--rs-cold)}
+table.rm tr:hover td,table.rm tr:hover th{background:rgba(76,194,255,.05)}
+a.ch{display:inline-block;min-width:1.9em;margin:1px 2px;padding:0 .35em;border-radius:5px;text-align:center;font-family:var(--rs-mono);font-size:12.5px;line-height:1.75;border-bottom:none!important;color:#0B0D12!important;font-weight:700}
+a.ch.p{background:#38d39f}a.ch.f{background:#ff6b6b}a.ch.n{background:#8a94a6}a.ch:hover{outline:2px solid #fff}
+a.sc{display:inline-block;min-width:3.2em;padding:0 .4em;border-radius:5px;text-align:center;font-family:var(--rs-mono);font-size:12.5px;line-height:1.75;border-bottom:none!important;color:#fff!important}
+.sum{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:1em 1.2em;margin:1.2em 0}.sum h3{margin-top:0!important;color:var(--rs-warm)!important}
+.sum table{font-size:13px}.legend2{font-size:13px;color:var(--rs-dim)}.legend2 i{display:inline-block;width:2.4em;height:.9em;vertical-align:middle;border-radius:3px;margin:0 .2em}
+.grad{display:inline-block;width:12em;height:.8em;border-radius:3px;vertical-align:middle;background:linear-gradient(90deg,rgba(255,107,107,.85),rgba(138,148,166,.35),rgba(56,211,159,.9))}
+.tk{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:1em 0 1.4em}.tk div{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:8px;padding:.5em .7em}
+.tk b{display:block;font-size:19px;font-family:var(--rs-mono);color:var(--rs-ink)!important}.tk span{font-size:12px;color:var(--rs-dim)}
+.tk .ok b{color:#38d39f!important}.tk .bad b{color:#ff6b6b!important}
+.trj{margin:1em 0}.sp{border-left:3px solid var(--rs-line);padding:.2em 0 .2em .9em;margin:.5em 0}.sp.text{border-color:var(--rs-warm)}.sp.call{border-color:var(--rs-cold)}.sp.result{border-color:#3a4252}.sp.err{border-color:#ff6b6b}
+.sp .lb{font-size:12px;font-family:var(--rs-mono);color:var(--rs-dim)}.sp .lb b{color:var(--rs-cold)!important}
+pre.lg{white-space:pre-wrap;word-break:break-word;font-family:var(--rs-mono);font-size:12.5px;line-height:1.5;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:6px;padding:.55em .75em;margin:.25em 0;max-height:none;color:var(--rs-ink)}
+.sp.text pre.lg{font-family:var(--rs-sans);font-size:14px;background:transparent;border:none;padding:.1em 0}
+details>summary{cursor:pointer;color:var(--rs-cold);font-size:13px}details.blk{margin:.8em 0}details.blk>summary{font-size:15px}
+.pill{display:inline-block;padding:0 .5em;border-radius:99px;font-size:12px;font-family:var(--rs-mono);border:1px solid var(--rs-line)}.pill.ok{color:#38d39f;border-color:#38d39f}.pill.bad{color:#ff6b6b;border-color:#ff6b6b}
+@media(max-width:640px){table.rm{font-size:12px}main.rs-wrap h1{font-size:26px}.tk{grid-template-columns:repeat(2,1fr)}}
+
+</style>
+</head>
+<body>
+<nav class="nav">
+<div class="brand"><a href="../../../../../" style="color:inherit;">liucao<span>.me</span></a></div>
+<div class="links">
+<a href="../../../../">← Agent</a>
+<a href="../../../">Harness 评测</a>
+<a href="../../../../../rsi/">RSI 资料包</a>
+<a href="../../../../../agentcore/">AgentCore</a>
+</div>
+</nav>
+<main class="rs-wrap">
+<p class="crumb"><a href="../../../">Harness 评测</a> › <a href="../../../tb2/">Terminal-Bench 2.0 逐题报告</a> › fix-ocaml-gc</p><section class="head"><h1>fix-ocaml-gc · <span style="color:#38d39f">dsh</span> · repeat 2</h1><p class="dim">Terminal-Bench 2.0 · job <code>full2</code> · trial <code>fix-ocaml-gc__LVLADSh</code> · started 2026-12-05 17:55:10 (UTC+8)</p><div class="tk"><div class="ok"><b>pass</b><span>verdict</span></div><div class=""><b>completed</b><span>outcome</span></div><div class=""><b>1.0</b><span>reward</span></div><div class=""><b class=sm>7.9 min / 59.0 min</b><span>agent time / ceiling</span></div><div class=""><b>$0.7459</b><span>cost (sheet $4.40/$22/$5.50/$0.22 per M)</span></div><div class=""><b>13</b><span>model calls</span></div><div class=""><b>12</b><span>tool calls</span></div><div class=""><b>28</b><span>input tokens</span></div><div class=""><b>10,156</b><span>output tokens</span></div><div class=""><b>81,541</b><span>cache write</span></div><div class=""><b>335,742</b><span>cache read</span></div><div class=""><b class=sm>jp.anthropic.claude-opus-5-5</b><span>served model</span></div><div class=""><b>0.2.2-rc.5</b><span>harness version</span></div><div class=""><b>no</b><span>stopped by model filter</span></div></div></section><details class="blk"><summary>Task instruction</summary><pre class="lg">I have been making some changes to the OCaml garbage collector, improving the sweeping performance by run-length compressing the free space in the major heap. I seem to have broken things though, as the OCaml compiler crashes while bootstrapping itself. You can read HACKING.adoc to understand how to build the compiler. Ensure after you have fixed the issue that at least the basic testsuite runs cleanly. You do this by running &quot;make -C testsuite one DIR=tests/basic&quot;.
+</pre></details><section><h2>Trajectory</h2><p class="dim small">27 steps · source: <code>dsh.jsonl</code> · long text is cut to head + tail when the dump was made; each step shows the first 1,200 characters.</p><div class="trj"><div class="sp call"><div class="lb">#1 tool call <b>bash</b></div><pre class="lg"># Inspect repo state and diffs
+cd /app &amp;&amp; git status | head -20 &amp;&amp; git log --oneline | head -3 &amp;&amp; git diff --stat</pre></div><div class="sp result"><div class="lb">#2 tool output</div><pre class="lg">[stderr]
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+warning: Not a git repository. Use --no-index to compare two paths outside a working tree
+usage: git diff --no-index [&lt;options&gt;] &lt;path&gt; &lt;path&gt;
+
+Diff output format options
+    -p, --patch           generate patch
+    -s, --no-patch        suppress diff output
+    -u                    generate patch
+    -U, --unified[=&lt;n&gt;]   generate diffs with &lt;n&gt; lines context
+    -W, --[no-]function-context
+                          generate diffs with &lt;n&gt; lines context
+    --raw                 generate the diff in raw format
+    --patch-with-raw      synonym for &#x27;-p --raw&#x27;
+    --patch-with-stat     synonym for &#x27;-p --stat&#x27;
+    --numstat             machine friendly --stat
+    --shortstat           output only the last line of --stat
+    -X, --dirstat[=&lt;param1,param2&gt;...]
+                          output the distribution of relative amount of changes for each sub-directory
+    --cumulative          synonym for --dirstat=cumulative
+    --dirstat-by-file[=&lt;param1,param2&gt;...]
+                          synonym for --dirstat=files,param1,param2...</pre><details><summary>show more (2,838 more characters)</summary><pre class="lg">
+    --check               warn if changes introduce conflict markers or whitespace errors
+    --summary             condensed summary such as creations, renames and mode changes
+    --name-only           show only names of changed files
+    --name-status         show only names and status of changed files
+    --stat[=&lt;width&gt;[,&lt;name-width&gt;[,&lt;count&gt;]]]
+                          generate diffstat
+    --stat-width &lt;width&gt;  generate diffstat with a given width
+    --stat-name-width &lt;width&gt;
+                          generate diffstat with a given name width
+    --stat-graph-width &lt;width&gt;
+                          generate diffstat with a given graph width
+    --stat-count &lt;count&gt;  generate diffstat with limited lines
+    --[no-]compact-summary
+                          generate compact summary in diffstat
+    --binary              output a binary diff that can be applied
+    --[no-]full-index     show full pre- and post-image object names on the &quot;index&quot; lines
+    --[no-]color[=&lt;when&gt;] show colored diff
+    --ws-error-highlight &lt;kind&gt;
+                          highlight whitespace errors in the &#x27;context&#x27;, &#x27;old&#x27; or &#x27;new&#x27; lines in the diff
+    -z                    do not munge pathnames and use NUL
+… [3,520 characters cut] …
+ --[no-]exit-code      exit with 1 if there were differences, 0 otherwise
+    --[no-]quiet          disable all output of the program
+    --[no-]ext-diff       allow an external diff helper to be executed
+    --[no-]textconv       run external text conversion filters when comparing binary files
+    --ignore-submodules[=&lt;when&gt;]
+                          ignore changes to submodules in the diff generation
+    --submodule[=&lt;format&gt;]
+                          specify how differences in submodules are shown
+    --ita-invisible-in-index
+                          hide &#x27;git add -N&#x27; entries from the index
+    --ita-visible-in-index
+                          treat &#x27;git add -N&#x27; entries as real in the index
+    -S &lt;string&gt;           look for differences that change the number of occurrences of the specified string
+    -G &lt;regex&gt;            look for differences that change the number of occurrences of the specified regex
+    --pickaxe-all         show all changes in the changeset with -S or -G
+    --pickaxe-regex       treat &lt;string&gt; in -S as extended POSIX regular expression
+    -O &lt;file&gt;             control the order in which files appear in the output
+    --rotate-to &lt;path&gt;    show the change in the specified path first
+    --skip-to &lt;path&gt;      skip the output to the specified path
+    --find-object &lt;object-id&gt;
+                          look for differences that change the number of occurrences of the specified object
+    --diff-filter [(A|C|D|M|R|T|U|X|B)...[*]]
+                          select files by diff type
+    --output &lt;file&gt;       output to a specific file
+
+[exit code: 129]</pre></details></div><div class="sp text"><div class="lb">#3 model</div><pre class="lg">No git. Let&#x27;s look at the runtime sweeping code.</pre></div><div class="sp call"><div class="lb">#4 tool call <b>bash</b></div><pre class="lg"># List files and search for RLE code
+cd /app &amp;&amp; ls; ls runtime | head -100; grep -rn -i &quot;run.length\|rle\|compress&quot; runtime/shared_heap.c runtime/caml/shared_heap.h | head -40</pre></div><div class="sp result"><div class="lb">#5 tool output</div><pre class="lg">ocaml
+[stderr]
+ls: cannot access &#x27;runtime&#x27;: No such file or directory
+grep: runtime/shared_heap.c: No such file or directory
+grep: runtime/caml/shared_heap.h: No such file or directory
+</pre></div><div class="sp call"><div class="lb">#6 tool call <b>bash</b></div><pre class="lg"># Inspect ocaml dir and shared_heap.c
+cd /app/ocaml &amp;&amp; ls; git status 2&gt;&amp;1 | head; grep -n -i &quot;run.length\|compress\|free&quot; runtime/shared_heap.c | head -60</pre></div><div class="sp result"><div class="lb">#7 tool output</div><pre class="lg">BOOTSTRAP.adoc
+CODE_OF_CONDUCT.md
+CONTRIBUTING.md
+Changes
+HACKING.adoc
+INSTALL.adoc
+LICENSE
+Makefile
+Makefile.best_binaries
+Makefile.build_config.in
+Makefile.common
+Makefile.config.in
+Makefile.config_if_required
+Makefile.cross
+Makefile.dev
+Makefile.menhir
+README.adoc
+README.win32.adoc
+VERSION
+aclocal.m4
+api_docgen
+appveyor.yml
+asmcomp
+boot
+build-aux
+bytecomp
+compilerlibs
+configure
+configure.ac
+debugger
+driver
+dune
+dune-project
+file_formats
+flexdll
+lambda
+lex
+man
+manual
+middle_end
+ocaml-variants.install
+ocaml-variants.opam
+ocamldoc
+ocamltest
+otherlibs
+parsing
+release-info
+runtime
+stdlib
+testsuite
+tools
+toplevel
+typing
+utils
+winpthreads
+yacc
+fatal: not a git repository (or any of the parent directories): .git
+63:#define POOL_BLOCK_FREE_HD(hd) \
+65:#define POOL_BLOCK_FREE_HP(p) (POOL_BLOCK_FREE_HD(Hd_hp(p)))
+66:#define POOL_FREE_HEADER(wosize) Make_header(wosize, No_scan_tag, NOT_MARKABLE)
+77:  pool* free;
+84:} pool_freelist = {
+111:  int free_blocks;
+115:/* You need to hold the [pool_freelist] lock to call these functions. */
+158:  caml_plat_lock_blocking(&amp;pool_freelist.lock);
+162:                     &amp;pool_freelist.global_avail_pools[i], NULL);</pre><details><summary>show more (2,718 more characters)</summary><pre class="lg">
+166:                     &amp;pool_freelist.global_full_pools[i], NULL);
+176:    a-&gt;next = pool_freelist.global_large;
+177:    pool_freelist.global_large = a;
+181:  caml_plat_unlock(&amp;pool_freelist.lock);
+188:  caml_plat_lock_blocking(&amp;pool_freelist.lock);
+191:        (pool**)&amp;pool_freelist.global_avail_pools[i],
+195:        (pool**)&amp;pool_freelist.global_full_pools[i],
+199:  while (pool_freelist.global_large) {
+200:    large_alloc* a = pool_freelist.global_large;
+201:    pool_freelist.global_large = a-&gt;next;
+210:  caml_plat_unlock(&amp;pool_freelist.lock);
+228:void caml_free_shared_heap(struct caml_heap_state* heap) {
+230:  caml_stat_free(heap);
+234:/* Allocating and deallocating pools from the global freelist. */
+239:  caml_plat_lock_blocking(&amp;pool_freelist.lock);
+240:  if (!pool_freelist.free) {
+244:      CAMLassert(pool_freelist.free == NULL);
+247:      r-&gt;next = pool_freelist.free;
+249:      pool_freelist.free = r;
+252:  r = pool_freelist.free;
+254:    pool_freelist.free = r-&gt;next;
+255:  caml_plat_unlock(&amp;pool_freelist.lock);
+261:/* release [pool] to the current free list of pools */
+270:  caml_plat_lock_blocking(&amp;pool_freelist.lock);
+271:  pool-&gt;next = pool_freelist.free;
+272:  pool_freelist.free = pool;
+273:  caml_plat_unlock(&amp;pool_freelist.lock);
+276:/* free the memory of [pool], giving it back to the OS */
+277:static void pool_free(struct caml_heap_state* local,
+296:    if (!POOL_BLOCK_FREE_HD(hd)) {
+301:      p += wh * Wosize_hd(hd); /* skip contiguous free blocks */
+310:/* Initialize a pool and its object freelist */
+324:  p[0] = POOL_FREE_HEADER(pool_blocks-1);
+328:  for (p += 2; p &lt; end; p++) *p = Debug_free_major;
+342:/* Adopt pool from the pool_freelist avail and full pools
+350:  if( !atomic_load_relaxed(&amp;pool_freelist.global_avail_pools[sz]) &amp;&amp;
+351:      !atomic_load_relaxed(&amp;pool_freelist.global_full_pools[sz]) )
+355:  caml_plat_lock_blocking(&amp;pool_freelist.lock);
+356:  if( atomic_load_relaxed(&amp;pool_freelist.global_avail_pools[sz]) ) {
+357:    r = atomic_load_relaxed(&amp;pool_freelist.global_avail_pools[sz]);
+360:      atomic_store_relaxed(&amp;pool_freelist.global_avail_pools[sz], r-&gt;next);
+370:          CAMLassert(POOL_BLOCK_FREE_HP(next_obj));
+382:    r = atomic_load_relaxed(&amp;pool_freelist.global_full_pools[sz]);
+385:      atomic_store_relaxed(&amp;pool_freelist.global_full_pools[sz], r-&gt;next);
+396:  caml_plat_unlock(&amp;pool_freelist.lock);
+456:  CAMLassert(POOL_BLOCK_FREE_HP(p));
+458:  /* in this case there are more free blocks immediately after */
+462:    *next = POOL_FREE_HEADER(Wosize_hp(p) - 1);
+464:    CAMLassert(p[1] == 0 || POOL_BLOCK_FREE_HP(p[1]));
+478:    /* either there&#x27;s no more free space and we&#x27;ve moved the pool */
+480:    /* or there&#x27;s still free space */
+</pre></details></div><div class="sp call"><div class="lb">#8 tool call <b>read</b></div><pre class="lg">file_path: /app/ocaml/runtime/shared_heap.c
+— offset —
+40
+— limit —
+700</pre></div><div class="sp result"><div class="lb">#9 tool output</div><pre class="lg">&lt;path&gt;/app/ocaml/runtime/shared_heap.c&lt;/path&gt;
+&lt;type&gt;file&lt;/type&gt;
+&lt;content&gt;
+40: CAMLexport atomic_uintnat caml_compactions_count;
+41: 
+42: typedef unsigned int sizeclass;
+43: 
+44: /* Initial MARKED, UNMARKED, and GARBAGE values; any permutation would work */
+45: struct global_heap_state caml_global_heap_state = {
+46:   0 &lt;&lt; HEADER_COLOR_SHIFT,
+47:   1 &lt;&lt; HEADER_COLOR_SHIFT,
+48:   2 &lt;&lt; HEADER_COLOR_SHIFT,
+49: };
+50: 
+51: typedef struct pool {
+52:   struct pool* next;
+53:   value* next_obj;
+54:   caml_domain_state* owner;
+55:   sizeclass sz;
+56: } pool;
+57: static_assert(sizeof(pool) == Bsize_wsize(POOL_HEADER_WSIZE), &quot;&quot;);
+58: #define POOL_SLAB_WOFFSET(sz) (POOL_HEADER_WSIZE + wastage_sizeclass[sz])
+59: #define POOL_FIRST_BLOCK(p, sz) ((header_t*)(p) + POOL_SLAB_WOFFSET(sz))
+60: #define POOL_END(p) ((header_t*)(p) + POOL_WSIZE)
+61: 
+62: 
+63: #define POOL_BLOCK_FREE_HD(hd) \
+64:   (Tag_hd(hd) == No_scan_tag &amp;&amp; (Color_hd(hd) == NOT_MARKABLE))
+65: #define POOL_BLOCK_FREE_HP(p) (POOL_BLOCK_FREE_HD(Hd_hp(p)))
+66: #define POOL_FREE_HEADER(wosize) Make_header(wosize, No_scan_tag, NOT_MARKABLE)
+67: 
+68: typedef struct large_alloc {
+69:   caml_domain_state* owner;</pre><details><summary>show more (2,859 more characters)</summary><pre class="lg">
+70:   struct large_alloc* next;
+71: } large_alloc;
+72: static_assert(sizeof(large_alloc) % sizeof(value) == 0, &quot;&quot;);
+73: #define LARGE_ALLOC_HEADER_SZ sizeof(large_alloc)
+74: 
+75: static struct {
+76:   caml_plat_mutex lock;
+77:   pool* free;
+78: 
+79:   /* these only contain swept memory of terminated domains*/
+80:   struct heap_stats stats;
+81:   _Atomic(pool*) global_avail_pools[NUM_SIZECLASSES];
+82:   _Atomic(pool*) global_full_pools[NUM_SIZECLASSES];
+83:   large_alloc* global_large;
+84: } pool_freelist = {
+85:   CAML_PLAT_MUTEX_INITIALIZER,
+86:   NULL,
+87:   { 0, },
+88:   { NULL, },
+89:   { NULL, },
+90:   NULL
+91: };
+92: 
+93: /* readable and writable only by the current thread */
+94: struct caml_heap_state {
+95:   pool* avail_pools[NUM_SIZECLASSES];
+96:   pool* full_pools[NUM_SIZECLASSES];
+97:   pool* unswept_avail_pools[NUM_SIZECLASSES];
+98:   pool* unswept_full_pools[NUM_SIZECLASSES];
+99: 
+100:   large_alloc* swept_large;
+101:   large_alloc* unswept_large;
+102: 
+103:   sizeclass next_to_sweep;
+104: 
+105:   caml_domain_state* owner;
+106: 
+107:   struct heap_stats stats;
+108: };
+109: 
+110: struct compact_pool_stat {
+111:   int free_blocks;
+112:   int live_blocks;
+113: };
+114: 
+115: /* You need to hold the [po
+… [4,192 characters cut] …
+ caml_heap_state* heap) {
+229:   caml_assert_shared_heap_is_empty(heap);
+230:   caml_stat_free(heap);
+231: }
+232: 
+233: 
+234: /* Allocating and deallocating pools from the global freelist. */
+235: 
+236: static pool* pool_acquire(struct caml_heap_state* local) {
+237:   pool* r;
+238: 
+239:   caml_plat_lock_blocking(&amp;pool_freelist.lock);
+240:   if (!pool_freelist.free) {
+241:     void* mem = caml_mem_map(Bsize_wsize(POOL_WSIZE), 0);
+242: 
+243:     if (mem) {
+244:       CAMLassert(pool_freelist.free == NULL);
+245: 
+246:       r = (pool*)mem;
+247:       r-&gt;next = pool_freelist.free;
+248:       r-&gt;owner = NULL;
+249:       pool_freelist.free = r;
+250:     }
+251:   }
+252:   r = pool_freelist.free;
+253:   if (r)
+254:     pool_freelist.free = r-&gt;next;
+255:   caml_plat_unlock(&amp;pool_freelist.lock);
+256: 
+257:   if (r) CAMLassert (r-&gt;owner == NULL);
+258:   return r;
+259: }
+260: 
+261: /* release [pool] to the current free list of pools */
+262: static void pool_release(struct caml_heap_state* local,
+263:                          pool* pool,
+264:                          sizeclass sz)
+265: {
+266:   pool-&gt;owner = NULL;
+267:   CAMLassert(pool-&gt;sz == sz);
+268:   local-&gt;stats.pool_words -= POOL_WSIZE;
+269:   local-&gt;stats.pool_frag_words -= POOL_HEADER_WSIZE + wastage_sizeclass[sz];
+270:   caml_plat_lock_blocking(&amp;pool_freelist.lock);
+271:   pool-&gt;next = pool_freelist.free;
+272:   pool_freelist.free = pool;
+273:   caml_plat_unlock(&amp;pool_freelist.lock);
+274: }
+275: 
+276: /* free the memory of [pool], giving it back to the OS */
+277: static void pool_free(struct caml_heap_state* local,
+278:      </pre></details></div><div class="sp call"><div class="lb">#10 tool call <b>read</b></div><pre class="lg">file_path: /app/ocaml/runtime/shared_heap.c
+— offset —
+740
+— limit —
+950</pre></div><div class="sp result"><div class="lb">#11 tool output</div><pre class="lg">&lt;path&gt;/app/ocaml/runtime/shared_heap.c&lt;/path&gt;
+&lt;type&gt;file&lt;/type&gt;
+&lt;content&gt;
+740:       full_sweep_work = pool_sweep(local,
+741:                                    &amp;local-&gt;unswept_full_pools[sz],
+742:                                    sz, 1);
+743: 
+744:       work -= full_sweep_work;
+745:     }
+746: 
+747:     if(full_sweep_work+avail_sweep_work == 0) {
+748:       local-&gt;next_to_sweep++;
+749:     }
+750:   }
+751: 
+752:   /* Sweep global pools */
+753:   while (work &gt; 0 &amp;&amp; local-&gt;unswept_large) {
+754:     work -= large_alloc_sweep(local);
+755:   }
+756: 
+757:   if (caml_params-&gt;verify_heap &amp;&amp; work &gt; 0) {
+758:     /* sweeping is complete, check everything worked */
+759:     verify_swept(local);
+760:   }
+761:   return work;
+762: }
+763: 
+764: /* Purging */
+765: 
+766: static void pool_finalise(struct caml_heap_state* local, pool** plist,
+767:                          sizeclass sz) {
+768:   pool *a;
+769:   while ((a = *plist) != 0) {
+770:     *plist = a-&gt;next;
+771: 
+772:     header_t* p = POOL_FIRST_BLOCK(a, sz);
+773:     header_t* end = POOL_END(a);
+774:     mlsize_t wh = wsize_sizeclass[sz];
+775: 
+776:     while (p + wh &lt;= end) {</pre><details><summary>show more (2,891 more characters)</summary><pre class="lg">
+777:       header_t hd = (header_t)atomic_load_relaxed((atomic_uintnat*)p);
+778:       if (!POOL_BLOCK_FREE_HD(hd)) {
+779:         CAMLassert(Whsize_hd(hd) &lt;= wh);
+780:         if (Tag_hd (hd) == Custom_tag) {
+781:           void (*final_fun)(value) = Custom_ops_val(Val_hp(p))-&gt;finalize;
+782:           if (final_fun != NULL) final_fun(Val_hp(p));
+783:         }
+784:         atomic_store_relaxed((atomic_uintnat*)p, 0);
+785:         p[1] = (value)0;
+786:       } else {
+787:         p += wh * Wosize_hd(hd);
+788:       }
+789:       p += wh;
+790:     }
+791: 
+792:     pool_release(local, a, sz);
+793:   }
+794: }
+795: 
+796: void caml_finalise_heap(void) {
+797:   struct caml_heap_state *local = Caml_state-&gt;shared_heap;
+798:   sizeclass sz;
+799: 
+800:   /* Finalise and release unswept local pools. */
+801:   for (sz = 0; sz &lt; NUM_SIZECLASSES; sz++) {
+802:     pool_finalise(local, &amp;local-&gt;unswept_avail_pools[sz], sz);
+803:     pool_finalise(local, &amp;local-&gt;unswept_full_pools[sz], sz);
+804:   }
+805: 
+806:   /* Finalise and free large unswept objects. */
+807:   if (local-&gt;unswept_large)
+808:     large_alloc_finalise(local);
+809: }
+810: 
+811: uintnat caml_heap_size(struct caml_heap_state* local) {
+812:   return Bsize_wsize(local-&gt;stats.pool_words + local-&gt;st
+… [4,192 characters cut] …
+(208),
+911: A(209),A(210),A(211),A(212),A(213),A(214),A(215),A(216),A(217),
+912: A(218),A(219),A(220),A(221),A(222),A(223),A(224),A(225),A(226),
+913: A(227),A(228),A(229),A(230),A(231),A(232),A(233),A(234),A(235),
+914: A(236),A(237),A(238),A(239),A(240),A(241),A(242),A(243),A(244),
+915: A(245),A(246),A(247),A(248),A(249),A(250),A(251),A(252),A(253),
+916: A(254),A(255)
+917: #undef A
+918: };
+919: 
+920: CAMLexport value caml_atom(tag_t tag) {
+921:   return Val_hp(&amp;atoms[tag]);
+922: }
+923: 
+924: void caml_init_major_heap (asize_t size) {
+925: }
+926: 
+927: 
+928: /* Verify heap invariants.
+929: 
+930:    Verification happens just after the heap is cycled during STW, so
+931:    everything should be unmarked. If something reachable marked after
+932:    cycling the heap, it means that garbage was reachable beforehand.
+933: */
+934: struct heap_verify_state {
+935:   value* stack;
+936:   int stack_len;
+937:   int sp;
+938:   intnat objs;
+939:   struct addrmap seen;
+940: };
+941: 
+942: struct heap_verify_state* caml_verify_begin (void)
+943: {
+944:   struct heap_verify_state init = {0, 0, 0, 0, ADDRMAP_INIT};
+945:   struct heap_verify_state* st = caml_stat_alloc(sizeof init);
+946:   *st = init;
+947:   return st;
+948: }
+949: 
+950: static void verify_push (void* st_v, value v, volatile value* ignored)
+951: {
+952:   struct heap_verify_state* st = st_v;
+953:   if (!Is_block(v)) return;
+954: 
+955:   if (st-&gt;sp == st-&gt;stack_len) {
+956:     st-&gt;stack_len = st-&gt;stack_len * 2 + 100;
+957:     st-&gt;stack = caml_stat_resize(st-&gt;stack,
+958:          sizeof(value*) * st-&gt;stack_len);
+959:   }
+960:   st-&gt;st</pre></details></div><div class="sp call"><div class="lb">#12 tool call <b>bash</b></div><pre class="lg"># Search other pool header assumptions
+cd /app/ocaml/runtime &amp;&amp; grep -rn &quot;hd == 0\|Hd_val(v) == 0\|== 0 &amp;&amp;.*Has_status\|redarken\|POOL_BLOCK_FREE\|Debug_free_major&quot; --include=*.c --include=*.h . | grep -v &quot;^./shared_heap.c&quot; | head -30</pre></div><div class="sp result"><div class="lb">#13 tool output</div><pre class="lg">./caml/misc.h:729:#define Debug_free_major     Debug_tag (0x01)
+./caml/shared_heap.h:104:void caml_redarken_pool(struct pool*, scanning_action, void*);
+./major_gc.c:194:  CAMLassert(v != Debug_free_major);
+./major_gc.c:966:    (CAMLassert (v != Debug_free_major), \
+./minor_gc.c:201:    if( hd == 0 ) {
+./minor_gc.c:259:    if (hd == 0) {
+./minor_gc.c:750:    if (hd == 0) {
+</pre></div><div class="sp call"><div class="lb">#14 tool call <b>bash</b></div><pre class="lg"># Find other pool iteration sites
+cd /app/ocaml/runtime &amp;&amp; grep -rn &quot;wsize_sizeclass\|next_obj&quot; --include=*.c . | grep -v &quot;^./shared_heap.c&quot; | head; grep -n &quot;redarken&quot; *.c</pre></div><div class="sp result"><div class="lb">#15 tool output</div><pre class="lg">shared_heap.c:826:void caml_redarken_pool(struct pool* r, scanning_action f, void* fdata) {
+</pre></div><div class="sp call"><div class="lb">#16 tool call <b>edit</b></div><pre class="lg">file_path: /app/ocaml/runtime/shared_heap.c
+— old_string —
+      p += Whsize_hd(hd);
+    } while (p + wh &lt;= end);
+— new_string —
+      p += wh;
+    } while (p + wh &lt;= end);</pre></div><div class="sp result"><div class="lb">#17 tool output</div><pre class="lg">The file /app/ocaml/runtime/shared_heap.c has been updated successfully.</pre></div><div class="sp call"><div class="lb">#18 tool call <b>edit</b></div><pre class="lg">file_path: /app/ocaml/runtime/shared_heap.c
+— new_string —
+    header_t hd = p[0];
+    if (POOL_BLOCK_FREE_HD(hd)) {
+      /* skip contiguous free blocks, whose headers may be stale */
+      p += wh * Wosize_hd(hd);
+    } else if (Has_status_hd(hd, caml_global_heap_state.MARKED)) {
+— old_string —
+    header_t hd = p[0];
+    if (Has_status_hd(hd, caml_global_heap_state.MARKED)) {</pre></div><div class="sp result"><div class="lb">#19 tool output</div><pre class="lg">The file /app/ocaml/runtime/shared_heap.c has been updated successfully.</pre></div><div class="sp call"><div class="lb">#20 tool call <b>bash</b></div><pre class="lg"># Check build instructions
+cd /app/ocaml &amp;&amp; grep -n -i &quot;configure\|make -j\|bootstrap\|make world&quot; HACKING.adoc | head -30; ls Makefile.config config.status 2&gt;&amp;1</pre></div><div class="sp result"><div class="lb">#21 tool output</div><pre class="lg">21:The `configure` step for the compiler recognises a development build from the
+29:./configure
+30:make -j 4
+166:passed to the configure script.
+181:  BOOTSTRAP.adoc::        instructions for bootstrapping
+193:  boot/::                 bootstrap compiler
+197:  configure::             configure script
+198:  configure.ac::          autoconf input file
+279:configured in the same way as `opam` would have configured it. The simplest
+288:However, if you need specific configuration options, you can also configure it
+298:./configure --prefix=$(opam var prefix) # put extra configuration args here
+304:./configure --prefix=$(opam var prefix) # put extra configuration args here
+305:make -j
+369:./configure --prefix=$(opam var prefix) --disable-ocamldoc --disable-ocamltest
+370:make world &amp;&amp; make opt
+430:=== Automatic configure options
+432:If you have options to `configure` which you always (or at least frequently)
+433:use, it&#x27;s possible to store them in Git, and `configure` will automatically add
+436:`git config --global ocaml.configure &#x27;--disable-debug-runtime&#x27;`. The `configure`
+438:any options you specified for `configure`.</pre><details><summary>show more (814 more characters)</summary><pre class="lg">
+441:override them, for example `./configure --enable-debug-runtime` will build the
+446:=== Speeding up configure
+448:`configure` includes the standard `-C` option which caches various test results
+452:host-specific which means the file has to be deleted if you run `configure` with
+453:a new `--host` value (this is quite common on Windows, where `configure` is
+457:`git config --global ocaml.configure-cache .`. The `configure` script will now
+460:these cache files by issuing `git config --global ocaml.configure-cache ..`. The
+461:directory is interpreted _relative_ to the `configure` script.
+463:=== Bootstrapping
+465:The OCaml compiler is bootstrapped. This means that
+ls: cannot access &#x27;Makefile.config&#x27;: No such file or directory
+ls: cannot access &#x27;config.status&#x27;: No such file or directory
+[exit code: 2]</pre></details></div><div class="sp call"><div class="lb">#22 tool call <b>bash</b></div><pre class="lg"># Configure and build compiler
+cd /app/ocaml &amp;&amp; (./configure &gt; /tmp/conf.log 2&gt;&amp;1; echo conf=$?) &amp;&amp; make -j$(nproc) &gt; /tmp/build.log 2&gt;&amp;1; echo build=$?; tail -20 /tmp/build.log
+— timeoutMs —
+3600000</pre></div><div class="sp result"><div class="lb">#23 tool output</div><pre class="lg">conf=0
+build=0
+  OCAMLDOC build/compilerlibref/lazy_backtrack.odoc
+  OCAMLDOC build/compilerlibref/linkdeps.odoc
+  OCAMLDOC build/compilerlibref/load_path.odoc
+  OCAMLDOC build/compilerlibref/local_store.odoc
+  OCAMLDOC build/compilerlibref/misc.odoc
+  OCAMLDOC build/compilerlibref/numbers.odoc
+  OCAMLDOC build/compilerlibref/profile.odoc
+  OCAMLDOC build/compilerlibref/strongly_connected_components.odoc
+  OCAMLDOC build/compilerlibref/targetint.odoc
+  OCAMLDOC build/compilerlibref/terminfo.odoc
+  OCAMLDOC build/compilerlibref/warnings.odoc
+  OCAMLDOC build/compilerlibref/pparse.odoc
+  OCAMLDOC build/libref/Format_tutorial.odoc
+  OCAMLDOC build/libref/Ocaml_operators.odoc
+  OCAMLDOC build/compilerlibref/Compiler_libs.odoc
+  OCAMLDOC build/man/Stdlib.3o
+make[4]: Leaving directory &#x27;/app/ocaml/api_docgen/ocamldoc&#x27;
+make[3]: Leaving directory &#x27;/app/ocaml/api_docgen&#x27;
+make[2]: Leaving directory &#x27;/app/ocaml&#x27;
+make[1]: Leaving directory &#x27;/app/ocaml&#x27;
+</pre></div><div class="sp text"><div class="lb">#24 model</div><pre class="lg">Build (including bootstrap stages) succeeds now. Running the basic testsuite:</pre></div><div class="sp call"><div class="lb">#25 tool call <b>bash</b></div><pre class="lg"># Run basic testsuite
+cd /app/ocaml &amp;&amp; make -C testsuite one DIR=tests/basic &gt; /tmp/test.log 2&gt;&amp;1; echo rc=$?; grep -E &quot;passed|failed|skipped|Summary|unexp&quot; /tmp/test.log | tail -15
+— timeoutMs —
+3600000</pre></div><div class="sp result"><div class="lb">#26 tool output</div><pre class="lg">rc=0
+ ... testing &#x27;recvalues.ml&#x27; =&gt; passed
+ ... testing &#x27;sets.ml&#x27; =&gt; passed
+ ... testing &#x27;stringmatch.ml&#x27; =&gt; passed
+ ... testing &#x27;switch_opts.ml&#x27; =&gt; passed
+ ... testing &#x27;tailcalls.ml&#x27; =&gt; passed
+ ... testing &#x27;trigraph.ml&#x27; =&gt; passed
+ ... testing &#x27;tuple_match.ml&#x27; =&gt; passed
+ ... testing &#x27;unit_naming.ml&#x27; =&gt; passed
+ ... testing &#x27;zero_divided_by_n.ml&#x27; =&gt; passed
+Summary:
+    40 tests passed
+     0 tests skipped
+     0 tests failed
+     0 tests not started (parent test skipped or failed)
+     0 unexpected errors
+</pre></div><div class="sp text"><div class="lb">#27 model</div><pre class="lg">I fixed the crash. The compiler now builds and bootstraps itself, and `make -C testsuite one DIR=tests/basic` passes cleanly: 40 passed, 0 failed, 0 skipped, 0 unexpected errors. Both changes are in `runtime/shared_heap.c`. I built with a plain `./configure &amp;&amp; make -j` and ran only the basic testsuite, not the full one.
+
+**The main bug, in `pool_sweep`.** At the end of each loop step the pointer moved forward by `Whsize_hd(hd)`, which is the object&#x27;s own size. It should move forward by `wh`, the size of a slot in that pool. This went wrong in two ways:
+- **Live objects smaller than the slot:** the sweeper landed partway into the slot and read leftover data as if it were a header.
+- **Free runs:** a free header&#x27;s size field holds the number of extra free slots after it, not an object size. So after skipping the run the pointer was out of step again.
+
+The pointer drifted off the slot boundaries, and the pool&#x27;s free list and run lengths got corrupted. It&#x27;s a one-line change:
+
+```c
+-      p += Whsize_hd(hd);
++      p += wh;
+     } while (p + wh &lt;= end);
+```
+</pre><details><summary>show more (768 more characters)</summary><pre class="lg">
+**A second bug, in `caml_redarken_pool`.** This function went through every slot and read every header, but slots inside a compressed free run no longer have valid headers. A brand-new pool only gets its first header written. A pool taken back from the free list still holds old object headers, some of which may look MARKED, so redarken could pass dead memory to the marker. It now skips free runs the same way the other pool walkers do:
+
+```c
+    if (POOL_BLOCK_FREE_HD(hd)) {
+      p += wh * Wosize_hd(hd);   /* skip contiguous free blocks */
+    } else if (Has_status_hd(hd, caml_global_heap_state.MARKED)) {
+```
+
+I fixed both together, so I didn&#x27;t check whether the sweep fix alone would have stopped the bootstrap crash. The second one is a real bug either way.</pre></details></div></div></section><section><h2>Verifier</h2><p>1 / 1 tests passed · reward file: <code>1</code></p><div class="tw"><table class="rm"><thead><tr><th>test</th><th>status</th></tr></thead><tbody><tr><td>test_outputs.py::test_tests_output</td><td><span class="pill ok">passed</span></td></tr></tbody></table></div><details class="blk"><summary>verifier stdout</summary><pre class="lg">Hit:1 http://archive.ubuntu.com/ubuntu noble InRelease
+Get:2 http://security.ubuntu.com/ubuntu noble-security InRelease [126 kB]
+Get:3 http://archive.ubuntu.com/ubuntu noble-updates InRelease [126 kB]
+Get:4 http://archive.ubuntu.com/ubuntu noble-backports InRelease [126 kB]
+Get:5 http://security.ubuntu.com/ubuntu noble-security/restricted amd64 Packages [2369 kB]
+Get:6 http://archive.ubuntu.com/ubuntu noble-updates/universe amd64 Packages [2200 kB]
+Get:7 http://archive.ubuntu.com/ubuntu noble-updates/restricted amd64 Packages [2550 kB]
+Get:8 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages [1903 kB]
+Get:9 http://archive.ubuntu.com/ubuntu noble-updates/multiverse amd64 Packages [74.6 kB]
+Get:10 http://archive.ubuntu.com/ubuntu noble-backports/multiverse amd64 Packages [669 B]
+Get:11 http://archive.ubuntu.com/ubuntu noble-backports/universe amd64 Packages [36.3 kB]
+Get:12 http://archive.ubuntu.com/ubuntu noble-backports/main amd64 Packages [49.0 kB]
+Get:13 http://security.ubuntu.com/ubuntu noble-security/multiverse amd64 Packages [68.4 kB]
+Get:14 http://security.ubuntu.com/ubuntu noble-security/main amd64 Packages [1556 kB]</pre><details><summary>show more (8,873 more characters)</summary><pre class="lg">
+Get:15 http://security.ubuntu.com/ubuntu noble-security/universe amd64 Packages [1594 kB]
+Fetched 12.8 MB in 3s (4336 kB/s)
+Reading package lists...
+Reading package lists...
+Building dependency tree...
+Reading state information...
+The following additional packages will be installed:
+  libcurl3t64-gnutls libcurl4t64
+The following NEW packages will be installed:
+  curl libcurl4t64
+The following packages will be upgraded:
+  libcurl3t64-gnutls
+1 upgraded, 2 newly installed, 0 to remove and 142 not upgraded.
+Need to get 907 kB of archives.
+After this operation, 1490 kB of additional disk space will be used.
+Get:1 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libcurl4t64 amd64 8.5.0-2ubuntu10.16 [344 kB]
+Get:2 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 curl amd64 8.5.0-2ubuntu10.16 [226 kB]
+Get:3 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libcurl3t64-gnutls amd64 8.5.0-2ubuntu10.16 [337 kB]
+debconf: delaying package configuration, since apt-utils is not installed
+Fetched 907 kB in 2s (428 kB/s)
+Selecting previously unselected package libcurl4t64:amd64.
+(Reading database ... 
+(Reading database ... 5%
+(Reading database ... 10%
+(Reading database ... 15%
+(Reading database ... 20%
+(Reading database ... 25%
+(Reading database ... 30%
+(Reading database ... 35%
+(Reading database ... 40%
+(Reading database ... 45%
+(Reading database ... 50%
+(Reading database ... 55%
+(Reading database ... 60%
+(Reading database ... 65%
+(Reading database ... 70%
+(Reading database ... 75%
+(Reading database ... 80%
+(Reading database ... 85%
+(Reading database ... 90%
+(Reading database ... 95%
+(Reading database ... 100%
+(Reading database ... 17894 files and directories currently installed.)
+Preparing to unpack .../libcurl4t64_8.5.0-2ubuntu10.16_amd64.deb ...
+Unpacking libcurl4t64:amd64 (8.5.0-2ubuntu10.16) ...
+Selecting previously unselected package curl.
+Preparing to unpack .../curl_8.5.0-2ubuntu10.16_amd64.deb ...
+Unpacking curl (8.5.0-2ubuntu10.16) ...
+Preparing to unpack .../libcurl3t64-gnutls_8.5.0-2ubuntu10.16_amd64.deb ...
+Unpacking libcurl3t64-gnutls:amd64 (8.5.0-2ubuntu10.16) over (8.5.0-2ubuntu10.6) ...
+Setting up libcurl4t64:amd64 (8.5.0-2ubuntu10.16) ...
+Setting up libcurl3t64-gnutls:amd64 (8.5.0-2ubuntu10.16) ...
+Setting up curl (8.5.0-2ubuntu10.16) ...
+Processing triggers for libc-bin (2.39-0ubuntu8.6) ...
+downloading uv 0.9.5 x86_64-unknown-linux-gnu
+no checksums to verify
+installing to /root/.local/bin
+  uv
+  uvx
+everything&#x27;s installed!
+
+To add $HOME/.local/bin to your PATH, either restart your shell or run:
+
+    source $HOME/.local/bin/env (sh, bash, zsh)
+    source $HOME/.local/bin/env.fish (fish)
+Cloning into &#x27;ocaml-original&#x27;...
+Note: switching to &#x27;tag_purposefully_broken_sweeping_changes&#x27;.
+
+You are in &#x27;detached HEAD&#x27; state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c &lt;new-branch-name&gt;
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 356d558bf8 use POOL_FIRST_BLOCK
+rm -f tools/ocamloptp tools/ocamloptp.opt tools/ocamloptp.exe tools/ocamloptp.opt.exe \
+  tools/ocamlobjinfo tools/ocamlobjinfo.opt tools/ocamlobjinfo.exe tools/ocamlobjinfo.opt.exe
+make -C testsuite clean
+make[1]: Entering directory &#x27;/app/ocaml/testsuite&#x27;
+find . -name &#x27;*_ocamltest*&#x27; | xargs rm -rf
+rm -f failure.stamp
+make[1]: Leaving directory &#x27;/app/ocaml/testsuite&#x27;
+make -C manual clean
+make[1]: Entering directory &#x27;/app/ocaml/manual&#x27;
+make -C src clean
+make[2]: Entering directory &#x27;/app/ocaml/manual/src&#x27;
+rm -f allfiles.tex biblio.tex foreword.tex cmds/warnings-help.etex ifocamldoc.tex *.texquote_error
+make -C cmds clean
+make[3]: Entering directory &#x27;/app/ocaml/manual/src/cmds&#x27;
+rm -f *.tex
+make[3]: Leaving directory &#x27;/app/ocaml/manual/src/cmds&#x27;
+make -C html_processing clean
+make[3]: Entering directory &#x27;/app/ocaml/manual/src/html_processing&#x27;
+rm -rf ../webman src/.merlin _build
+make[3]: Leaving directory &#x27;/app/ocaml/manual/src/html_processing&#x27;
+make -C library clean
+make[3]: Entering directory &#x27;/app/ocaml/manual/src/library&#x27;
+rm -f *.tex ocamldoc.out ocamldoc.sty
+make[3]: Leaving directory &#x27;/app/ocaml/manual/src/library&#x27;
+make -C refman clean
+make[3]: Entering directory &#x27;/app/ocaml/manual/src/refman&#x27;
+rm -f *.tex
+rm -f extensions/*.tex
+make[3]: Leaving directory &#x27;/app/ocaml/manual/src/refman&#x27;
+make -C tutorials clean
+make[3]: Entering directory &#x27;/app/ocaml/manual/src/tutorials&#x27;
+rm -f *.tex
+make[3]: Leaving directory &#x27;/app/ocaml/manual/src/tutorials&#x27;
+cd htmlman; rm -rf libref compilerlibref *.htoc *.html 
+… [110,439 characters cut] …
+c
+  OCAMLDOC build/compilerlibref/identifiable.odoc
+  OCAMLDOC build/compilerlibref/int_replace_polymorphic_compare.odoc
+  OCAMLDOC build/compilerlibref/lazy_backtrack.odoc
+  OCAMLDOC build/compilerlibref/linkdeps.odoc
+  OCAMLDOC build/compilerlibref/load_path.odoc
+  OCAMLDOC build/compilerlibref/local_store.odoc
+  OCAMLDOC build/compilerlibref/misc.odoc
+  OCAMLDOC build/compilerlibref/numbers.odoc
+  OCAMLDOC build/compilerlibref/profile.odoc
+  OCAMLDOC build/compilerlibref/strongly_connected_components.odoc
+  OCAMLDOC build/compilerlibref/targetint.odoc
+  OCAMLDOC build/compilerlibref/terminfo.odoc
+  OCAMLDOC build/compilerlibref/warnings.odoc
+  OCAMLDOC build/compilerlibref/pparse.odoc
+  OCAMLDOC build/libref/Format_tutorial.odoc
+  OCAMLDOC build/libref/Ocaml_operators.odoc
+  OCAMLDOC build/compilerlibref/Compiler_libs.odoc
+  OCAMLDOC build/man/Stdlib.3o
+make[4]: Leaving directory &#x27;/app/ocaml/api_docgen/ocamldoc&#x27;
+make[3]: Leaving directory &#x27;/app/ocaml/api_docgen&#x27;
+make[2]: Leaving directory &#x27;/app/ocaml&#x27;
+make[1]: Leaving directory &#x27;/app/ocaml&#x27;
+rm: cannot remove &#x27;tests.txt&#x27;: No such file or directory
+make: Entering directory &#x27;/app/ocaml/testsuite&#x27;
+Running tests from &#x27;tests/basic&#x27; ...
+ ... testing &#x27;arrays.ml&#x27; =&gt; passed
+ ... testing &#x27;bigints.ml&#x27; =&gt; passed
+ ... testing &#x27;boxedints.ml&#x27; =&gt; passed
+ ... testing &#x27;constprop.ml.c&#x27; =&gt; passed
+ ... testing &#x27;divint.ml&#x27; =&gt; passed
+ ... testing &#x27;equality.ml&#x27; =&gt; passed
+ ... testing &#x27;eval_order_1.ml&#x27; =&gt; passed
+ ... testing &#x27;eval_order_2.ml&#x27; =&gt; passed
+ ... testing &#x27;eval_order_3.ml&#x27; =&gt; passed
+ ... testing &#x27;eval_order_4.ml&#x27; =&gt; passed
+ ... testing &#x27;eval_order_6.ml&#x27; =&gt; passed
+ ... testing &#x27;eval_order_7.ml&#x27; =&gt; passed
+ ... testing &#x27;eval_order_8.ml&#x27; =&gt; passed
+ ... testing &#x27;eval_order_9.ml&#x27; =&gt; passed
+ ... testing &#x27;eval_order_pr10283.ml&#x27; =&gt; passed
+ ... testing &#x27;float.ml&#x27; =&gt; passed
+ ... testing &#x27;float_physical_equality.ml&#x27; =&gt; passed
+ ... testing &#x27;includestruct.ml&#x27; =&gt; passed
+ ... testing &#x27;localexn.ml&#x27; =&gt; passed
+ ... testing &#x27;localfunction.ml&#x27; =&gt; passed
+ ... testing &#x27;maps.ml&#x27; =&gt; passed
+ ... testing &#x27;min_int.ml&#x27; =&gt; passed
+ ... testing &#x27;objects.ml&#x27; =&gt; passed
+ ... testing &#x27;opt_variants.ml&#x27; =&gt; passed
+ ... testing &#x27;patmatch.ml&#x27; =&gt; passed
+ ... testing &#x27;patmatch_for_multiple.ml&#x27; =&gt; passed
+ ... testing &#x27;patmatch_incoherence.ml&#x27; =&gt; passed
+ ... testing &#x27;patmatch_split_no_or.ml&#x27; =&gt; passed
+ ... testing &#x27;pr7253.ml&#x27; =&gt; passed
+ ... testing &#x27;pr7533.ml&#x27; =&gt; passed
+ ... testing &#x27;pr7657.ml&#x27; =&gt; passed
+ ... testing &#x27;recvalues.ml&#x27; =&gt; passed
+ ... testing &#x27;sets.ml&#x27; =&gt; passed
+ ... testing &#x27;stringmatch.ml&#x27; =&gt; passed
+ ... testing &#x27;switch_opts.ml&#x27; =&gt; passed
+ ... testing &#x27;tailcalls.ml&#x27; =&gt; passed
+ ... testing &#x27;trigraph.ml&#x27; =&gt; passed
+ ... testing &#x27;tuple_match.ml&#x27; =&gt; passed
+ ... testing &#x27;unit_naming.ml&#x27; =&gt; passed
+ ... testing &#x27;zero_divided_by_n.ml&#x27; =&gt; passed
+make[1]: Entering directory &#x27;/app/ocaml/testsuite&#x27;
+make[1]: Leaving directory &#x27;/app/ocaml/testsuite&#x27;
+make[1]: Entering directory &#x27;/app/ocaml/testsuite&#x27;
+
+
+Summary:
+    40 tests passed
+     0 tests skipped
+     0 tests failed
+     0 tests not started (parent test skipped or failed)
+     0 unexpected errors
+    40 tests considered
+make[1]: Leaving directory &#x27;/app/ocaml/testsuite&#x27;
+make: Leaving directory &#x27;/app/ocaml/testsuite&#x27;
+Downloading cpython-3.13.9-linux-x86_64-gnu (download) (32.0MiB)
+ Downloading cpython-3.13.9-linux-x86_64-gnu (download)
+Downloading pygments (1.2MiB)
+ Downloading pygments
+Installed 6 packages in 10ms
+============================= test session starts ==============================
+platform linux -- Python 3.13.9, pytest-8.4.1, pluggy-1.7.0
+rootdir: /tests
+plugins: json-ctrf-0.3.5
+collected 1 item
+
+../../tests/test_outputs.py .                                            [100%]
+
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED ../../tests/test_outputs.py::test_tests_output
+============================== 1 passed in 0.04s ===============================
+</pre></details></details><details class="blk"><summary>Harbor trial log</summary><pre class="lg">Running command: printf &quot;%s&quot; &quot;$HL_TASK&quot; &gt; /tmp/hl_task.txt; unset HL_TASK; start=$(date +%s); timeout -s INT -k 30 3540 bash -c &#x27;export DSH_HOME=/logs/agent/dsh-home DSH_TELEMETRY_DISABLED=1; mkdir -p $DSH_HOME; /opt/hl/node/bin/node /opt/hl/dsh/node_modules/@deepseek-ai/dsh/lib/bin.js headless --patch /opt/hl/bedrock.patch.yml --permission-mode danger-full-access --approval-policy never --json - &lt; /tmp/hl_task.txt &gt; /logs/agent/dsh.jsonl&#x27; &gt; /logs/agent/stdout.txt 2&gt; /logs/agent/stderr.txt; rc=$?; chmod -R a+rX /logs/agent 2&gt;/dev/null; echo &quot;{\&quot;rc\&quot;: $rc, \&quot;wall_s\&quot;: $(( $(date +%s) - start )), \&quot;ceiling_s\&quot;: 3540}&quot; &gt; /logs/agent/hl_exit.json; exit 0
+Command outputs captured
+Collecting main service artifacts
+</pre></details></section><p class="dim small">Generated 2026-12-05 22:48 (UTC+8) from the Harbor job files and the per-trial ledger. Cost = this trial's raw tokens × one fixed price sheet; not billed amounts.</p>
+</main>
+</body>
+</html>

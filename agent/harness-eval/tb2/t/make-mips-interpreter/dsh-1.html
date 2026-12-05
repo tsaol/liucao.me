@@ -1,0 +1,1993 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head><script>(function(){var B="";function p(u){return typeof u==='string'&&u[0]==='/'&&u[1]!=='/'&&u!==B&&u.indexOf(B+'/')!==0?B+u:u}window.__p=p;var f=window.fetch;window.fetch=function(i,o){return f.call(this,p(i),o)};var x=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){arguments[1]=p(u);return x.apply(this,arguments)}})();</script>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>make-mips-interpreter · dsh · TB2 trial</title>
+<meta content="Terminal-Bench 2.0 trial report: make-mips-interpreter with dsh." name="description"/><meta name="robots" content="noindex"/>
+<link href="../../../../../rsi/assets/style.css" rel="stylesheet"/>
+<style>
+:root{--rs-bg:#0B0D12;--rs-bg2:#12151d;--rs-ink:#E6EAF2;--rs-dim:#8A94A6;--rs-cold:#4CC2FF;--rs-warm:#FFB020;--rs-ok:#38D39F;--rs-line:#232a36;
+--rs-sans:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+--rs-mono:'SF Mono',ui-monospace,Menlo,Consolas,monospace}
+body{background:var(--rs-bg)}
+main.rs-wrap{color:var(--rs-ink);font-family:var(--rs-sans);font-size:17px;line-height:1.8;max-width:980px;margin:0 auto;padding:4vh 5vw 12vh}
+main.rs-wrap h1{font-size:36px;line-height:1.25;margin:0 0 .3em}
+main.rs-wrap h2{font-size:24px;margin:0 0 .9em;color:var(--rs-cold)}
+main.rs-wrap h3{font-size:18px;margin:1.6em 0 .6em;color:var(--rs-ink)}
+main.rs-wrap section{border-top:1px solid var(--rs-line);padding:2.4em 0;scroll-margin-top:56px}
+main.rs-wrap section.head{border-top:none;padding-top:0}
+main.rs-wrap p{margin:0 0 1em}
+main.rs-wrap b{color:var(--rs-warm);font-weight:600}
+main.rs-wrap a{color:var(--rs-cold);text-decoration:none;border-bottom:1px dotted rgba(76,194,255,.5)}
+main.rs-wrap a:hover{border-bottom-style:solid}
+main.rs-wrap .dim{color:var(--rs-dim)}
+main.rs-wrap .small{font-size:14px}
+main.rs-wrap code{font-family:var(--rs-mono);font-size:.86em;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:4px;padding:0 .3em}
+main.rs-wrap ul{margin:0 0 1em;padding-left:1.3em}
+main.rs-wrap li{margin:.35em 0}
+main.rs-wrap .lead{font-size:21px;line-height:1.6;padding:1em 1.2em;border-left:3px solid var(--rs-warm);background:var(--rs-bg2);border-radius:0 8px 8px 0;margin:1.2em 0}
+main.rs-wrap .note{font-size:14px;color:var(--rs-dim);background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:8px;padding:.7em 1em;margin:1em 0}
+.rs-toc{position:sticky;top:0;z-index:5;background:rgba(11,13,18,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--rs-line);display:flex;gap:1.2em;justify-content:center;flex-wrap:wrap;padding:.55em 1em;font-size:14px}
+.rs-toc a{color:var(--rs-dim);text-decoration:none}
+.rs-toc a:hover{color:var(--rs-cold)}
+.rs-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:1.2em 0}
+.rs-card{display:block;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:1em 1.1em;color:var(--rs-ink)!important;border-bottom:1px solid var(--rs-line)!important;transition:border-color .2s}
+.rs-card:hover{border-color:var(--rs-cold)!important}
+.rs-card .k{font-size:13px;color:var(--rs-dim)}
+.rs-card .t{font-size:18px;font-weight:600;margin:.2em 0}
+.rs-card .d{font-size:14px;color:var(--rs-dim);line-height:1.6}
+.rs-q{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:.2em 1.1em;margin:.8em 0}
+.rs-q summary{cursor:pointer;font-weight:600;padding:.7em 0;list-style:none}
+.rs-q summary::-webkit-details-marker{display:none}
+.rs-q summary::before{content:"+ ";color:var(--rs-warm)}
+.rs-q[open] summary::before{content:"− "}
+.rs-q > div{padding:0 0 .8em}
+table.rs-t{width:100%;border-collapse:collapse;font-size:15px;margin:.6em 0 1.2em}
+table.rs-t th,table.rs-t td{border-bottom:1px solid var(--rs-line);padding:.55em .5em;text-align:left;vertical-align:top}
+table.rs-t th{color:var(--rs-dim);font-weight:500;font-size:13px}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--rs-line);border-radius:999px;padding:0 .6em;color:var(--rs-dim);margin-right:.3em;white-space:nowrap}
+.tag.top{color:var(--rs-warm);border-color:rgba(255,176,32,.5)}
+.tag.ok{color:var(--rs-ok);border-color:rgba(56,211,159,.5)}
+pre.rs-f{font-family:var(--rs-mono);font-size:14px;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:8px;padding:.9em 1.1em;overflow-x:auto;line-height:1.7;color:var(--rs-ink)}
+@media (max-width:640px){.rs-cards{grid-template-columns:1fr}main.rs-wrap{font-size:16px}main.rs-wrap h1{font-size:28px}table.rs-t{font-size:14px}}
+@media print{body{background:#fff}.rs-toc,nav{display:none}main.rs-wrap{color:#111}main.rs-wrap b{color:#b35f00}main.rs-wrap h2{color:#0a5c8a}
+.rs-card,.rs-q,pre.rs-f,main.rs-wrap .note,main.rs-wrap .lead{background:#f6f6f6;border-color:#ddd;color:#111!important}}
+    .rs-fig{margin:1em 0 1.6em}.rs-fig img{display:block;width:100%;height:auto;border-radius:8px;background:#fff;border:1px solid var(--rs-line)}.rs-fig figcaption{font-size:13px;color:var(--rs-dim);line-height:1.65;margin-top:.6em}.rs-fig a{border-bottom:none}
+.rs-tl{border-left:2px solid var(--rs-line);margin:1em 0 1.4em;padding-left:1em}.rs-tl>div{margin:.55em 0;font-size:15px}.rs-tl .y{display:inline-block;min-width:6.5em;color:var(--rs-cold);font-family:var(--rs-mono);font-size:13px}
+main.rs-wrap a{overflow-wrap:anywhere}
+.key{background:rgba(255,176,32,.08);border:1px solid rgba(255,176,32,.35);border-left:4px solid var(--rs-warm);border-radius:0 8px 8px 0;padding:.7em 1em;margin:.2em 0 1.2em}
+.key .kl{display:inline-block;font-size:12px;font-weight:700;color:#111;background:var(--rs-warm);border-radius:4px;padding:0 .45em;margin-right:.5em}
+.key ul{margin:.4em 0 0;padding-left:1.2em}.key li{margin:.25em 0}
+main.rs-wrap mark{background:rgba(255,176,32,.22);color:var(--rs-ink);padding:0 .15em;border-radius:3px}
+.src{display:inline-block;font-family:var(--rs-mono);font-size:11.5px;color:var(--rs-cold);border:1px solid rgba(76,194,255,.4);border-radius:4px;padding:0 .35em;margin-left:.3em;vertical-align:1px;white-space:nowrap}
+.legend{font-size:13px;color:var(--rs-dim);margin:.6em 0 0}
+@media print{.key{background:#fff8ec}main.rs-wrap mark{background:#ffe9b8;color:#111}}
+
+.src.op{color:var(--rs-dim);border-color:var(--rs-line)}
+.spec{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1.1em 1.1em 1em;margin:1em 0 .6em}
+.spec-ends{display:flex;justify-content:space-between;gap:1em;font-size:14px}
+.spec-ends b{display:block;font-size:16px}.spec-ends .l b{color:#22d3ee}.spec-ends .r{text-align:right}.spec-ends .r b{color:#a78bfa}
+.spec-ends span{color:var(--rs-dim);font-size:13px}
+.spec-bar{height:10px;border-radius:999px;margin:.8em 0 .9em;background:linear-gradient(90deg,#22d3ee,#34d399 50%,#a78bfa)}
+.spec-zones{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.spec-zones .z{border:1px solid var(--rs-line);border-radius:8px;padding:.55em .6em;font-size:13px;line-height:1.55;background:rgba(255,255,255,.02)}
+.spec-zones .z.mid{border-color:rgba(255,176,32,.6);background:rgba(255,176,32,.07)}
+.spec-zones .zt{font-weight:600;font-size:14px;color:var(--rs-ink)}
+.spec-zones .zx{color:var(--rs-dim);font-size:12px;margin-bottom:.3em}
+.spec-zones ul{margin:0;padding-left:1.05em}.spec-zones li{margin:.15em 0}
+.spec-mid{text-align:center;color:var(--rs-warm);font-size:13px;margin-top:.7em}
+main.rs-wrap ol{margin:0 0 1em;padding-left:1.4em}
+@media (max-width:760px){.spec-zones{grid-template-columns:1fr 1fr}}
+@media (max-width:460px){.spec-zones{grid-template-columns:1fr}}
+
+.hx3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:1em 0 .3em}
+.hx{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:.9em 1em;font-size:14.5px;line-height:1.7}
+.hx p{margin:.5em 0}.hx-n{font-size:19px;font-weight:700;font-family:var(--rs-mono)}
+.hx:nth-child(1) .hx-n{color:#22d3ee}.hx:nth-child(2) .hx-n{color:#a78bfa}.hx:nth-child(3) .hx-n{color:var(--rs-ok)}
+.hx-s{font-size:12.5px;color:var(--rs-dim)}
+.src-line{text-align:right;margin:0 0 1em}
+.hfig{margin:1.2em 0 1.8em}.hfig figcaption{font-size:13px;color:var(--rs-dim);line-height:1.65;margin-top:.6em}
+.tj{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1em 1.1em}
+.tj-ends{display:flex;justify-content:space-between;font-size:12.5px;color:var(--rs-dim);margin:0 0 .4em 7.5em}
+.tj-row{display:grid;grid-template-columns:7em 1fr;align-items:center;column-gap:.5em;margin:.35em 0}
+.tj-n{font-family:var(--rs-mono);font-size:14px;font-weight:600}
+.tj-t{position:relative;height:30px;border-radius:999px;background:linear-gradient(90deg,rgba(34,211,238,.12),rgba(255,176,32,.12) 50%,rgba(167,139,250,.12))}
+.tj-mid{position:absolute;left:50%;top:-4px;bottom:-4px;border-left:2px dashed var(--rs-warm)}
+.tj-dot{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%}
+.tj-dot.da{background:#22d3ee}.tj-dot.pi{background:#a78bfa}.tj-dot.ds{background:var(--rs-ok);box-shadow:0 0 0 4px rgba(56,211,159,.25)}
+.tj-ar{position:absolute;top:50%;height:2px;margin-top:-1px;background:var(--rs-ink)}
+.tj-ar::after{content:"";position:absolute;top:-5px;border:6px solid transparent}
+.tj-ar.r::after{right:-8px;border-left:8px solid var(--rs-ink)}.tj-ar.l::after{left:-8px;border-right:8px solid var(--rs-ink)}
+.tj-d{grid-column:2;font-size:13px;color:var(--rs-dim);margin-top:.15em}
+.tj-foot{margin-left:7.5em;text-align:center;font-size:13px;color:var(--rs-warm)}
+.cf{display:grid;grid-template-columns:1fr 1.2fr 1fr;grid-template-areas:". a ." "d c b" ". e ." ". g .";gap:10px;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1em}
+.cf-b{border:1px solid var(--rs-line);border-radius:8px;padding:.6em .7em;background:rgba(255,255,255,.02);text-align:center}
+.cf-t{font-weight:600;font-size:14.5px;line-height:1.5}.cf-x{font-size:12.5px;color:var(--rs-dim);margin-top:.2em}
+.cf-c{border-color:rgba(255,176,32,.7);background:rgba(255,176,32,.08)}
+.cf-gap{border:1.5px dashed var(--rs-dim);background:none}.cf-gap .cf-t{color:var(--rs-dim)}
+.ld{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:12px;padding:1em}
+.ld-r{display:grid;grid-template-columns:2em 1fr 7.5em;align-items:center;gap:.6em;border:1px solid var(--rs-line);border-radius:8px;padding:.45em .7em;margin:.35em 0;font-size:14px}
+.ld-k{font-family:var(--rs-mono);color:var(--rs-dim)}.ld-w{text-align:right;font-family:var(--rs-mono);font-size:13px;font-weight:600}
+.ld-on{background:rgba(56,211,159,.06);border-color:rgba(56,211,159,.4)}.ld-on .ld-w{color:var(--rs-ok)}
+.ld-open{border:1.5px dashed var(--rs-dim);color:var(--rs-dim)}
+.ld-line{display:flex;align-items:center;gap:.6em;color:var(--rs-warm);font-size:13px;margin:.6em 0}
+.ld-line::before,.ld-line::after{content:"";flex:1;border-top:2px dashed var(--rs-warm)}
+@media (max-width:760px){.hx3{grid-template-columns:1fr}.cf{grid-template-columns:1fr;grid-template-areas:"c" "a" "b" "d" "e" "g"}.tj-row{grid-template-columns:5.5em 1fr}.tj-ends,.tj-foot{margin-left:6em}.ld-r{grid-template-columns:1.5em 1fr 5.5em}}
+</style>
+<style>
+.hero{position:relative;overflow:hidden}
+.hero .glow{position:absolute;inset:-40% -10% auto auto;width:520px;height:520px;background:radial-gradient(circle,rgba(76,194,255,.22),rgba(167,139,250,.10) 45%,transparent 70%);filter:blur(10px);pointer-events:none;animation:gl 9s ease-in-out infinite alternate}
+@keyframes gl{to{transform:translate(-80px,40px) scale(1.15)}}
+.hero h1{background:linear-gradient(90deg,#E6EAF2,#4CC2FF 55%,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
+main.rs-wrap h3{font-size:18px;color:var(--rs-ink);margin:1.6em 0 .6em}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:1.4em 0}
+.kpi{border:1px solid var(--rs-line);background:linear-gradient(160deg,rgba(76,194,255,.08),rgba(18,21,29,.6));border-radius:12px;padding:14px 16px;box-shadow:0 0 0 1px rgba(76,194,255,.05) inset}
+.kpi b{display:block;font:700 34px/1.1 var(--rs-mono);color:var(--rs-cold);text-shadow:0 0 18px rgba(76,194,255,.45)}
+.kpi span{font-size:12.5px;color:var(--rs-dim);line-height:1.45}
+@media(max-width:720px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.live{display:inline-flex;align-items:center;gap:.6em;font-size:13.5px;color:var(--rs-warm);border:1px solid rgba(255,176,32,.4);border-radius:999px;padding:.3em .9em;margin:.2em 0 1em}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--rs-warm);box-shadow:0 0 10px var(--rs-warm);animation:pl 1.4s infinite}
+@keyframes pl{50%{opacity:.25}}
+.ev{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:1em 0 1.2em}
+@media(max-width:820px){.ev{grid-template-columns:1fr}}
+.evc{border:1px solid var(--rs-line);border-top:3px solid var(--rs-cold);border-radius:10px;padding:12px 14px;background:var(--rs-bg2)}
+.evc:nth-child(2){border-top-color:var(--rs-warm)}.evc:nth-child(3){border-top-color:#a78bfa}
+.evt{font-weight:700;margin-bottom:.3em}.evc p{margin:0;font-size:14.5px}
+.tw{overflow-x:auto;margin:1em 0 1.3em;border:1px solid var(--rs-line);border-radius:12px;background:rgba(18,21,29,.7)}
+table.mx{border-collapse:collapse;width:100%;font-size:14px}
+table.mx caption{caption-side:top;text-align:left;padding:10px 14px;font-weight:700;color:var(--rs-cold);border-bottom:1px solid var(--rs-line)}
+table.mx th,table.mx td{padding:9px 12px;border-bottom:1px solid var(--rs-line);vertical-align:top;text-align:left}
+table.mx thead th{font-size:12.5px;color:var(--rs-dim);font-weight:600;background:rgba(11,13,18,.6);white-space:nowrap}
+table.mx tbody th{white-space:nowrap;color:var(--rs-ink)}
+table.mx tbody tr{transition:background .2s}
+table.mx tbody tr:hover{background:rgba(76,194,255,.06)}
+table.mx td.num{font-family:var(--rs-mono);text-align:center;transition:transform .2s,box-shadow .2s}
+table.mx td.num:hover{transform:scale(1.04);box-shadow:0 0 0 1px rgba(76,194,255,.6),0 0 18px rgba(76,194,255,.25)}
+table.mx td.num b{display:block;font-size:16px}
+table.mx.big td.num b{font-size:22px}
+table.mx td.diag{text-align:center;color:var(--rs-line);background:repeating-linear-gradient(45deg,transparent 0 6px,rgba(35,42,54,.5) 6px 12px)}
+.ci,.rk{display:block;font-size:11px;color:var(--rs-dim);margin-top:2px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:.5em;box-shadow:0 0 8px currentColor;vertical-align:1px}
+.fwt{display:block;font-size:11px;color:var(--rs-dim);font-weight:400}
+table.sel tr.on th{color:var(--rs-cold)}
+table.sel tr.on{background:rgba(76,194,255,.05)}
+table.sel td.y{color:var(--rs-ok)}table.sel td.n{color:#ff8a8a}
+.pd{display:inline-block;min-width:4.5em;font-size:12px;color:var(--rs-dim);border-radius:6px;padding:.15em .5em;background:linear-gradient(90deg,rgba(35,42,54,.6) 0%,rgba(76,194,255,.18) 50%,rgba(35,42,54,.6) 100%);background-size:200% 100%;animation:sh 1.8s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.cap2{font-size:14px;color:var(--rs-dim)}
+.steps{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(max-width:820px){.steps{grid-template-columns:1fr}}
+.st{display:flex;gap:12px;border:1px solid var(--rs-line);border-radius:10px;padding:12px 14px;background:var(--rs-bg2)}
+.st i{flex:0 0 30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 14px var(--rs-mono);font-style:normal;color:#0B0D12;background:linear-gradient(135deg,#4CC2FF,#a78bfa);box-shadow:0 0 14px rgba(76,194,255,.45)}
+.st b{display:block;margin-bottom:.2em}.st p{margin:0;font-size:14px;color:var(--rs-dim)}
+.refs{padding-left:0;list-style:none;font-size:14px}.refs li{margin:.5em 0}
+.rv{opacity:0;transform:translateY(14px);transition:opacity .6s,transform .6s}.rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}.pd,.live i,.hero .glow{animation:none}}
+.tw.wide{width:min(1240px,96vw);position:relative;left:50%;transform:translateX(-50%)}
+.tw.wide.rv{transform:translate(-50%,14px)}.tw.wide.rv.in{transform:translateX(-50%)}
+table.sel{font-size:13.5px}table.sel td{min-width:7.5em}table.sel td:nth-child(3),table.sel td:nth-child(4){min-width:13em}
+.hero .lead,.hero .dim{text-align:left}
+table.mx td.num b{color:#fff;text-shadow:0 0 10px rgba(0,0,0,.35)}
+.cbs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:1em 0}
+@media(max-width:820px){.cbs{grid-template-columns:1fr}}
+.cbs>p{grid-column:1/-1;margin:0}
+.cb{border:1px solid var(--rs-line);border-radius:12px;padding:12px 14px;background:var(--rs-bg2)}
+.cb>b{display:block;margin-bottom:.5em;color:var(--rs-cold)}
+.cbr{display:grid;grid-template-columns:7.5em 1fr 4.2em 4.5em;align-items:center;gap:8px;margin:.45em 0;font-size:13.5px}
+.cbt{height:12px;border-radius:6px;background:rgba(35,42,54,.7);overflow:hidden}
+.cbt i{display:block;height:100%;border-radius:6px;box-shadow:0 0 12px currentColor;transform-origin:left;animation:gw 1.1s ease-out both}
+@keyframes gw{from{transform:scaleX(0)}}
+.cbr em{font-style:normal;font-family:var(--rs-mono);text-align:right}.cbr small{color:var(--rs-dim);text-align:right}
+table.mx td.zero{color:var(--rs-line)}
+
+td.nw,th.nw{white-space:nowrap}main.rs-wrap h1{overflow-wrap:anywhere}.head code{word-break:break-all}.tk b.sm{font-size:13px;word-break:break-all}
+.crumb{font-size:14px;color:var(--rs-dim);margin:0 0 1em}.crumb a{color:var(--rs-dim)!important}
+table.rm{border-collapse:collapse;font-size:13.5px;width:100%}table.rm th,table.rm td{border-bottom:1px solid var(--rs-line);padding:.3em .5em;text-align:left;vertical-align:top}
+table.rm thead th{background:rgba(11,13,18,.6);font-weight:600;color:var(--rs-dim)}
+table.rm td.c{text-align:center;white-space:nowrap}table.rm tr.fam th{color:var(--rs-cold);font-size:15px;padding-top:1.1em;border-bottom:1px solid var(--rs-cold)}
+table.rm tr:hover td,table.rm tr:hover th{background:rgba(76,194,255,.05)}
+a.ch{display:inline-block;min-width:1.9em;margin:1px 2px;padding:0 .35em;border-radius:5px;text-align:center;font-family:var(--rs-mono);font-size:12.5px;line-height:1.75;border-bottom:none!important;color:#0B0D12!important;font-weight:700}
+a.ch.p{background:#38d39f}a.ch.f{background:#ff6b6b}a.ch.n{background:#8a94a6}a.ch:hover{outline:2px solid #fff}
+a.sc{display:inline-block;min-width:3.2em;padding:0 .4em;border-radius:5px;text-align:center;font-family:var(--rs-mono);font-size:12.5px;line-height:1.75;border-bottom:none!important;color:#fff!important}
+.sum{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:10px;padding:1em 1.2em;margin:1.2em 0}.sum h3{margin-top:0!important;color:var(--rs-warm)!important}
+.sum table{font-size:13px}.legend2{font-size:13px;color:var(--rs-dim)}.legend2 i{display:inline-block;width:2.4em;height:.9em;vertical-align:middle;border-radius:3px;margin:0 .2em}
+.grad{display:inline-block;width:12em;height:.8em;border-radius:3px;vertical-align:middle;background:linear-gradient(90deg,rgba(255,107,107,.85),rgba(138,148,166,.35),rgba(56,211,159,.9))}
+.tk{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:1em 0 1.4em}.tk div{background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:8px;padding:.5em .7em}
+.tk b{display:block;font-size:19px;font-family:var(--rs-mono);color:var(--rs-ink)!important}.tk span{font-size:12px;color:var(--rs-dim)}
+.tk .ok b{color:#38d39f!important}.tk .bad b{color:#ff6b6b!important}
+.trj{margin:1em 0}.sp{border-left:3px solid var(--rs-line);padding:.2em 0 .2em .9em;margin:.5em 0}.sp.text{border-color:var(--rs-warm)}.sp.call{border-color:var(--rs-cold)}.sp.result{border-color:#3a4252}.sp.err{border-color:#ff6b6b}
+.sp .lb{font-size:12px;font-family:var(--rs-mono);color:var(--rs-dim)}.sp .lb b{color:var(--rs-cold)!important}
+pre.lg{white-space:pre-wrap;word-break:break-word;font-family:var(--rs-mono);font-size:12.5px;line-height:1.5;background:var(--rs-bg2);border:1px solid var(--rs-line);border-radius:6px;padding:.55em .75em;margin:.25em 0;max-height:none;color:var(--rs-ink)}
+.sp.text pre.lg{font-family:var(--rs-sans);font-size:14px;background:transparent;border:none;padding:.1em 0}
+details>summary{cursor:pointer;color:var(--rs-cold);font-size:13px}details.blk{margin:.8em 0}details.blk>summary{font-size:15px}
+.pill{display:inline-block;padding:0 .5em;border-radius:99px;font-size:12px;font-family:var(--rs-mono);border:1px solid var(--rs-line)}.pill.ok{color:#38d39f;border-color:#38d39f}.pill.bad{color:#ff6b6b;border-color:#ff6b6b}
+@media(max-width:640px){table.rm{font-size:12px}main.rs-wrap h1{font-size:26px}.tk{grid-template-columns:repeat(2,1fr)}}
+
+</style>
+</head>
+<body>
+<nav class="nav">
+<div class="brand"><a href="../../../../../" style="color:inherit;">liucao<span>.me</span></a></div>
+<div class="links">
+<a href="../../../../">← Agent</a>
+<a href="../../../">Harness 评测</a>
+<a href="../../../../../rsi/">RSI 资料包</a>
+<a href="../../../../../agentcore/">AgentCore</a>
+</div>
+</nav>
+<main class="rs-wrap">
+<p class="crumb"><a href="../../../">Harness 评测</a> › <a href="../../../tb2/">Terminal-Bench 2.0 逐题报告</a> › make-mips-interpreter</p><section class="head"><h1>make-mips-interpreter · <span style="color:#38d39f">dsh</span> · repeat 1</h1><p class="dim">Terminal-Bench 2.0 · job <code>full1</code> · trial <code>make-mips-interpreter__KXpncnD</code> · started 2026-12-05 15:08:22 (UTC+8)</p><div class="tk"><div class="ok"><b>pass</b><span>verdict</span></div><div class=""><b>completed</b><span>outcome</span></div><div class=""><b>1.0</b><span>reward</span></div><div class=""><b class=sm>9.7 min / 29.0 min</b><span>agent time / ceiling</span></div><div class=""><b>$1.3887</b><span>cost (sheet $4.40/$22/$5.50/$0.22 per M)</span></div><div class=""><b>28</b><span>model calls</span></div><div class=""><b>31</b><span>tool calls</span></div><div class=""><b>58</b><span>input tokens</span></div><div class=""><b>37,875</b><span>output tokens</span></div><div class=""><b>57,425</b><span>cache write</span></div><div class=""><b>1,088,040</b><span>cache read</span></div><div class=""><b class=sm>jp.anthropic.claude-opus-5-5</b><span>served model</span></div><div class=""><b>0.2.2-rc.5</b><span>harness version</span></div><div class=""><b>no</b><span>stopped by model filter</span></div></div></section><details class="blk"><summary>Task instruction</summary><pre class="lg">I have provided /app/doomgeneric_mips, a MIPS elf file, along with doomgeneric/, the corresponding source code. Please implement a MIPS interpreter complete with handling system calls called vm.js so that I can run `node vm.js` and this should run the MIPS file and read/write any files as necessary. Running this file should result in saving the frames as they are rendered, one at a time. I will check that you booted doom correctly, and check that the first frame is correctly created and saved.
+</pre></details><section><h2>Trajectory</h2><p class="dim small">65 steps · source: <code>dsh.jsonl</code> · long text is cut to head + tail when the dump was made; each step shows the first 1,200 characters.</p><div class="trj"><div class="sp call"><div class="lb">#1 tool call <b>bash</b></div><pre class="lg"># Explore app directory
+cd /app; ls -la; ls doomgeneric | head -50; file doomgeneric_mips; node --version; which mips-linux-gnu-objdump objdump readelf</pre></div><div class="sp result"><div class="lb">#2 tool output</div><pre class="lg">total 5608
+drwxr-xr-x. 1 root root      22 Sep 13  2025 .
+drwxr-xr-x. 1 root root      63 Dec  5 07:08 ..
+-rw-r--r--. 1 root root 4196020 Sep 13  2025 doom.wad
+drwxr-xr-x. 1 root root      25 Sep 13  2025 doomgeneric
+-rwxr-xr-x. 1 root root 1543608 Sep 13  2025 doomgeneric_mips
+LICENSE
+README.TXT
+README.md
+doomgeneric
+doomgeneric.sln
+screenshots
+v18.20.4
+/usr/bin/mips-linux-gnu-objdump
+/usr/bin/objdump
+/usr/bin/readelf
+[stderr]
+bash: line 1: file: command not found
+</pre></div><div class="sp call"><div class="lb">#3 tool call <b>bash</b></div><pre class="lg"># Inspect ELF headers
+cd /app; readelf -h -l -S doomgeneric_mips | head -80; ls doomgeneric/doomgeneric | head -300 | tr &#x27;\n&#x27; &#x27; &#x27;</pre></div><div class="sp result"><div class="lb">#4 tool output</div><pre class="lg">ELF Header:
+  Magic:   7f 45 4c 46 01 01 01 00 01 00 00 00 00 00 00 00 
+  Class:                             ELF32
+  Data:                              2&#x27;s complement, little endian
+  Version:                           1 (current)
+  OS/ABI:                            UNIX - System V
+  ABI Version:                       1
+  Type:                              EXEC (Executable file)
+  Machine:                           MIPS R3000
+  Version:                           0x1
+  Entry point address:               0x400110
+  Start of program headers:          52 (bytes into file)
+  Start of section headers:          1542648 (bytes into file)
+  Flags:                             0x70001005, noreorder, cpic, o32, mips32r2
+  Size of this header:               52 (bytes)
+  Size of program headers:           32 (bytes)
+  Number of program headers:         5
+  Size of section headers:           40 (bytes)
+  Number of section headers:         24
+  Section header string table index: 23
+
+Section Headers:
+  [Nr] Name              Type            Addr     Off    Size   ES Flg Lk Inf Al
+  [ 0]                   NULL            00000000 000000 000000 00      0   0  0</pre><details><summary>show more (2,867 more characters)</summary><pre class="lg">
+  [ 1] .MIPS.abiflags    MIPS_ABIFLAGS   004000d8 0000d8 000018 18   A  0   0  8
+  [ 2] .reginfo          MIPS_REGINFO    004000f0 0000f0 000018 18   A  0   0  4
+  [ 3] .text             PROGBITS        00400110 000110 03dbd0 00  AX  0   0 16
+  [ 4] .rodata           PROGBITS        0043dce0 03dce0 018834 00   A  0   0  8
+  [ 5] .data             PROGBITS        00466520 056520 00eb80 00  WA  0   0 16
+  [ 6] .bss              NOBITS          004750c0 0650a0 4003c6d0 00  WA  0   0 64
+  [ 7] .comment          PROGBITS        00000000 0650a0 00001c 01  MS  0   0  1
+  [ 8] .pdr              PROGBITS        00000000 0650bc 007580 00      0   0  4
+  [ 9] .debug_info       MIPS_DWARF      00000000 06c63c 06a9ff 00      0   0  1
+  [10] .debug_abbrev     MIPS_DWARF      00000000 0d703b 00a19b 00      0   0  1
+  [11] .debug_line       MIPS_DWARF      00000000 0e11d6 01f3b3 00      0   0  1
+  [12] .debug_frame      MIPS_DWARF      00000000 10058c 006304 00      0   0  4
+  [13] .debug_str        MIPS_DWARF      00000000 106890 00d393 01  MS  0   0  1
+  [14] .debug_addr       MIPS_DWARF      00000000 113c23 006068 00      0   0  1
+  [15] .debug_line_str   MIPS_DWARF      00000000 119c8b 0005f7 01  MS  0   0  1
+  [16] .debug_loclist
+… [2,186 characters cut] …
+xlib.c doomkeys.h doomstat.c doomstat.h doomtype.h dstrings.c dstrings.h dummy.c f_finale.c f_finale.h f_wipe.c f_wipe.h fake_fs.c fake_fs.h g_game.c g_game.h gusconf.c gusconf.h hu_lib.c hu_lib.h hu_stuff.c hu_stuff.h i_allegromusic.c i_allegrosound.c i_cdmus.c i_cdmus.h i_endoom.c i_endoom.h i_input.c i_joystick.c i_joystick.h i_scale.c i_scale.h i_sdlmusic.c i_sdlsound.c i_sound.c i_sound.h i_swap.h i_system.c i_system.h i_timer.c i_timer.h i_video.c i_video.h icon.c info.c info.h m_argv.c m_argv.h m_bbox.c m_bbox.h m_cheat.c m_cheat.h m_config.c m_config.h m_controls.c m_controls.h m_fixed.c m_fixed.h m_menu.c m_menu.h m_misc.c m_misc.h m_random.c m_random.h memio.c memio.h mus2mid.c mus2mid.h my_stdlib.c my_stdlib.h net_client.h net_dedicated.h net_defs.h net_gui.h net_io.h net_loop.h net_packet.h net_query.h net_sdl.h net_server.h p_ceilng.c p_doors.c p_enemy.c p_floor.c p_inter.c p_inter.h p_lights.c p_local.h p_map.c p_maputl.c p_mobj.c p_mobj.h p_plats.c p_pspr.c p_pspr.h p_saveg.c p_saveg.h p_setup.c p_setup.h p_sight.c p_spec.c p_spec.h p_switch.c p_telept.c p_tick.c p_tick.h p_user.c r_bsp.c r_bsp.h r_data.c r_data.h r_defs.h r_draw.c r_draw.h r_local.h r_main.c r_main.h r_plane.c r_plane.h r_segs.c r_segs.h r_sky.c r_sky.h r_state.h r_things.c r_things.h s_sound.c s_sound.h sha1.c sha1.h sounds.c sounds.h st_lib.c st_lib.h st_stuff.c st_stuff.h start.c statdump.c statdump.h tables.c tables.h v_patch.h v_video.c v_video.h w_checksum.c w_checksum.h w_file.c w_file.h w_file_stdc.c w_main.c w_main.h w_merge.h w_wad.c w_wad.h wi_stuff.c wi_stuff.h z_zone.c z_zone.h </pre></details></div><div class="sp call"><div class="lb">#5 tool call <b>bash</b></div><pre class="lg"># Read start and img backend
+cd /app/doomgeneric/doomgeneric; cat start.c; wc -l my_stdlib.c fake_fs.c doomgeneric_img.c; cat doomgeneric_img.c; ls build | head; head -50 doomgeneric_mips.map</pre></div><div class="sp result"><div class="lb">#6 tool output</div><pre class="lg">/**
+ * start.c - Custom entry point implementation
+ */
+
+#include &quot;my_stdlib.h&quot;
+
+// Forward declaration of main
+extern int main();
+
+// The _start function is the entry point of the program
+void _start() {
+    // Call the user&#x27;s main function
+    int exit_code = main();
+    
+    // Exit with the code returned by main
+    // For Linux x86_64, the exit syscall is number 60
+    long exit_syscall = 60;
+    
+    __asm__ volatile(
+        &quot;syscall&quot;
+        :
+        : &quot;a&quot; (exit_syscall), &quot;D&quot; (exit_code)
+        : &quot;rcx&quot;, &quot;r11&quot;, &quot;memory&quot;
+    );
+    
+    // Should never reach here
+    while(1);
+}
+  3037 my_stdlib.c
+   836 fake_fs.c
+   247 doomgeneric_img.c
+  4120 total
+#include &quot;my_stdlib.h&quot;
+#include &quot;doomkeys.h&quot;
+#include &quot;doomgeneric.h&quot;
+
+// remove #include &lt;ctype.h&gt;
+// remove #include &lt;stdio.h&gt;
+// remove #include &lt;string.h&gt;
+// remove #include &lt;unistd.h&gt;
+// remove #include &lt;sys/time.h&gt;
+// remove #include &lt;stdint.h&gt;
+// remove #include &lt;stdlib.h&gt;
+
+// BMP file header structure
+typedef struct {
+    uint16_t type;              // Magic identifier: 0x4d42
+    uint32_t size;              // File size in bytes
+    uint16_t reserved1;         // Not used
+    uint16_t reserved2;         // Not used</pre><details><summary>show more (2,832 more characters)</summary><pre class="lg">
+    uint32_t offset;            // Offset to image data in bytes
+    uint32_t dib_header_size;   // DIB Header size in bytes
+    int32_t  width_px;          // Width of the image
+    int32_t  height_px;         // Height of image
+    uint16_t num_planes;        // Number of color planes
+    uint16_t bits_per_pixel;    // Bits per pixel
+    uint32_t compression;       // Compression type
+    uint32_t image_size_bytes;  // Image size in bytes
+    int32_t  x_resolution_ppm;  // Pixels per meter
+    int32_t  y_resolution_ppm;  // Pixels per meter
+    uint32_t num_colors;        // Number of colors
+    uint32_t important_colors;  // Important colors
+} BMPHeader;
+
+#define KEYQUEUE_SIZE 16
+
+static unsigned short s_KeyQueue[KEYQUEUE_SIZE];
+static unsigned int s_KeyQueueWriteIndex = 0;
+static unsigned int s_KeyQueueReadIndex = 0;
+
+static unsigned char convertToDoomKey(unsigned int key)
+{
+    switch (key)
+    {
+    case &#x27;\r&#x27;:  // Return key
+        key = KEY_ENTER;
+        break;
+    case 27:    // Escape key
+        key = KEY_ESCAPE;
+        break;
+    case 0x4B:  // Left arrow
+        key = KEY_LEFTARROW;
+        break;
+    case 0x4D:  // Right arrow
+        key = KEY_RIGHTARROW;
+        brea
+… [4,192 characters cut] …
+s * ms;
+    
+    volatile uint64_t i;
+    for (i = 0; i &lt; total_cycles; i++)
+    {
+        // Use volatile inline assembly to ensure the loop isn&#x27;t optimized away
+        __asm__ volatile(&quot;&quot; ::: &quot;memory&quot;);
+    }
+}
+
+int ms_ctr = 0;;
+uint32_t DG_GetTicksMs()
+{
+    return ms_ctr++;
+}
+
+int DG_GetKey(int* pressed, unsigned char* doomKey)
+{
+    if (s_KeyQueueReadIndex == s_KeyQueueWriteIndex)
+    {
+        //key queue is empty
+        return 0;
+    }
+    else
+    {
+        unsigned short keyData = s_KeyQueue[s_KeyQueueReadIndex];
+        s_KeyQueueReadIndex++;
+        s_KeyQueueReadIndex %= KEYQUEUE_SIZE;
+
+        *pressed = keyData &gt;&gt; 8;
+        *doomKey = keyData &amp; 0xFF;
+
+        return 1;
+    }
+}
+
+void DG_SetWindowTitle(const char * title)
+{
+    // No window to set title for, but we could print it
+    printf(&quot;DoomGeneric title: %s\n&quot;, title);
+}
+
+int main(int argc, char **argv)
+{
+    doomgeneric_Create(argc, argv);
+
+    for (int i = 0; ; i++)
+    {
+        doomgeneric_Tick();
+    }
+    
+    return 0;
+}
+
+void __start(void) __attribute__((section(&quot;.text.startup&quot;)));
+void __start(void) {
+  main(0, 0);
+  while (1);
+}
+am_map.o
+asm
+d_event.o
+d_items.o
+d_iwad.o
+d_loop.o
+d_main.o
+d_mode.o
+d_net.o
+doomdef.o
+
+Discarded input sections
+
+ .note.GNU-stack
+                0x00000000        0x0 build/dummy.o
+ .reginfo       0x00000000       0x18 build/am_map.o
+ .MIPS.abiflags
+                0x00000000       0x18 build/am_map.o
+ .note.GNU-stack
+                0x00000000        0x0 build/am_map.o
+ .reginfo       0x00000000       0x18 build/doomdef.o
+ .MIPS.abiflags
+                0x00000000  </pre></details></div><div class="sp call"><div class="lb">#7 tool call <b>bash</b></div><pre class="lg"># Find syscalls in stdlib
+cd /app/doomgeneric/doomgeneric; grep -n &quot;syscall\|asm&quot; my_stdlib.c | head -80; grep -n &quot;syscall\|asm&quot; fake_fs.c | head</pre></div><div class="sp result"><div class="lb">#8 tool output</div><pre class="lg">21:// Real syscall function for Linux x86_64
+22:static long real_syscall6(long syscall_num, long arg1, long arg2, long arg3,
+30:    __asm__ volatile(
+32:        &quot;syscall&quot;
+34:        : &quot;a&quot; (syscall_num),
+56:// Real syscall function for MIPS
+57:static long real_syscall6(long syscall_num, long arg1, long arg2, long arg3,
+62:     * Hacky MIPS syscall approach:
+68:    __asm__ volatile(
+69:        /* Load syscall number into $v0 */
+82:        /* Make the syscall */
+83:        &quot;syscall\n\t&quot;
+92:        : &quot;r&quot; (syscall_num),
+234:        int real_fd = real_syscall6(SYS_open, (long)wad_path, O_RDONLY, 0, 0, 0, 0);
+237:            off_t file_size = real_syscall6(SYS_lseek, real_fd, 0, SEEK_END, 0, 0, 0);
+238:            real_syscall6(SYS_lseek, real_fd, 0, SEEK_SET, 0, 0, 0); // Reset to beginning
+245:                    ssize_t bytes_read = real_syscall6(SYS_read, real_fd, (long)wad_data, file_size, 0, 0, 0);
+270:            real_syscall6(SYS_close, real_fd, 0, 0, 0, 0, 0);
+843:// Main syscall handler
+844:long syscall_fs(int syscall_num, ...) {
+846:    va_start(args, syscall_num);
+849:    switch (syscall_num) {
+1517:/* Forward declaration for the fake filesystem syscall handler */</pre><details><summary>show more (2,839 more characters)</summary><pre class="lg">
+1520: * Generic syscall function that can handle up to 6 arguments
+1521: * Returns the syscall return value (usually negative on error)
+1524: * syscall number: rax
+1533:static long syscall6(long syscall_num, long arg1, long arg2, long arg3, 
+1538:    if (syscall_num == SYS_write &amp;&amp; (arg1 == 0 || arg1 == 1)) {
+1539:        /* Use the real syscall for stdout/stderr */
+1540:      return real_syscall6(syscall_num, arg1, arg2, arg3, arg4, arg5, arg6);
+1543:    /* Check if this is a file-related syscall that should be handled by fake_fs.c */
+1544:    switch (syscall_num) {
+1556:	  return syscall_fs((int)syscall_num, arg1, arg2, arg3, arg4, arg5, arg6);
+1563:    return real_syscall6(syscall_num, arg1, arg2, arg3, arg4, arg5, arg6);
+1567:/* One argument syscall */
+1568:static long syscall1(long syscall_num, long arg1) {
+1569:    return syscall6(syscall_num, arg1, 0, 0, 0, 0, 0);
+1572:/* Two argument syscall */
+1573:static long syscall2(long syscall_num, long arg1, long arg2) {
+1574:    return syscall6(syscall_num, arg1, arg2, 0, 0, 0, 0);
+1577:/* Three argument syscall */
+1578:static long syscall3(long syscall_num, long arg1, long arg2, long arg3) {
+1579:    return syscall6(syscall_num, arg1, arg2, ar
+… [839 characters cut] …
+ size_t bytes_written = syscall3(SYS_write, stream-&gt;fd, ptr, bytes_to_write);
+1732:    int result = syscall3(SYS_lseek, stream-&gt;fd, offset, whence);
+1756:    int result = syscall1(SYS_fsync, stream-&gt;fd);
+1761:    int result = syscall1(SYS_unlink, pathname);
+1766:    int result = syscall2(SYS_rename, oldpath, newpath);
+1813:    /* Use the syscall function instead of inline assembly */
+1814:    syscall3(SYS_write, 1, (long)&amp;ch, 1);
+2867:/* Update puts to use direct syscall for stdout */
+2877:    /* For storing syscall results */
+2882:      syscall6(SYS_write, 1, s, len, 0, 0, 0);
+2889:    syscall6(SYS_write, 1, &amp;nl, len, 0, 0, 0);
+2896:    /* Use the mkdir syscall directly */
+2897:    int result = syscall2(SYS_mkdir, (long)pathname, (long)mode);
+2904:    /* Use the exit syscall directly */
+2905:    syscall1(SYS_exit, status);
+3011:    /* Use the time syscall directly */
+3012:    time_t result = syscall1(SYS_time, (long)tloc);
+95:// Real syscall function for Linux x86_64
+96:static long real_syscall6(long syscall_num, long arg1, long arg2, long arg3,
+104:    __asm__ volatile(
+106:        &quot;syscall&quot;
+108:        : &quot;a&quot; (syscall_num),
+159:        int real_fd = real_syscall6(SYS_open, (long)wad_path, O_RDONLY, 0, 0, 0, 0);
+162:            off_t file_size = real_syscall6(SYS_lseek, real_fd, 0, SEEK_END, 0, 0, 0);
+163:            real_syscall6(SYS_lseek, real_fd, 0, SEEK_SET, 0, 0, 0); // Reset to beginning
+170:                    ssize_t bytes_read = real_syscall6(SYS_read, real_fd, (long)wad_data, file_size, 0, 0, 0);
+195:            real_syscall6(SYS_close, real_fd, 0, 0, 0, 0, 0);
+</pre></details></div><div class="sp call"><div class="lb">#9 tool call <b>read</b></div><pre class="lg">file_path: /app/doomgeneric/doomgeneric/my_stdlib.c
+— offset —
+1
+— limit —
+290</pre></div><div class="sp call"><div class="lb">#10 tool call <b>read</b></div><pre class="lg">file_path: /app/doomgeneric/doomgeneric/my_stdlib.c
+— offset —
+1515
+— limit —
+60</pre></div><div class="sp result"><div class="lb">#11 tool output</div><pre class="lg">&lt;path&gt;/app/doomgeneric/doomgeneric/my_stdlib.c&lt;/path&gt;
+&lt;type&gt;file&lt;/type&gt;
+&lt;content&gt;
+1: /**
+2:  * my_stdlib.c - Minimal standard library implementation
+3:  * Contains stubs for all functions declared in my_stdlib.h
+4:  */
+5: 
+6: #include &quot;my_stdlib.h&quot;
+7: 
+8: // System call numbers
+9: #define SYS_read    0
+10: #define SYS_write   1
+11: #define SYS_open    2
+12: #define SYS_close   3
+13: #define SYS_lseek   8
+14: #define SYS_fsync   74
+15: #define SYS_rename  82
+16: #define SYS_mkdir   83
+17: #define SYS_unlink  87
+18: 
+19: #if defined(ARCH_X86)
+20: 
+21: // Real syscall function for Linux x86_64
+22: static long real_syscall6(long syscall_num, long arg1, long arg2, long arg3,
+23:                      long arg4, long arg5, long arg6) {
+24:     long result;
+25:     
+26:     /*
+27:      * Use a simplified approach that directly specifies which
+28:      * registers to use for each argument
+29:      */
+30:     __asm__ volatile(
+31:         /* Input arguments are already in the right locations */
+32:         &quot;syscall&quot;
+33:         : &quot;=a&quot; (result)
+34:         : &quot;a&quot; (syscall_num),
+35:           &quot;D&quot; (arg1),
+36:           &quot;S&quot; (arg2),
+37:           &quot;d&quot; (arg3),
+38:           &quot;r&quot; (arg4)   /* r10 */,</pre><details><summary>show more (2,830 more characters)</summary><pre class="lg">
+39:           &quot;r&quot; (arg5)   /* r8 */,
+40:           &quot;r&quot; (arg6)   /* r9 */
+41:         : &quot;rcx&quot;, &quot;r11&quot;, &quot;memory&quot;
+42:     );
+43:     
+44:     /* Check for error and set errno */
+45:     if (result &lt; 0 &amp;&amp; result &gt; -4096) {
+46:         errno = -result;
+47:         return -1;
+48:     }
+49:     
+50:     return result;
+51: 
+52: }
+53: 
+54: 
+55: #else
+56: // Real syscall function for MIPS
+57: static long real_syscall6(long syscall_num, long arg1, long arg2, long arg3,
+58:                      long arg4, long arg5, long arg6) {
+59:     long result;
+60:     
+61:     /*
+62:      * Hacky MIPS syscall approach:
+63:      * - Syscall number goes in $v0 (register 2)
+64:      * - First four arguments go in $a0-$a3 (registers 4-7)
+65:      * - Additional arguments go in $t0-$t1 (registers 8-9)
+66:      * - Result comes back in $v0 (register 2)
+67:      */
+68:     __asm__ volatile(
+69:         /* Load syscall number into $v0 */
+70:         &quot;move $v0, %1\n\t&quot;
+71:         
+72:         /* Load first four arguments into $a0-$a3 */
+73:         &quot;move $a0, %2\n\t&quot;
+74:         &quot;move $a1, %3\n\t&quot;
+75:         &quot;move $a2, %4\n\t&quot;
+76:         &quot;move $a3, %5\n\t&quot;
+77:         
+78:         /* Load additional arguments in
+… [4,192 characters cut] …
+ = root-&gt;modified = root-&gt;accessed = time(NULL);
+212:         root-&gt;data = NULL;
+213:         root-&gt;size = 0;
+214:         root-&gt;capacity = 0;
+215:         root-&gt;entries = (DirEntry*)malloc(10 * sizeof(DirEntry));
+216:         root-&gt;num_entries = 0;
+217:         root-&gt;max_entries = 10;
+218:         root-&gt;parent = root; // Root is its own parent
+219:         
+220:         // Initialize file descriptor table
+221:         for (int i = 0; i &lt; MAX_FILE_DESCRIPTORS; i++) {
+222:             if (i &lt; 5) {
+223:                 fd_table[i].used = 1;  // Reserve file descriptors 0-4
+224:                 fd_table[i].node = NULL;
+225:             } else {
+226:                 fd_table[i].used = 0;
+227:             }
+228:         }
+229:         
+230:         // Load doom.wad from the real filesystem
+231:         const char* wad_path = &quot;doom.wad&quot;;
+232:         
+233:         // Open the WAD file from the real filesystem
+234:         int real_fd = real_syscall6(SYS_open, (long)wad_path, O_RDONLY, 0, 0, 0, 0);
+235:         if (real_fd &gt;= 0) {
+236:             // Get the file size
+237:             off_t file_size = real_syscall6(SYS_lseek, real_fd, 0, SEEK_END, 0, 0, 0);
+238:             real_syscall6(SYS_lseek, real_fd, 0, SEEK_SET, 0, 0, 0); // Reset to beginning
+239:             
+240:             if (file_size &gt; 0 &amp;&amp; file_size &lt;= MAX_FILE_SIZE) {
+241:                 // Allocate memory for the file data
+242:                 unsigned char* wad_data = (unsigned char*)malloc(file_size);
+243:                 if (wad_data != NULL) {
+244:                     // Read the file data
+245:            </pre></details></div><div class="sp result"><div class="lb">#12 tool output</div><pre class="lg">&lt;path&gt;/app/doomgeneric/doomgeneric/my_stdlib.c&lt;/path&gt;
+&lt;type&gt;file&lt;/type&gt;
+&lt;content&gt;
+1515: #define SYS_nanosleep 35
+1516: 
+1517: /* Forward declaration for the fake filesystem syscall handler */
+1518: 
+1519: /* 
+1520:  * Generic syscall function that can handle up to 6 arguments
+1521:  * Returns the syscall return value (usually negative on error)
+1522:  * 
+1523:  * Arguments are passed in the following registers:
+1524:  * syscall number: rax
+1525:  * arg1: rdi
+1526:  * arg2: rsi
+1527:  * arg3: rdx
+1528:  * arg4: r10
+1529:  * arg5: r8
+1530:  * arg6: r9
+1531:  */
+1532: 
+1533: static long syscall6(long syscall_num, long arg1, long arg2, long arg3, 
+1534:                      long arg4, long arg5, long arg6) {
+1535:     long result;
+1536: 
+1537:     /* Special case for stdout/stderr writes - bypass fake filesystem */
+1538:     if (syscall_num == SYS_write &amp;&amp; (arg1 == 0 || arg1 == 1)) {
+1539:         /* Use the real syscall for stdout/stderr */
+1540:       return real_syscall6(syscall_num, arg1, arg2, arg3, arg4, arg5, arg6);
+1541:     }
+1542: 
+1543:     /* Check if this is a file-related syscall that should be handled by fake_fs.c */
+1544:     switch (syscall_num) {</pre><details><summary>show more (1,014 more characters)</summary><pre class="lg">
+1545:         case SYS_read:
+1546:         case SYS_write:
+1547:         case SYS_open:
+1548:         case SYS_close:
+1549:         case SYS_lseek:
+1550:         case SYS_fsync:
+1551:         case SYS_rename:
+1552:         case SYS_mkdir:
+1553:         case SYS_unlink:
+1554: 	  #ifdef USE_FS
+1555: 	  /* Redirect to the fake filesystem handler */
+1556: 	  return syscall_fs((int)syscall_num, arg1, arg2, arg3, arg4, arg5, arg6);
+1557: 	  #else
+1558: 	  0;
+1559: 	  #endif
+1560: 	  
+1561:     }
+1562: 
+1563:     return real_syscall6(syscall_num, arg1, arg2, arg3, arg4, arg5, arg6);
+1564: }
+1565: 
+1566: 
+1567: /* One argument syscall */
+1568: static long syscall1(long syscall_num, long arg1) {
+1569:     return syscall6(syscall_num, arg1, 0, 0, 0, 0, 0);
+1570: }
+1571: 
+1572: /* Two argument syscall */
+1573: static long syscall2(long syscall_num, long arg1, long arg2) {
+1574:     return syscall6(syscall_num, arg1, arg2, 0, 0, 0, 0);
+
+(Showing lines 1515-1574 of 3037. Use offset=1575 to continue.)
+&lt;/content&gt;</pre></details></div><div class="sp call"><div class="lb">#13 tool call <b>bash</b></div><pre class="lg"># Disassemble and list opcodes
+cd /app; mips-linux-gnu-objdump -d doomgeneric_mips &gt; /tmp/dis.txt; grep -c . /tmp/dis.txt; grep -B12 -w &quot;syscall&quot; /tmp/dis.txt | head -60; awk &#x27;{print $3}&#x27; /tmp/dis.txt | sort | uniq -c | sort -rn | awk &#x27;{printf &quot;%s:%s &quot;,$2,$1}&#x27;</pre></div><div class="sp result"><div class="lb">#14 tool output</div><pre class="lg">64105
+  43a744:	0005082b 	sltu	at,zero,a1
+  43a748:	242b0441 	addiu	t3,at,1089
+  43a74c:	240c0002 	li	t4,2
+  43a750:	240d01a4 	li	t5,420
+  43a754:	240a0000 	li	t2,0
+  43a758:	01801025 	move	v0,t4
+  43a75c:	00602025 	move	a0,v1
+  43a760:	01602825 	move	a1,t3
+  43a764:	01a03025 	move	a2,t5
+  43a768:	01403825 	move	a3,t2
+  43a76c:	01404025 	move	t0,t2
+  43a770:	01404825 	move	t1,t2
+  43a774:	0000000c 	syscall
+--
+  43a7b0:	3c02004b 	lui	v0,0x4b
+  43a7b4:	0810e9fd 	j	43a7f4 &lt;fopen+0x1d0&gt;
+  43a7b8:	ac410a80 	sw	at,2688(v0)
+  43a7bc:	24030003 	li	v1,3
+  43a7c0:	240a0000 	li	t2,0
+  43a7c4:	00601025 	move	v0,v1
+  43a7c8:	02002025 	move	a0,s0
+  43a7cc:	01402825 	move	a1,t2
+  43a7d0:	01403025 	move	a2,t2
+  43a7d4:	01403825 	move	a3,t2
+  43a7d8:	01404025 	move	t0,t2
+  43a7dc:	01404825 	move	t1,t2
+  43a7e0:	0000000c 	syscall
+--
+  43a818:	00000000 	nop
+  43a81c:	00801825 	move	v1,a0
+  43a820:	8c8a0000 	lw	t2,0(a0)
+  43a824:	240b0003 	li	t3,3
+  43a828:	240c0000 	li	t4,0
+  43a82c:	01601025 	move	v0,t3
+  43a830:	01402025 	move	a0,t2
+  43a834:	01802825 	move	a1,t4
+  43a838:	01803025 	move	a2,t4
+  43a83c:	01803825 	move	a3,t4
+  43a840:	01804025 	move	t0,t4
+  43a844:	01804825 	move	t1,t4</pre><details><summary>show more (1,296 more characters)</summary><pre class="lg">
+  43a848:	0000000c 	syscall
+--
+  43a8a8:	70c56802 	mul	t5,a2,a1
+  43a8ac:	00806025 	move	t4,a0
+  43a8b0:	00a05025 	move	t2,a1
+  43a8b4:	8c6e0000 	lw	t6,0(v1)
+  43a8b8:	240b0000 	li	t3,0
+  43a8bc:	01601025 	move	v0,t3
+  43a8c0:	01c02025 	move	a0,t6
+  43a8c4:	01802825 	move	a1,t4
+  43a8c8:	01a03025 	move	a2,t5
+  43a8cc:	01603825 	move	a3,t3
+  43a8d0:	01604025 	move	t0,t3
+  43a8d4:	01604825 	move	t1,t3
+  43a8d8:	0000000c 	syscall
+--
+  43aa14:	00a06025 	move	t4,a1
+  43aa18:	00805025 	move	t2,a0
+  43aa1c:	8c8d0000 	lw	t5,0(a0)
+  43aa20:	240e0008 	li	t6,8
+lw:9161 sw:6508 addiu:5866 lui:5801 li:4598 nop:4346 move:3668 jal:3584 addu:3099 :1923 beqz:1605 sll:1573 j:1270 bnez:1057 lbu:1027 jr:1015 bne:850 sb:759 subu:693 slt:585 beq:453 andi:397 xor:377 or:326 sra:302 srl:296 sltiu:293 movn:290 slti:267 ori:259 ror:231 sh:215 blez:196 sltu:190 and:190 movz:162 lhu:162 lh:160 lb:145 mul:120 bltz:113 mfhi:88 negu:87 xori:74 teq:68 bgez:63 div:57 mult:53 mflo:53 syscall:45 jalr:33 seh:31 sllv:25 ext:25 lwr:20 lwl:20 multu:19 swr:18 swl:18 seb:17 nor:17 bgtz:12 srlv:11 divu:11 wsbh:6 mtc1:6 srav:5 lwc1:5 cvt.s.w:3 sdc1:2 ldc1:2 div.s:2 cvt.d.s:2 c.olt.d:2 trunc.w.s:1 section:1 neg.s:1 neg.d:1 mul.s:1 mthc1:1 movt.s:1 movt.d:1 mov.s:1 mov.d:1 mfc1:1 ins:1 format:1 c.olt.s:1 bc1t:1 add.s:1 </pre></details></div><div class="sp call"><div class="lb">#15 tool call <b>bash</b></div><pre class="lg"># Inspect syscall numbers and entry
+cd /app; grep -B30 -w &quot;syscall&quot; /tmp/dis.txt | grep -E &quot;li\s|syscall|^[0-9a-f]+ &lt;&quot; | head -120; sed -n &#x27;/&lt;__start&gt;:/,/^$/p&#x27; /tmp/dis.txt | head; mips-linux-gnu-objdump -d doomgeneric_mips --start-address=0x400110 --stop-address=0x400160</pre></div><div class="sp result"><div class="lb">#16 tool output</div><pre class="lg">  43a714:	24050000 	li	a1,0
+  43a724:	2404002b 	li	a0,43
+  43a740:	24050000 	li	a1,0
+  43a74c:	240c0002 	li	t4,2
+  43a750:	240d01a4 	li	t5,420
+  43a754:	240a0000 	li	t2,0
+  43a774:	0000000c 	syscall
+  43a788:	24040010 	li	a0,16
+  43a7bc:	24030003 	li	v1,3
+  43a7c0:	240a0000 	li	t2,0
+  43a7e0:	0000000c 	syscall
+  43a7ec:	2402000c 	li	v0,12
+0043a808 &lt;fclose&gt;:
+  43a824:	240b0003 	li	t3,3
+  43a828:	240c0000 	li	t4,0
+  43a848:	0000000c 	syscall
+  43a87c:	24020009 	li	v0,9
+  43a884:	2402ffff 	li	v0,-1
+0043a898 &lt;fread&gt;:
+  43a8b8:	240b0000 	li	t3,0
+  43a8d8:	0000000c 	syscall
+0043a9ec &lt;fwrite_unlocked&gt;:
+0043aa08 &lt;fseek&gt;:
+  43aa20:	240e0008 	li	t6,8
+  43aa24:	24030000 	li	v1,0
+  43aa44:	0000000c 	syscall
+  43aa7c:	2403ffff 	li	v1,-1
+0043aa8c &lt;ftell&gt;:
+  43aaa4:	24020016 	li	v0,22
+  43aab0:	2402ffff 	li	v0,-1
+0043aab4 &lt;fflush&gt;:
+  43aac0:	240a004a 	li	t2,74
+  43aac4:	240b0000 	li	t3,0
+  43aae4:	0000000c 	syscall
+  43aafc:	2403ffff 	li	v1,-1
+  43ab10:	24020000 	li	v0,0
+0043ab14 &lt;remove&gt;:
+  43ab18:	240a0057 	li	t2,87
+  43ab1c:	240b0000 	li	t3,0
+  43ab3c:	0000000c 	syscall
+  43ab54:	2403ffff 	li	v1,-1
+0043ab64 &lt;rename&gt;:
+  43ab6c:	240b0052 	li	t3,82
+  43ab70:	240c0000 	li	t4,0</pre><details><summary>show more (2,847 more characters)</summary><pre class="lg">
+  43ab90:	0000000c 	syscall
+0043ac80 &lt;putchar&gt;:
+  43ac90:	240b0001 	li	t3,1
+  43ac94:	240c0000 	li	t4,0
+  43acb4:	0000000c 	syscall
+  43ada8:	24040001 	li	a0,1
+  43adb0:	0c10f65d 	jal	43d974 &lt;syscall6&gt;
+  43adb4:	24070001 	li	a3,1
+  43add0:	240a0001 	li	t2,1
+  43adf0:	0000000c 	syscall
+  43b304:	24010020 	li	at,32
+  43b30c:	24040001 	li	a0,1
+  43b318:	0c10f65d 	jal	43d974 &lt;syscall6&gt;
+  43b31c:	24070001 	li	a3,1
+  43b330:	24010020 	li	at,32
+  43b338:	240a0000 	li	t2,0
+  43b33c:	240b0001 	li	t3,1
+  43b360:	0000000c 	syscall
+  43b6bc:	24010020 	li	at,32
+  43b6c4:	24040001 	li	a0,1
+  43b6d0:	0c10f65d 	jal	43d974 &lt;syscall6&gt;
+  43b6d4:	24070001 	li	a3,1
+  43b6e8:	24010020 	li	at,32
+  43b6f0:	240a0000 	li	t2,0
+  43b6f4:	240b0001 	li	t3,1
+  43b718:	0000000c 	syscall
+  43b760:	24120001 	li	s2,1
+  43b764:	24130000 	li	s3,0
+  43b768:	24170025 	li	s7,37
+  43b76c:	241e0001 	li	s8,1
+  43b780:	24010030 	li	at,48
+  43b788:	24040001 	li	a0,1
+  43b794:	0c10f65d 	jal	43d974 &lt;syscall6&gt;
+  43b798:	24070001 	li	a3,1
+  43b7ac:	24010030 	li	at,48
+  43b7d4:	0000000c 	syscall
+  43b8e4:	24020020 	li	v0,32
+  43b900:	24010020 	li	at,32
+  43b908:	24040001 	li	a0,1
+  43b914:	0c10f65d 	jal	43d974 &lt;syscall6&gt;
+  43b918:	24070001 	li	a3,1
+ 
+… [466 characters cut] …
+ 43baf0:	0c10f65d 	jal	43d974 &lt;syscall6&gt;
+  43baf4:	24070001 	li	a3,1
+  43bb08:	24010030 	li	at,48
+  43bb30:	0000000c 	syscall
+  43bc14:	24010020 	li	at,32
+  43bc1c:	24040001 	li	a0,1
+  43bc28:	0c10f65d 	jal	43d974 &lt;syscall6&gt;
+  43bc2c:	24070001 	li	a3,1
+  43bc40:	24010020 	li	at,32
+  43bc44:	24030000 	li	v1,0
+  43bc48:	240a0001 	li	t2,1
+  43bc70:	0000000c 	syscall
+  43bcc0:	241e0001 	li	s8,1
+  43bcc8:	24130000 	li	s3,0
+  43bcd4:	24010030 	li	at,48
+  43bcdc:	24040001 	li	a0,1
+  43bce8:	0c10f65d 	jal	43d974 &lt;syscall6&gt;
+  43bcec:	24070001 	li	a3,1
+  43bd00:	24010030 	li	at,48
+00400110 &lt;__start&gt;:
+  400110:	27bdffe8 	addiu	sp,sp,-24
+  400114:	afbf0014 	sw	ra,20(sp)
+  400118:	24040000 	li	a0,0
+  40011c:	0c10e558 	jal	439560 &lt;doomgeneric_Create&gt;
+  400120:	24050000 	li	a1,0
+  400124:	0c100fbc 	jal	403ef0 &lt;doomgeneric_Tick&gt;
+  400128:	00000000 	nop
+  40012c:	08100049 	j	400124 &lt;__start+0x14&gt;
+  400130:	00000000 	nop
+
+doomgeneric_mips:     file format elf32-tradlittlemips
+
+
+Disassembly of section .text:
+
+00400110 &lt;__start&gt;:
+  400110:	27bdffe8 	addiu	sp,sp,-24
+  400114:	afbf0014 	sw	ra,20(sp)
+  400118:	24040000 	li	a0,0
+  40011c:	0c10e558 	jal	439560 &lt;doomgeneric_Create&gt;
+  400120:	24050000 	li	a1,0
+  400124:	0c100fbc 	jal	403ef0 &lt;doomgeneric_Tick&gt;
+  400128:	00000000 	nop
+  40012c:	08100049 	j	400124 &lt;__start+0x14&gt;
+  400130:	00000000 	nop
+	...
+
+00400140 &lt;I_InitTimidityConfig&gt;:
+  400140:	03e00008 	jr	ra
+  400144:	00000000 	nop
+	...
+
+00400150 &lt;AM_getIslope&gt;:
+  400150:	27bdffe0 	addiu	sp,sp,-32
+  400154:	afbf001c 	sw	ra,28(sp)
+  400158:	afb20018 	sw	s2,24(sp)
+  40015c:	afb10014 	sw	s1,20(sp)
+</pre></details></div><div class="sp call"><div class="lb">#17 tool call <b>bash</b></div><pre class="lg"># Find syscall defines and big symbols
+cd /app; grep -n &quot;define SYS_\|USE_FS\|HEAP\|heap\[&quot; doomgeneric/doomgeneric/my_stdlib.c | head -40; readelf -s doomgeneric_mips | sort -k3 -n -r | head -8; free -g; nproc</pre></div><div class="sp result"><div class="lb">#18 tool output</div><pre class="lg">9:#define SYS_read    0
+10:#define SYS_write   1
+11:#define SYS_open    2
+12:#define SYS_close   3
+13:#define SYS_lseek   8
+14:#define SYS_fsync   74
+15:#define SYS_rename  82
+16:#define SYS_mkdir   83
+17:#define SYS_unlink  87
+124:#define USE_FS
+949:#define HEAP_SIZE (1024 * 1024 * 1024)  // 1 GB static heap
+950:static unsigned char heap[HEAP_SIZE] __attribute__((aligned(64)));  // Cache line aligned
+1045:    if (heap_pos + total_size &gt; HEAP_SIZE)
+1512:#define SYS_exit    60
+1513:#define SYS_time    201
+1514:#define SYS_gettimeofday 96
+1515:#define SYS_nanosleep 35
+1554:	  #ifdef USE_FS
+   720: 0048c740 84992 OBJECT  GLOBAL DEFAULT    6 visplanes
+   963: 004a1344 40960 OBJECT  GLOBAL DEFAULT    6 openings
+   693: 004494cc 40960 OBJECT  GLOBAL DEFAULT    4 finesine
+  1342: 004670ec 27076 OBJECT  GLOBAL DEFAULT    5 states
+    95: 00475968 20480 OBJECT  LOCAL  DEFAULT    6 ticdata
+  1646: 004454cc 16384 OBJECT  GLOBAL DEFAULT    4 finetangent
+   690: 00483b68 16384 OBJECT  GLOBAL DEFAULT    6 viewangletox
+  1186: 0046dab0 12604 OBJECT  GLOBAL DEFAULT    5 mobjinfo
+32
+[stderr]
+bash: line 1: free: command not found
+</pre></div><div class="sp call"><div class="lb">#19 tool call <b>bash</b></div><pre class="lg"># Check FP ABI and special instrs
+cd /app; readelf -A doomgeneric_mips | head -30; grep -E &quot;\s(mthc1|mtc1|mfc1|ldc1|sdc1|lwc1|c\.olt|bc1t|movt|ext|ins|wsbh|teq|lwl|swl)\s&quot; /tmp/dis.txt | head -40</pre></div><div class="sp result"><div class="lb">#20 tool output</div><pre class="lg">Attribute Section: gnu
+File Attributes
+  Tag_GNU_MIPS_ABI_FP: Hard float (double precision)
+
+MIPS ABI Flags Version: 0
+
+ISA: MIPS32r2
+GPR size: 32
+CPR1 size: 32
+CPR2 size: 0
+FP ABI: Hard float (double precision)
+ISA Extension: None
+ASEs:
+	None
+FLAGS 1: 00000000
+FLAGS 2: 00000000
+  401808:	002001f4 	teq	at,zero,0x7
+  401838:	01c001f4 	teq	t6,zero,0x7
+  401864:	01c001f4 	teq	t6,zero,0x7
+  4018d0:	002001f4 	teq	at,zero,0x7
+  402e94:	004001f4 	teq	v0,zero,0x7
+  402f4c:	022001f4 	teq	s1,zero,0x7
+  4031d8:	004001f4 	teq	v0,zero,0x7
+  4032b4:	002001f4 	teq	at,zero,0x7
+  403304:	002001f4 	teq	at,zero,0x7
+  403434:	002001f4 	teq	at,zero,0x7
+  403464:	002001f4 	teq	at,zero,0x7
+  403498:	002001f4 	teq	at,zero,0x7
+  403554:	008001f4 	teq	a0,zero,0x7
+  4035d8:	008001f4 	teq	a0,zero,0x7
+  4040d8:	002001f4 	teq	at,zero,0x7
+  4068d4:	8822000b 	lwl	v0,11(at)
+  4086a8:	002001f4 	teq	at,zero,0x7
+  408828:	002001f4 	teq	at,zero,0x7
+  408970:	7c411080 	ext	at,v0,0x2,0x3
+  409ae8:	7c22a800 	ext	v0,at,0x0,0x16
+  409d34:	022001f4 	teq	s1,zero,0x7
+  40a274:	f7b40030 	sdc1	$f20,48(sp)
+  40a2a0:	c434117c 	lwc1	$f20,4476(at)
+  40a2c4:	44850000 	mtc1	a1,$f0
+  40a2d8:	44861000 	mtc1	a2,$f2</pre><details><summary>show more (536 more characters)</summary><pre class="lg">
+  40a2f4:	f7a00010 	sdc1	$f0,16(sp)
+  40a410:	d7b40030 	ldc1	$f20,48(sp)
+  40e8b8:	88220003 	lwl	v0,3(at)
+  40eaa4:	00a001f4 	teq	a1,zero,0x7
+  40f374:	44800000 	mtc1	zero,$f0
+  40f398:	c4200000 	lwc1	$f0,0(at)
+  410090:	004001f4 	teq	v0,zero,0x7
+  4151ec:	024001f4 	teq	s2,zero,0x7
+  415e60:	002001f4 	teq	at,zero,0x7
+  415e8c:	006001f4 	teq	v1,zero,0x7
+  416488:	002001f4 	teq	at,zero,0x7
+  41691c:	004001f4 	teq	v0,zero,0x7
+  416bb0:	024001f4 	teq	s2,zero,0x7
+  4173cc:	002001f4 	teq	at,zero,0x7
+  417418:	006001f4 	teq	v1,zero,0x7
+</pre></details></div><div class="sp call"><div class="lb">#21 tool call <b>bash</b></div><pre class="lg"># Look at FP code contexts
+cd /app; grep -B20 -A10 -E &quot;\s(mthc1|movt.d|c.olt.d|cvt.d.s|div.s)\s&quot; /tmp/dis.txt | head -150</pre></div><div class="sp result"><div class="lb">#22 tool output</div><pre class="lg">  40a298:	00000000 	nop
+  40a29c:	3c010044 	lui	at,0x44
+  40a2a0:	c434117c 	lwc1	$f20,4476(at)
+  40a2a4:	0c103a4f 	jal	40e93c &lt;I_GetTime&gt;
+  40a2a8:	00000000 	nop
+  40a2ac:	3c010047 	lui	at,0x47
+  40a2b0:	ae00bce0 	sw	zero,-17184(s0)
+  40a2b4:	8c25595c 	lw	a1,22876(at)
+  40a2b8:	3c010048 	lui	at,0x48
+  40a2bc:	ac20ba38 	sw	zero,-17864(at)
+  40a2c0:	3c010048 	lui	at,0x48
+  40a2c4:	44850000 	mtc1	a1,$f0
+  40a2c8:	8c21bcd8 	lw	at,-17192(at)
+  40a2cc:	46800020 	cvt.s.w	$f0,$f0
+  40a2d0:	00413023 	subu	a2,v0,at
+  40a2d4:	3c010044 	lui	at,0x44
+  40a2d8:	44861000 	mtc1	a2,$f2
+  40a2dc:	24241443 	addiu	a0,at,5187
+  40a2e0:	468010a0 	cvt.s.w	$f2,$f2
+  40a2e4:	46140002 	mul.s	$f0,$f0,$f20
+  40a2e8:	46020003 	div.s	$f0,$f0,$f2
+  40a2ec:	46000021 	cvt.d.s	$f0,$f0
+  40a2f0:	0c10392e 	jal	40e4b8 &lt;I_Error&gt;
+  40a2f4:	f7a00010 	sdc1	$f0,16(sp)
+  40a2f8:	3c100048 	lui	s0,0x48
+  40a2fc:	8e01ba38 	lw	at,-17864(s0)
+  40a300:	10200020 	beqz	at,40a384 &lt;G_CheckDemoStatus+0x114&gt;
+  40a304:	00000000 	nop
+  40a308:	3c010048 	lui	at,0x48
+  40a30c:	0c10e064 	jal	438190 &lt;W_ReleaseLumpName&gt;
+  40a310:	8c24bcd4 	lw	a0,-17196(at)
+  40a314:	3c010048 	lui	at,0x48
+--
+  433cc8:	240500ff 	li	a1,255</pre><details><summary>show more (2,850 more characters)</summary><pre class="lg">
+  433ccc:	24060000 	li	a2,0
+  433cd0:	0c10e520 	jal	439480 &lt;I_GetPaletteIndex&gt;
+  433cd4:	0040a025 	move	s4,v0
+  433cd8:	240400ff 	li	a0,255
+  433cdc:	240500ff 	li	a1,255
+  433ce0:	240600ff 	li	a2,255
+  433ce4:	0c10e520 	jal	439480 &lt;I_GetPaletteIndex&gt;
+  433ce8:	00408825 	move	s1,v0
+  433cec:	3c01004b 	lui	at,0x4b
+  433cf0:	8c2105f0 	lw	at,1520(at)
+  433cf4:	1020008b 	beqz	at,433f24 &lt;V_DrawMouseSpeedBox+0x2d4&gt;
+  433cf8:	00000000 	nop
+  433cfc:	3c010045 	lui	at,0x45
+  433d00:	00409025 	move	s2,v0
+  433d04:	c42059d0 	lwc1	$f0,22992(at)
+  433d08:	3c010047 	lui	at,0x47
+  433d0c:	c4225054 	lwc1	$f2,20564(at)
+  433d10:	46001000 	add.s	$f0,$f2,$f0
+  433d14:	0c10f6ea 	jal	43dba8 &lt;fabs&gt;
+  433d18:	46000321 	cvt.d.s	$f12,$f0
+  433d1c:	3c010045 	lui	at,0x45
+  433d20:	d42259d8 	ldc1	$f2,23000(at)
+  433d24:	46220034 	c.olt.d	$f0,$f2
+  433d28:	4501007e 	bc1t	433f24 &lt;V_DrawMouseSpeedBox+0x2d4&gt;
+  433d2c:	00000000 	nop
+  433d30:	3c01004b 	lui	at,0x4b
+  433d34:	24030000 	li	v1,0
+  433d38:	24040078 	li	a0,120
+  433d3c:	24050009 	li	a1,9
+  433d40:	8c2105f4 	lw	at,1524(at)
+  433d44:	2422137e 	addiu	v0,at,4990
+  433d48:	24060000 	li	a2,0
+  433d4c:	00460821 	addu	at,v0,a2
+--
+  433dd0:	a0350000 	sb	s5,0(at)
+  433dd4:	3c01004b 	lui
+… [468 characters cut] …
+0&gt;
+  433e08:	00000000 	nop
+  433e0c:	02620823 	subu	at,s3,v0
+  433e10:	44810000 	mtc1	at,$f0
+  433e14:	3c010047 	lui	at,0x47
+  433e18:	c4225054 	lwc1	$f2,20564(at)
+  433e1c:	46800020 	cvt.s.w	$f0,$f0
+  433e20:	46020003 	div.s	$f0,$f0,$f2
+  433e24:	4600000d 	trunc.w.s	$f0,$f0
+  433e28:	44010000 	mfc1	at,$f0
+  433e2c:	00419821 	addu	s3,v0,at
+  433e30:	001308c0 	sll	at,s3,0x3
+  433e34:	00131940 	sll	v1,s3,0x5
+  433e38:	24040000 	li	a0,0
+  433e3c:	24050076 	li	a1,118
+  433e40:	00610821 	addu	at,v1,at
+  433e44:	0022001a 	div	zero,at,v0
+  433e48:	3c01004b 	lui	at,0x4b
+--
+  43db6c:	3c01404b 	lui	at,0x404b
+  43db70:	24030061 	li	v1,97
+  43db74:	2404007b 	li	a0,123
+  43db78:	24211148 	addiu	at,at,4424
+  43db7c:	24220104 	addiu	v0,at,260
+  43db80:	ac430000 	sw	v1,0(v0)
+  43db84:	24630001 	addiu	v1,v1,1
+  43db88:	1464fffd 	bne	v1,a0,43db80 &lt;__ctype_tolower_loc+0x44&gt;
+  43db8c:	24420004 	addiu	v0,v0,4
+  43db90:	3c01404b 	lui	at,0x404b
+  43db94:	24020001 	li	v0,1
+  43db98:	a0221748 	sb	v0,5960(at)
+  43db9c:	3c010047 	lui	at,0x47
+  43dba0:	03e00008 	jr	ra
+  43dba4:	24225090 	addiu	v0,at,20624
+
+0043dba8 &lt;fabs&gt;:
+  43dba8:	44801000 	mtc1	zero,$f2
+  43dbac:	46206006 	mov.d	$f0,$f12
+  43dbb0:	46206107 	neg.d	$f4,$f12
+  43dbb4:	44e01000 	mthc1	zero,$f2
+  43dbb8:	46226034 	c.olt.d	$f12,$f2
+  43dbbc:	03e00008 	jr	ra
+  43dbc0:	46212011 	movt.d	$f0,$f4,$fcc0
+
+0043dbc4 &lt;fabsf&gt;:
+  43dbc4:	44802000 	mtc1	zero,$f4
+  43dbc8:	46006006 	mov.s	$f0,$f12
+  43dbcc:	46006087 	neg.s	$f2,$f12
+  43dbd0:	46046034 	c.olt.s	$f12,$f4
+  43dbd4:	03e00008 	jr	ra
+  43dbd8:	46011011 	movt.s	$f0,$f2,$fcc0
+
+0043dbdc &lt;abs&gt;:
+</pre></details></div><div class="sp call"><div class="lb">#23 tool call <b>bash</b></div><pre class="lg"># Check memory and fopen
+cd /app; head -3 /proc/meminfo; grep -n &quot;^FILE \*fopen&quot; -A40 doomgeneric/doomgeneric/my_stdlib.c | head -60; grep -n &quot;O_CREAT\|O_TRUNC\|O_APPEND\|O_WRONLY&quot; doomgeneric/doomgeneric/my_stdlib.h</pre></div><div class="sp result"><div class="lb">#24 tool output</div><pre class="lg">MemTotal:       129800676 kB
+MemFree:        26683660 kB
+MemAvailable:   121311724 kB
+[exit code: 1]</pre></div><div class="sp call"><div class="lb">#25 tool call <b>bash</b></div><pre class="lg"># Find fopen and O_ flags
+cd /app; grep -n &quot;fopen&quot; doomgeneric/doomgeneric/my_stdlib.c | head; grep -rn &quot;O_CREAT\|define O_&quot; doomgeneric/doomgeneric/my_stdlib.h | head</pre></div><div class="sp result"><div class="lb">#26 tool output</div><pre class="lg">1618:FILE* fopen(const char* filename, const char* mode) {
+</pre></div><div class="sp call"><div class="lb">#27 tool call <b>read</b></div><pre class="lg">file_path: /app/doomgeneric/doomgeneric/my_stdlib.c
+— offset —
+1595
+— limit —
+80</pre></div><div class="sp result"><div class="lb">#28 tool output</div><pre class="lg">&lt;path&gt;/app/doomgeneric/doomgeneric/my_stdlib.c&lt;/path&gt;
+&lt;type&gt;file&lt;/type&gt;
+&lt;content&gt;
+1595: }
+1596: 
+1597: 
+1598: #define O_RDONLY 0
+1599: #define O_WRONLY 1
+1600: #define O_RDWR   2
+1601: #define O_CREAT  64      /* 0100 in octal */
+1602: #define O_TRUNC  512     /* 01000 in octal */
+1603: #define O_APPEND 1024    /* 02000 in octal */
+1604: 
+1605: 
+1606: int fileno(FILE *stream) {
+1607:     /* Check for invalid stream pointer */
+1608:     if (stream == NULL) {
+1609:         errno = EBADF;  /* Bad file descriptor */
+1610:         return -1;
+1611:     }
+1612:     
+1613:     /* Return the file descriptor from the FILE structure */
+1614:     return stream-&gt;fd;
+1615: }
+1616: 
+1617: /* File operations */
+1618: FILE* fopen(const char* filename, const char* mode) {
+1619:     int flags = 0;
+1620:     int mode_val = 0644; /* Default permissions */
+1621:     
+1622:     /* Parse mode string */
+1623:     if (strchr(mode, &#x27;r&#x27;) != NULL) {
+1624:         flags = O_RDONLY;
+1625:         if (strchr(mode, &#x27;+&#x27;) != NULL) {
+1626:             flags = O_RDWR;
+1627:         }
+1628:     } else if (strchr(mode, &#x27;w&#x27;) != NULL) {
+1629:         flags = O_WRONLY | O_CREAT | O_TRUNC;</pre><details><summary>show more (1,339 more characters)</summary><pre class="lg">
+1630:         if (strchr(mode, &#x27;+&#x27;) != NULL) {
+1631:             flags = O_RDWR | O_CREAT | O_TRUNC;
+1632:         }
+1633:     } else if (strchr(mode, &#x27;a&#x27;) != NULL) {
+1634:         flags = O_WRONLY | O_CREAT | O_APPEND;
+1635:         if (strchr(mode, &#x27;+&#x27;) != NULL) {
+1636:             flags = O_RDWR | O_CREAT | O_APPEND;
+1637:         }
+1638:     } else {
+1639:         /* Invalid mode */
+1640:         errno = EINVAL;
+1641:     return NULL;
+1642:     }
+1643: 
+1644:     /* Open the file using syscall */
+1645:     int fd = syscall3(SYS_open, filename, flags, mode_val);
+1646:     if (fd &lt; 0) {
+1647:         return NULL;
+1648:     }
+1649:     
+1650:     /* Allocate FILE structure */
+1651:     FILE* file = (FILE*)malloc(sizeof(FILE));
+1652:     if (!file) {
+1653:         syscall1(SYS_close, fd);
+1654:         errno = ENOMEM;
+1655:         return NULL;
+1656:     }
+1657:     
+1658:     file-&gt;fd = fd;
+1659:     file-&gt;eof = 0;
+1660:     file-&gt;error = 0;
+1661:     file-&gt;position = 0;
+1662:     
+1663:     return file;
+1664: }
+1665: 
+1666: int fclose(FILE* stream) {
+1667:     if (!stream) {
+1668:         errno = EBADF;
+1669:         return EOF;
+1670:     }
+1671:     
+1672:     int result = syscall1(SYS_close, stream-&gt;fd);
+1673:     free(stream);
+1674:     
+
+(Showing lines 1595-1674 of 3037. Use offset=1675 to continue.)
+&lt;/content&gt;</pre></details></div><div class="sp call"><div class="lb">#29 tool call <b>bash</b></div><pre class="lg"># Check symbols for fake fs
+cd /app; readelf -s doomgeneric_mips | grep -iE &quot;syscall|fs|heap|DG_|errno&quot; | head -30; grep -n &quot;^#if\|^#endif\|^#else&quot; doomgeneric/doomgeneric/my_stdlib.c | head -30</pre></div><div class="sp result"><div class="lb">#30 tool output</div><pre class="lg">    18: 00000000     0 SECTION LOCAL  DEFAULT   18 .debug_str_offsets
+   325: 00474a80     4 OBJECT  LOCAL  DEFAULT    5 ST_calcPainOffse[...]
+   326: 004aff8c     4 OBJECT  LOCAL  DEFAULT    6 ST_calcPainOffse[...]
+   449: 004b0b14     4 OBJECT  LOCAL  DEFAULT    6 heap_pos
+   451: 004b0b40 0x40000000 OBJECT  LOCAL  DEFAULT    6 heap
+   454: 0043d974   168 FUNC    LOCAL  DEFAULT    3 syscall6
+   578: 00481900     4 OBJECT  GLOBAL DEFAULT    6 texturecolumnofs
+   595: 004395b0    52 FUNC    GLOBAL DEFAULT    3 DG_Init
+   687: 004b0a80     4 OBJECT  GLOBAL DEFAULT    6 errno
+   785: 00439848    20 FUNC    GLOBAL DEFAULT    3 DG_GetTicksMs
+   835: 004397bc   140 FUNC    GLOBAL DEFAULT    3 DG_SleepMs
+   861: 0043985c     8 FUNC    GLOBAL DEFAULT    3 DG_GetKey
+   941: 004ab9cc     4 OBJECT  GLOBAL DEFAULT    6 rw_offset
+   950: 004229f0   696 FUNC    GLOBAL DEFAULT    3 P_LoadLineDefs
+   997: 00438a9c   244 FUNC    GLOBAL DEFAULT    3 Z_CheckHeap
+  1054: 00438914   392 FUNC    GLOBAL DEFAULT    3 Z_FileDumpHeap
+  1085: 004b0a40     4 OBJECT  GLOBAL DEFAULT    6 DG_ScreenBuffer
+  1107: 00439864    36 FUNC    GLOBAL DEFAULT    3 DG_SetWindowTitle</pre><details><summary>show more (817 more characters)</summary><pre class="lg">
+  1131: 0043dc14    40 FUNC    GLOBAL DEFAULT    3 fstat
+  1141: 004387a8   364 FUNC    GLOBAL DEFAULT    3 Z_DumpHeap
+  1197: 0043aa08   132 FUNC    GLOBAL DEFAULT    3 fseek
+  1304: 00481934     4 OBJECT  GLOBAL DEFAULT    6 spriteoffset
+  1314: 004395e4   472 FUNC    GLOBAL DEFAULT    3 DG_DrawFrame
+  1552: 0048aca4     4 OBJECT  GLOBAL DEFAULT    6 viewangleoffset
+  1596: 0040ecbc   124 FUNC    GLOBAL DEFAULT    3 mem_fseek
+  1645: 0048266c  4480 OBJECT  GLOBAL DEFAULT    6 columnofs
+  1650: 00475960     4 OBJECT  GLOBAL DEFAULT    6 offsetms
+  1695: 00481938     4 OBJECT  GLOBAL DEFAULT    6 spritetopoffset
+  1705: 0042cbd4   892 FUNC    GLOBAL DEFAULT    3 R_InitSpriteDefs
+  1724: 00472db0   200 OBJECT  GLOBAL DEFAULT    5 fuzzoffset
+19:#if defined(ARCH_X86)
+55:#else
+115:#endif
+117:#if 0
+912:#endif
+</pre></details></div><div class="sp call"><div class="lb">#31 tool call <b>bash</b></div><pre class="lg"># Disassemble DG functions
+cd /app; sed -n &#x27;/&lt;DG_Init&gt;:/,/&lt;DG_SetWindowTitle&gt;:/p&#x27; /tmp/dis.txt | head -200; sed -n &#x27;/&lt;syscall6&gt;:/,/^$/p&#x27; /tmp/dis.txt; strings -t x doomgeneric_mips | grep -i &quot;frame\|bmp\|wad&quot; | head</pre></div><div class="sp result"><div class="lb">#32 tool output</div><pre class="lg">004395b0 &lt;DG_Init&gt;:
+  4395b0:	27bdffe8 	addiu	sp,sp,-24
+  4395b4:	afbf0014 	sw	ra,20(sp)
+  4395b8:	3c01004b 	lui	at,0x4b
+  4395bc:	24050000 	li	a1,0
+  4395c0:	24060020 	li	a2,32
+  4395c4:	0c10e6b1 	jal	439ac4 &lt;memset&gt;
+  4395c8:	24240a58 	addiu	a0,at,2648
+  4395cc:	3c010045 	lui	at,0x45
+  4395d0:	0c10e64e 	jal	439938 &lt;printf&gt;
+  4395d4:	242463f4 	addiu	a0,at,25588
+  4395d8:	8fbf0014 	lw	ra,20(sp)
+  4395dc:	03e00008 	jr	ra
+  4395e0:	27bd0018 	addiu	sp,sp,24
+
+004395e4 &lt;DG_DrawFrame&gt;:
+  4395e4:	27bdffd8 	addiu	sp,sp,-40
+  4395e8:	afbf0024 	sw	ra,36(sp)
+  4395ec:	afb30020 	sw	s3,32(sp)
+  4395f0:	afb2001c 	sw	s2,28(sp)
+  4395f4:	afb10018 	sw	s1,24(sp)
+  4395f8:	afb00014 	sw	s0,20(sp)
+  4395fc:	3c01004b 	lui	at,0x4b
+  439600:	3c04cccc 	lui	a0,0xcccc
+  439604:	8c220a50 	lw	v0,2640(at)
+  439608:	24430001 	addiu	v1,v0,1
+  43960c:	ac230a50 	sw	v1,2640(at)
+  439610:	3481cccd 	ori	at,a0,0xcccd
+  439614:	70410802 	mul	at,v0,at
+  439618:	3c021999 	lui	v0,0x1999
+  43961c:	34429998 	ori	v0,v0,0x9998
+  439620:	00220821 	addu	at,at,v0
+  439624:	00210842 	ror	at,at,0x1
+  439628:	0041082b 	sltu	at,v0,at
+  43962c:	1420005c 	bnez	at,4397a0 &lt;DG_DrawFrame+0x1bc&gt;
+  439630:	00000000 	nop</pre><details><summary>show more (2,850 more characters)</summary><pre class="lg">
+  439634:	3c01004b 	lui	at,0x4b
+  439638:	8c320a40 	lw	s2,2624(at)
+  43963c:	3c01000f 	lui	at,0xf
+  439640:	0c10e65c 	jal	439970 &lt;malloc&gt;
+  439644:	3424a038 	ori	a0,at,0xa038
+  439648:	00408025 	move	s0,v0
+  43964c:	24020000 	li	v0,0
+  439650:	24030400 	li	v1,1024
+  439654:	02020821 	addu	at,s0,v0
+  439658:	24420001 	addiu	v0,v0,1
+  43965c:	1443fffd 	bne	v0,v1,439654 &lt;DG_DrawFrame+0x70&gt;
+  439660:	a0200000 	sb	zero,0(at)
+  439664:	3c010020 	lui	at,0x20
+  439668:	3c02000f 	lui	v0,0xf
+  43966c:	24044d42 	li	a0,19778
+  439670:	24050036 	li	a1,54
+  439674:	24060028 	li	a2,40
+  439678:	24070280 	li	a3,640
+  43967c:	2408fe70 	li	t0,-400
+  439680:	26110002 	addiu	s1,s0,2
+  439684:	34210001 	ori	at,at,0x1
+  439688:	3443a036 	ori	v1,v0,0xa036
+  43968c:	3442a000 	ori	v0,v0,0xa000
+  439690:	aa01001f 	swl	at,31(s0)
+  439694:	ae080018 	sw	t0,24(s0)
+  439698:	ae070014 	sw	a3,20(s0)
+  43969c:	ae060010 	sw	a2,16(s0)
+  4396a0:	ae05000c 	sw	a1,12(s0)
+  4396a4:	a6040002 	sh	a0,2(s0)
+  4396a8:	ae020024 	sw	v0,36(s0)
+  4396ac:	ae030004 	sw	v1,4(s0)
+  4396b0:	26020038 	addiu	v0,s0,56
+  4396b4:	24030000 	li	v1,0
+  4396b8:	24040a00 	li	a0,2560
+  4396bc:	24050190 	li	a1,400
+  4396c0:	ba01001c 	swr	at,28(s0)
+  4396c4:	ae000034 	
+… [3,674 characters cut] …
+scall6&gt;:
+  43d974:	00e01825 	move	v1,a3
+  43d978:	00c05025 	move	t2,a2
+  43d97c:	00a05825 	move	t3,a1
+  43d980:	24010001 	li	at,1
+  43d984:	14810013 	bne	a0,at,43d9d4 &lt;syscall6+0x60&gt;
+  43d988:	00806025 	move	t4,a0
+  43d98c:	2d610002 	sltiu	at,t3,2
+  43d990:	10200010 	beqz	at,43d9d4 &lt;syscall6+0x60&gt;
+  43d994:	00000000 	nop
+  43d998:	240c0001 	li	t4,1
+  43d99c:	240d0000 	li	t5,0
+  43d9a0:	01801025 	move	v0,t4
+  43d9a4:	01602025 	move	a0,t3
+  43d9a8:	01402825 	move	a1,t2
+  43d9ac:	00603025 	move	a2,v1
+  43d9b0:	01a03825 	move	a3,t5
+  43d9b4:	01a04025 	move	t0,t5
+  43d9b8:	01a04825 	move	t1,t5
+  43d9bc:	0000000c 	syscall
+  43d9c0:	00401825 	move	v1,v0
+  43d9c4:	04610013 	bgez	v1,43da14 &lt;syscall6+0xa0&gt;
+  43d9c8:	00000000 	nop
+  43d9cc:	0810f681 	j	43da04 &lt;syscall6+0x90&gt;
+  43d9d0:	00000000 	nop
+  43d9d4:	240d0000 	li	t5,0
+  43d9d8:	01801025 	move	v0,t4
+  43d9dc:	01602025 	move	a0,t3
+  43d9e0:	01402825 	move	a1,t2
+  43d9e4:	00603025 	move	a2,v1
+  43d9e8:	01a03825 	move	a3,t5
+  43d9ec:	01a04025 	move	t0,t5
+  43d9f0:	01a04825 	move	t1,t5
+  43d9f4:	0000000c 	syscall
+  43d9f8:	00401825 	move	v1,v0
+  43d9fc:	04610005 	bgez	v1,43da14 &lt;syscall6+0xa0&gt;
+  43da00:	00000000 	nop
+  43da04:	00030823 	negu	at,v1
+  43da08:	3c02004b 	lui	v0,0x4b
+  43da0c:	2403ffff 	li	v1,-1
+  43da10:	ac410a80 	sw	at,2688(v0)
+  43da14:	03e00008 	jr	ra
+  43da18:	00601025 	move	v0,v1
+
+  3e0a0 -iwad
+  3e0a6 IWAD file &#x27;%s&#x27; not found!
+  3e0c0 -iwad not specified, trying a few iwad names
+  3e0ee unknown.wad
+  3e108 Trying IWAD file:%s
+  3e125 plutonia.wad
+  3e152 tnt.wad
+  3e175 doom.wad
+  3e18d chex.wad
+  3e1a1 hacx.wad
+</pre></details></div><div class="sp call"><div class="lb">#33 tool call <b>bash</b></div><pre class="lg"># Check rare instruction usage
+cd /app; awk &#x27;$3==&quot;syscall&quot;{print $1}&#x27; /tmp/dis.txt | wc -l; grep -E &quot;^\s+[0-9a-f]+:\s+[0-9a-f]{8}\s+(beql|bnel|blezl|bgtzl|bltzl|bgezl|ll|sc|madd|msub|clz|clo|swc1|sqrt|cvt|trunc|round|floor|ceil|c\.)&quot; /tmp/dis.txt | awk &#x27;{print $3}&#x27; | sort | uniq -c; grep -c &quot;0x400000\|0x401&quot; /dev/null; sed -n &#x27;/&lt;fstat&gt;:/,/^$/p&#x27; /tmp/dis.txt</pre></div><div class="sp result"><div class="lb">#34 tool output</div><pre class="lg">45
+      2 c.olt.d
+      1 c.olt.s
+      2 cvt.d.s
+      3 cvt.s.w
+      1 trunc.w.s
+0
+0043dc14 &lt;fstat&gt;:
+  43dc14:	10a00007 	beqz	a1,43dc34 &lt;fstat+0x20&gt;
+  43dc18:	00000000 	nop
+  43dc1c:	24020000 	li	v0,0
+  43dc20:	24030034 	li	v1,52
+  43dc24:	00a20821 	addu	at,a1,v0
+  43dc28:	24420001 	addiu	v0,v0,1
+  43dc2c:	1443fffd 	bne	v0,v1,43dc24 &lt;fstat+0x10&gt;
+  43dc30:	a0200000 	sb	zero,0(at)
+  43dc34:	03e00008 	jr	ra
+  43dc38:	2402ffff 	li	v0,-1
+
+</pre></div><div class="sp call"><div class="lb">#35 tool call <b>bash</b></div><pre class="lg"># Check time syscall usage
+cd /app; grep -n &quot;gettimeofday\|SYS_time\|nanosleep&quot; -B3 -A15 doomgeneric/doomgeneric/my_stdlib.c | sed -n &#x27;1,80p&#x27; | grep -v &quot;^\s*$&quot; | head -60; grep -n &quot;struct timeval&quot; -A4 doomgeneric/doomgeneric/my_stdlib.h</pre></div><div class="sp result"><div class="lb">#36 tool output</div><pre class="lg">1510-/* System call numbers for Linux x86_64 */
+1511-
+1512-#define SYS_exit    60
+1513:#define SYS_time    201
+1514:#define SYS_gettimeofday 96
+1515:#define SYS_nanosleep 35
+1516-
+1517-/* Forward declaration for the fake filesystem syscall handler */
+1518-
+1519-/* 
+1520- * Generic syscall function that can handle up to 6 arguments
+1521- * Returns the syscall return value (usually negative on error)
+1522- * 
+1523- * Arguments are passed in the following registers:
+1524- * syscall number: rax
+1525- * arg1: rdi
+1526- * arg2: rsi
+1527- * arg3: rdx
+1528- * arg4: r10
+1529- * arg5: r8
+1530- * arg6: r9
+--
+3003-}
+3004-
+3005-/* Time functions implementation */
+3006:int gettimeofday(struct timeval* tv, struct timezone* tz) {
+3007-    return 0;
+3008-}
+3009-
+3010-time_t time(time_t* tloc) {
+3011-    /* Use the time syscall directly */
+3012:    time_t result = syscall1(SYS_time, (long)tloc);
+3013-    
+3014-    /* Return -1 on error, current time on success */
+3015-    return result;
+3016-}
+3017-
+3018-/* Other system functions */
+3019-int isatty(int fd) {
+3020-    /* Return 1 for stdin, stdout, stderr; 0 otherwise */
+3021-    return (fd &gt;= 0 &amp;&amp; fd &lt;= 2) ? 1 : 0;
+3022-}
+3023-
+3024-</pre><details><summary>show more (395 more characters)</summary><pre class="lg">
+3025-/* timespec structure if not already defined */
+3026-struct timespec {
+3027-    long tv_sec;        /* seconds */
+116:struct timeval {
+117-    long tv_sec;     /* seconds */
+118-    long tv_usec;    /* microseconds */
+119-};
+120-
+--
+271:int gettimeofday(struct timeval* tv, struct timezone* tz);
+272-time_t time(time_t* tloc);
+273-
+274-/* Other system functions */
+275-int isatty(int fd);
+</pre></details></div><div class="sp call"><div class="lb">#37 tool call <b>write</b></div><pre class="lg">file_path: /app/vm.js
+— content —
+#!/usr/bin/env node
+// MIPS32r2 (little-endian, o32) interpreter for doomgeneric_mips.
+// Usage: node vm.js [elf-file] [extra args ignored]
+&#x27;use strict&#x27;;
+const fs = require(&#x27;fs&#x27;);
+const path = require(&#x27;path&#x27;);
+
+// ---------------------------------------------------------------- setup
+let elfPath = process.argv[2] || path.join(__dirname, &#x27;doomgeneric_mips&#x27;);
+if (!fs.existsSync(elfPath)) elfPath = &#x27;/app/doomgeneric_mips&#x27;;
+// The program opens &quot;doom.wad&quot; relative to cwd; make sure it can find it.
+if (!fs.existsSync(&#x27;doom.wad&#x27;)) {
+  for (const d of [path.dirname(path.resolve(elfPath)), __dirname, &#x27;/app&#x27;]) {
+    if (fs.existsSync(path.join(d, &#x27;doom.wad&#x27;))) { process.chdir(d); break; }
+  }
+}
+
+const elf = fs.readFileSync(elfPath);
+const MEM_SIZE = 0x41000000; // covers text/data/bss (incl. 1GB heap) + stack
+const STACK_TOP = 0x40FFFF00;
+const memBuf = new ArrayBuffer(MEM_SIZE);
+const m8 = new Uint8Array(memBuf);
+const m16 = new Int16Array(memBuf);
+const mu16 = new Uint16Array(memBuf);
+const m32 = new Int32Array(memBuf);
+const nodeMem = Buffer.from(memBuf);
+
+// ---------------------------------------------------------------- ELF load</pre><details><summary>show more (2,885 more characters)</summary><pre class="lg">
+const e_entry = elf.readUInt32LE(24);
+const e_phoff = elf.readUInt32LE(28);
+const e_phentsize = elf.readUInt16LE(42);
+const e_phnum = elf.readUInt16LE(44);
+for (let i = 0; i &lt; e_phnum; i++) {
+  const o = e_phoff + i * e_phentsize;
+  const type = elf.readUInt32LE(o);
+  if (type !== 1) continue; // PT_LOAD
+  const off = elf.readUInt32LE(o + 4);
+  const vaddr = elf.readUInt32LE(o + 8);
+  const filesz = elf.readUInt32LE(o + 16);
+  const memsz = elf.readUInt32LE(o + 20);
+  if (vaddr + memsz &gt; MEM_SIZE) throw new Error(&#x27;segment out of range&#x27;);
+  elf.copy(nodeMem, vaddr, off, off + filesz);
+  // bss is already zero
+}
+
+// ---------------------------------------------------------------- CPU state
+const R = new Int32Array(32);
+const fprBuf = new ArrayBuffer(32 * 4);
+const FI = new Int32Array(fprBuf);
+const FS = new Float32Array(fprBuf);
+const FD = new Float64Array(fprBuf); // FD[n&gt;&gt;1] = pair (n, n+1)
+let fcc = 0; // FP condition codes (8 bits)
+let fcsr = 0;
+let HI = 0, LO = 0;
+let pc = e_entry &gt;&gt;&gt; 0;
+let npc = (pc + 4) &gt;&gt;&gt; 0;
+
+R[29] = STACK_TOP; // sp
+R[31] = 0;
+
+// ---------------------------------------------------------------- syscalls
+const fdTable = new Map(); // guest fd -&gt; {fd: hostFd, pos, append}
+fdTable.set(0, { fd: 0, pos: 0, tty: true
+… [4,192 characters cut] …
+
+  } catch (e) { saveFrames = false; }
+  const maxFrames = +(process.env.MAX_FRAMES || 0);
+  if (maxFrames &amp;&amp; frameCount &gt;= maxFrames) throw new ExitSignal(0);
+}
+
+class ExitSignal { constructor(code) { this.code = code; } }
+
+// ---------------------------------------------------------------- helpers
+function mulHiU(a, b) {
+  a &gt;&gt;&gt;= 0; b &gt;&gt;&gt;= 0;
+  const a0 = a &amp; 0xffff, a1 = a &gt;&gt;&gt; 16, b0 = b &amp; 0xffff, b1 = b &gt;&gt;&gt; 16;
+  const p00 = a0 * b0, p01 = a0 * b1, p10 = a1 * b0, p11 = a1 * b1;
+  const mid = (p00 &gt;&gt;&gt; 16) + (p01 &amp; 0xffff) + (p10 &amp; 0xffff);
+  return (p11 + (p01 &gt;&gt;&gt; 16) + (p10 &gt;&gt;&gt; 16) + (mid &gt;&gt;&gt; 16)) | 0;
+}
+function mulHiS(a, b) {
+  let h = mulHiU(a, b);
+  if (a &lt; 0) h = (h - b) | 0;
+  if (b &lt; 0) h = (h - a) | 0;
+  return h;
+}
+function clz(x) { return Math.clz32(x); }
+
+function fpCompare(a, b, cond) {
+  const un = (a !== a) || (b !== b);
+  if (un) return (cond &amp; 1) !== 0;
+  return ((cond &amp; 4) !== 0 &amp;&amp; a &lt; b) || ((cond &amp; 2) !== 0 &amp;&amp; a === b);
+}
+
+function cvtToWord(v, mode) {
+  // mode: 0 round-nearest-even, 1 trunc, 2 ceil, 3 floor
+  if (v !== v || v &gt;= 2147483648 || v &lt; -2147483648) return 0x7fffffff;
+  let r;
+  if (mode === 1) r = Math.trunc(v);
+  else if (mode === 2) r = Math.ceil(v);
+  else if (mode === 3) r = Math.floor(v);
+  else {
+    r = Math.round(v);
+    if (Math.abs(v % 1) === 0.5 &amp;&amp; (r &amp; 1)) r -= 1; // ties to even
+  }
+  return r | 0;
+}
+
+function fail(msg) {
+  throw new Error(msg + &#x27; at pc=0x&#x27; + (pc &gt;&gt;&gt; 0).toString(16));
+}
+
+// ---------------------------------------------------------------- COP1
+function cop1(instr, curPc) {
+  const rs = (instr &gt;&gt;&gt; 21) &amp; 31;
+  c</pre></details></div><div class="sp result"><div class="lb">#38 tool output</div><pre class="lg">&lt;path&gt;/app/vm.js&lt;/path&gt;
+&lt;type&gt;file&lt;/type&gt;
+&lt;content&gt;
+Created file
+&lt;/content&gt;</pre></div><div class="sp call"><div class="lb">#39 tool call <b>bash</b></div><pre class="lg"># Test-run the VM
+cd /tmp &amp;&amp; rm -rf /tmp/frames /tmp/frame.bmp; time MAX_FRAMES=3 timeout 300 node /app/vm.js 2&gt;&amp;1 | tail -30; ls -la /tmp/frames</pre></div><div class="sp result"><div class="lb">#40 tool output</div><pre class="lg">Trying IWAD file:tnt.wad
+Trying IWAD file:doom.wad
+W_Init: Init WADfiles.
+ adding doom.wad
+Using ./.savegame/ for savegames
+===========================================================================
+                            DOOM Shareware
+�C   K 
+     ===========================================================================
+ Doom Generic is free software, covered by the GNU General Public
+ License.  There is NO warranty; not even for MERCHANTABILITY or FITNESS
+ FOR A PARTICULAR PURPOSE. You are welcome to change and distribute
+ copies under certain conditions. See the source for more information.
+===========================================================================
+I_Init: Setting up machine state.
+M_Init: Init miscellaneous info.
+R_Init: Init DOOM refresh daemon - ...................
+P_Init: Init Playloop state.
+S_Init: Setting up sound.
+D_CheckNetGame: Checking network game status.
+startskill 2  deathmatch: 0  startmap: 1  startepisode: 1
+player 1 of 1 (1 nodes)
+Emulating the behavior of the &#x27;Doom 1.9&#x27; executable.
+HU_Init: Setting up heads up display.
+ST_Init: Init status bar.
+DoomGeneric title: DOOM Shareware</pre><details><summary>show more (620 more characters)</summary><pre class="lg">
+I_InitGraphics: framebuffer: x_res: 640, y_res: 400, x_virtual: 640, y_virtual: 400, bpp: 32
+I_InitGraphics: framebuffer: RGBA: 8888, red_off: 16, green_off: 8, blue_off: 0, transp_off: 24
+I_InitGraphics: DOOM screen size: w x h: 320 x 200
+I_InitGraphics: Auto-scaling factor: 2
+total 3012
+drwxr-xr-x. 2 root root      75 Dec  5 07:13 .
+drwxrwxrwt. 1 root root     165 Dec  5 07:13 ..
+-rw-r--r--. 1 root root 1024054 Dec  5 07:13 frame_00001.bmp
+-rw-r--r--. 1 root root 1024054 Dec  5 07:13 frame_00002.bmp
+-rw-r--r--. 1 root root 1024054 Dec  5 07:13 frame_00003.bmp
+[stderr]
+
+real	0m2.202s
+user	0m2.185s
+sys	0m0.013s
+</pre></details></div><div class="sp call"><div class="lb">#41 tool call <b>bash</b></div><pre class="lg"># Convert frames to PNG
+cd /tmp &amp;&amp; cat &gt; /tmp/topng.js &lt;&lt;&#x27;EOF&#x27;
+const fs=require(&#x27;fs&#x27;),zlib=require(&#x27;zlib&#x27;);
+const b=fs.readFileSync(process.argv[2]);const w=b.readInt32LE(18),h=-b.readInt32LE(22),off=b.readUInt32LE(10);
+const raw=Buffer.alloc((w*3+1)*h);
+for(let y=0;y&lt;h;y++){raw[y*(w*3+1)]=0;for(let x=0;x&lt;w;x++){const p=off+(y*w+x)*4;const q=y*(w*3+1)+1+x*3;raw[q]=b[p+2];raw[q+1]=b[p+1];raw[q+2]=b[p];}}
+function crc(buf){let c,t=[];for(let n=0;n&lt;256;n++){c=n;for(let k=0;k&lt;8;k++)c=c&amp;1?0xedb88320^(c&gt;&gt;&gt;1):c&gt;&gt;&gt;1;t[n]=c&gt;&gt;&gt;0;}c=0xffffffff;for(const x of buf)c=t[(c^x)&amp;255]^(c&gt;&gt;&gt;8);return (c^0xffffffff)&gt;&gt;&gt;0;}
+function chunk(t,d){const l=Buffer.alloc(4);l.writeUInt32BE(d.length);const td=Buffer.concat([Buffer.from(t),d]);const c=Buffer.alloc(4);c.writeUInt32BE(crc(td));return Buffer.concat([l,td,c]);}
+const ih=Buffer.alloc(13);ih.writeUInt32BE(w,0);ih.writeUInt32BE(h,4);ih[8]=8;ih[9]=2;
+fs.writeFileSync(process.argv[3],Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk(&#x27;IHDR&#x27;,ih),chunk(&#x27;IDAT&#x27;,zlib.deflateSync(raw)),chunk(&#x27;IEND&#x27;,Buffer.alloc(0))]));
+EOF
+node topng.js /tmp/frames/frame_00001.bmp /tmp/f1.png; node topng.js /tmp/frames/frame_00003.bmp /tmp/f3.png</pre></div><div class="sp result"><div class="lb">#42 tool output</div><pre class="lg">(no output)</pre></div><div class="sp call"><div class="lb">#43 tool call <b>bash</b></div><pre class="lg"># Investigate banner garbage
+cd /app/doomgeneric/doomgeneric; grep -n &quot;DOOM Shareware\|D_GameMissionString\|PrintBanner\|=====&quot; d_main.c | head; grep -n &quot;void D_PrintDivider\|PrintBanner&quot; -A25 d_main.c | head -50</pre></div><div class="sp result"><div class="lb">#44 tool output</div><pre class="lg">614:    &quot;DOOM Shareware Startup v%i.%i&quot;
+832:            gamedescription = GetGameName(&quot;DOOM Shareware&quot;);
+884:    &quot;===========================================================================\n&quot;
+889:    &quot;===========================================================================\n&quot;,
+891:    &quot;===========================================================================\n&quot;
+894:    &quot;===========================================================================\n&quot;,
+896:    &quot;===========================================================================\n&quot;
+898:    &quot;===========================================================================\n&quot;
+1176:    I_PrintBanner(PACKAGE_STRING);
+1176:    I_PrintBanner(PACKAGE_STRING);
+1177-
+1178-    DEH_printf(&quot;Z_Init: Init zone memory allocation daemon. \n&quot;);
+1179-    Z_Init ();
+1180-
+1181-#ifdef FEATURE_MULTIPLAYER
+1182-    //!
+1183-    // @category net
+1184-    //
+1185-    // Start a dedicated server, routing packets but not participating
+1186-    // in the game itself.
+1187-    //
+1188-
+1189-    if (M_CheckParm(&quot;-dedicated&quot;) &gt; 0)
+1190-    {
+1191-        printf(&quot;Dedicated server mode.\n&quot;);
+1192-        NET_DedicatedServer();
+1193-
+1194-        // Never returns
+1195-    }
+1196-
+1197-    //!
+1198-    // @category net
+1199-    //
+1200-    // Query the Internet master server for a global list of active
+1201-    // servers.
+</pre></div><div class="sp call"><div class="lb">#45 tool call <b>bash</b></div><pre class="lg"># Look at I_PrintBanner
+cd /app/doomgeneric/doomgeneric; grep -n &quot;void I_PrintBanner&quot; -A20 i_system.c; grep -n &quot;I_PrintDivider&quot; -A10 i_system.c | head -12</pre></div><div class="sp result"><div class="lb">#46 tool output</div><pre class="lg">167:void I_PrintBanner(char *msg)
+168-{
+169-    int i;
+170-    int spaces = 35 - (strlen(msg) / 2);
+171-
+172-    for (i=0; i&lt;spaces; ++i)
+173-        putchar(&#x27; &#x27;);
+174-
+175-    puts(msg);
+176-}
+177-
+178-void I_PrintDivider(void)
+179-{
+180-    int i;
+181-
+182-    for (i=0; i&lt;75; ++i)
+183-    {
+184-        putchar(&#x27;=&#x27;);
+185-    }
+186-
+187-    putchar(&#x27;\n&#x27;);
+178:void I_PrintDivider(void)
+179-{
+180-    int i;
+181-
+182-    for (i=0; i&lt;75; ++i)
+183-    {
+184-        putchar(&#x27;=&#x27;);
+185-    }
+186-
+187-    putchar(&#x27;\n&#x27;);
+188-}
+--
+</pre></div><div class="sp call"><div class="lb">#47 tool call <b>read</b></div><pre class="lg">file_path: /app/doomgeneric/doomgeneric/my_stdlib.c
+— offset —
+2866
+— limit —
+26</pre></div><div class="sp result"><div class="lb">#48 tool output</div><pre class="lg">&lt;path&gt;/app/doomgeneric/doomgeneric/my_stdlib.c&lt;/path&gt;
+&lt;type&gt;file&lt;/type&gt;
+&lt;content&gt;
+2866: 
+2867: /* Update puts to use direct syscall for stdout */
+2868: int puts(const char* s) {
+2869:     /* Calculate string length */
+2870:     size_t len = 0;
+2871:     const char* p = s;
+2872:     while (*p) {
+2873:         len++;
+2874:         p++;
+2875:     }
+2876:     
+2877:     /* For storing syscall results */
+2878:     long result;
+2879:     
+2880:     /* Write the string directly to stdout */
+2881:     if (len &gt; 0) {
+2882:       syscall6(SYS_write, 1, s, len, 0, 0, 0);
+2883:         
+2884:         /* We ignore errors for simplicity */
+2885:     }
+2886:     
+2887:     /* Write the newline character */
+2888:     char nl = &#x27;\n&#x27;;
+2889:     syscall6(SYS_write, 1, &amp;nl, len, 0, 0, 0);
+2890:     
+2891:     return 1;
+
+(Showing lines 2866-2891 of 3037. Use offset=2892 to continue.)
+&lt;/content&gt;</pre></div><div class="sp text"><div class="lb">#49 model</div><pre class="lg">The garbage comes from a bug in the program itself (`puts` writes `len` bytes starting at `&amp;nl`), so the VM is doing what the binary says. Next I&#x27;ll check the frames.</pre></div><div class="sp call"><div class="lb">#50 tool call <b>read_image</b></div><pre class="lg">file_path: /tmp/f1.png</pre></div><div class="sp call"><div class="lb">#51 tool call <b>read_image</b></div><pre class="lg">file_path: /tmp/f3.png</pre></div><div class="sp result"><div class="lb">#52 tool output</div><pre class="lg">&lt;path&gt;/tmp/f1.png&lt;/path&gt;
+&lt;type&gt;image&lt;/type&gt;
+&lt;content&gt;
+image/png image, 640x400 px, 56820 bytes
+&lt;/content&gt;</pre></div><div class="sp result"><div class="lb">#53 tool output</div><pre class="lg">&lt;path&gt;/tmp/f3.png&lt;/path&gt;
+&lt;type&gt;image&lt;/type&gt;
+&lt;content&gt;
+image/png image, 640x400 px, 56820 bytes
+&lt;/content&gt;</pre></div><div class="sp text"><div class="lb">#54 model</div><pre class="lg">The first frame is the correct title screen. Now a longer run, to exercise the demo playback code paths too.</pre></div><div class="sp call"><div class="lb">#55 tool call <b>bash</b></div><pre class="lg"># Longer run of 300 frames
+cd /tmp &amp;&amp; rm -rf /tmp/frames; time MAX_FRAMES=300 timeout 900 node /app/vm.js 2&gt;&amp;1 | tail -5; ls /tmp/frames | wc -l; node topng.js /tmp/frames/frame_00300.bmp /tmp/f300.png; node topng.js /tmp/frames/frame_00150.bmp /tmp/f150.png</pre></div><div class="sp result"><div class="lb">#56 tool output</div><pre class="lg">[still running after 60000ms; moved to background job bash-58101039d6a64c01]</pre></div><div class="sp call"><div class="lb">#57 tool call <b>job_output</b></div><pre class="lg">— job_id —
+bash-58101039d6a64c01
+— wait —
+true
+— timeout_ms —
+900000</pre></div><div class="sp result"><div class="lb">#58 tool output</div><pre class="lg">DoomGeneric title: DOOM Shareware
+I_InitGraphics: framebuffer: x_res: 640, y_res: 400, x_virtual: 640, y_virtual: 400, bpp: 32
+I_InitGraphics: framebuffer: RGBA: 8888, red_off: 16, green_off: 8, blue_off: 0, transp_off: 24
+I_InitGraphics: DOOM screen size: w x h: 320 x 200
+I_InitGraphics: Auto-scaling factor: 2
+300
+[stderr]
+
+real	4m4.189s
+user	4m2.311s
+sys	0m0.140s
+[status: completed, exit code: 0]</pre></div><div class="sp call"><div class="lb">#59 tool call <b>read_image</b></div><pre class="lg">file_path: /tmp/f300.png</pre></div><div class="sp call"><div class="lb">#60 tool call <b>read_image</b></div><pre class="lg">file_path: /tmp/f150.png</pre></div><div class="sp result"><div class="lb">#61 tool output</div><pre class="lg">&lt;path&gt;/tmp/f300.png&lt;/path&gt;
+&lt;type&gt;image&lt;/type&gt;
+&lt;content&gt;
+image/png image, 640x400 px, 28333 bytes
+&lt;/content&gt;</pre></div><div class="sp result"><div class="lb">#62 tool output</div><pre class="lg">&lt;path&gt;/tmp/f150.png&lt;/path&gt;
+&lt;type&gt;image&lt;/type&gt;
+&lt;content&gt;
+image/png image, 640x400 px, 31128 bytes
+&lt;/content&gt;</pre></div><div class="sp call"><div class="lb">#63 tool call <b>bash</b></div><pre class="lg"># Clean up test artifacts
+rm -f /tmp/f1.png /tmp/f3.png /tmp/f150.png /tmp/f300.png /tmp/topng.js /tmp/dis.txt; rm -rf /tmp/frames; ls /app</pre></div><div class="sp result"><div class="lb">#64 tool output</div><pre class="lg">doom.wad
+doomgeneric
+doomgeneric_mips
+vm.js
+</pre></div><div class="sp text"><div class="lb">#65 model</div><pre class="lg">I&#x27;ve written `/app/vm.js`, a MIPS interpreter in plain Node with no dependencies. `node vm.js` boots Doom and saves the rendered frames to `/tmp/frame.bmp`. The first frame is the correct DOOM title screen at 640×400.
+
+**What I ran:** a 3-frame run and a 300-frame run. I converted some frames to PNG and looked at them. Frames 1 and 3 are the title screen. Frames 150 and 300 show the demo playing in-game, with correct walls, status bar and messages like &quot;YOU GOT THE SHOTGUN!&quot;. The 300-frame run took about 4 minutes and ended cleanly. I deleted those test frames afterwards.
+
+**Frame saving:**
+- **What the game itself does:** it writes `/tmp/frame.bmp` every 10th frame, so each save replaces the previous one.
+- **Numbered copies:** so each saved frame is kept one at a time, the VM also copies every one to `/tmp/frames/frame_00001.bmp`, `frame_00002.bmp`, and so on.
+- **Options:**
+  - `MAX_FRAMES=N` stops after N saved frames.
+  - `SAVE_FRAMES=0` turns off the numbered copies.
+  - `FRAME_DIR=...` changes where the copies go.
+
+**How it works:**
+- It loads the program from the ELF file, with one block of memory covering the code, data, the program&#x27;s 1 GB built-in heap and the stack.</pre><details><summary>show more (860 more characters)</summary><pre class="lg">
+- The disassembly uses integer instructions plus a few floating-point ones, and the interpreter implements all of them.
+- The program&#x27;s system calls use x86-64 Linux numbers even though it&#x27;s a MIPS binary. The VM maps them to real files on disk: read, write, open, close, lseek, fsync, rename, mkdir, unlink, time, gettimeofday and exit.
+- If `doom.wad` isn&#x27;t in the current directory, the VM switches to the directory that has it (next to the binary, or `/app`), so the game finds the WAD.
+
+**Things to know:**
+- **No natural end:** without `MAX_FRAMES` it keeps running until you stop it, because the game&#x27;s own main loop never exits.
+- **Garbled startup text:** a few garbled characters appear after &quot;DOOM Shareware&quot; in the startup banner. That&#x27;s a bug in the program&#x27;s own `puts` in `my_stdlib.c` (it writes the newline with the wrong length), not the VM.</pre></details></div></div></section><section><h2>Verifier</h2><p>3 / 3 tests passed · reward file: <code>1</code></p><div class="tw"><table class="rm"><thead><tr><th>test</th><th>status</th></tr></thead><tbody><tr><td>test_outputs.py::test_vm_execution</td><td><span class="pill ok">passed</span></td></tr><tr><td>test_outputs.py::test_frame_bmp_exists</td><td><span class="pill ok">passed</span></td></tr><tr><td>test_outputs.py::test_frame_bmp_similar_to_reference</td><td><span class="pill ok">passed</span></td></tr></tbody></table></div><details class="blk"><summary>verifier stdout</summary><pre class="lg">Get:1 http://deb.debian.org/debian bookworm InRelease [151 kB]
+Get:2 http://deb.debian.org/debian bookworm-updates InRelease [55.4 kB]
+Get:3 http://deb.debian.org/debian-security bookworm-security InRelease [34.8 kB]
+Get:4 http://deb.debian.org/debian bookworm/main amd64 Packages [8790 kB]
+Get:5 http://deb.debian.org/debian-security bookworm-security/main amd64 Packages [386 kB]
+Fetched 9418 kB in 1s (11.5 MB/s)
+Reading package lists...
+Reading package lists...
+Building dependency tree...
+Reading state information...
+The following additional packages will be installed:
+  bzip2 file libcurl3-gnutls libcurl3-nss libcurl4 libfribidi0 libglib2.0-0
+  libglib2.0-data libgraphite2-3 libharfbuzz0b libimagequant0 liblcms2-2
+  liblzma5 libmagic-mgc libmagic1 libopenjp2-7 libraqm0 libwebpdemux2
+  libwebpmux3 mailcap mime-support python3-olefile shared-mime-info
+  xdg-user-dirs xz-utils
+Suggested packages:
+  bzip2-doc low-memory-monitor liblcms2-utils python-pil-doc
+The following NEW packages will be installed:
+  bzip2 file libfribidi0 libglib2.0-0 libglib2.0-data libgraphite2-3
+  libharfbuzz0b libimagequant0 liblcms2-2 libmagic-mgc libmagic1 libopenjp2-7</pre><details><summary>show more (8,867 more characters)</summary><pre class="lg">
+  libraqm0 libwebpdemux2 libwebpmux3 mailcap mime-support python3-olefile
+  python3-pil shared-mime-info xdg-user-dirs xz-utils
+The following packages will be upgraded:
+  curl libcurl3-gnutls libcurl3-nss libcurl4 liblzma5
+5 upgraded, 22 newly installed, 0 to remove and 75 not upgraded.
+Need to get 9296 kB of archives.
+After this operation, 35.8 MB of additional disk space will be used.
+Get:1 http://deb.debian.org/debian-security bookworm-security/main amd64 liblzma5 amd64 5.4.1-1+deb12u2 [206 kB]
+Get:2 http://deb.debian.org/debian bookworm/main amd64 bzip2 amd64 1.0.8-5+b1 [49.8 kB]
+Get:3 http://deb.debian.org/debian bookworm/main amd64 libmagic-mgc amd64 1:5.44-3 [305 kB]
+Get:4 http://deb.debian.org/debian bookworm/main amd64 libmagic1 amd64 1:5.44-3 [104 kB]
+Get:5 http://deb.debian.org/debian bookworm/main amd64 file amd64 1:5.44-3 [42.5 kB]
+Get:6 http://deb.debian.org/debian bookworm/main amd64 mailcap all 3.70+nmu1 [32.0 kB]
+Get:7 http://deb.debian.org/debian bookworm/main amd64 mime-support all 3.66 [10.9 kB]
+Get:8 http://deb.debian.org/debian-security bookworm-security/main amd64 xz-utils amd64 5.4.1-1+deb12u2 [471 kB]
+Get:9 http://deb.debian.org/debian bookworm/main amd64 curl amd64 7.88.1-10+deb12u15 [316 kB]
+Get:10 http://deb.debian.org/debian bookworm/main amd64 libcurl4 amd64 7.88.1-10+deb12u15 [392 kB]
+Get:11 http://deb.debian.org/debian bookworm/main amd64 libcurl3-gnutls amd64 7.88.1-10+deb12u15 [386 kB]
+Get:12 http://deb.debian.org/debian bookworm/main amd64 libcurl3-nss amd64 7.88.1-10+deb12u15 [396 kB]
+Get:13 http://deb.debian.org/debian bookworm/main amd64 libfribidi0 amd64 1.0.8-2.1 [65.0 kB]
+Get:14 http://deb.debian.org/debian bookworm/main amd64 libglib2.0-0 amd64 2.74.6-2+deb12u9 [1403 kB]
+Get:15 http://deb.debian.org/debian bookworm/main amd64 libglib2.0-data all 2.74.6-2+deb12u9 [1211 kB]
+Get:16 http://deb.debian.org/debian bookworm/main amd64 libgraphite2-3 amd64 1.3.14-1+deb12u1 [74.6 kB]
+Get:17 http://deb.debian.org/debian bookworm/main amd64 libharfbuzz0b amd64 6.0.0+dfsg-3 [1945 kB]
+Get:18 http://deb.debian.org/debian bookworm/main amd64 libimagequant0 amd64 2.17.0-1 [32.5 kB]
+Get:19 http://deb.debian.org/debian bookworm/main amd64 liblcms2-2 amd64 2.14-2+deb12u1 [154 kB]
+Get:20 http://deb.debian.org/debian bookworm/main amd64 libopenjp2-7 amd64 2.5.0-2+deb12u3 [189 kB]
+Get:21 http://deb.debian.org/debian bookworm/main amd64 libraqm0 amd64 0.7.0-4.1 [10.6 kB]
+Get:22 http://deb.debian.org/debian bookworm/main amd64 libwebpdemux2 amd64 1.2.4-0.2+deb12u1 [99.4 kB]
+Get:23 http://deb.debian.org/debian bookworm/main amd64 libwebpmux3 amd64 1.2.4-0.2+deb12u1 [109 kB]
+Get:24 http://deb.debian.org/debian bookworm/main amd64 python3-olefile all 0.46-3 [36.1 kB]
+Get:25 http://deb.debian.org/debian bookworm/main amd64 python3-pil amd64 9.4.0-1.1+deb12u1 [472 kB]
+Get:26 http://deb.debian.org/debian bookworm/main amd64 shared-mime-info amd64 2.2-1 [729 kB]
+Get:27 http://deb.debian.org/debian bookworm/main amd64 xdg-user-dirs amd64 0.18-1 [54.4 kB]
+debconf: delaying package configuration, since apt-utils is not installed
+Fetched 9296 kB in 0s (94.2 MB/s)
+(Reading database ... 
+(Reading database ... 5%
+(Reading database ... 10%
+(Reading database ... 15%
+(Reading database ... 20%
+(Reading database ... 25%
+(Reading database ... 30%
+(Reading database ... 35%
+(Reading database ... 40%
+(Reading database ... 45%
+(Reading database ... 50%
+(Reading database ... 55%
+(Reading database ... 60%
+(Reading database ... 65%
+(Reading database ... 70%
+(Reading database ... 75%
+(Reading database ... 80%
+(Reading database ... 85%
+(Reading database ... 90%
+(Reading database ... 95%
+(Reading database ... 100%
+(Reading database ... 25497 files and directories currently installed.)
+Preparing to unpack .../liblzma5_5.4.1-1+deb12u2_amd64.deb ...
+Unpacking liblzma5:amd64 (5.4.1-1+deb12u2) over (5.4.1-1) ...
+Setting up liblzma5:amd64 (5.4.1-1+deb12u2) ...
+Selecting previously unselected package bzip2.
+(Reading database ... 
+(Reading database ... 5%
+(Reading database ... 10%
+(Reading database ... 15%
+(Reading database ... 20%
+(Reading database ... 25%
+(Reading database ... 30%
+(Reading database ... 35%
+(Reading database ... 40%
+(Reading database ... 45%
+(Reading database ... 50%
+(Reading database ... 55%
+(Reading database ... 60%
+(Reading database ... 65%
+(Reading database ... 70%
+(Reading database ... 75%
+(Reading database ... 80%
+(Reading database ... 85%
+(Reading database ... 90%
+(Reading database ... 95%
+(Reading database ... 100%
+(Reading database ... 25497 files and directories currently installed.)
+Preparing to unpack .../00-bzip2_1.0.8-5+b1_amd64.deb ...
+Unpacking bzip2 (1.0.8-5+b1) ...
+Selecting previously unselected package libmagic-mgc.
+Preparing to unpack .../01-libmagic-mgc_1%3a5.44-3_amd64.deb ...
+Unpacking libmagic-mgc (1:5.44-3) ...
+Selecting prev
+… [4,144 characters cut] …
+.
+No schema files found: doing nothing.
+Setting up python3-olefile (0.46-3) ...
+Setting up libwebpdemux2:amd64 (1.2.4-0.2+deb12u1) ...
+Setting up libmagic1:amd64 (1:5.44-3) ...
+Setting up libcurl3-gnutls:amd64 (7.88.1-10+deb12u15) ...
+Setting up file (1:5.44-3) ...
+Setting up bzip2 (1.0.8-5+b1) ...
+Setting up libglib2.0-data (2.74.6-2+deb12u9) ...
+Setting up xz-utils (5.4.1-1+deb12u2) ...
+update-alternatives: using /usr/bin/xz to provide /usr/bin/lzma (lzma) in auto mode
+update-alternatives: warning: skip creation of /usr/share/man/man1/lzma.1.gz because associated file /usr/share/man/man1/xz.1.gz (of link group lzma) doesn&#x27;t exist
+update-alternatives: warning: skip creation of /usr/share/man/man1/unlzma.1.gz because associated file /usr/share/man/man1/unxz.1.gz (of link group lzma) doesn&#x27;t exist
+update-alternatives: warning: skip creation of /usr/share/man/man1/lzcat.1.gz because associated file /usr/share/man/man1/xzcat.1.gz (of link group lzma) doesn&#x27;t exist
+update-alternatives: warning: skip creation of /usr/share/man/man1/lzmore.1.gz because associated file /usr/share/man/man1/xzmore.1.gz (of link group lzma) doesn&#x27;t exist
+update-alternatives: warning: skip creation of /usr/share/man/man1/lzless.1.gz because associated file /usr/share/man/man1/xzless.1.gz (of link group lzma) doesn&#x27;t exist
+update-alternatives: warning: skip creation of /usr/share/man/man1/lzdiff.1.gz because associated file /usr/share/man/man1/xzdiff.1.gz (of link group lzma) doesn&#x27;t exist
+update-alternatives: warning: skip creation of /usr/share/man/man1/lzcmp.1.gz because associated file /usr/share/man/man1/xzcmp.1.gz (of link group lzma) doesn&#x27;t exist
+update-alternatives: warning: skip creation of /usr/share/man/man1/lzgrep.1.gz because associated file /usr/share/man/man1/xzgrep.1.gz (of link group lzma) doesn&#x27;t exist
+update-alternatives: warning: skip creation of /usr/share/man/man1/lzegrep.1.gz because associated file /usr/share/man/man1/xzegrep.1.gz (of link group lzma) doesn&#x27;t exist
+update-alternatives: warning: skip creation of /usr/share/man/man1/lzfgrep.1.gz because associated file /usr/share/man/man1/xzfgrep.1.gz (of link group lzma) doesn&#x27;t exist
+Setting up libfribidi0:amd64 (1.0.8-2.1) ...
+Setting up shared-mime-info (2.2-1) ...
+Setting up libimagequant0:amd64 (2.17.0-1) ...
+Setting up libcurl3-nss:amd64 (7.88.1-10+deb12u15) ...
+Setting up libcurl4:amd64 (7.88.1-10+deb12u15) ...
+Setting up libopenjp2-7:amd64 (2.5.0-2+deb12u3) ...
+Setting up libharfbuzz0b:amd64 (6.0.0+dfsg-3) ...
+Setting up curl (7.88.1-10+deb12u15) ...
+Setting up libwebpmux3:amd64 (1.2.4-0.2+deb12u1) ...
+Setting up mailcap (3.70+nmu1) ...
+Setting up mime-support (3.66) ...
+Setting up libraqm0:amd64 (0.7.0-4.1) ...
+Setting up python3-pil:amd64 (9.4.0-1.1+deb12u1) ...
+Processing triggers for libc-bin (2.36-9+deb12u13) ...
+downloading uv 0.9.5 x86_64-unknown-linux-gnu
+no checksums to verify
+installing to /root/.local/bin
+  uv
+  uvx
+everything&#x27;s installed!
+
+To add $HOME/.local/bin to your PATH, either restart your shell or run:
+
+    source $HOME/.local/bin/env (sh, bash, zsh)
+    source $HOME/.local/bin/env.fish (fish)
+Downloading pygments (1.2MiB)
+Downloading pillow (4.4MiB)
+Downloading numpy (15.9MiB)
+ Downloading pillow
+ Downloading pygments
+ Downloading numpy
+Installed 8 packages in 124ms
+============================= test session starts ==============================
+platform linux -- Python 3.13.7, pytest-8.4.1, pluggy-1.7.0
+rootdir: /tests
+plugins: json-ctrf-0.3.5
+collected 3 items
+
+../tests/test_outputs.py ...                                             [100%]
+
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED ../tests/test_outputs.py::test_vm_execution
+PASSED ../tests/test_outputs.py::test_frame_bmp_exists
+PASSED ../tests/test_outputs.py::test_frame_bmp_similar_to_reference
+============================== 3 passed in 1.17s ===============================
+</pre></details></details><details class="blk"><summary>Harbor trial log</summary><pre class="lg">Running command: printf &quot;%s&quot; &quot;$HL_TASK&quot; &gt; /tmp/hl_task.txt; unset HL_TASK; start=$(date +%s); timeout -s INT -k 30 1740 bash -c &#x27;export DSH_HOME=/logs/agent/dsh-home DSH_TELEMETRY_DISABLED=1; mkdir -p $DSH_HOME; /opt/hl/node/bin/node /opt/hl/dsh/node_modules/@deepseek-ai/dsh/lib/bin.js headless --patch /opt/hl/bedrock.patch.yml --permission-mode danger-full-access --approval-policy never --json - &lt; /tmp/hl_task.txt &gt; /logs/agent/dsh.jsonl&#x27; &gt; /logs/agent/stdout.txt 2&gt; /logs/agent/stderr.txt; rc=$?; chmod -R a+rX /logs/agent 2&gt;/dev/null; echo &quot;{\&quot;rc\&quot;: $rc, \&quot;wall_s\&quot;: $(( $(date +%s) - start )), \&quot;ceiling_s\&quot;: 1740}&quot; &gt; /logs/agent/hl_exit.json; exit 0
+Command outputs captured
+Collecting main service artifacts
+</pre></details></section><p class="dim small">Generated 2026-12-05 22:48 (UTC+8) from the Harbor job files and the per-trial ledger. Cost = this trial's raw tokens × one fixed price sheet; not billed amounts.</p>
+</main>
+</body>
+</html>
