@@ -116,7 +116,7 @@
 </ul>
 <h3 class="sub-h">What SVE2 actually brings</h3>
 <p>SVE2 is a "vector-length agnostic" instruction set: the same binary auto-vectorizes on 128-bit V2 cores and future 256-bit cores without recompiling.<b>SVE2 on Graviton4 is 128-bit wide</b>(Graviton3's SVE1 is 256-bit; V2 switched to two narrower SVE units).<sup>[2]</sup> Real-world gains: memcpy / memcmp / strlen (glibc 2.35+), zlib-ng, ChaCha and AES-GCM in OpenSSL 3.2+, and FFmpeg's h.264 / AV1 dsputil.</p>
-<p><b>AVX-512 still leads</b> are dense linear algebra and CPU-side LLM inference, with roughly a 4x difference in vector width; AMX widens the gap further on INT8 matrix multiplication.</p>
+<p><b>Where AVX-512 still leads</b> is dense linear algebra and CPU-side LLM inference, with roughly a 4x gap in vector width; AMX widens the gap further on INT8 matrix multiplication.</p>
 <div class="callout warn"><b>Two easy-to-miss "not available" pitfalls:</b>Graviton4 has no Turbo Boost, and no<b> 32-bit userspace no longer supported</b>. Any single-threaded x86 code that relies on high clock speeds, or old programs running 32-bit ELF binaries, will regress when moved to M8g.<sup>[1]</sup></div>
 </section>
 <!-- 2. sizes -->
@@ -152,7 +152,7 @@
 <ul>
 <li>AWS claims M8g over M7g (Graviton3)<b>compute 30% faster</b>; vCPU / memory limits are 3× higher than M7g.<sup>[4]</sup></li>
 <li>The Graviton family vs. same-generation x86 <b>About 20% cheaper, about 60% lower energy use</b>.<sup>[4]</sup></li>
-<li>M7i vs M6i:<b>15% better price-performance</b>; 19% higher than M7i-flex.<sup>[3]</sup></li>
+<li>M7i vs M6i:<b>15% better price-performance</b>; M7i-flex: 19% better.<sup>[3]</sup></li>
 <li><b>Salesforce</b>(M7i): throughput <b>+25%</b>, response <b>11% faster</b>.<sup>[3]</sup></li>
 <li><b>Tufts Medicine</b>(M7i): performance <b>+68%</b>, cost <b>-64%</b>($1.2M/year).<sup>[3]</sup></li>
 <li><b>Bright Data</b>(M6g → M8g):<b>+66%</b> Performance.<sup>[4]</sup></li>
@@ -199,7 +199,7 @@ CFLAGS=<span class="k">"-O2 -march=armv8.2-a -moutline-atomics"</span></pre>
 <li><b>Inventory binary dependencies</b>— scan a typical M7i host with the script below.</li>
 <li><b>Rebuild the image as multi-arch</b>——<code>docker buildx build --platform linux/amd64,linux/arm64 --push ...</code>, with ECR storing the multi-arch manifest.</li>
 <li><b>Mixed ASG trial run</b>——add the M8g launch template with weight 0 at first, and watch the health check pass rate and error rate.</li>
-<li><b>Comparative stress test </b>— compare p50/p95/p99 <b>and</b> CPU utilization, not just throughput (Graviton4 has stronger single-core performance, so CPU utilization is often lower at the same throughput).</li>
+<li><b>Comparative load test</b>— compare p50/p95/p99 <b>and</b> CPU utilization, not just throughput (Graviton4 has stronger single-core performance, so CPU utilization is often lower at the same throughput).</li>
 <li><b>Switch</b>— gradually increase the weight; keep the M7i launch template for 30 days for easy rollback.</li>
 <li><b>Right-sizing</b>——Graviton4 has no SMT but faster single cores; compared to M7i, the number of vCPUs you need is usually <b>Less</b>. Rule of thumb: 32 vCPU M7i → 24 vCPU M8g.</li>
 </ol>
