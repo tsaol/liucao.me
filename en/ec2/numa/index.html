@@ -586,7 +586,7 @@ pgmigrate_success/fail    <span class="c">← migration succeeded / failed</span
 <p>The fix is just one line. In <code>mysqld_safe</code> , add:</p>
 <pre>cmd=<span class="k">"/usr/bin/numactl --interleave all $cmd"</span></pre>
 <p>After that, the buffer pool had<b> 26.00 GB on each node</b>, and swap disappeared.</p>
-<p>MySQL 5.7 later simply added <code>innodb_numa_interleave</code> parameter to do this <sup>[9]</sup>; for another related switch, <code>vm.zone_reclaim_mode</code>, the common advice for databases is to set it to 0 (the default since Linux 3.16).</p>
+<p>MySQL 5.7 later simply added the <code>innodb_numa_interleave</code> parameter to do this <sup>[9]</sup>; for another related switch, <code>vm.zone_reclaim_mode</code>, the common advice for databases is to set it to 0 (the default since Linux 3.16).</p>
 </section>
 <!-- 8 -->
 <section class="content-section" id="traps">
@@ -821,7 +821,7 @@ cat /sys/class/net/eth0/device/numa_node</pre>
 <li><b>Stateless, horizontally scalable services</b>: Running several small instances or small Pods is simpler than using one huge instance.</li>
 <li><b>The bottleneck isn't memory at all</b>: What actually bottlenecks you is disk, network, or a downstream API.</li>
 </ul>
-<div class="callout"><b>To be honest:</b> if your stack isn't NUMA-friendly (a JVM with default settings, single-process Python, untuned Postgres),<b>don't buy large dual-socket instances</b>. Two <code>m8g.24xlarge</code> instances behind an ALB are usually easier to use than a single <code>m8g.48xlarge</code> instance, and easier to operate.</div>
+<div class="callout"><b>To be honest:</b> if your stack isn't NUMA-friendly (a JVM with default settings, single-process Python, untuned Postgres),<b>don't buy large dual-socket instances</b>. Two <code>m8g.24xlarge</code> instances behind an ALB are usually more practical than a single <code>m8g.48xlarge</code> instance, and easier to operate.</div>
 <p>NUMA isn't black magic — it's just the physical shape of the machine you're renting.<b>First run <code>numactl -H</code> to check the topology once, then pick one of three approaches ("pin, interleave, or leave it alone") and you never have to think about it again.</b></p>
 </section>
 <div class="refs">
