@@ -81,7 +81,7 @@
 <div class="gv-hero">
 <div class="crumb"><a href="../">Graviton 指南</a> · 04 / 04 · On-Call</div>
 <h1>On-Call <span class="g">Playbook</span></h1>
-<p class="sub">凌晨两点，服务慢了。这一页假设你已经读过前四篇，直接跳到"手指该敲什么"。参考：Netflix 60s 分析、Brendan Gregg USE 方法、Google SRE effective troubleshooting。</p>
+<p class="sub">凌晨两点，服务慢了。这一页假设你已经读过前三篇，直接跳到“手指该敲什么”。参考：Netflix 60s 分析、Brendan Gregg USE 方法、Google SRE effective troubleshooting。</p>
 <nav class="toc">
 <a href="#60s">1 · Netflix 60 秒</a>
 <a href="#use">2 · USE 落到 EC2</a>
@@ -106,7 +106,7 @@
 <tr><td>3</td><td><code>vmstat 1 5</code></td><td><code>r</code>=run queue、<code>si/so</code>=swap、<code>us/sy/wa/st</code></td></tr>
 <tr><td>4</td><td><code>mpstat -P ALL 1 5</code></td><td>Per-vCPU 不均衡——单核 hot = 单线程瓶颈</td></tr>
 <tr><td>5</td><td><code>pidstat 1 5</code></td><td>Per-process CPU 滚动 delta，比 top 更适合抓突刺</td></tr>
-<tr><td>6</td><td><code>iostat -xz 1 5</code></td><td>Per-device %util / await / queue——EBS 延迟住在这里</td></tr>
+<tr><td>6</td><td><code>iostat -xz 1 5</code></td><td>Per-device %util / await / queue——EBS 延迟看这里</td></tr>
 <tr><td>7</td><td><code>free -m</code></td><td>free / buff / cache——看 <b>available</b> 别看 free</td></tr>
 <tr><td>8</td><td><code>sar -n DEV 1 5</code></td><td>每 NIC 包 / 字节，对比实例上限</td></tr>
 <tr><td>9</td><td><code>sar -n TCP,ETCP 1 5</code></td><td><code>active/s</code>、<code>retrans/s</code>——重传 &gt; 0.1% 就有网络痛</td></tr>
@@ -157,12 +157,12 @@
 <!-- 3 -->
 <section class="content-section" id="sre">
 <h2 class="section-title">3 · Google SRE 的 <span>心法</span></h2>
-<p>SRE Book "Effective Troubleshooting" 章节里最贵的 5 条建议：<sup>[3]</sup></p>
+<p>SRE Book “Effective Troubleshooting” 章节里最有用的 5 条建议：<sup>[3]</sup></p>
 <ul>
 <li><b>Fly the airplane first</b>——先止血（drain、回滚、切流量），再排根因。用户在流血的时候不要 debug。</li>
 <li><b>Horses, not zebras</b>——最近的 deploy / config push 永远是嫌疑人 #1。dashboard 上标记 deploy 时间戳。</li>
 <li><b>Simplify, reduce, bisect</b>——在层之间注入已知输入，二分排查。</li>
-<li>假设按<b>可能性 × 成本</b>排序验证；每一步写进共享文档带时间戳。</li>
+<li>假设按<b>可能性 × 成本</b>排序验证；每一步都写进共享文档，带上时间戳。</li>
 <li><b>突然的延迟跳变通常是"工作类型变了"，不是"流量变了"</b>——见战争故事 #1。</li>
 </ul>
 </section>
@@ -211,7 +211,7 @@
 </div>
 <div class="scenario">
 <h4><span class="n">08</span>M8g 上 CPU steal <code>%st</code> &gt; 5</h4>
-<p><b>诊断</b>：M8g 不是 burstable，%st 高一般是 bare-metal 邻居争抢——罕见，AWS 支持工单。t3/t4g 上 %st 是<b>正常</b>——用完了 credit balance。</p>
+<p><b>诊断</b>：M8g 不是 burstable，%st 高一般是 bare-metal 邻居争抢——很罕见，提 AWS 支持工单。t3/t4g 上 %st 是<b>正常</b>——用完了 credit balance。</p>
 <span class="diag">mpstat 1 · aws cloudwatch get-metric CPUCreditBalance（仅 t 系列）</span>
 </div>
 <div class="scenario">
@@ -221,9 +221,9 @@
 </div>
 <div class="scenario">
 <h4><span class="n">10</span>小实例 <code>pps_allowance_exceeded</code> 冒头</h4>
-<p><b>诊断</b>：小包洪水（DNS query、cache miss、心跳）先撞 PPS 上限，比带宽先满。</p>
+<p><b>诊断</b>：小包洪水（DNS query、cache miss、心跳）先撞上 PPS 上限，这时带宽还没满。</p>
 <span class="diag">ethtool -S eth0 | grep pps</span>
-<p><b>修</b>：升配；合批 UDP；如 DNS 洪水加 client-side 缓存。</p>
+<p><b>修</b>：升配；合批 UDP；如果是 DNS 洪水，加 client-side 缓存。</p>
 </div>
 </section>
 <!-- 5 -->
@@ -300,7 +300,7 @@ tar czf ../$(basename $D).tgz . &amp;&amp; echo done</pre>
 <ul>
 <li><b>Page DBA</b>——复制延迟 &gt; 30s、死锁增多、<code>pg_stat_activity</code> 全是 <code>idle in transaction</code>。</li>
 <li><b>Failover</b>——节点不可达 &gt; 2 min、dmesg 里出磁盘读错、<code>EBSByteBalance%</code> 调参后仍为 0。</li>
-<li><b>Scale out</b>——所有核 &gt; 80% 持续 10 min <b>且</b> ALB 队列还在涨。<b>怀疑内存泄漏时不要 scale up</b>——那是喂养泄漏。</li>
+<li><b>Scale out</b>——所有核 &gt; 80% 持续 10 min <b>且</b> ALB 队列还在涨。<b>怀疑内存泄漏时不要 scale up</b> ——加内存只会喂给泄漏。</li>
 <li><b>Roll back</b>——p99 退化的时间线与某次 deploy 对齐。先回滚再排根因。</li>
 </ul>
 </section>

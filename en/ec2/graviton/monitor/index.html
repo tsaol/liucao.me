@@ -110,7 +110,7 @@
 </tbody>
 </table>
 <p><b>The three don't conflict:</b>On EC2, host-level USE (Node Exporter) plus application-level Golden Signals (custom exporter / OpenTelemetry) is enough. In Gregg's words: "solves about 80% of server issues with 5% of the effort."<sup>[1]</sup></p>
-<p>The Google SRE Book has a special warning about latency:<b>Latency of successful requests</b> needs to be paired with<b> Latency of failed requests</b> Count them separately. "a slow error is even worse than a fast error": a 500 that returns slowly is much worse than a fast failure.<sup>[2]</sup></p>
+<p>The Google SRE Book has a special warning about latency:<b>Latency of successful requests</b> needs to be paired with<b> Latency of failed requests</b> Count them separately. "a slow error is even worse than a fast error": a 500 that returns slowly is worse than a fast failure.<sup>[2]</sup></p>
 </section>
 <!-- 2 -->
 <section class="content-section" id="layers">
@@ -121,7 +121,7 @@
 <tr>
 <td><b>1</b> · CloudWatch built-in</td>
 <td>CPU, NetworkIn/Out, DiskReadBytes, StatusCheckFailed</td>
-<td><b>Memory, filesystem usage, process list, TCP connection state</b>——because it's collected from the hypervisor</td>
+<td><b>Memory, filesystem usage, process list, TCP connection state</b>— because it's collected from the hypervisor</td>
 <td>Basic is free, Detailed ~$2.10/month/instance</td>
 </tr>
 <tr>
@@ -219,8 +219,8 @@ WantedBy=multi-user.target</pre>
 <h3 class="sub-h">Everyday essential metrics</h3>
 <ul>
 <li><code>node_load1</code>——1-minute load average</li>
-<li><code>node_memory_MemAvailable_bytes</code>——the amount the kernel promises it can reclaim</li>
-<li><code>node_filesystem_avail_bytes{mountpoint="/"}</code>— actual usable disk</li>
+<li><code>node_memory_MemAvailable_bytes</code>— the kernel's estimate of available memory</li>
+<li><code>node_filesystem_avail_bytes{mountpoint="/"}</code>— actual available disk space</li>
 <li><code>node_disk_io_time_seconds_total</code>——cumulative IO time</li>
 <li><code>node_cpu_seconds_total{mode="iowait"}</code>——the best entry point for "why is it slow"</li>
 </ul>
@@ -272,7 +272,7 @@ remote_write:
 <tr><td>Grafana Cloud Loki</td><td>included</td><td>included</td><td>included</td><td> Managed; the free tier is enough for small projects</td></tr>
 </tbody>
 </table>
-<div class="callout warn"><b>The three places where CloudWatch bills most often blow up:</b>(1) Pushing all 500 Node Exporter metrics as custom metrics: $150/month per machine; (2) embedding high-cardinality JSON such as request-id in logs, sending ingest GB through the roof; (3) Log Insights running full scans on unpartitioned log groups.<sup>[3]</sup></div>
+<div class="callout warn"><b>The three places where CloudWatch bills most often blow up:</b>(1) Pushing all 500 Node Exporter metrics as custom metrics costs $150/month per machine; (2) embedding high-cardinality JSON such as request-id in logs makes ingested GB skyrocket; (3) Logs Insights runs full scans on unpartitioned log groups.<sup>[3]</sup></div>
 </section>
 <!-- 7 -->
 <section class="content-section" id="alerts">
@@ -333,7 +333,7 @@ inhibit_rules:
 <p>Don't build a monitoring platform. Do these 5 things:</p>
 <ol>
 <li>Install Node Exporter on all 3 machines (done in 10 minutes)</li>
-<li>Sign up for a free grafana.com account (10k active metrics, 50 GB logs, 14-day retention)</li>
+<li>Sign up for a free grafana.com account (10k active series, 50 GB logs, 14-day retention)</li>
 <li>Use <code>grafana-agent</code> or <code>remote_write</code> Push to a free endpoint</li>
 <li>Import dashboard <b>1860</b></li>
 <li>Set up four alarms: CPU&gt;80%, mem&lt;10%, disk&lt;15%, EC2 status check failed</li>

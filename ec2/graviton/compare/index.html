@@ -107,7 +107,7 @@
 <li>主频固定：2.8 GHz（<code>48xlarge</code> 是 2.7 GHz）。<b>没有 Turbo Boost。</b></li>
 <li>永远开启的内存加密；每 vCPU 独占 L1/L2；PAC + BTI 硬件反 ROP。<sup>[4]</sup></li>
 </ul>
-<h3 class="sub-h">M7i — Intel Xeon Scalable 4th gen "Sapphire Rapids" (AWS 定制 SKU)</h3>
+<h3 class="sub-h">M7i — Intel Xeon Scalable 4th gen "Sapphire Rapids"（AWS 定制 SKU）</h3>
 <ul>
 <li>指令集 x86_64，<b>AVX-512</b>（512-bit VNNI + bfloat16）+ <b>AMX</b> 矩阵 tile 加速（INT8/BF16 GEMM，M7i 全系可用）+ DSA/IAA/QAT（<b>仅 bare-metal</b>）。</li>
 <li>主频：3.2 GHz all-core turbo，3.8 GHz max-core turbo（比 M8g 高约 14~35%）。</li>
@@ -116,13 +116,13 @@
 </ul>
 <h3 class="sub-h">SVE2 到底带来什么</h3>
 <p>SVE2 是"长度无关"的向量指令：同一份二进制在 128-bit 的 V2 核心和未来 256-bit 核心上都能自动向量化，不需要重编。<b>Graviton4 上的 SVE2 是 128-bit 位宽</b>（Graviton3 的 SVE1 是 256-bit，V2 换成了两个更窄的 SVE 单元）。<sup>[2]</sup> 现实收益：memcpy / memcmp / strlen（glibc 2.35+）、zlib-ng、OpenSSL 3.2+ 的 ChaCha 与 AES-GCM、FFmpeg 的 h.264 / AV1 dsputil。</p>
-<p><b>AVX-512 依然领先</b>的是稠密线性代数与 CPU 端 LLM 推理——大概是 4× 向量宽度差；AMX 又在 INT8 矩阵乘上进一步拉开差距。</p>
+<p><b>AVX-512 依然领先</b>的是稠密线性代数和 CPU 端 LLM 推理——向量宽度大约差 4 倍；AMX 又在 INT8 矩阵乘上进一步拉开差距。</p>
 <div class="callout warn"><b>易踩的两个"没有"：</b>Graviton4 没有 Turbo Boost，也<b>不再支持 32-bit userspace</b>。任何靠冲主频的单线程 x86 代码、或者跑 32-bit ELF 的老程序，迁到 M8g 都会退化。<sup>[1]</sup></div>
 </section>
 <!-- 2. sizes -->
 <section class="content-section" id="sizes">
 <h2 class="section-title">2 · 全<span>规格表</span></h2>
-<p>M8g 有四条子家族：普通、<b>M8gd</b>（带本地 NVMe）、<b>M8gn</b>（网络 600 Gbps）、<b>M8gb</b>（EBS 300 Gbps）。M7i 只有 base + m7i-flex。</p>
+<p>M8g 有四个子家族：普通、<b>M8gd</b>（带本地 NVMe）、<b>M8gn</b>（网络 600 Gbps）、<b>M8gb</b>（EBS 300 Gbps）。M7i 只有 base + m7i-flex。</p>
 <table class="cmp">
 <thead>
 <tr><th>规格</th><th>vCPU / RAM</th><th>Net Gbps</th><th>EBS Gbps</th><th>NUMA</th></tr>
@@ -144,7 +144,7 @@
 </tbody>
 </table>
 <p><b>M8g 特殊子家族要点：</b> M8gd 最多 6×1.9 TB NVMe；<b>M8gn.48xlarge 网络峰值 600 Gbps</b>（所有非加速实例中最高）；<b>M8gb.48xlarge EBS 峰值 300 Gbps · 1.44M IOPS</b>。</p>
-<p><b>M7i 独特优势：</b> EBS 挂载数从 M6i 的 28 卷跃升到 <b>128 卷</b>，需要海量卷的工作负载 M7i 目前有操作层面的优势。<sup>[3]</sup></p>
+<p><b>M7i 独特优势：</b> EBS 挂载数从 M6i 的 28 卷跃升到 <b>128 卷</b>，需要挂大量卷的工作负载，目前用 M7i 更方便。<sup>[3]</sup></p>
 </section>
 <!-- 3. perf -->
 <section class="content-section" id="perf">
@@ -152,7 +152,7 @@
 <ul>
 <li>AWS 声称 M8g 比 M7g（Graviton3）<b>compute 快 30%</b>；vCPU / 内存上限比 M7g 高 3×。<sup>[4]</sup></li>
 <li>Graviton 家族比同代 x86 <b>便宜约 20%，能耗低约 60%</b>。<sup>[4]</sup></li>
-<li>M7i vs M6i：<b>15% 更好性价比</b>；M7i-flex 19%。<sup>[3]</sup></li>
+<li>M7i vs M6i：<b>性价比高 15%</b>；M7i-flex 高 19%。<sup>[3]</sup></li>
 <li><b>Salesforce</b>（M7i）：吞吐 <b>+25%</b>、响应 <b>快 11%</b>。<sup>[3]</sup></li>
 <li><b>Tufts Medicine</b>（M7i）：性能 <b>+68%</b>、成本 <b>-64%</b>（$1.2M/年）。<sup>[3]</sup></li>
 <li><b>Bright Data</b>（M6g → M8g）：<b>+66%</b> 性能。<sup>[4]</sup></li>
@@ -199,8 +199,8 @@ CFLAGS=<span class="k">"-O2 -march=armv8.2-a -moutline-atomics"</span></pre>
 <li><b>清点二进制依赖</b>——用下面的扫描脚本扫典型 M7i host。</li>
 <li><b>把镜像重编成 multi-arch</b>——<code>docker buildx build --platform linux/amd64,linux/arm64 --push ...</code>，ECR 存 multi-arch manifest。</li>
 <li><b>混合 ASG 试跑</b>——把 M8g launch template 加进来，先给权重 0，观察健康检查通过率与错误率。</li>
-<li><b>压测头对头</b>——比 p50/p95/p99 <b>和</b> CPU 利用率，不能只看吞吐（Graviton4 单核更强，同吞吐下 CPU 利用率往往更低）。</li>
-<li><b>切换</b>——渐进调权重，M7i template 保留 30 天做回滚 AMI。</li>
+<li><b>对比压测 </b>——比 p50/p95/p99 <b>和</b> CPU 利用率，不能只看吞吐（Graviton4 单核更强，同吞吐下 CPU 利用率往往更低）。</li>
+<li><b>切换</b>——逐步调高权重；M7i 的 launch template 保留 30 天，方便回滚。</li>
 <li><b>Right-sizing</b>——Graviton4 没 SMT 但单核更快，通常你需要的 vCPU 数比 M7i <b>少</b>。经验：32 vCPU M7i → 24 vCPU M8g。</li>
 </ol>
 <h3 class="sub-h">一份 x86 兼容性扫描脚本</h3>
@@ -236,7 +236,7 @@ find / -name '*.whl' 2&gt;/dev/null | grep -E 'x86_64|manylinux.*x86'</pre>
 <h2 class="section-title">6 · 什么情况<span>不要迁</span></h2>
 <ol>
 <li><b>x86-only 商业软件</b>——Oracle DB、部分 SAS/SPSS/MATLAB、老 Splunk agent、IBM MQ 的 JNI 库。<sup>[1]</sup></li>
-<li><b>CPU 端 LLM / 传统 ML 推理</b>——AVX-512 + AMX 对 INT8/BF16 GEMM 领先 Graviton4 128-bit SVE2 一大截。除非上 GPU / Inferentia，否则留在 M7i / C7i / R7iz。</li>
+<li><b>CPU 端 LLM / 传统 ML 推理</b>——AVX-512 + AMX 在 INT8/BF16 GEMM 上比 Graviton4 的 128-bit SVE2 领先一大截。除非上 GPU / Inferentia，否则留在 M7i / C7i / R7iz。</li>
 <li><b>Windows Server</b>——Graviton 上 Windows 只是 preview。</li>
 <li><b>按 Intel core 授权的软件</b>——某些商用数据库、老一代 ISV。</li>
 <li><b>依赖 32-bit userspace</b>——Graviton4/5 完全放弃 32-bit。<sup>[1]</sup></li>

@@ -122,7 +122,7 @@
                 <ul style="margin-top:0.5rem; margin-bottom:0.2rem; padding-left:1.1rem;">
 <li><code>m8g.medium</code>（1 vCPU）：<b>3 个硬件计数器</b>，暴露 43 个 <code>armv8_pmuv3</code> 事件</li>
 <li><code>m8g.24xlarge</code>（96 vCPU）：<b>6 个硬件计数器</b>，暴露 68 个事件</li>
-<li>一次同时观测超过计数器数量 → kernel 自动 <b>event multiplexing</b>（perf 输出会显示 <code>(50.09%)</code> 之类的采样占比），值仍统计有效但精度下降</li>
+<li>同时观测的事件数超过计数器数量 → kernel 自动 <b>event multiplexing</b>（perf 输出会显示 <code>(50.09%)</code> 之类的采样占比），值仍统计有效但精度下降</li>
 <li><b>ARM SPE</b>（Statistical Profiling Extension，逐指令采样）和 <code>arm_cmn</code> mesh 事件<b>在两个 size 上都不暴露</b>——需要 <code>metal</code> 规格</li>
 <li>基础的 <code>cycles</code> + <code>instructions</code> IPC 度量在最小的 <code>m8g.medium</code> 上就能用</li>
 </ul>
@@ -179,7 +179,7 @@ stalled-cycles-backend -- sleep 2
 <span class="c"># 6. 看 SPE / CMN 有没有暴露（在非 metal 上都是没有）</span>
 ls /sys/devices/arm_spe_0/ 2&gt;/dev/null &amp;&amp; echo "SPE present" || echo "SPE not present"
 ls /sys/devices/ | grep -i arm_cmn || echo "arm_cmn not present"</pre>
-<h3 class="sub-h">真实 perf 输出——m8g.medium（3 计数器）</h3>
+<h3 class="sub-h">真实 perf 输出——m8g.medium（3 个计数器）</h3>
 <p>6 个 hw 事件同时观测，每个事件都被 multiplexing 到大约 33–50% 的采样窗口：</p>
 <pre> <span class="c">Performance counter stats for 'system wide':</span>
 
@@ -193,7 +193,7 @@ ls /sys/devices/ | grep -i arm_cmn || echo "arm_cmn not present"</pre>
        2.001080826 seconds time elapsed</pre>
 <p><b>读法：</b>右侧 <code>(49.59%)</code> = 该计数器在这次 2 秒采样里只被启用了 49.59% 的时间；数值是那 49% 里实测到的，kernel 会按比例估算全窗口值——统计上有效，但精度下降。</p>
 <h3 class="sub-h">真实 perf 输出——m8g.24xlarge（6 计数器）</h3>
-<p>同样 6 个事件，正好塞满 6 个 counter，<b>无多路复用</b>：</p>
+<p>同样 6 个事件，正好塞满 6 个计数器，<b>无多路复用</b>：</p>
 <pre> <span class="c">Performance counter stats for 'system wide':</span>
 
          179177719      cycles
@@ -230,15 +230,15 @@ ls /sys/devices/ | grep -i arm_cmn || echo "arm_cmn not present"</pre>
 <p><b>1️⃣ "小 size 上 counter 被隐藏"是错的——但"小 size 更弱"是对的。</b><br/>
             我原来的说法是"小 size 上 PMU 被 hypervisor 隐藏，<code>perf stat</code> 拿不全数据"。实测发现更精确的说法是：<b>PMU 一定暴露</b>（AL2023 kernel 6.12 上，<code>m8g.medium</code> 的 dmesg 也能看到 <code>armv8_pmuv3_0 PMU driver, 3 counters available</code>），只是 <b>硬件计数器只有 3 个</b>，而 <code>m8g.24xlarge</code> 有 6 个。硬件计数器数量 = ARM Neoverse V2 核心内固定的物理寄存器数量，不是虚拟化层截掉的。</p>
 <p><b>2️⃣ multiplexing 是"分时复用"，不是"丢数据"。</b><br/>
-            当你要求 kernel 同时观测 10 个事件而只有 3 个物理计数器，kernel 会把这 10 个事件<b>轮流</b>塞进那 3 个 slot 里，每次几毫秒切换一次。每个事件被启用的时间占比就是右边那个 <code>(30.05%)</code>。perf 会用这个占比反推"如果全窗口都启用，估计值是多少"——所以 <b>数值仍然是可信的估算</b>，但方差变大，短时突刺（几十微秒的爆发）可能采样窗口正好错过。</p>
+            当你要求 kernel 同时观测 10 个事件而只有 3 个物理计数器，kernel 会把这 10 个事件<b>轮流</b>塞进那 3 个 slot 里，每次几毫秒切换一次。每个事件被启用的时间占比就是右边那个 <code>(30.05%)</code>。perf 会用这个占比反推"如果全窗口都启用，估计值是多少"——所以 <b>数值仍然是可信的估算</b>，但方差变大，短时突刺（几十微秒的爆发）可能正好被采样窗口错过。</p>
 <p><b>3️⃣ IPC 是 Graviton 上最实用的一个 metric。</b><br/>
-            两台机器上跑 <code>dd if=/dev/urandom of=/dev/null</code>，IPC 都是 <b>4.05</b>——这是 Neoverse V2 的 6-wide 前端能达到的高位数字。相反，如果你的服务 IPC &lt; 1.0，就是被内存延迟拖住了（cache miss、TLB miss、跨 NUMA 访存），加 CPU 核数或换更大机器<b>不会</b>让它变快，需要修算法或改数据结构。这个判断在 <code>m8g.medium</code> 上就能做——不用等大机器。</p>
+            两台机器上跑 <code>dd if=/dev/urandom of=/dev/null</code>，IPC 都是 <b>4.05</b>——这是 Neoverse V2 的 6-wide 前端能达到的高位数字。相反，如果你的服务 IPC &lt; 1.0，就是被内存延迟拖住了（cache miss、TLB miss、跨 NUMA 访存）。这时加 CPU 核数或换更大机器<b>不会</b>让它变快，需要修算法或改数据结构。这个判断在 <code>m8g.medium</code> 上就能做——不用等大机器。</p>
 <p><b>4️⃣ SPE 和 arm_cmn 缺席的意义。</b><br/>
-<b>SPE（Statistical Profiling Extension）</b>是 ARM v8.2 起的一个特性：不像传统 <code>perf record</code> 只在采样点抓 IP，SPE 能<b>为每一条被采样的指令</b>记录内存地址、cache 命中/miss、延迟。等于是把 Intel PEBS 那套 ARM 化。<b>arm_cmn</b> 是 Coherent Mesh Network 事件，能看整块 die 的 DRAM 带宽利用率。两个东西在虚拟机里都拿不到——因为它们暴露的信息可能泄漏物理主机的邻居工作负载，AWS 只在 <code>*.metal</code> 上开。要做这类深度分析，租一小时 <code>m8g.metal-24xl</code>（约 $5.7/hr in Tokyo）就够。</p>
+<b>SPE（Statistical Profiling Extension）</b>是 ARM v8.2 起的一个特性：不像传统 <code>perf record</code> 只在采样点抓 IP，SPE 能<b>为每一条被采样的指令</b>记录内存地址、cache 命中/miss、延迟。等于是把 Intel PEBS 那套 ARM 化。<b>arm_cmn</b> 是 Coherent Mesh Network 事件，能看整块 die 的 DRAM 带宽利用率。两个东西在虚拟机里都拿不到——因为它们暴露的信息可能泄漏物理主机的邻居工作负载，AWS 只在 <code>*.metal</code> 上开。要做这类深度分析，租一小时 <code>m8g.metal-24xl</code>（东京区约 $5.7/小时）就够。</p>
 <p><b>5️⃣ 对页面读者的直接指导。</b><br/>
-            如果你只是想知道服务是不是"真的忙"vs"只是等 IO / 等内存"，任意 M8g 规格都够，跑一行 <code>perf stat -a -e cycles,instructions -- sleep 10</code> 就能拿到 IPC。<b>不要因为"PMU 只有大机器有"这种想当然的说法放弃在小机器上做性能分析。</b>只有当你想同时看 top-down 的四类瓶颈（front-end stall、back-end stall、bad speculation、retiring）时，才需要至少 <code>24xlarge</code> 那 6 个计数器；想做指令级归因或量内存带宽，才需要 metal。</p>
+            如果你只是想知道服务是“真的忙”，还是“只是在等 IO / 等内存”，任意 M8g 规格都够，跑一行 <code>perf stat -a -e cycles,instructions -- sleep 10</code> 就能拿到 IPC。<b>不要因为“PMU 只有大机器有”这种想当然的说法，就放弃在小机器上做性能分析。</b>只有当你想同时看 top-down 的四类瓶颈（front-end stall、back-end stall、bad speculation、retiring）时，才需要至少 <code>24xlarge</code> 那 6 个计数器；想做指令级归因或量内存带宽，才需要 metal。</p>
 <p><b>6️⃣ 这份结果的时效性。</b><br/>
-            实测是 2026-09-22，AL2023 kernel 6.12。硬件计数器数量是 Neoverse V2 芯片固定属性，不会变；SPE / CMN 的开放策略是 AWS 决定的，理论上可能在未来 kernel/hypervisor 版本上放宽——所以本页会随时间失效，重要决定前请自己复现上面的复现步骤。</p>
+            实测是 2026-09-22，AL2023 kernel 6.12。硬件计数器数量是 Neoverse V2 芯片固定属性，不会变；SPE / CMN 的开放策略是 AWS 决定的，理论上可能在未来 kernel/hypervisor 版本上放宽——所以本页会随时间失效，做重要决定前，请按上面的复现步骤自己跑一遍。</p>
 <p style="margin-top:0.8rem; font-size:0.83rem; color:var(--text-mute);">
                 测试环境：Tokyo（ap-northeast-1a）· AL2023 kernel 6.12· 2026-09-22 ·
                 <a href="data/pmu-result-m8g.medium.txt" style="color:var(--text-dim); border-bottom:1px dashed var(--border-hi);">m8g.medium 原始输出</a> ·
@@ -360,7 +360,7 @@ ls /sys/devices/ | grep -i arm_cmn || echo "arm_cmn not present"</pre>
 </table>
 <h3 class="sub-h">ENA queue affinity</h3>
 <p>ENA 每个 RX/TX queue 一个 MSI-X IRQ，命名 <code>&lt;iface&gt;-Tx-Rx-&lt;idx&gt;</code>。AWS ENA best-practices 推荐：pin app 到<b>和 IRQ 同一个 vCPU</b>；RPS 核放<b>同 NUMA node</b>；<b>不要禁 <code>irqbalance</code></b>，用 <code>IRQBALANCE_BANNED_CPUS</code> 让它跳过你的 NAPI 核。<sup>[7]</sup></p>
-<p>Multi-NUMA Graviton 上默认 affinity 会把 IRQ 撒到两个 node——page 分配在错的 node。看 <code>rx_queue#_lpc_wrong_numa</code> 计数器，非 0 就要手动 pin。</p>
+<p>Multi-NUMA Graviton 上默认 affinity 会把 IRQ 撒到两个 node，导致 page 分配到错的 node。看 <code>rx_queue#_lpc_wrong_numa</code> 计数器，非 0 就要手动 pin。</p>
 </section>
 <!-- 9 -->
 <section class="content-section" id="psi">
@@ -380,7 +380,7 @@ ls /sys/devices/ | grep -i arm_cmn || echo "arm_cmn not present"</pre>
 </tbody>
 </table>
 <h3 class="sub-h">Trigger（用户态 poll）</h3>
-<p>写 <code>"some 150000 1000000"</code> 到文件，然后 <code>poll()</code> / <code>epoll()</code>。窗口必须 500 ms–10 s，非特权只能倍数 2 s。Facebook 的 <code>oomd</code> 就是靠 PSI trigger 做 early OOM。<sup>[5]</sup></p>
+<p>写 <code>"some 150000 1000000"</code> 到文件，然后 <code>poll()</code> / <code>epoll()</code>。窗口必须在 500 ms–10 s 之间，非特权用户只能用 2 s 的整数倍。Facebook 的 <code>oomd</code> 就是靠 PSI trigger 做 early OOM。<sup>[5]</sup></p>
 <div class="callout"><b>cgroup v2 vs 全局 PSI：</b>cgroup v2 挂载后，每个 cgroup 有自己的 <code>memory.pressure</code>（AL2023 默认 v2；AL2 要加 <code>systemd.unified_cgroup_hierarchy=1</code>）。系统 PSI 看着平静，但某容器已在 thrash——只有 cgroup PSI 能看到。K8s VPA、systemd-oomd、Facebook oomd 都靠这个决定杀谁。</div>
 </section>
 <!-- 10 -->

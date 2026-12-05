@@ -245,7 +245,7 @@ hits = sv.query_vectors(vectorBucketName=<span class="k">'my-vectors'</span>, in
 <tr><td><code>{"$and": [...]}</code> / <code>{"$or": [...]}</code></td><td>combinations; there are also <code>$ne $nin $exists</code></td></tr>
 </tbody>
 </table>
-<p>Watch the number of filter conditions:<code>$in</code>  with 3 values counts as 3 conditions, <mark>ENHANCED indexes: up to 100 per query</mark>.<span class="src">Docs · Metadata filtering</span> When a user belongs to many permission groups, merge them on the application side first.</p>
+<p>Watch the number of filter conditions:<code>$in</code>  with 3 values counts as 3 conditions, <mark>ENHANCED indexes: up to 100 per query</mark>.<span class="src">Docs · Metadata filtering</span> When a user belongs to many permission groups, merge the groups on the business side first to reduce the number of conditions.</p>
 </section>
 <section class="content-section" id="mode">
 <h2 class="section-title"><span>3</span> · ENHANCED: filter first, then search</h2>
@@ -324,7 +324,7 @@ hits = sv.query_vectors(vectorBucketName=<span class="k">'my-vectors'</span>, in
 <tr><td><b>Query requests</b></td><td>$2.50 / million requests</td><td>$2.70 / million requests</td><td> Each QueryVectors call</td></tr>
 <tr><td><b>Query data processed</b></td><td colspan="2"> Per index: first 100K vectors $0.004/TB · 100K–10M $0.002/TB · over 10M $0.0004/TB<br/> Frankfurt: $0.004285 / $0.002143 / $0.000429 per TB</td><td> Vectors in the index × processing size</td></tr>
 <tr><td><b>Full-text search text</b></td><td colspan="2">$0.00012 / TB (flat rate)</td><td>Full-text field size × number of vectors</td></tr>
-<tr><td><b>Returned data</b></td><td colspan="2">$0.01 / GB; first 512 KB per query free</td><td> Each result is billed at a minimum of 256 bytes</td></tr>
+<tr><td><b>Returned data</b></td><td colspan="2">$0.01 / GB; the first 512 KB of each query is free</td><td> Each result is billed at a minimum of 256 bytes</td></tr>
 </tbody>
 </table>
 <h3 class="sub-h">How big is one vector</h3>
@@ -352,7 +352,7 @@ hits = sv.query_vectors(vectorBucketName=<span class="k">'my-vectors'</span>, in
 <li><b>Example 3</b>: 10 million vectors in 1 index, each with 3 KB of full-text search text, 1 million hybrid searches per month → <mark>$107.79 / month</mark> + a one-time backfill of $5.72.<span class="src">Pricing page · Example 3</span></li>
 </ul>
 <p>Same 10 million vectors, a 10x difference: the difference is mainly in<b> Size of the index each query scans</b>. If your workload already queries by department or tenant,<b>Split into multiple smaller indexes</b> is much cheaper. The repo's <code>tools/cost_estimate.py</code> It uses the same algorithm as the pricing page; the tests check against these two examples.</p>
-<div class="callout warn"><b>Costs not on the S3 Vectors bill</b>: embedding (Bedrock charges per token), OCR (Textract charges per page), Lambda, SQS, and the LLM used for answers. For backfilling existing data at the hundreds-of-TB scale,<b>These are usually far more expensive than S3 Vectors itself</b>, which must be estimated separately.</div>
+<div class="callout warn"><b>Costs not on the S3 Vectors bill</b>: embeddings (Bedrock charges per token), OCR (Textract charges per page), Lambda, SQS, and the LLM used for answering. When backfilling hundreds of TB of existing data,<b>These are usually far more expensive than S3 Vectors itself</b>, which must be estimated separately.</div>
 </section>
 <section class="content-section" id="calc">
 <h2 class="section-title"><span>7</span> · Do the math</h2>
@@ -409,7 +409,6 @@ hits = sv.query_vectors(vectorBucketName=<span class="k">'my-vectors'</span>, in
 <li><b>Answer (optional)</b>: The LLM answers from the retrieved chunks and cites sources; if nothing is found, it says so.</li>
 </ol></div>
 </div>
-
 <h3 class="sub-h">Sync mechanism: how Lambda decides in steps 3~6</h3>
 <div class="dg">
 <div class="dec">
@@ -438,7 +437,7 @@ hits = sv.query_vectors(vectorBucketName=<span class="k">'my-vectors'</span>, in
 </div>
 <ul>
 <li><b>Fails partway through writing</b>: Chunk 0 is still old, so the next check detects the mismatch and rewrites it.</li>
-<li><b>Fails partway through deleting</b>: The remaining chunks are still one contiguous range, so the next run scans up from 0, finds all of them, and then deletes them.</li>
+<li><b>Fails partway through deleting</b>: What remains is still one contiguous block. Next time, search upward from 0 and delete only after finding them all.</li>
 <li><b>No need to scan the whole index</b>: Fetched directly by key, so the cost of processing a file doesn't depend on index size.</li>
 </ul>
 <div class="callout"><b>Why the Lambda role needs <code>s3:ListBucket</code>?</b>Without this permission, a HEAD on a deleted object returns <b>403</b>, not 404. The indexer then can't tell "deleted" from "no permission", and delete events keep failing. ListBucket is only a read permission, so it doesn't break the "read-only source bucket" requirement.</div>
@@ -476,7 +475,7 @@ hits = sv.query_vectors(vectorBucketName=<span class="k">'my-vectors'</span>, in
 <ul>
 <li><b>CLASSIC index + a very narrow filter</b> → Too few results, or even none. Switch to ENHANCED.</li>
 <li><b>Putting large text in filterable metadata</b> → Writes fail with 400 when over the limit, and you pay for it on every query. Put the source text chunks in <code>nonFilterableMetadataKeys</code>.</li>
-<li><b>Frequently overwriting or deleting the same set of keys</b> → Old data temporarily counts toward the index size,<mark>Query costs temporarily go up</mark>.<span class="src">Pricing page</span></li>
+<li><b>Frequently overwriting or deleting the same set of keys</b> → Old data temporarily counts toward the index size,<mark>Query costs also rise temporarily</mark>.<span class="src">Pricing page</span></li>
 <li><b>Writing one vector at a time</b> → Each PUT is billed at a minimum of 128 KB. Write in batches, up to 500 per call.</li>
 <li><b>The boto3 bundled with Lambda is too old</b> → No <code>queryTexts</code>, <code>returnScores</code>. Include a recent boto3 in the deployment package.</li>
 <li><b>Running ListVectors for every object processed</b> → Breaks down once the index gets large. Use fixed-format keys (<code>doc_id#sequence number</code>), fetched directly by key.</li>
@@ -495,7 +494,7 @@ hits = sv.query_vectors(vectorBucketName=<span class="k">'my-vectors'</span>, in
 <tr><td><b>topK</b></td><td> Returns the top K closest matches</td></tr>
 <tr><td><b>Metadata</b></td><td> Labels attached to vectors: department, permission groups, path, source text snippet…</td></tr>
 <tr><td><b>Filterable / non-filterable</b></td><td> Whether you can filter on it in queries; non-filterable fields are only returned with results and don't count toward query processing</td></tr>
-<tr><td><b>BM25</b></td><td> A classic keyword scoring method: the more often a query term appears and the rarer it is, the higher the score</td></tr>
+<tr><td><b>BM25</b></td><td> A classic keyword scoring method: the more often query terms appear in a document, and the rarer they are across all documents, the higher the score</td></tr>
 <tr><td><b>RRF</b></td><td> Merges two rankings into one: each result gets points based on its position in both rankings</td></tr>
 <tr><td><b>ENHANCED / CLASSIC</b></td><td> Index modes: filter first, then search / filter while searching</td></tr>
 <tr><td><b>ETag</b></td><td> S3's "fingerprint" for each object version; when the content changes, the ETag changes</td></tr>

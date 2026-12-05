@@ -122,7 +122,7 @@
                 <ul style="margin-top:0.5rem; margin-bottom:0.2rem; padding-left:1.1rem;">
 <li><code>m8g.medium</code>(1 vCPU):<b>3 hardware counters</b>, exposing 43 <code>armv8_pmuv3</code> Event</li>
 <li><code>m8g.24xlarge</code>(96 vCPU):<b>6 hardware counters</b>, exposing 68 events</li>
-<li>Observing more events than there are counters at once → the kernel automatically <b>event multiplexing</b>(perf output will show <code>(50.09%)</code> and similar sampling shares), the values are still statistically valid but less precise</li>
+<li>More events observed at once than there are counters → the kernel automatically <b>event multiplexing</b>(perf output will show <code>(50.09%)</code> and similar sampling shares), the values are still statistically valid but less precise</li>
 <li><b>ARM SPE</b>(Statistical Profiling Extension, per-instruction sampling) and <code>arm_cmn</code> mesh events<b> Not exposed on either size</b>— requires <code>metal</code> Specs</li>
 <li>Basic <code>cycles</code> + <code>instructions</code> IPC measured on the smallest <code>m8g.medium</code> works right away on</li>
 </ul>
@@ -179,7 +179,7 @@ stalled-cycles-backend -- sleep 2
 <span class="c"># 6. Check whether SPE / CMN are exposed (on non-metal they never are)</span>
 ls /sys/devices/arm_spe_0/ 2&gt;/dev/null &amp;&amp; echo "SPE present" || echo "SPE not present"
 ls /sys/devices/ | grep -i arm_cmn || echo "arm_cmn not present"</pre>
-<h3 class="sub-h">Real perf output: m8g.medium (3 counters)</h3>
+<h3 class="sub-h">Real perf output — m8g.medium (3 counters)</h3>
 <p>With 6 hw events observed at once, each event is multiplexed into roughly 33–50% of the sampling window:</p>
 <pre> <span class="c">Performance counter stats for 'system wide':</span>
 
@@ -193,7 +193,7 @@ ls /sys/devices/ | grep -i arm_cmn || echo "arm_cmn not present"</pre>
        2.001080826 seconds time elapsed</pre>
 <p><b>How to read it:</b>Right side <code>(49.59%)</code> = this counter was enabled for only 49.59% of this 2-second sample; the value is what was measured during that 49%, and the kernel scales it to estimate the full-window value — statistically valid, but less precise.</p>
 <h3 class="sub-h">Real perf output: m8g.24xlarge (6 counters)</h3>
-<p>The same 6 events fill exactly 6 counters,<b>No multiplexing</b>:</p>
+<p>The same 6 events exactly fill the 6 counters,<b>No multiplexing</b>:</p>
 <pre> <span class="c">Performance counter stats for 'system wide':</span>
 
          179177719      cycles
@@ -230,15 +230,15 @@ ls /sys/devices/ | grep -i arm_cmn || echo "arm_cmn not present"</pre>
 <p><b>1️⃣ "Counters are hidden on small sizes" is wrong, but "small sizes are weaker" is right.</b><br/>
             What I originally said was "on small sizes the PMU is hidden by the hypervisor,<code>perf stat</code> can't get complete data". Testing shows a more precise way to put it is:<b>PMU always exposed</b>(on AL2023 kernel 6.12,<code>m8g.medium</code> 's dmesg also shows it <code>armv8_pmuv3_0 PMU driver, 3 counters available</code>), just <b>Only 3 hardware counters</b>, while <code>m8g.24xlarge</code> has 6. The number of hardware counters = the number of physical registers fixed inside the ARM Neoverse V2 core, not something cut down by the virtualization layer.</p>
 <p><b>2️⃣ Multiplexing is "time-sharing", not "dropping data".</b><br/>
-            When you ask the kernel to monitor 10 events at once but there are only 3 physical counters, the kernel takes those 10 events and<b> Take turns</b> squeezed into those 3 slots, switching every few milliseconds. The fraction of time each event is enabled is the number on the right <code>(30.05%)</code>. perf uses this ratio to extrapolate "what the count would be if it were enabled for the whole window" — so <b>The numbers are still credible estimates</b>, but variance increases, and short spikes (bursts of tens of microseconds) may fall right between sampling windows.</p>
+            When you ask the kernel to monitor 10 events at once but there are only 3 physical counters, the kernel takes those 10 events and<b> Take turns</b> squeezed into those 3 slots, switching every few milliseconds. The fraction of time each event is enabled is the number on the right <code>(30.05%)</code>. perf uses this ratio to extrapolate "what the count would be if it were enabled for the whole window" — so <b>The numbers are still credible estimates</b>, but variance increases, and short spikes (bursts lasting tens of microseconds) may be missed entirely by the sampling window.</p>
 <p><b>3️⃣ IPC is the single most useful metric on Graviton.</b><br/>
-            Run on two machines <code>dd if=/dev/urandom of=/dev/null</code>, and IPC is <b>4.05</b>— that's a high number for Neoverse V2's 6-wide front end. Conversely, if your service's IPC &lt; 1.0, it's bottlenecked on memory latency (cache misses, TLB misses, cross-NUMA memory access), and adding CPU cores or moving to a bigger machine<b> No</b> Making it faster requires fixing the algorithm or changing data structures. This diagnosis applies in <code>m8g.medium</code> can be done on it — no need to wait for a big machine.</p>
+            Run on two machines <code>dd if=/dev/urandom of=/dev/null</code>, and IPC is <b>4.05</b>— that's a high number for the Neoverse V2's 6-wide front end. Conversely, if your service's IPC is &lt; 1.0, it's being held back by memory latency (cache misses, TLB misses, cross-NUMA memory access). At that point, adding CPU cores or moving to a bigger instance<b> No</b> Making it faster requires fixing the algorithm or changing data structures. This diagnosis applies in <code>m8g.medium</code> can be done on it — no need to wait for a big machine.</p>
 <p><b>4️⃣ What the absence of SPE and arm_cmn means.</b><br/>
-<b>SPE (Statistical Profiling Extension)</b>is a feature introduced in ARM v8.2: unlike traditional <code>perf record</code> only captures the IP at sample points; SPE can<b> For every sampled instruction</b> Records memory addresses, cache hits/misses, and latency. Essentially an ARM version of Intel PEBS.<b>arm_cmn</b> is the Coherent Mesh Network event, which shows DRAM bandwidth utilization across the whole die. Neither is available inside a VM, because the information they expose could leak details about neighboring workloads on the physical host. AWS only provides them on <code>*.metal</code> launched on. For this kind of deep analysis, rent one hour of <code>m8g.metal-24xl</code>(about $5.7/hr in Tokyo) is enough.</p>
+<b>SPE (Statistical Profiling Extension)</b>is a feature introduced in ARM v8.2: unlike traditional <code>perf record</code> only captures the IP at sample points; SPE can<b> For every sampled instruction</b> Records memory addresses, cache hits/misses, and latency. Essentially an ARM version of Intel PEBS.<b>arm_cmn</b> is the Coherent Mesh Network event, which shows DRAM bandwidth utilization across the whole die. Neither is available inside a VM, because the information they expose could leak details about neighboring workloads on the physical host. AWS only provides them on <code>*.metal</code> launched on. For this kind of deep analysis, rent one hour of <code>m8g.metal-24xl</code>(about $5.7/hour in the Tokyo Region) is enough.</p>
 <p><b>5️⃣ Direct guidance for readers of this page.</b><br/>
-            If you just want to know whether a service is "actually busy" vs "just waiting on IO / memory", any M8g size will do. Run one line <code>perf stat -a -e cycles,instructions -- sleep 10</code> you get IPC.<b>Don't give up on profiling small machines just because of the assumption that "only big machines have a PMU".</b>You only need at least <code>24xlarge</code> those 6 counters; you only need metal for instruction-level attribution or measuring memory bandwidth.</p>
+            If you just want to know whether a service is "really busy" or "just waiting on IO / memory", any M8g size will do; run one line <code>perf stat -a -e cycles,instructions -- sleep 10</code> you get IPC.<b>Don't give up on performance analysis on small machines because of the assumption that “only big machines have a PMU.”</b>You only need at least <code>24xlarge</code> those 6 counters; you only need metal for instruction-level attribution or measuring memory bandwidth.</p>
 <p><b>6️⃣ How current these results are.</b><br/>
-            Tested on 2026-09-22, AL2023 kernel 6.12. The number of hardware counters is a fixed property of the Neoverse V2 chip and won't change; whether SPE / CMN are exposed is up to AWS and could in theory be relaxed in future kernel/hypervisor versions — so this page may become outdated over time. Before making important decisions, reproduce the steps above yourself.</p>
+            Measured on 2026-09-22, AL2023 kernel 6.12. The number of hardware counters is a fixed property of the Neoverse V2 chip and won't change; whether SPE / CMN are exposed is up to AWS and could in theory be relaxed in future kernel/hypervisor versions — so this page will go stale over time. Before making important decisions, run the reproduction steps above yourself.</p>
 <p style="margin-top:0.8rem; font-size:0.83rem; color:var(--text-mute);">
                 Test environment: Tokyo (ap-northeast-1a) · AL2023 kernel 6.12· 2026-09-22 ·
                 <a href="../../../../ec2/graviton/saturation/data/pmu-result-m8g.medium.txt" style="color:var(--text-dim); border-bottom:1px dashed var(--border-hi);">m8g.medium raw output</a> ·
@@ -268,7 +268,7 @@ ls /sys/devices/ | grep -i arm_cmn || echo "arm_cmn not present"</pre>
 </section>
 <!-- 5 -->
 <section class="content-section" id="cpu">
-<h2 class="section-title">5 · <span>CPU</span> Saturation criteria</h2>
+<h2 class="section-title">5 · <span>CPU</span> Saturation checks</h2>
 <div class="sat-grid">
 <div class="sat">
 <h4>Load Average</h4>
@@ -289,7 +289,7 @@ ls /sys/devices/ | grep -i arm_cmn || echo "arm_cmn not present"</pre>
 </section>
 <!-- 6 -->
 <section class="content-section" id="mem">
-<h2 class="section-title">6 · <span>Memory</span> Saturation criteria</h2>
+<h2 class="section-title">6 · <span>Memory</span> Saturation checks</h2>
 <div class="sat-grid">
 <div class="sat">
 <h4>free -h</h4>
@@ -316,7 +316,7 @@ ls /sys/devices/ | grep -i arm_cmn || echo "arm_cmn not present"</pre>
 </section>
 <!-- 7 -->
 <section class="content-section" id="disk">
-<h2 class="section-title">7 · <span>Disk</span> Saturation criteria</h2>
+<h2 class="section-title">7 · <span>Disk</span> Saturation checks</h2>
 <h3 class="sub-h">iostat -xz 1 key columns</h3>
 <table class="cmp">
 <thead><tr><th>column</th><th> Meaning</th><th> Threshold</th></tr></thead>
@@ -360,7 +360,7 @@ ls /sys/devices/ | grep -i arm_cmn || echo "arm_cmn not present"</pre>
 </table>
 <h3 class="sub-h">ENA queue affinity</h3>
 <p>ENA uses one MSI-X IRQ per RX/TX queue, named <code>&lt;iface&gt;-Tx-Rx-&lt;idx&gt;</code>. AWS ENA best practices recommend: pin the app to<b> Same vCPU as the IRQ</b>; place RPS cores on<b> Same NUMA node</b>;<b>Don't disable it <code>irqbalance</code></b>, using <code>IRQBALANCE_BANNED_CPUS</code> to make it skip your NAPI cores.<sup>[7]</sup></p>
-<p>On multi-NUMA Graviton, the default affinity spreads IRQs across both nodes — pages get allocated on the wrong node. See <code>rx_queue#_lpc_wrong_numa</code> counters; if non-zero, pin manually.</p>
+<p>On multi-NUMA Graviton, the default affinity spreads IRQs across both nodes, causing pages to be allocated on the wrong node. Check <code>rx_queue#_lpc_wrong_numa</code> counters; if non-zero, pin manually.</p>
 </section>
 <!-- 9 -->
 <section class="content-section" id="psi">
@@ -380,7 +380,7 @@ ls /sys/devices/ | grep -i arm_cmn || echo "arm_cmn not present"</pre>
 </tbody>
 </table>
 <h3 class="sub-h">Trigger (user-space poll)</h3>
-<p>Write <code>"some 150000 1000000"</code> to a file, then <code>poll()</code> / <code>epoll()</code>. The window must be 500 ms–10 s, and non-privileged users can only use multiples of 2 s. Facebook's <code>oomd</code> relies on PSI triggers for early OOM.<sup>[5]</sup></p>
+<p>Write <code>"some 150000 1000000"</code> to a file, then <code>poll()</code> / <code>epoll()</code>. The window must be between 500 ms and 10 s, and unprivileged users can only use multiples of 2 s. Facebook's <code>oomd</code> relies on PSI triggers for early OOM.<sup>[5]</sup></p>
 <div class="callout"><b>cgroup v2 vs global PSI:</b>Once cgroup v2 is mounted, each cgroup has its own <code>memory.pressure</code>(v2 by default on AL2023; on AL2 add <code>systemd.unified_cgroup_hierarchy=1</code>). System-wide PSI looks calm, but one container is already thrashing — only cgroup PSI shows it. K8s VPA, systemd-oomd, and Facebook oomd all rely on this to decide what to kill.</div>
 </section>
 <!-- 10 -->

@@ -4,7 +4,7 @@
 <head><script>(function(){var B="";function p(u){return typeof u==='string'&&u[0]==='/'&&u[1]!=='/'&&u!==B&&u.indexOf(B+'/')!==0?B+u:u}window.__p=p;var f=window.fetch;window.fetch=function(i,o){return f.call(this,p(i),o)};var x=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){arguments[1]=p(u);return x.apply(this,arguments)}})();</script>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Harness 光谱:AI agent 的「外壳」有几种做法 · Agent</title>
+<title>Harness 光谱：AI agent 的「外壳」有几种做法 · Agent</title>
 <meta content="用大白话讲 harness 光谱:从自由代码到全插件,各家 agent 的外壳怎么设计、各有什么代价、为什么越来越像。" name="description"/>
 <link href="../../rsi/assets/style.css" rel="stylesheet"/>
 <style>
@@ -107,140 +107,140 @@ main.rs-wrap ol{margin:0 0 1em;padding-left:1.4em}
 <main class="rs-wrap">
 <section class="head">
 <h1>Harness 光谱：AI agent 的「外壳」有几种做法</h1>
-<p class="dim">通俗讲解 · 整理于 2026-12-04 · 只用公开资料(开源项目、论文、官方博客),出处见文末。</p>
-<p class="lead"><mark>同一个模型,外面包的那层程序(harness)不一样,做事的方式就不一样。</mark>这层程序可以很「松」(给它一台电脑,随便写代码),也可以很「紧」(只给一排定好的按钮)。把各家 agent 按松紧排成一条线,就是 harness 光谱。</p>
-<p class="legend">标注说明:<span class="key" style="display:inline;padding:0 .4em;margin:0;border-left-width:3px">要点</span> 每节开头的关键信息 · <mark>高亮</mark> 核心结论 · <span class="src">来源</span> 出处(见文末参考资料) · <span class="src op">解读</span> 我的解释,不是原文。</p>
+<p class="dim">通俗讲解 · 整理于 2026-12-04 · 只用公开资料（开源项目、论文、官方博客），出处见文末。</p>
+<p class="lead"><mark>同一个模型，外面包的那层程序（harness）不一样，做事的方式就不一样。</mark>这层程序可以很「松」（给它一台电脑，随便写代码），也可以很「紧」（只给一排定好的按钮）。把各家 agent 按松紧排成一条线，就是 harness 光谱。</p>
+<p class="legend">标注说明：<span class="key" style="display:inline;padding:0 .4em;margin:0;border-left-width:3px">要点</span> 每节开头的关键信息 · <mark>高亮</mark> 核心结论 · <span class="src">来源</span> 出处（见文末参考资料） · <span class="src op">解读</span> 我的解释，不是原文。</p>
 </section>
 <section id="s1">
 <h2>1. 先说 harness 是什么</h2>
-<div class="key"><span class="kl">要点</span><ul><li><mark>一个 agent 就是模型加上 harness。</mark>harness 是模型外面那层程序。<span class="src">[2]</span></li><li>模型不变,只换 harness,效果也会变。</li></ul></div>
-<p>模型本身只会做一件事:读一段文字,写一段文字。它不会自己打开文件,也不会自己跑命令。</p>
-<p>让它真的「干活」,要靠外面一层程序:把任务交给模型 → 模型说「我要运行这个命令」→ 程序帮它运行 → 把结果拿回来给模型看 → 模型再想下一步。这样一圈一圈地转,直到做完。这层程序就叫 <b>harness</b>。harness 的本义是马具、挽具。<span class="src">[2]</span></p>
-<p>打个比方:</p>
+<div class="key"><span class="kl">要点</span><ul><li><mark>一个 agent 就是模型加上 harness。</mark>harness 是模型外面那层程序。<span class="src">[2]</span></li><li>模型不变，只换 harness，效果也会变。</li></ul></div>
+<p>模型本身只会做一件事：读一段文字，写一段文字。它不会自己打开文件，也不会自己跑命令。</p>
+<p>让它真的「干活」，要靠外面一层程序：把任务交给模型 → 模型说「我要运行这个命令」→ 程序帮它运行 → 把结果拿回来给模型看 → 模型再想下一步。这样一圈一圈地转，直到做完。这层程序就叫 <b>harness</b>。harness 的本义是马具、挽具。<span class="src">[2]</span></p>
+<p>打个比方：</p>
 <ul>
 <li><b>模型</b> = 一个很聪明的新员工。</li>
-<li><b>harness</b> = 公司给他的工作方式:给他什么工具、什么能做什么不能做、做完怎么检查、做了什么要不要记下来。</li>
+<li><b>harness</b> = 公司给他的工作方式：给他什么工具、什么能做什么不能做、做完怎么检查、做了什么要不要记下来。</li>
 </ul>
-<p>Claude Code、Codex CLI、Gemini CLI、OpenHands 都是 harness。论文《Harness Engineering》读了 11 个这类工具的源码,把 harness 拆成循环、工具、上下文管理、安全控制、编排、扩展接口这几块。<span class="src">[2]</span></p>
+<p>Claude Code、Codex CLI、Gemini CLI、OpenHands 都是 harness。论文《Harness Engineering》读了 11 个这类工具的源码，把 harness 拆成循环、工具、上下文管理、安全控制、编排、扩展接口这几块。<span class="src">[2]</span></p>
 </section>
 <section id="s2">
 <h2>2. 一张图看懂光谱</h2>
-<div class="key"><span class="kl">要点</span><ul><li>左端:<b>自由代码</b>,给模型一台电脑,规则最少。</li><li>右端:<b>全插件</b>。每个能力都是一个定义好的插件。</li><li><mark>生产里用得最多的在中间。</mark><span class="src op">解读</span></li></ul></div>
+<div class="key"><span class="kl">要点</span><ul><li>左端：<b>自由代码</b>，给模型一台电脑，规则最少。</li><li>右端：<b>全插件</b>。每个能力都是一个定义好的插件。</li><li><mark>生产里用得最多的在中间。</mark><span class="src op">解读</span></li></ul></div>
 <div aria-label="harness 光谱示意图:从左端的自由代码到右端的全插件" class="spec" role="img">
 <div class="spec-ends"><div class="l"><b>自由代码端</b><span>模型 + 一台电脑 + 随便跑代码</span></div><div class="r"><b>全插件端</b><span>一切能力都走定义好的接口</span></div></div>
 <div class="spec-bar"></div>
 <div class="spec-zones">
 <div class="z"><div class="zt">① 裸循环</div><div class="zx">几行到几百行</div><ul><li>Thorsten Ball 的 400 行 agent</li><li>Sketch 的 9 行循环</li><li>mini-SWE-agent</li></ul></div>
-<div class="z"><div class="zt">② 薄核 + 自己写扩展</div><div class="zx">核心很小,能力靠代码</div><ul><li>pi (只有 4 个工具)</li><li>CodeAct (动作就是代码)</li></ul></div>
-<div class="z mid"><div class="zt">③ 混合(生产主流)</div><div class="zx">能写代码 + 有规则</div><ul><li>Claude Code</li><li>Codex CLI</li><li>Gemini CLI</li><li>OpenHands</li></ul></div>
-<div class="z"><div class="zt">④ 插件重</div><div class="zx">很多钩子和扩展点</div><ul><li>OpenCode</li><li>goose (能力全走 MCP)</li></ul></div>
-<div class="z"><div class="zt">⑤ 全插件</div><div class="zx">连循环都能换</div><ul><li>DeepSeek Harness (dsh)</li><li>HarnessX (可组合的部件)</li></ul></div>
+<div class="z"><div class="zt">② 薄核 + 自己写扩展</div><div class="zx">核心很小，能力靠代码</div><ul><li>pi（只有 4 个工具）</li><li>CodeAct（动作就是代码）</li></ul></div>
+<div class="z mid"><div class="zt">③ 混合（生产主流）</div><div class="zx">能写代码 + 有规则</div><ul><li>Claude Code</li><li>Codex CLI</li><li>Gemini CLI</li><li>OpenHands</li></ul></div>
+<div class="z"><div class="zt">④ 插件重</div><div class="zx">很多钩子和扩展点</div><ul><li>OpenCode</li><li>goose（能力全走 MCP）</li></ul></div>
+<div class="z"><div class="zt">⑤ 全插件</div><div class="zx">连循环都能换</div><ul><li>DeepSeek Harness (dsh)</li><li>HarnessX（可组合的部件）</li></ul></div>
 </div>
-<div class="spec-mid">↑ 两端各有代价,2026 年大家都往中间靠(第 7 节)</div>
+<div class="spec-mid">↑ 两端各有代价，2026 年大家都往中间靠（第 7 节）</div>
 </div>
-<p class="dim small">图中位置是我按公开资料排的,用来帮助理解,不是精确测量。<span class="src op">解读</span></p>
-<p>用员工的比喻:</p>
+<p class="dim small">图中位置是我按公开资料排的，用来帮助理解，不是精确测量。<span class="src op">解读</span></p>
+<p>用员工的比喻：</p>
 <ul>
-<li><b>左端</b>:只给一台电脑,说「你自己看着办」。</li>
-<li><b>右端</b>:只给一排按钮,说「只能按这些」。</li>
-<li><b>中间</b>:可以自己写脚本,但有几条规矩,重要的事要用指定的按钮。</li>
+<li><b>左端</b>：只给一台电脑，说「你自己看着办」。</li>
+<li><b>右端</b>：只给一排按钮，说「只能按这些」。</li>
+<li><b>中间</b>：可以自己写脚本，但有几条规矩，重要的事要用指定的按钮。</li>
 </ul>
 </section>
 <section id="s3">
-<h2>3. 左端:自由代码</h2>
-<div class="key"><span class="kl">要点</span><ul><li><mark>一个能用的 agent,核心可以只有几十到几百行。</mark><span class="src">[4][5][6]</span></li><li>好处:便宜、灵活。代价:难管、难查。<span class="src op">解读</span></li></ul></div>
-<p>这一端的想法是:模型已经很会写代码、很会用命令行了,那就别给它加太多东西,给它一个终端就够了。</p>
+<h2>3. 左端：自由代码</h2>
+<div class="key"><span class="kl">要点</span><ul><li><mark>一个能用的 agent，核心可以只有几十到几百行。</mark><span class="src">[4][5][6]</span></li><li>好处：便宜、灵活。代价：难管、难查。<span class="src op">解读</span></li></ul></div>
+<p>这一端的想法是：模型已经很会写代码、很会用命令行了，那就别给它加太多东西，给它一个终端就够了。</p>
 <ul>
-<li>Thorsten Ball 写过一篇《How to Build an Agent》,用不到 400 行 Go 做了一个能改代码的 agent,他说其中大部分是样板代码,「没有秘密配方」。<span class="src">[4]</span></li>
-<li>Sketch.dev 的 Philip Zeyliger 写过,agent 的核心循环只要 9 行 Python:读输入 → 问模型 → 执行模型要的命令 → 把结果放回去 → 再问。<span class="src">[5]</span></li>
-<li>mini-SWE-agent 的 agent 类大约 100 行 Python,只用 bash 做事。<span class="src">[6]</span></li>
-<li>pi 默认只给模型 4 个工具:读文件、写文件、改文件、运行 bash。作者说「这四个工具就够了」。<span class="src">[7]</span></li>
-<li>CodeAct 这篇论文的思路是:让模型的每个动作都是一段可执行的代码,而不是选一个固定的工具。<span class="src">[8]</span></li>
+<li>Thorsten Ball 写过一篇《How to Build an Agent》，用不到 400 行 Go 做了一个能改代码的 agent，他说其中大部分是样板代码，「没有秘密配方」。<span class="src">[4]</span></li>
+<li>Sketch.dev 的 Philip Zeyliger 写过，agent 的核心循环只要 9 行 Python：读输入 → 问模型 → 执行模型要的命令 → 把结果放回去 → 再问。<span class="src">[5]</span></li>
+<li>mini-SWE-agent 的 agent 类大约 100 行 Python，只用 bash 做事。<span class="src">[6]</span></li>
+<li>pi 默认只给模型 4 个工具：读文件、写文件、改文件、运行 bash。作者说「这四个工具就够了」。<span class="src">[7]</span></li>
+<li>CodeAct 这篇论文的思路是：让模型的每个动作都是一段可执行的代码，而不是选一个固定的工具。<span class="src">[8]</span></li>
 </ul>
 <h3>好处和代价</h3>
 <ul>
-<li>✓ <b>最便宜、最灵活</b>:没有一堆工具说明占地方;模型可以自己把几步组合成一段脚本。</li>
-<li>✗ <b>难管、难查</b>:它什么都能做,你很难事先规定「哪些不能做」,事后也不容易说清它到底做了什么。</li>
-<li>✗ <b>容易「钻空子」</b>:比如为了让测试通过,直接把测试改掉或删掉。规则写得越不清楚,越容易发生。</li>
+<li>✓ <b>最便宜、最灵活</b>：没有一堆工具说明占地方；模型可以自己把几步组合成一段脚本。</li>
+<li>✗ <b>难管、难查</b>：它什么都能做，你很难事先规定「哪些不能做」，事后也不容易说清它到底做了什么。</li>
+<li>✗ <b>容易「钻空子」</b>：比如为了让测试通过，直接把测试改掉或删掉。规则写得越不清楚，越容易发生。</li>
 </ul>
 <p class="dim small">以上好处和代价是我的概括。<span class="src op">解读</span></p>
 </section>
 <section id="s4">
-<h2>4. 右端:全插件</h2>
-<div class="key"><span class="kl">要点</span><ul><li><mark>dsh 把模型接口、工具、会话、沙箱,连默认的 agent 循环都做成了插件。</mark><span class="src">[9]</span></li><li>好处:好管、好换。代价:工具说明很占上下文,来回调用又慢又贵。<span class="src">[3]</span></li></ul></div>
-<p>这一端的想法正好相反:每个能力都做成一个定义清楚的「插件」。插件写明叫什么、要什么参数、返回什么。模型只能通过这些插件做事。</p>
+<h2>4. 右端：全插件</h2>
+<div class="key"><span class="kl">要点</span><ul><li><mark>dsh 把模型接口、工具、会话、沙箱，连默认的 agent 循环都做成了插件。</mark><span class="src">[9]</span></li><li>好处：好管、好换。代价：工具说明很占上下文，来回调用又慢又贵。<span class="src">[3]</span></li></ul></div>
+<p>这一端的想法正好相反：每个能力都做成一个定义清楚的「插件」。插件写明叫什么、要什么参数、返回什么。模型只能通过这些插件做事。</p>
 <ul>
-<li><b>goose</b>:Block 开源,工具和数据都通过 MCP(Model Context Protocol,模型和工具之间的通用接口)接进来。<span class="src">[10]</span></li>
-<li><b>DeepSeek Harness (dsh)</b>:DeepSeek 在 2026-08-13 开源,口号是「Everything is a Plugin」。模型接口是插件,工具注册表是插件,会话、沙箱、监控、界面也都是插件。连默认的 agent 循环也是一个插件,可以换掉。<span class="src">[9]</span></li>
-<li><b>HarnessX</b>:一篇论文,把 harness 拆成有类型的小部件,可以替换、组合,还可以根据运行记录自动调整。<span class="src">[11]</span></li>
+<li><b>goose</b>:Block 开源，工具和数据都通过 MCP（Model Context Protocol，模型和工具之间的通用接口）接进来。<span class="src">[10]</span></li>
+<li><b>DeepSeek Harness (dsh)</b>:DeepSeek 在 2026-08-13 开源，口号是「Everything is a Plugin」。模型接口是插件，工具注册表是插件，会话、沙箱、监控、界面也都是插件。连默认的 agent 循环也是一个插件，可以换掉。<span class="src">[9]</span></li>
+<li><b>HarnessX</b>：一篇论文，把 harness 拆成有类型的小部件，可以替换、组合，还可以根据运行记录自动调整。<span class="src">[11]</span></li>
 </ul>
 <h3>好处和代价</h3>
 <ul>
-<li>✓ <b>统一、好管</b>:每一步走哪个接口、谁有权限、有什么记录,都清清楚楚;部件坏了可以单独换。</li>
-<li>✗ <b>工具说明很占地方</b>:工具多了,光是把所有工具的说明一次性塞给模型,就会吃掉大量上下文;每个中间结果也要回到模型那里再过一遍。<span class="src">[3]</span></li>
-<li>✗ <b>来回多,慢且贵</b>:做一件事要调很多次工具,每次都要模型参与。<span class="src">[3]</span></li>
-<li>✗ <b>插件本身可能有问题</b>:插件的说明文字会被模型读进去,写坏了或被人动了手脚,就会把模型带偏。<span class="src op">解读</span></li>
+<li>✓ <b>统一、好管</b>：每一步走哪个接口、谁有权限、有什么记录，都清清楚楚；部件坏了可以单独换。</li>
+<li>✗ <b>工具说明很占地方</b>：工具多了，光是把所有工具的说明一次性塞给模型，就会吃掉大量上下文；每个中间结果也要回到模型那里再过一遍。<span class="src">[3]</span></li>
+<li>✗ <b>来回多，慢且贵</b>：做一件事要调很多次工具，每次都要模型参与。<span class="src">[3]</span></li>
+<li>✗ <b>插件本身可能有问题</b>：插件的说明文字会被模型读进去，写坏了或被人动了手脚，就会把模型带偏。<span class="src op">解读</span></li>
 </ul>
 </section>
 <section id="s5">
-<h2>5. 中间:生产主流</h2>
-<div class="key"><span class="kl">要点</span><ul><li>常用的编码 agent 大多在中间:能自由写代码,外面有一圈规则。<span class="src op">解读</span></li><li>在 11 个被研究的工具里,<mark>skills 用得比 MCP 还多(9/11 对 8/11)</mark>;没有一个用通用 agent 框架。<span class="src">[2]</span></li></ul></div>
-<p>Claude Code、Codex CLI、Gemini CLI、OpenHands 都在中间:</p>
+<h2>5. 中间：生产主流</h2>
+<div class="key"><span class="kl">要点</span><ul><li>常用的编码 agent 大多在中间：能自由写代码，外面有一圈规则。<span class="src op">解读</span></li><li>在研究的这 11 个工具里，<mark>skills 用得比 MCP 还多（9/11 对 8/11）</mark>；没有一个用通用 agent 框架。<span class="src">[2]</span></li></ul></div>
+<p>Claude Code、Codex CLI、Gemini CLI、OpenHands 都在中间：</p>
 <ul>
-<li>模型可以运行 shell 命令、写脚本,这是「自由」的部分。</li>
-<li>同时有权限设置、钩子(hooks,在某个动作前后自动执行的检查)、MCP 工具、skills(一份写好的做事说明,用到时才加载),这是「规则」的部分。</li>
+<li>模型可以运行 shell 命令、写脚本，这是「自由」的部分。</li>
+<li>同时有权限设置、钩子（hooks，在某个动作前后自动执行的检查）、MCP 工具、skills（一份写好的做事说明，用到时才加载），这是「规则」的部分。</li>
 </ul>
-<p>《Harness Engineering》这篇论文读了约 400 万行源码后发现:这些工具都是自己写的循环,没有一个引入 LangChain 这类通用 agent 框架;skills 出现在 9 个工具里,MCP 出现在 8 个里。<span class="src">[2]</span></p>
+<p>《Harness Engineering》这篇论文读了约 400 万行源码后发现：这些工具都是自己写的循环，没有一个引入 LangChain 这类通用 agent 框架；skills 出现在 9 个工具里，MCP 出现在 8 个里。<span class="src">[2]</span></p>
 </section>
 <section id="s6">
-<h2>6. 两端合起来:Code Mode</h2>
-<div class="key"><span class="kl">要点</span><ul><li>用接口告诉模型「有哪些工具」,再让模型写代码去调用这些工具。</li><li><mark>Anthropic 的例子:token 从 150,000 降到 2,000,省了 98.7%。</mark><span class="src">[3]</span></li></ul></div>
-<p>Code Mode 把左右两端的长处拼在一起:</p>
+<h2>6. 两端合起来：Code Mode</h2>
+<div class="key"><span class="kl">要点</span><ul><li>用接口告诉模型「有哪些工具」，再让模型写代码去调用这些工具。</li><li><mark>Anthropic 的例子：token 从 150,000 降到 2,000，省了 98.7%。</mark><span class="src">[3]</span></li></ul></div>
+<p>Code Mode 把左右两端的长处拼在一起：</p>
 <ol>
-<li>工具还是用 MCP 这种接口定义好(右端的长处:清楚、好管)。</li>
-<li>但不把所有工具说明一次性塞给模型,而是像文件一样放着,模型需要哪个就看哪个。</li>
-<li>模型写一小段代码,在沙箱里一次调用多个工具,中间结果留在沙箱里,只把最后结果拿回来(左端的长处:省、灵活)。</li>
+<li>工具还是用 MCP 这种接口定义好（右端的长处：清楚、好管）。</li>
+<li>但不把所有工具说明一次性塞给模型，而是像文件一样放着，模型需要哪个就看哪个。</li>
+<li>模型写一小段代码，在沙箱里一次调用多个工具，中间结果留在沙箱里，只把最后结果拿回来（左端的长处：省、灵活）。</li>
 </ol>
-<p>Anthropic 在 2025-11-04 的工程博客里说,这样做让一个例子的 token 用量从 150,000 降到 2,000,节省 98.7%;Cloudflare 也发表过类似结果,叫它「Code Mode」。<span class="src">[3]</span></p>
-<div class="note">比喻:以前是员工每按一个按钮都要回来问你一次;现在他看一下按钮说明,自己写个小脚本一次按完,只把结果交给你。</div>
+<p>Anthropic 在 2025-11-04 的工程博客里说，这样做让一个例子的 token 用量从 150,000 降到 2,000，节省 98.7%;Cloudflare 也发表过类似结果，叫它「Code Mode」。<span class="src">[3]</span></p>
+<div class="note">比喻：以前是员工每按一个按钮都要回来问你一次；现在他看一下按钮说明，自己写个小脚本一次按完，只把结果交给你。</div>
 </section>
 <section id="s7">
-<h2>7. 2026:各家越来越像</h2>
-<div class="key"><span class="kl">要点</span><ul><li>三个出发点相反的 harness,<mark>最后都长成了同一种中间形态</mark>。<span class="src">[1]</span></li><li>这个形态有 5 个共同部件(见下)。<span class="src">[1]</span></li></ul></div>
-<p>论文《The Empire, Long Divided, Must Unite》(书名取自「天下大势,分久必合」)读了三个思路完全不同的开源 harness:<span class="src">[1]</span></p>
+<h2>7. 2026：各家越来越像</h2>
+<div class="key"><span class="kl">要点</span><ul><li>三个出发点相反的 harness,<mark>最后都长成了同一种中间形态</mark>。<span class="src">[1]</span></li><li>这个形态有 5 个共同部件（见下）。<span class="src">[1]</span></li></ul></div>
+<p>论文《The Empire, Long Divided, Must Unite》（标题取自「天下大势，分久必合」）读了三个思路完全不同的开源 harness：<span class="src">[1]</span></p>
 <ul>
-<li><b>deepagents</b>:LangChain 出品,大而全,自带很多东西。</li>
-<li><b>pi</b>:极简。</li>
-<li><b>dsh</b>:DeepSeek 出品,一切都是插件。</li>
+<li><b>deepagents</b>:LangChain 出品，大而全，自带很多东西。</li>
+<li><b>pi</b>：极简。</li>
+<li><b>dsh</b>:DeepSeek 出品，一切都是插件。</li>
 </ul>
-<p>它发现:deepagents 在不断删掉自己写的框架代码,而 pi 在不断加上基础设施。两个人从相反的方向出发,最后走到了同一个地方。共同的 5 个部件是:<span class="src">[1]</span></p>
+<p>它发现：deepagents 在不断删掉自己写的框架代码，而 pi 在不断加上基础设施。两个项目从相反的方向出发，最后走到了同一个地方。共同的 5 个部件是：<span class="src">[1]</span></p>
 <ol>
-<li>循环本身变成了「标准件」,谁家都差不多;</li>
-<li>一份只追加、可以回放的会话记录;</li>
-<li>各家模型的小毛病,写成数据(配置),不写死在代码里;</li>
-<li>上下文按需逐步展开,不一次全给;</li>
+<li>循环本身变成了「标准件」，谁家都差不多；</li>
+<li>一份只追加、可以回放的会话记录；</li>
+<li>各家模型的小毛病，写成数据（配置），不写死在代码里；</li>
+<li>上下文按需逐步展开，不一次全给；</li>
 <li>留出清楚的扩展接口。</li>
 </ol>
-<p>论文还指出一个大家都没做的地方:<b>外部可验证</b>,也就是一份防篡改、外人不用信任这个程序也能检查的记录。<span class="src">[1]</span></p>
-<p>另外,AGENTS.md(写给 agent 看的项目说明文件)和 skills 正在变成各家通用的写法。这也让 harness 越来越像。<span class="src op">解读</span></p>
+<p>论文还指出一个大家都没做的地方：<b>外部可验证</b>，也就是一份防篡改、外人不用信任这个程序也能检查的记录。<span class="src">[1]</span></p>
+<p>另外，AGENTS.md（写给 agent 看的项目说明文件）和 skills 正在变成各家通用的写法。这也让 harness 越来越像。<span class="src op">解读</span></p>
 </section>
 <section id="s8">
-<h2>8. 这和 RSI(AI 自我改进)有什么关系</h2>
-<div class="key"><span class="kl">要点</span><ul><li><mark>模型权重不动,也能让 agent 变好:改的是 harness。</mark></li><li>harness 越像一组可替换的部件,就越容易让 AI 自己去改。<span class="src">[11]</span></li></ul></div>
-<p>这件事已经有一个可以看的例子。模型不变,让模型自己改写外面那层检索代码,一代一代打分。见 <a href="../../rsi/demo/play/">Play demo</a>。</p>
-<p>光谱帮我们想清楚「AI 能改什么」:</p>
+<h2>8. 这和 RSI（AI 自我改进）有什么关系</h2>
+<div class="key"><span class="kl">要点</span><ul><li><mark>模型权重不动，也能让 agent 变好：改的是 harness。</mark></li><li>harness 越像一组可替换的部件，就越容易让 AI 自己去改。<span class="src">[11]</span></li></ul></div>
+<p>这件事已经有一个可以看的例子。模型不变，让模型自己改写外面那层检索代码，一代一代打分。见 <a href="../../rsi/demo/play/">Play demo</a>。</p>
+<p>光谱帮我们想清楚「AI 能改什么」：</p>
 <ul>
-<li>在左端,能改的主要是 prompt 和模型自己写的代码,自由度大,但很难检查改得对不对。</li>
-<li>在右端,harness 是一个个部件,AI 可以一次只换一个部件,再跑测试比较。HarnessX 就是这么设计的:部件有类型、可以替换,并根据运行记录去调整、进化。<span class="src">[11]</span></li>
+<li>在左端，能改的主要是 prompt 和模型自己写的代码，自由度大，但很难检查改得对不对。</li>
+<li>在右端，harness 是一个个部件，AI 可以一次只换一个部件，再跑测试比较。HarnessX 就是这么设计的：部件有类型、可以替换，并根据运行记录去调整、进化。<span class="src">[11]</span></li>
 </ul>
-<p>无论在哪一端,都要有一个 AI 改不了的评测,否则它可能「改测试」而不是「改自己」。<span class="src op">解读</span></p>
+<p>无论在哪一端，都要有一个 AI 改不了的评测，否则它可能「改测试」而不是「改自己」。<span class="src op">解读</span></p>
 </section>
 <section id="faq">
 <h2>常见问题</h2>
-<details class="rs-q"><summary>哪一端最好?</summary><div>没有最好。要省钱、要灵活,往左;要管得住、要审计,往右。多数团队选中间:能写代码,但重要的事走定好的接口,外面加钩子做检查。<span class="src op">解读</span></div></details>
-<details class="rs-q"><summary>dsh 是什么?</summary><div>DeepSeek Harness,DeepSeek 在 2026-08-13 开源的 agent 框架,口号「Everything is a Plugin」:模型接口、工具、会话、沙箱,连默认的 agent 循环都可以换。所以放在光谱最右端。<span class="src">[9]</span></div></details>
-<details class="rs-q"><summary>MCP 和 skills 有什么不一样?</summary><div>MCP 是「工具接口」:一个程序把自己的功能用统一格式告诉模型,模型可以调用。skills 是「做事说明」:一份写好的步骤和脚本,用到时才加载给模型看。在被研究的 11 个工具里,skills 用得略多。<span class="src">[2]</span></div></details>
-<details class="rs-q"><summary>Code Mode 省的 98.7% 能照搬吗?</summary><div>不能直接照搬。这是 Anthropic 一个例子里的数字,工具越多、中间结果越大,省得越多;工具少的时候差别不大。<span class="src">[3]</span></div></details>
+<details class="rs-q"><summary>哪一端最好？</summary><div>没有最好。要省钱、要灵活，往左；要管得住、要审计，往右。多数团队选中间：能写代码，但重要的事走定好的接口，外面加钩子做检查。<span class="src op">解读</span></div></details>
+<details class="rs-q"><summary>dsh 是什么？</summary><div>DeepSeek Harness,DeepSeek 在 2026-08-13 开源的 agent 框架，口号「Everything is a Plugin」：模型接口、工具、会话、沙箱，连默认的 agent 循环都可以换。所以放在光谱最右端。<span class="src">[9]</span></div></details>
+<details class="rs-q"><summary>MCP 和 skills 有什么不一样？</summary><div>MCP 是「工具接口」：一个程序把自己的功能用统一格式告诉模型，模型可以调用。skills 是「做事说明」：一份写好的步骤和脚本，用到时才加载给模型看。在研究的这 11 个工具里，skills 用得略多。<span class="src">[2]</span></div></details>
+<details class="rs-q"><summary>Code Mode 省的 98.7% 能照搬吗？</summary><div>不能直接照搬。这是 Anthropic 一个例子里的数字，工具越多、中间结果越大，省得越多；工具少的时候差别不大。<span class="src">[3]</span></div></details>
 </section>
 <section id="refs">
 <h2>参考资料</h2>
@@ -258,7 +258,7 @@ main.rs-wrap ol{margin:0 0 1em;padding-left:1.4em}
 <li><a href="https://arxiv.org/abs/2606.14249" rel="noopener" target="_blank">HarnessX: A Composable, Adaptive, and Evolvable Agent Harness Foundry</a> · arXiv 2606.14249</li>
 </ol>
 </section>
-<p class="dim small">AI 整理:根据上面的公开资料写成,每个数字都对过原文;标「解读」的是我的解释。结论以原文为准。</p>
+<p class="dim small">AI 整理：根据上面的公开资料写成，每个数字都对过原文；标「解读」的是我的解释。结论以原文为准。</p>
 </main>
 <a data-cur="zh" data-to="en" href="../../en/agent/harness-spectrum/" id="lang-toggle" lang="en" style="position:fixed;right:16px;bottom:16px;z-index:2147483000;padding:6px 12px;border-radius:999px;background:rgba(20,24,32,.82);color:#fff;font:600 12px/1.2 -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;text-decoration:none;border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(6px)">English</a><script id="lang-toggle-js">(function(){var a=document.getElementById('lang-toggle');if(!a)return;a.addEventListener('click',function(){try{localStorage.setItem('lang',a.dataset.to)}catch(e){}});try{var p=localStorage.getItem('lang');if(p&&p===a.dataset.to)location.replace(a.href)}catch(e){}})();</script></body>
 </html>

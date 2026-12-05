@@ -115,7 +115,7 @@
 <ol>
 <li><b>楼 = CPU socket</b>（CPU 插座，一个插座装一颗 CPU；也可以是一颗芯片里的一块 CCD / tile，也就是芯片内部的一组核心）。每个 socket 自带<b>内存控制器</b>（负责读写内存条的电路）。</li>
 <li><b>档案室 = DIMM 内存条</b>。每根 DIMM 接在某一个内存控制器上，所以它"属于"某个 socket。</li>
-<li><b>连廊 = socket 之间的互联</b>。Intel 叫 UPI（更早叫 QPI），AMD 叫 Infinity Fabric，Arm Neoverse 平台用 CMN mesh（片内网格网络）加片间一致性链路。带宽有限，还有额外延迟。</li>
+<li><b>连廊 = socket 之间的互联</b>。Intel 叫 UPI（更早叫 QPI），AMD 叫 Infinity Fabric，Arm Neoverse 平台用 CMN mesh（片内网格网络）加片间一致性链路。这些互联带宽有限，还有额外延迟。</li>
 </ol>
 <p>光说不够直观，直接看一块真实的双路主板：</p>
 <figure class="fig">
@@ -171,7 +171,7 @@
 <tr><td>远端 DRAM（跨 socket）</td><td>~150–200 ns</td></tr>
 </tbody>
 </table>
-<p>跨 socket 大概比本地<b>慢 2 倍</b>。换句话说，同样一次读内存，数据放错了 node，就要多等一倍时间。每秒几十亿次访存乘下来，就是你能感觉到的性能差。</p>
+<p>跨 socket 的延迟大概是本地<b>的 2 倍</b>。换句话说，同样一次读内存，数据放错了 node，就要多等一倍时间。每秒几十亿次访存乘下来，就是你能感觉到的性能差。</p>
 </section>
 <!-- 2 -->
 <section class="content-section" id="name">
@@ -237,7 +237,7 @@ node   0   1
 <ul>
 <li><b>available: 2 nodes</b>：两栋楼。</li>
 <li><b>node 0 cpus: 0-47 96-143</b>：为什么是两段？因为 Intel 开了超线程（SMT，一个物理核同时跑两个线程），一个物理核有两个 vCPU。0-47 是 48 个物理核的第一个线程，96-143 是同一批核的第二个线程。Graviton 没有超线程，所以在 Graviton 上你会看到一整段连续的编号。</li>
-<li><b>node distances</b>：<code>10</code> 表示本地，<code>21</code> 表示跨一跳。比值约 2.1，正好对上一节的延迟表。</li>
+<li><b>node distances</b>：<code>10</code> 表示本地，<code>21</code> 表示跨一跳。比值约 2.1，正好和上一节的延迟表对得上。</li>
 </ul>
 <h3 class="sub-h">node 0、node 1 这些编号从哪来</h3>
 <p>不是 Linux 自己猜的，是<b>固件告诉它的</b>。开机时 BIOS / UEFI 会在 ACPI 里放两张表：</p>

@@ -245,7 +245,7 @@ hits = sv.query_vectors(vectorBucketName=<span class="k">'my-vectors'</span>, in
 <tr><td><code>{"$and": [...]}</code> / <code>{"$or": [...]}</code></td><td>组合；另有 <code>$ne $nin $exists</code></td></tr>
 </tbody>
 </table>
-<p>注意过滤条件的个数：<code>$in</code> 里有 3 个值就算 3 个条件，<mark>ENHANCED 索引每次查询最多 100 个</mark>。<span class="src">文档 · Metadata filtering</span> 一个用户属于很多权限组时，要先在业务侧合并。</p>
+<p>注意过滤条件的个数：<code>$in</code> 里有 3 个值就算 3 个条件，<mark>ENHANCED 索引每次查询最多 100 个</mark>。<span class="src">文档 · Metadata filtering</span> 一个用户属于很多权限组时，要先在业务侧把权限组合并，减少条件个数。</p>
 </section>
 <section class="content-section" id="mode">
 <h2 class="section-title"><span>3</span> · ENHANCED：先过滤，再检索</h2>
@@ -324,7 +324,7 @@ hits = sv.query_vectors(vectorBucketName=<span class="k">'my-vectors'</span>, in
 <tr><td><b>查询请求</b></td><td>$2.50 / 百万次</td><td>$2.70 / 百万次</td><td>每次 QueryVectors</td></tr>
 <tr><td><b>查询处理量</b></td><td colspan="2">每个索引：前 10 万个向量 $0.004/TB · 10 万~1,000 万 $0.002/TB · 1,000 万以上 $0.0004/TB<br/>法兰克福：$0.004285 / $0.002143 / $0.000429 每 TB</td><td>索引里的向量数 × 处理大小</td></tr>
 <tr><td><b>全文检索文本</b></td><td colspan="2">$0.00012 / TB（单一价格）</td><td>全文字段的大小 × 向量数</td></tr>
-<tr><td><b>返回数据</b></td><td colspan="2">$0.01 / GB；每次查询前 512 KB 免费</td><td>每条结果最少按 256 字节算</td></tr>
+<tr><td><b>返回数据</b></td><td colspan="2">$0.01 / GB；每次查询的前 512 KB 免费</td><td>每条结果最少按 256 字节算</td></tr>
 </tbody>
 </table>
 <h3 class="sub-h">一个向量算多大</h3>
@@ -352,7 +352,7 @@ hits = sv.query_vectors(vectorBucketName=<span class="k">'my-vectors'</span>, in
 <li><b>例 3</b>：1,000 万个向量在 1 个索引里，每个带 3 KB 全文检索文本，每月 100 万次混合检索 → <mark>$107.79 / 月</mark> + 一次性回填 $5.72。<span class="src">定价页 · Example 3</span></li>
 </ul>
 <p>同样是 1,000 万个向量，差 10 倍：区别主要在<b>每次查询要扫的索引有多大</b>。如果业务本来就按部门、按租户查，<b>分成多个小索引</b>会便宜很多。repo 里的 <code>tools/cost_estimate.py</code> 用的就是定价页的算法，测试会用这两个例子核对。</p>
-<div class="callout warn"><b>不在 S3 Vectors 账单里的费用</b>：embedding（Bedrock 按 token 收费）、OCR（Textract 按页收费）、Lambda、SQS、回答用的大模型。对于百 TB 级的存量回填，<b>这几项通常比 S3 Vectors 本身贵得多</b>，要单独估算。</div>
+<div class="callout warn"><b>不在 S3 Vectors 账单里的费用</b>：embedding（Bedrock 按 token 收费）、OCR（Textract 按页收费）、Lambda、SQS、回答用的大模型。做百 TB 级的存量回填时，<b>这几项通常比 S3 Vectors 本身贵得多</b>，要单独估算。</div>
 </section>
 <section class="content-section" id="calc">
 <h2 class="section-title"><span>7</span> · 算一算</h2>
@@ -409,7 +409,6 @@ hits = sv.query_vectors(vectorBucketName=<span class="k">'my-vectors'</span>, in
 <li><b>回答（可选）</b>：大模型根据找到的片段回答，标出处；找不到就说找不到。</li>
 </ol></div>
 </div>
-
 <h3 class="sub-h">同步机制：第 3~6 步里 Lambda 怎么判断</h3>
 <div class="dg">
 <div class="dec">
@@ -438,7 +437,7 @@ hits = sv.query_vectors(vectorBucketName=<span class="k">'my-vectors'</span>, in
 </div>
 <ul>
 <li><b>写到一半失败</b>：第 0 片还是旧的，下次检查发现不一致，重新写。</li>
-<li><b>删到一半失败</b>：剩下的还是连续的一段，下次从 0 往上找，能全部找到再删。</li>
+<li><b>删到一半失败</b>：剩下的还是连续的一段，下次从 0 往上找，找全了再删。</li>
 <li><b>不用扫整个索引</b>：按 key 直接取，处理一个文件的成本和索引大小无关。</li>
 </ul>
 <div class="callout"><b>为什么 Lambda 角色要给 <code>s3:ListBucket</code>？</b>没有这个权限时，HEAD 一个已删除的对象返回的是 <b>403</b>，不是 404。indexer 就分不清"被删了"还是"没权限"，删除事件会一直失败。ListBucket 只是读权限，不影响"只读源桶"的要求。</div>
@@ -476,7 +475,7 @@ hits = sv.query_vectors(vectorBucketName=<span class="k">'my-vectors'</span>, in
 <ul>
 <li><b>CLASSIC 索引 + 很窄的过滤条件</b> → 结果偏少，甚至为空。换成 ENHANCED。</li>
 <li><b>大文本放进可过滤元数据</b> → 超过上限时写入报 400；而且每次查询都要为它付费。原文片段放进 <code>nonFilterableMetadataKeys</code>。</li>
-<li><b>频繁覆盖或删除同一批 key</b> → 旧数据会暂时计入索引大小，<mark>查询费用暂时变高</mark>。<span class="src">定价页</span></li>
+<li><b>频繁覆盖或删除同一批 key</b> → 旧数据会暂时计入索引大小，<mark>查询费用也会暂时变高</mark>。<span class="src">定价页</span></li>
 <li><b>一次只写一个向量</b> → 每次 PUT 最少按 128 KB 计费。批量写，每次最多 500 个。</li>
 <li><b>Lambda 自带的 boto3 太旧</b> → 没有 <code>queryTexts</code>、<code>returnScores</code>。部署包里要带上新版 boto3。</li>
 <li><b>处理每个对象都 ListVectors 一遍</b> → 索引一大就跑不动。用固定格式的 key（<code>doc_id#序号</code>），按 key 直接取。</li>
@@ -495,7 +494,7 @@ hits = sv.query_vectors(vectorBucketName=<span class="k">'my-vectors'</span>, in
 <tr><td><b>topK</b></td><td>返回最相近的前 K 条</td></tr>
 <tr><td><b>元数据</b></td><td>贴在向量上的标签：部门、权限组、路径、原文片段……</td></tr>
 <tr><td><b>可过滤 / 不可过滤</b></td><td>能不能在查询里按它筛选；不可过滤的只随结果返回，不算查询处理量</td></tr>
-<tr><td><b>BM25</b></td><td>经典的关键词打分方法：查询里的词出现得越多、越少见，分数越高</td></tr>
+<tr><td><b>BM25</b></td><td>经典的关键词打分方法：查询里的词在文档里出现得越多、在所有文档里越少见，分数越高</td></tr>
 <tr><td><b>RRF</b></td><td>把两个排名合成一个：每条结果按它在两个排名里的名次加分</td></tr>
 <tr><td><b>ENHANCED / CLASSIC</b></td><td>索引模式：先过滤再检索 / 一边找一边过滤</td></tr>
 <tr><td><b>ETag</b></td><td>S3 给每个对象版本的"指纹"；内容一变，ETag 就变</td></tr>

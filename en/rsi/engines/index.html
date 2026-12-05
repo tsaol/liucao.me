@@ -88,7 +88,7 @@ main.rs-wrap mark{background:rgba(255,176,32,.22);color:var(--rs-ink);padding:0 
 <main class="rs-wrap">
 <section class="head">
 <h1>Open-source self-evolving engines and industry demos</h1>
-<p class="dim">Survey for hands-on agent self-evolution / RSI labs: besides ShinkaEvolve, which open-source frameworks exist, what each one modifies, how to connect them to Amazon Bedrock, and whether they fit a 2–3 hour workshop; plus the well-known industry demos. Data comes from each project's GitHub, PyPI, README, papers and official blogs, checked on 2026-11-24. Where marked "unverified" or "not tested", defer to the original sources.</p><div class="note">Related:<a href="../talk/">RSI talk</a> · <a href="../case/research-agent/">Case study: Xiaohongshu × AWS AI Lab Research Agent</a> · <a href="../alphaevolve/">AlphaEvolve Explained</a> · <a href="../paper/">Paper Explainers</a></div><ul>
+<p class="dim">Research for hands-on Agent self-evolution / RSI experiments: besides ShinkaEvolve, which other open-source frameworks exist, what each one modifies, how to connect them to Amazon Bedrock, and whether they suit a 2–3 hour workshop; plus demos that are well known in the industry. Data comes from each project's GitHub, PyPI, README, papers, and official blogs, verified on 2026-11-24. Where marked "unverified" or "not tested", defer to the original source.</p><div class="note">Related:<a href="../talk/">RSI talk</a> · <a href="../case/research-agent/">Case study: Xiaohongshu × AWS AI Lab Research Agent</a> · <a href="../alphaevolve/">AlphaEvolve Explained</a> · <a href="../paper/">Paper Explainers</a></div><ul>
 <li>Date: 2026-11-24 (GitHub stars, license, and last push were all fetched that day via the GitHub REST API)</li>
 <li>Main engine: ShinkaEvolve (baseline)</li>
 <li>Method: GitHub API, PyPI JSON, shallow-cloning 40 repos and grepping them (bedrock / litellm / anthropic / openai), reading READMEs and docs, and checking paper titles with the HF papers API. We tested Bedrock's OpenAI-compatible endpoint (see Section 2).</li>
@@ -129,7 +129,7 @@ main.rs-wrap mark{background:rgba(255,176,32,.22);color:var(--rs-ink);padding:0 
 <h2>2. Bedrock integration notes (tested 2026-11-24)</h2>
 <ul>
 <li><strong>Native Bedrock support</strong>(the code has <code>AnthropicBedrock</code> or Bedrock engine): ShinkaEvolve, DGM (old model IDs), AI Scientist (old model IDs), TextGrad (via <code>langchain-aws</code>). HGM's requirements include <code>anthropic[bedrock]</code>, not tested.</li>
-<li><strong>Connected via LiteLLM model name</strong>(you can write <code>bedrock/...</code>): GEPA, DSPy (requires installing <code>dspy[litellm]</code>), LLM4AD, ReEvo, Trace, LEVI, EvoAgentX, Kayba ACE, AIRA-dojo. Their docs or code all support this path,<strong>None tested</strong>.</li>
+<li><strong>Connected via LiteLLM model name</strong>(you can write <code>bedrock/...</code>): GEPA, DSPy (requires installing <code>dspy[litellm]</code>), LLM4AD, ReEvo, Trace, LEVI, EvoAgentX, Kayba ACE, AIRA-dojo. Their docs or code all support this path,<strong>But none were actually measured</strong>.</li>
 <li><strong>OpenAI-compatible APIs only</strong>: OpenEvolve, SkyDiscover, CodeEvolve, EoH, GigaEvo, AHE, the official ACE, etc. There are two options:</li>
 <li>Claude models: Bedrock's OpenAI-compatible endpoint <code>https://bedrock-runtime.&lt;region&gt;.amazonaws.com/openai/v1/chat/completions</code> <strong>No Claude support</strong>. In our tests, Claude Opus 5.5 (jp), Sonnet 4.5, and Haiku 4.5 all returned <code>404 model_not_found</code>("doesn't support this API"). So you need to run a local <strong>LiteLLM proxy</strong>(backed by Bedrock Converse), then <code>api_base</code> point to it.</li>
 <li>Open-weight models: on the same endpoint <code>openai.gpt-oss-120b-1:0</code>, <code>openai.gpt-oss-20b-1:0</code>, <code>qwen.qwen3-coder-30b-a3b-v1:0</code>, <code>moonshot.kimi-k2-thinking</code> All return results (us-east-1, SigV4). With the OpenAI SDK you need a Bedrock API key (bearer token). Upside: no proxy needed, it's cheap, and it works well as the mutation model.</li>
@@ -445,7 +445,7 @@ main.rs-wrap mark{background:rgba(255,176,32,.22);color:var(--rs-ink);padding:0 
 <td>The agent's own codebase</td>
 <td>Via proxy</td>
 <td>Docker</td>
-<td>SWE-Bench Verified subset: 17%→53%</td>
+<td>SWE-bench Verified subset 17%→53%</td>
 <td>2</td>
 </tr>
 <tr>
@@ -655,7 +655,7 @@ main.rs-wrap mark{background:rgba(255,176,32,.22);color:var(--rs-ink);padding:0 
 <li>Evolves the code inside the EVOLVE-BLOCK. It uses multiple islands and balances exploration and exploitation when sampling parents, discards new code that's too similar to existing code (novelty rejection sampling), and uses a bandit to decide which LLM to call each time.</li>
 <li><code>evaluate.py</code> write in <code>main(program_path, results_dir)</code>, using <code>run_shinka_eval</code> runs it, and the returned dict contains <code>combined_score</code>, <code>public</code>, <code>private</code>, <code>text_feedback</code>.</li>
 <li>Native Bedrock support:<code>anthropic.AnthropicBedrock</code>, with authentication via a Bedrock API key or AWS credentials. It can run in parallel locally or on Slurm. There's also a WebUI, and since 2026-02 there are agent skills for Claude Code / Codex.</li>
-<li>Results: new SOTA on circle packing with only about 150 samples; AIME harness; ALE-Bench; MoE load-balancing loss; helped a team win the ICFP 2025 programming contest.</li>
+<li>Results: set a new SOTA on circle packing with only about 150 samples; AIME harness; ALE-Bench; MoE load-balancing loss; helped a team win the ICFP 2025 programming contest.</li>
 </ul>
 <p><strong>OpenEvolve</strong>: algorithmicsuperintelligence/openevolve, no paper of its own</p>
 <ul>
@@ -710,7 +710,7 @@ main.rs-wrap mark{background:rgba(255,176,32,.22);color:var(--rs-ink);padding:0 
 <ul>
 <li><strong>GEPA</strong>(2507.19457): Reads execution traces, reflects in natural language, then revises the prompt. It keeps a Pareto front of candidates with different strengths, then merges them. Paper: 10% higher than GRPO on average with up to 35x fewer rollouts; over 10% higher than MIPROv2.<code>optimize_anything</code> Can optimize code, configs, SVGs, and more.</li>
 <li><strong>DSPy</strong>(MIPROv2 paper 2406.11695): Largest ecosystem, with 39k stars. The new version uses the native lm15 engine by default, and Bedrock isn't in its provider list, so for Bedrock you need to install <code>dspy[litellm]</code>.</li>
-<li><strong>ACE</strong>(2510.04618): Evolves context as a playbook: +10.6% on agent tasks, +8.6% on finance tasks. The official code supports few providers; Kayba's <code>ace-framework</code> Goes through LiteLLM, which makes it easier to connect to Bedrock.</li>
+<li><strong>ACE</strong>(2510.04618): evolves context as a playbook, with +10.6% on agent tasks and +8.6% on finance tasks. The official code supports few providers; Kayba's <code>ace-framework</code> Goes through LiteLLM, which makes it easier to connect to Bedrock.</li>
 <li><strong>TextGrad</strong>: Has a native Bedrock engine (<code>langchain_aws.ChatBedrock</code>).<strong>Trace/OptoPrime</strong>: Uses decorators to mark which code can be optimized; uses LiteLLM by default.</li>
 <li><strong>EvoPrompt / PromptBreeder</strong>: Early classic work. DeepMind's PromptBreeder has no official code, only community implementations.</li>
 </ul>
@@ -746,7 +746,7 @@ main.rs-wrap mark{background:rgba(255,176,32,.22);color:var(--rs-ink);padding:0 
 </ul>
 <h3>AlphaEvolve on Google Cloud (managed service + Codelab)</h3>
 <ul>
-<li>What it is: The same AlphaEvolve offered as a cloud service. The Codelab uses EVOLVE-BLOCK markers to evolve 26-circle circle packing and TSP, with evaluation running locally.</li>
+<li>What it covers: the same AlphaEvolve offered as a cloud service. The Codelab uses EVOLVE-BLOCK markers to evolve circle packing for 26 circles and TSP, with evaluation running locally.</li>
 <li>Key numbers:</li>
 <li>Private preview 2025-12-09, GA 2026-07-09/10.</li>
 <li>Codelab 1 takes about 45–60 minutes. Evaluation runs locally and doesn't need a GPU.</li>
@@ -760,13 +760,13 @@ main.rs-wrap mark{background:rgba(255,176,32,.22);color:var(--rs-ink);padding:0 
 </ul>
 <h3>FunSearch (DeepMind, Nature 2023)</h3>
 <ul>
-<li>What it is: An LLM changes only a single priority function and evolves new mathematical constructions and better bin-packing heuristics.</li>
+<li>What it covers: with the LLM modifying only a single priority function, it evolved new mathematical constructions and better bin packing heuristics.</li>
 <li>Key numbers:</li>
-<li>Cap set of size 512 in n=8 dimensions (found in only 4 of 140 runs). DeepMind says this is the largest improvement to the cap set lower bound in 20 years.</li>
+<li>The cap set found in dimension n=8 has size 512 (found in only 4 of 140 runs). DeepMind called it the largest improvement to the cap set lower bound in 20 years.</li>
 <li>Online 1D bin packing: the evolved heuristics beat common methods such as best-fit.</li>
 <li>Link:<a href="https://deepmind.google/discover/blog/funsearch-making-new-discoveries-in-mathematical-sciences-using-large-language-models/" rel="noopener" target="_blank">https://deepmind.google/discover/blog/funsearch-making-new-discoveries-in-mathematical-sciences-using-large-language-models/</a> , <a href="https://www.nature.com/articles/s41586-023-06924-6" rel="noopener" target="_blank">https://www.nature.com/articles/s41586-023-06924-6</a> , <a href="https://github.com/google-deepmind/funsearch" rel="noopener" target="_blank">https://github.com/google-deepmind/funsearch</a></li>
 <li>Cheap to rerun? The Colab notebook runs for free, can verify the discovered functions, and can run the bin packing evaluation. The implementation/ directory is only a single-threaded skeleton with no LLM or sandbox; you have to wire those up yourself.</li>
-<li>Bedrock: You can wire it up yourself (there's no built-in backend); you have to write your own LLM-calling code.</li>
+<li>Bedrock: can be connected, but has no built-in backend; you have to write the code that calls the LLM yourself.</li>
 <li>Fit for a 2–3 hour workshop: Partly. The bin packing evaluator is a good teaching example of a "scoring function"; a full cap set rerun is too expensive.</li>
 <li>Note: The repo's last push was in 2024-02.</li>
 </ul>
@@ -801,7 +801,7 @@ main.rs-wrap mark{background:rgba(255,176,32,.22);color:var(--rs-ink);padding:0 
 <li>What it is: Fully automated, from ideas and experiments to paper writing and review.</li>
 <li>Key numbers:</li>
 <li>v1: about $15 per paper.</li>
-<li>v2: 3 papers were submitted to an ICLR 2025 workshop, and one received an average score of 6.33 (roughly the top 45%), above the average acceptance threshold. As agreed in advance, it was withdrawn before publication.</li>
+<li>v2: 3 papers submitted to an ICLR 2025 workshop; 1 averaged 6.33 (roughly the top 45%), above the average acceptance threshold. As agreed in advance, it was withdrawn before formal publication.</li>
 <li>v2: the experiment phase with Claude 3.5 Sonnet costs about $15–20 per run, plus about $5 for writing the paper.</li>
 <li>Link:<a href="https://sakana.ai/ai-scientist/" rel="noopener" target="_blank">https://sakana.ai/ai-scientist/</a> , <a href="https://sakana.ai/ai-scientist-first-publication/" rel="noopener" target="_blank">https://sakana.ai/ai-scientist-first-publication/</a> , <a href="https://github.com/SakanaAI/AI-Scientist" rel="noopener" target="_blank">https://github.com/SakanaAI/AI-Scientist</a> , <a href="https://github.com/SakanaAI/AI-Scientist-v2" rel="noopener" target="_blank">https://github.com/SakanaAI/AI-Scientist-v2</a></li>
 <li>Cheap to rerun? Needs Linux + an NVIDIA GPU (CUDA/PyTorch), tens of dollars per run.</li>
@@ -818,7 +818,7 @@ main.rs-wrap mark{background:rgba(255,176,32,.22);color:var(--rs-ink);padding:0 
 <li>Link:<a href="https://github.com/algorithmicsuperintelligence/openevolve/tree/main/examples/circle_packing" rel="noopener" target="_blank">https://github.com/algorithmicsuperintelligence/openevolve/tree/main/examples/circle_packing</a></li>
 <li>Cheap to rerun? CPU only. Total cost depends on the model used; the exact dollar amount is unverified.</li>
 <li>Bedrock: Through an OpenAI-compatible interface (e.g. LiteLLM proxy). The README also says Claude Code and Codex CLI are supported.</li>
-<li>Fit for a 2–3 hour workshop: Yes. You can compare it directly with Shinka on the same problem, and it comes with a visualizer.</li>
+<li>Suitable for a 2–3 hour workshop? Yes. You can compare it directly with ShinkaEvolve on the same problem, and it comes with a visualizer.</li>
 </ul>
 <h3>ShinkaEvolve's four demos (Sakana, 2025-09)</h3>
 <ul>
@@ -899,7 +899,7 @@ main.rs-wrap mark{background:rgba(255,176,32,.22);color:var(--rs-ink);padding:0 
 <ul>
 <li>Spend the first 10 minutes talking without running anything: AlphaEvolve (48 multiplications, Borg 0.7%), DGM (20%→50%), autoresearch (700 changes, about 11%), then open the Meta-Harness web demo.</li>
 <li>Main hands-on track: run circle packing with ShinkaEvolve (CPU only, native Bedrock). To add engine swapping, run the same problem with OpenEvolve and compare. To change what gets optimized, use GEPA/DSPy to optimize AIME prompts.</li>
-<li>Wrap-up: cover Bedrock Advanced Prompt Optimization and AgentCore optimization, explaining “how to do self-improvement in production the AWS-managed way.” Also be ready to answer “Google has AlphaEvolve on Cloud. What does AWS have?”</li>
+<li>Wrap-up: cover Bedrock Advanced Prompt Optimization and AgentCore optimization to explain “how to do self-evolution in production with AWS managed services.” Also be ready to answer “Google has AlphaEvolve on Cloud. What about AWS?”</li>
 </ul>
 <hr/>
 </section>
@@ -907,14 +907,14 @@ main.rs-wrap mark{background:rgba(255,176,32,.22);color:var(--rs-ink);padding:0 
 <h2>7. Unverified items / caveats</h2>
 <ul>
 <li>The Bedrock paths below are only “in the docs or code”,<strong>Not tested</strong>: OpenEvolve + LiteLLM proxy, OpenEvolve's <code>claude_code</code> Providers via Bedrock; used by GEPA / DSPy / LLM4AD / LEVI <code>bedrock/...</code> model names, HGM, Meta-Harness. Run them end to end before adding them to the course.</li>
-<li>The only things actually tested: Claude can't go through Bedrock's OpenAI-compatible endpoint; gpt-oss / qwen3-coder / kimi-k2-thinking can (us-east-1, SigV4). We couldn't get a model list from the bedrock-mantle endpoint.</li>
+<li>Only these have been tested: Claude cannot use Bedrock's OpenAI-compatible endpoint; gpt-oss / qwen3-coder / kimi-k2-thinking can (us-east-1, SigV4). The bedrock-mantle endpoint did not return a model list.</li>
 <li>SkyDiscover's PyPI package <code>skydiscover</code> Can't confirm that 0.1.0 was officially released.</li>
 <li>No first-hand data on how many dollars each engine costs per circle packing run (only the LEVI quickstart says about $0.05–0.10).</li>
 <li>SkyDiscover, LEVI, SwarmEvolve, and CodeEvolve all claim to beat other frameworks, but all results are self-reported, with no third-party reproduction.</li>
 <li>We didn't read the full AI Scientist license clause by clause; we only confirmed it's based on RAIL and has restrictive terms (including requiring papers to disclose AI generation). Have legal review it before commercial use.</li>
 </ul>
 </section>
-<p class="dim small">AI-compiled: written from multiple rounds of searching and item-by-item verification; for numbers, each project's original source takes precedence. Personal research notes; does not represent the position of any employer.</p>
+<p class="dim small">AI-compiled: written through multiple rounds of search and item-by-item checking; numbers follow each project's original sources. Personal research notes; does not represent any employer's position.</p>
 </main>
 <a data-cur="en" data-to="zh" href="../../../rsi/engines/" id="lang-toggle" lang="zh" style="position:fixed;right:16px;bottom:16px;z-index:2147483000;padding:6px 12px;border-radius:999px;background:rgba(20,24,32,.82);color:#fff;font:600 12px/1.2 -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;text-decoration:none;border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(6px)">中文</a><script id="lang-toggle-js">(function(){var a=document.getElementById('lang-toggle');if(!a)return;a.addEventListener('click',function(){try{localStorage.setItem('lang',a.dataset.to)}catch(e){}});try{var p=localStorage.getItem('lang');if(p&&p===a.dataset.to)location.replace(a.href)}catch(e){}})();</script></body>
 </html>

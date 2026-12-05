@@ -115,7 +115,7 @@
 <ol>
 <li><b>Building = CPU socket</b>(a CPU socket holds one CPU; it can also be a CCD / tile within a chip, i.e. a group of cores inside the chip). Each socket has its own<b> Memory controller</b>(the circuitry that reads and writes the memory DIMMs).</li>
 <li><b>Records room = DIMM memory module</b>. Each DIMM connects to a specific memory controller, so it "belongs" to a particular socket.</li>
-<li><b>Corridor = interconnect between sockets</b>. Intel calls it UPI (formerly QPI), AMD calls it Infinity Fabric, and Arm Neoverse platforms use a CMN mesh (on-chip mesh network) plus inter-chip coherent links. Bandwidth is limited, and there's extra latency.</li>
+<li><b>Corridor = interconnect between sockets</b>. Intel calls it UPI (earlier QPI), AMD calls it Infinity Fabric, and Arm Neoverse platforms use a CMN mesh (an on-chip mesh network) plus chip-to-chip coherent links. These interconnects have limited bandwidth and add extra latency.</li>
 </ol>
 <p>A description alone isn't very intuitive, so let's look at a real dual-socket motherboard:</p>
 <figure class="fig">
@@ -171,7 +171,7 @@
 <tr><td>Remote DRAM (cross-socket)</td><td>~150–200 ns</td></tr>
 </tbody>
 </table>
-<p>Compared with local, cross-socket is roughly<b> 2x slower</b>. In other words, for the same memory read, if the data is on the wrong node, you wait twice as long. Multiply that by billions of memory accesses per second and you get a performance gap you can actually feel.</p>
+<p>Compared with local access, cross-socket latency is roughly<b> 2x that of</b>. In other words, for the same memory read, if the data is on the wrong node, you wait twice as long. Multiply that by billions of memory accesses per second and you get a performance gap you can actually feel.</p>
 </section>
 <!-- 2 -->
 <section class="content-section" id="name">
@@ -237,7 +237,7 @@ node   0   1
 <ul>
 <li><b>available: 2 nodes</b>: two buildings.</li>
 <li><b>node 0 cpus: 0-47 96-143</b>: Why two ranges? Because Intel has Hyper-Threading enabled (SMT, where one physical core runs two threads at once), so each physical core has two vCPUs. 0-47 are the first threads of the 48 physical cores, and 96-143 are the second threads of the same cores. Graviton has no Hyper-Threading, so on Graviton you'll see one continuous range of numbers.</li>
-<li><b>node distances</b>:<code>10</code> means local,<code>21</code> means one hop away. The ratio is about 2.1, which matches the latency table in the previous section.</li>
+<li><b>node distances</b>:<code>10</code> means local,<code>21</code> denotes crossing one hop. The ratio is about 2.1, which matches the latency table in the previous section.</li>
 </ul>
 <h3 class="sub-h">Where do numbers like node 0 and node 1 come from</h3>
 <p>It's not Linux guessing on its own; it's<b> What the firmware tells it</b>. At boot, the BIOS / UEFI places two tables in ACPI:</p>

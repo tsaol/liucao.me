@@ -88,7 +88,7 @@ main.rs-wrap mark{background:rgba(255,176,32,.22);color:var(--rs-ink);padding:0 
 <main class="rs-wrap">
 <section class="head">
 <h1>开源自进化引擎与行业 demo</h1>
-<p class="dim">给 Agent 自进化 / RSI 动手实验做的调研:除了 ShinkaEvolve,还有哪些开源框架、各自改什么、怎么接 Amazon Bedrock、适不适合 2–3 小时的 workshop;以及行业里大家都认识的 demo。数据来自各项目的 GitHub、PyPI、README、论文和官方博客,核对于 2026-11-24。写「未核实」「没实测」的地方以原文为准。</p><div class="note">相关:<a href="../talk/">RSI 分享</a> · <a href="../case/research-agent/">案例:小红书 × AWS AI Lab Research Agent</a> · <a href="../alphaevolve/">AlphaEvolve 详解</a> · <a href="../paper/">论文解读</a></div><ul>
+<p class="dim">给 Agent 自进化 / RSI 动手实验做的调研：除了 ShinkaEvolve，还有哪些开源框架、各自改什么、怎么接 Amazon Bedrock、适不适合 2–3 小时的 workshop；以及行业里大家都认识的 demo。数据来自各项目的 GitHub、PyPI、README、论文和官方博客，核对于 2026-11-24。写“未核实”“未实测”的地方以原文为准。</p><div class="note">相关：<a href="../talk/">RSI 分享</a> · <a href="../case/research-agent/">案例：小红书 × AWS AI Lab Research Agent</a> · <a href="../alphaevolve/">AlphaEvolve 详解</a> · <a href="../paper/">论文解读</a></div><ul>
 <li>日期：2026-11-24（GitHub 星数、license、最后 push 都是当天用 GitHub REST API 取的）</li>
 <li>主引擎：ShinkaEvolve（基线）</li>
 <li>方法：GitHub API、PyPI JSON、把 40 个仓库浅克隆下来 grep（bedrock / litellm / anthropic / openai）、读 README 和 docs、用 HF papers API 核对论文标题。实测了 Bedrock 的 OpenAI 兼容端点（见第 2 节）。</li>
@@ -129,7 +129,7 @@ main.rs-wrap mark{background:rgba(255,176,32,.22);color:var(--rs-ink);padding:0 
 <h2>2. Bedrock 接入要点（2026-11-24 实测）</h2>
 <ul>
 <li><strong>原生支持 Bedrock</strong>（代码里有 <code>AnthropicBedrock</code> 或 Bedrock 引擎）：ShinkaEvolve、DGM（模型 ID 是旧的）、AI Scientist（模型 ID 是旧的）、TextGrad（通过 <code>langchain-aws</code>）。HGM 的 requirements 里有 <code>anthropic[bedrock]</code>，没有实测。</li>
-<li><strong>通过 LiteLLM 模型名接入</strong>（可以直接写 <code>bedrock/...</code>）：GEPA、DSPy（要装 <code>dspy[litellm]</code>）、LLM4AD、ReEvo、Trace、LEVI、EvoAgentX、Kayba ACE、AIRA-dojo。这些都是文档或代码里有这条路，<strong>都没有实测</strong>。</li>
+<li><strong>通过 LiteLLM 模型名接入</strong>（可以直接写 <code>bedrock/...</code>）：GEPA、DSPy（要装 <code>dspy[litellm]</code>）、LLM4AD、ReEvo、Trace、LEVI、EvoAgentX、Kayba ACE、AIRA-dojo。这些都是文档或代码里有这条路，<strong>但都没有实测</strong>。</li>
 <li><strong>只支持 OpenAI 兼容接口</strong>：OpenEvolve、SkyDiscover、CodeEvolve、EoH、GigaEvo、AHE、官方 ACE 等。有两种办法：</li>
 <li>Claude 系列：Bedrock 的 OpenAI 兼容端点 <code>https://bedrock-runtime.&lt;region&gt;.amazonaws.com/openai/v1/chat/completions</code> <strong>不支持 Claude</strong>。实测 Claude Opus 5.5（jp）、Sonnet 4.5、Haiku 4.5 都返回 <code>404 model_not_found</code>（"doesn't support this API"）。所以要在本机起一个 <strong>LiteLLM proxy</strong>（后端走 Bedrock Converse），再把 <code>api_base</code> 指向它。</li>
 <li>开源权重模型：同一个端点上 <code>openai.gpt-oss-120b-1:0</code>、<code>openai.gpt-oss-20b-1:0</code>、<code>qwen.qwen3-coder-30b-a3b-v1:0</code>、<code>moonshot.kimi-k2-thinking</code> 都能返回结果（us-east-1，SigV4）。用 OpenAI SDK 的话要用 Bedrock API key（bearer token）。好处是不用起 proxy，便宜，适合当 mutation 模型。</li>
@@ -445,7 +445,7 @@ main.rs-wrap mark{background:rgba(255,176,32,.22);color:var(--rs-ink);padding:0 
 <td>agent 自己的代码库</td>
 <td>走 proxy</td>
 <td>Docker</td>
-<td>SWE-Bench Verified 子集 17%→53%</td>
+<td>SWE-bench Verified 子集 17%→53%</td>
 <td>2</td>
 </tr>
 <tr>
@@ -655,7 +655,7 @@ main.rs-wrap mark{background:rgba(255,176,32,.22);color:var(--rs-ink);padding:0 
 <li>进化 EVOLVE-BLOCK 里的代码。用多个 island，父代采样时平衡探索和利用；新代码如果和旧的太像就丢掉（novelty 拒绝采样）；用 bandit 决定每次调哪个 LLM。</li>
 <li><code>evaluate.py</code> 里写 <code>main(program_path, results_dir)</code>，用 <code>run_shinka_eval</code> 跑，返回的 dict 里有 <code>combined_score</code>、<code>public</code>、<code>private</code>、<code>text_feedback</code>。</li>
 <li>原生支持 Bedrock：<code>anthropic.AnthropicBedrock</code>，认证用 Bedrock API key 或 AWS 凭证。可以本地并行跑，也可以上 Slurm。还有 WebUI，2026-02 起有给 Claude Code / Codex 用的 agent skills。</li>
-<li>结果：circle packing 只用约 150 个样本就到了新 SOTA；AIME harness；ALE-Bench；MoE 负载均衡 loss；帮一支队伍赢了 ICFP 2025 编程比赛。</li>
+<li>结果：circle packing 只用约 150 个样本就刷新了 SOTA；AIME harness；ALE-Bench；MoE 负载均衡 loss；帮一支队伍赢了 ICFP 2025 编程比赛。</li>
 </ul>
 <p><strong>OpenEvolve</strong>：algorithmicsuperintelligence/openevolve，没有自己的论文</p>
 <ul>
@@ -710,7 +710,7 @@ main.rs-wrap mark{background:rgba(255,176,32,.22);color:var(--rs-ink);padding:0 
 <ul>
 <li><strong>GEPA</strong>（2507.19457）：读执行 trace，用自然语言反思，再改 prompt；用 Pareto 前沿保留各有长处的候选，再合并。论文：比 GRPO 平均高 10%，rollout 最多少 35 倍；比 MIPROv2 高 10% 以上。<code>optimize_anything</code> 能优化代码、配置、SVG 等。</li>
 <li><strong>DSPy</strong>（MIPROv2 论文 2406.11695）：生态最大，有 39k 星。新版默认用原生 lm15 引擎，provider 列表里没有 Bedrock，所以 Bedrock 要装 <code>dspy[litellm]</code>。</li>
-<li><strong>ACE</strong>（2510.04618）：上下文当作 playbook 来进化，agent 任务 +10.6%，金融任务 +8.6%。官方代码支持的 provider 少；Kayba 的 <code>ace-framework</code> 走 LiteLLM，更容易接 Bedrock。</li>
+<li><strong>ACE</strong>（2510.04618）：把上下文当作 playbook 来进化，agent 任务 +10.6%，金融任务 +8.6%。官方代码支持的 provider 少；Kayba 的 <code>ace-framework</code> 走 LiteLLM，更容易接 Bedrock。</li>
 <li><strong>TextGrad</strong>：原生有 Bedrock 引擎（<code>langchain_aws.ChatBedrock</code>）。<strong>Trace/OptoPrime</strong>：用装饰器标记哪段代码可以优化，默认走 LiteLLM。</li>
 <li><strong>EvoPrompt / PromptBreeder</strong>：早期的经典工作。DeepMind 的 PromptBreeder 没有官方代码，只有社区实现。</li>
 </ul>
@@ -746,7 +746,7 @@ main.rs-wrap mark{background:rgba(255,176,32,.22);color:var(--rs-ink);padding:0 
 </ul>
 <h3>AlphaEvolve on Google Cloud（托管服务 + Codelab）</h3>
 <ul>
-<li>讲什么：同一个 AlphaEvolve 做成了云服务。Codelab 用 EVOLVE-BLOCK 标记，进化 26 圆 circle packing 和 TSP，评估在本地跑。</li>
+<li>讲什么：同一个 AlphaEvolve 做成了云服务。Codelab 用 EVOLVE-BLOCK 标记，进化 26 个圆的 circle packing 和 TSP，评估在本地跑。</li>
 <li>关键数字：</li>
 <li>2025-12-09 私有预览，2026-07-09/10 GA。</li>
 <li>Codelab 1 预计 45–60 分钟，评估在本地跑，不要 GPU。</li>
@@ -760,13 +760,13 @@ main.rs-wrap mark{background:rgba(255,176,32,.22);color:var(--rs-ink);padding:0 
 </ul>
 <h3>FunSearch（DeepMind，Nature 2023）</h3>
 <ul>
-<li>讲什么：LLM 只改一个 priority 函数，就进化出了新的数学构造和更好的装箱启发式。</li>
+<li>讲什么：LLM 只改一个 priority 函数，就进化出了新的数学构造和更好的 bin packing 启发式。</li>
 <li>关键数字：</li>
-<li>n=8 维 cap set 大小 512（140 次实验里只有 4 次找到）。DeepMind 说这是 20 年来 cap set 下界最大的一次提升。</li>
+<li>n=8 维 cap set 的大小是 512（140 次实验里只有 4 次找到）。DeepMind 说这是 20 年来 cap set 下界最大的一次提升。</li>
 <li>在线一维 bin packing：进化出的启发式比 best-fit 等常用方法好。</li>
 <li>链接：<a href="https://deepmind.google/discover/blog/funsearch-making-new-discoveries-in-mathematical-sciences-using-large-language-models/" rel="noopener" target="_blank">https://deepmind.google/discover/blog/funsearch-making-new-discoveries-in-mathematical-sciences-using-large-language-models/</a> ，<a href="https://www.nature.com/articles/s41586-023-06924-6" rel="noopener" target="_blank">https://www.nature.com/articles/s41586-023-06924-6</a> ，<a href="https://github.com/google-deepmind/funsearch" rel="noopener" target="_blank">https://github.com/google-deepmind/funsearch</a></li>
 <li>能不能便宜地重跑：Colab notebook 可以免费跑，能复核已经发现的函数，也能跑 bin packing 评估。implementation/ 目录只有单线程的骨架，不带 LLM 和沙箱，要自己接。</li>
-<li>Bedrock：可以自己接（没有内置后端），要自己写 LLM 调用的代码。</li>
+<li>Bedrock：能接，但没有内置后端，要自己写调用 LLM 的代码。</li>
 <li>适不适合 2–3 小时 workshop：部分适合。bin packing 的评估很适合当“打分函数”的教学例子；完整重跑 cap set 太贵。</li>
 <li>备注：repo 最后一次 push 是 2024-02。</li>
 </ul>
@@ -801,7 +801,7 @@ main.rs-wrap mark{background:rgba(255,176,32,.22);color:var(--rs-ink);padding:0 
 <li>讲什么：从想法、做实验、写论文到审稿，全部自动完成。</li>
 <li>关键数字：</li>
 <li>v1：每篇论文约 15 美元。</li>
-<li>v2：3 篇论文投到 ICLR 2025 workshop，其中 1 篇平均分 6.33（约前 45%），超过平均录用线。按事先的约定，在正式发表前撤回了。</li>
+<li>v2：3 篇论文投到 ICLR 2025 workshop，其中 1 篇平均分 6.33（约前 45%），超过平均录用线。这篇按事先的约定，在正式发表前撤回了。</li>
 <li>v2 实验阶段用 Claude 3.5 Sonnet 每次约 15–20 美元，写论文再加约 5 美元。</li>
 <li>链接：<a href="https://sakana.ai/ai-scientist/" rel="noopener" target="_blank">https://sakana.ai/ai-scientist/</a> ，<a href="https://sakana.ai/ai-scientist-first-publication/" rel="noopener" target="_blank">https://sakana.ai/ai-scientist-first-publication/</a> ，<a href="https://github.com/SakanaAI/AI-Scientist" rel="noopener" target="_blank">https://github.com/SakanaAI/AI-Scientist</a> ，<a href="https://github.com/SakanaAI/AI-Scientist-v2" rel="noopener" target="_blank">https://github.com/SakanaAI/AI-Scientist-v2</a></li>
 <li>能不能便宜地重跑：要 Linux + NVIDIA GPU（CUDA/PyTorch），每次几十美元。</li>
@@ -818,7 +818,7 @@ main.rs-wrap mark{background:rgba(255,176,32,.22);color:var(--rs-ink);padding:0 
 <li>链接：<a href="https://github.com/algorithmicsuperintelligence/openevolve/tree/main/examples/circle_packing" rel="noopener" target="_blank">https://github.com/algorithmicsuperintelligence/openevolve/tree/main/examples/circle_packing</a></li>
 <li>能不能便宜地重跑：只要 CPU。总成本看用哪个模型，具体多少美元未核实。</li>
 <li>Bedrock：要通过 OpenAI 兼容接口（比如 LiteLLM proxy）。README 还说支持 Claude Code 和 Codex CLI。</li>
-<li>适不适合 2–3 小时 workshop：适合。可以在同一道题上直接和 Shinka 比，还自带 visualizer。</li>
+<li>适不适合 2–3 小时 workshop：适合。可以在同一道题上直接和 ShinkaEvolve 比，还自带 visualizer。</li>
 </ul>
 <h3>ShinkaEvolve 的四个 demo（Sakana，2025-09）</h3>
 <ul>
@@ -899,7 +899,7 @@ main.rs-wrap mark{background:rgba(255,176,32,.22);color:var(--rs-ink);padding:0 
 <ul>
 <li>开场 10 分钟只讲不跑：AlphaEvolve（48 次乘法、Borg 0.7%）、DGM（20%→50%）、autoresearch（700 次改动、约 11%），再打开 Meta-Harness 的网页 demo。</li>
 <li>动手主线：用 ShinkaEvolve 跑 circle packing（只要 CPU，原生 Bedrock）。想加“换引擎”，就用 OpenEvolve 跑同一道题做对比；想换优化对象，就用 GEPA/DSPy 做 AIME 提示词优化。</li>
-<li>收尾：讲 Bedrock Advanced Prompt Optimization 和 AgentCore optimization，说明“生产环境里怎么用 AWS 托管的方式做自改进”。同时准备好回答“Google 有 AlphaEvolve on Cloud，AWS 呢”。</li>
+<li>收尾：讲 Bedrock Advanced Prompt Optimization 和 AgentCore optimization，说明“生产环境里怎么用 AWS 托管的方式做自进化”。同时准备好回答“Google 有 AlphaEvolve on Cloud，AWS 呢”。</li>
 </ul>
 <hr/>
 </section>
@@ -907,14 +907,14 @@ main.rs-wrap mark{background:rgba(255,176,32,.22);color:var(--rs-ink);padding:0 
 <h2>7. 没能核实 / 要注意的</h2>
 <ul>
 <li>下面这些 Bedrock 路径都只是“文档或代码里有”，<strong>没有实测</strong>：OpenEvolve + LiteLLM proxy、OpenEvolve 的 <code>claude_code</code> provider 走 Bedrock、GEPA / DSPy / LLM4AD / LEVI 用 <code>bedrock/...</code> 模型名、HGM、Meta-Harness。放进课程前要先端到端跑一遍。</li>
-<li>已经实测的只有：Claude 不能走 Bedrock 的 OpenAI 兼容端点；gpt-oss / qwen3-coder / kimi-k2-thinking 可以（us-east-1，SigV4）。bedrock-mantle 端点没有测到模型列表。</li>
+<li>已经实测的只有：Claude 不能走 Bedrock 的 OpenAI 兼容端点；gpt-oss / qwen3-coder / kimi-k2-thinking 可以（us-east-1，SigV4）。bedrock-mantle 端点没有拿到模型列表。</li>
 <li>SkyDiscover 的 PyPI 包 <code>skydiscover</code> 0.1.0 不能确认是官方发的。</li>
 <li>各引擎跑一次 circle packing 要花多少美元，没有一手数据（只有 LEVI quickstart 写了约 0.05–0.10 美元）。</li>
 <li>SkyDiscover、LEVI、SwarmEvolve、CodeEvolve 说自己比别的框架强，都是作者自己测的，没有第三方复现。</li>
 <li>AI Scientist 的许可证全文没有逐条读，只确认了它基于 RAIL，有限制条款（包括论文要声明 AI 生成）。商用前要找法务看。</li>
 </ul>
 </section>
-<p class="dim small">AI 整理:由多轮检索和逐项核对写成,数字以各项目原文为准。个人研究整理,不代表任何雇主立场。</p>
+<p class="dim small">AI 整理：由多轮检索和逐项核对写成，数字以各项目原文为准。个人研究整理，不代表任何雇主立场。</p>
 </main>
 <a data-cur="zh" data-to="en" href="../../en/rsi/engines/" id="lang-toggle" lang="en" style="position:fixed;right:16px;bottom:16px;z-index:2147483000;padding:6px 12px;border-radius:999px;background:rgba(20,24,32,.82);color:#fff;font:600 12px/1.2 -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;text-decoration:none;border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(6px)">English</a><script id="lang-toggle-js">(function(){var a=document.getElementById('lang-toggle');if(!a)return;a.addEventListener('click',function(){try{localStorage.setItem('lang',a.dataset.to)}catch(e){}});try{var p=localStorage.getItem('lang');if(p&&p===a.dataset.to)location.replace(a.href)}catch(e){}})();</script></body>
 </html>

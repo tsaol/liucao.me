@@ -110,7 +110,7 @@
 </tbody>
 </table>
 <p><b>三者不冲突：</b>在 EC2 上，host 层 USE（Node Exporter）+ 应用层 Golden Signals（自定义 exporter / OpenTelemetry）配合就够了。Gregg 的原话："solves about 80% of server issues with 5% of the effort."<sup>[1]</sup></p>
-<p>Google SRE Book 关于 Latency 特别提醒：<b>成功请求的延迟</b>要和<b>错误请求的延迟</b>分开算。"a slow error is even worse than a fast error"——一个慢慢返回的 500 比快速失败糟糕得多。<sup>[2]</sup></p>
+<p>Google SRE Book 关于 Latency 特别提醒：<b>成功请求的延迟</b>要和<b>错误请求的延迟</b>分开算。"a slow error is even worse than a fast error"——一个慢慢返回的 500 比快速失败更糟。<sup>[2]</sup></p>
 </section>
 <!-- 2 -->
 <section class="content-section" id="layers">
@@ -121,7 +121,7 @@
 <tr>
 <td><b>1</b> · CloudWatch built-in</td>
 <td>CPU、NetworkIn/Out、DiskReadBytes、StatusCheckFailed</td>
-<td><b>内存、文件系统占用、进程列表、TCP 连接状态</b>——因为是从 hypervisor 采</td>
+<td><b>内存、文件系统占用、进程列表、TCP 连接状态</b>——因为是从 hypervisor 采集的</td>
 <td>Basic 免费，Detailed ~$2.10/月/instance</td>
 </tr>
 <tr>
@@ -219,8 +219,8 @@ WantedBy=multi-user.target</pre>
 <h3 class="sub-h">日常必备指标</h3>
 <ul>
 <li><code>node_load1</code>——1 分钟 load average</li>
-<li><code>node_memory_MemAvailable_bytes</code>——kernel 承诺可回收的量</li>
-<li><code>node_filesystem_avail_bytes{mountpoint="/"}</code>——真实可用磁盘</li>
+<li><code>node_memory_MemAvailable_bytes</code>——kernel 估算的可用内存</li>
+<li><code>node_filesystem_avail_bytes{mountpoint="/"}</code>——真实可用磁盘空间</li>
 <li><code>node_disk_io_time_seconds_total</code>——IO 时间累计</li>
 <li><code>node_cpu_seconds_total{mode="iowait"}</code>——"为啥慢"最好的入口</li>
 </ul>
@@ -272,7 +272,7 @@ remote_write:
 <tr><td>Grafana Cloud Loki</td><td>included</td><td>included</td><td>included</td><td>Managed，Free tier 够小项目</td></tr>
 </tbody>
 </table>
-<div class="callout warn"><b>CloudWatch 账单最容易爆的三个地方：</b>(1) 把 Node Exporter 的 500 个指标全推成 custom metric——一台机器 $150/月；(2) 日志里嵌 request-id 之类高基数 JSON，ingest GB 起飞；(3) Log Insights 对没分区的 log group 做全量 scan。<sup>[3]</sup></div>
+<div class="callout warn"><b>CloudWatch 账单最容易爆的三个地方：</b>(1) 把 Node Exporter 的 500 个指标全推成 custom metric——一台机器 $150/月；(2) 日志里嵌 request-id 之类高基数 JSON，ingest GB 起飞；(3) Logs Insights 对没分区的 log group 做全量 scan。<sup>[3]</sup></div>
 </section>
 <!-- 7 -->
 <section class="content-section" id="alerts">
@@ -333,7 +333,7 @@ inhibit_rules:
 <p>别造监控平台。做这 5 件事：</p>
 <ol>
 <li>3 台机器都装 Node Exporter（10 分钟搞完）</li>
-<li>注册 grafana.com 免费账号（10k active metrics、50 GB logs、14 天保留）</li>
+<li>注册 grafana.com 免费账号（10k active series、50 GB logs、14 天保留）</li>
 <li>用 <code>grafana-agent</code> 或 <code>remote_write</code> 推到免费端点</li>
 <li>Import dashboard <b>1860</b></li>
 <li>配四条告警：CPU&gt;80%、mem&lt;10%、disk&lt;15%、EC2 status check failed</li>

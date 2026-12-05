@@ -81,7 +81,7 @@
 <div class="gv-hero">
 <div class="crumb"><a href="../">Graviton Guide</a> · 04 / 04 · On-Call</div>
 <h1>On-Call <span class="g">Playbook</span></h1>
-<p class="sub">2 a.m., the service is slow. This page assumes you've read the previous four articles and jumps straight to "what your fingers should type." References: Netflix 60s analysis, Brendan Gregg's USE method, Google SRE effective troubleshooting.</p>
+<p class="sub">It's 2 a.m. and the service is slow. This page assumes you've read the previous three articles and skips straight to “what to type.” References: Netflix's 60-second analysis, Brendan Gregg's USE method, and Google SRE's effective troubleshooting.</p>
 <nav class="toc">
 <a href="#60s">1 · Netflix in 60 seconds</a>
 <a href="#use">2 · Applying USE to EC2</a>
@@ -106,7 +106,7 @@
 <tr><td>3</td><td><code>vmstat 1 5</code></td><td><code>r</code>=run queue,<code>si/so</code>=swap,<code>us/sy/wa/st</code></td></tr>
 <tr><td>4</td><td><code>mpstat -P ALL 1 5</code></td><td> Per-vCPU imbalance — one hot core = single-thread bottleneck</td></tr>
 <tr><td>5</td><td><code>pidstat 1 5</code></td><td> Rolling per-process CPU delta, better than top for catching spikes</td></tr>
-<tr><td>6</td><td><code>iostat -xz 1 5</code></td><td> Per-device %util / await / queue — this is where EBS latency lives</td></tr>
+<tr><td>6</td><td><code>iostat -xz 1 5</code></td><td> Per-device %util / await / queue — check EBS latency here</td></tr>
 <tr><td>7</td><td><code>free -m</code></td><td> free / buff / cache — look at <b>available</b> Don't look at free</td></tr>
 <tr><td>8</td><td><code>sar -n DEV 1 5</code></td><td> Per-NIC packets / bytes vs. instance limits</td></tr>
 <tr><td>9</td><td><code>sar -n TCP,ETCP 1 5</code></td><td><code>active/s</code>, <code>retrans/s</code>— retransmits &gt; 0.1% means network pain</td></tr>
@@ -157,12 +157,12 @@
 <!-- 3 -->
 <section class="content-section" id="sre">
 <h2 class="section-title">3 · Google SRE's <span>Key principles</span></h2>
-<p>The 5 most valuable pieces of advice from the SRE Book's "Effective Troubleshooting" chapter:<sup>[3]</sup></p>
+<p>The 5 most useful tips from the “Effective Troubleshooting” chapter of the SRE Book:<sup>[3]</sup></p>
 <ul>
 <li><b>Fly the airplane first</b>——stop the bleeding first (drain, roll back, shift traffic), then find the root cause. Don't debug while users are bleeding.</li>
 <li><b>Horses, not zebras</b>——the latest deploy / config push is always suspect #1. Mark deploy timestamps on the dashboard.</li>
 <li><b>Simplify, reduce, bisect</b>——inject known inputs between layers and bisect.</li>
-<li>Assuming<b> Likelihood × cost</b> sorting and verification; every step is written to a shared doc with a timestamp.</li>
+<li>Assuming<b> Likelihood × cost</b> Ranking validation; every step is written to a shared document with a timestamp.</li>
 <li><b>A sudden latency jump usually means "the type of work changed," not "the traffic changed"</b>— see War Story #1.</li>
 </ul>
 </section>
@@ -211,7 +211,7 @@
 </div>
 <div class="scenario">
 <h4><span class="n">08</span> CPU steal on M8g <code>%st</code> &gt; 5</h4>
-<p><b>Diagnosis</b>: M8g isn't burstable, so high %st usually means contention from bare-metal neighbors — rare; open an AWS support ticket. On t3/t4g, %st is<b> Normal</b>— the credit balance is used up.</p>
+<p><b>Diagnosis</b>: M8g isn't burstable; high %st usually means contention from bare-metal neighbors — very rare, so open an AWS Support case. On t3/t4g, %st is<b> Normal</b>— the credit balance is used up.</p>
 <span class="diag">mpstat 1 · aws cloudwatch get-metric CPUCreditBalance (t family only)</span>
 </div>
 <div class="scenario">
@@ -221,9 +221,9 @@
 </div>
 <div class="scenario">
 <h4><span class="n">10</span> Small instances <code>pps_allowance_exceeded</code> Starts to emerge</h4>
-<p><b>Diagnosis</b>: Small-packet floods (DNS queries, cache misses, heartbeats) hit the PPS limit before bandwidth fills up.</p>
+<p><b>Diagnosis</b>: floods of small packets (DNS queries, cache misses, heartbeats) hit the PPS limit first, while bandwidth is not yet saturated.</p>
 <span class="diag">ethtool -S eth0 | grep pps</span>
-<p><b>Fix</b>: Upsize; batch UDP; for DNS floods, add client-side caching.</p>
+<p><b>Fix</b>: Upsize the instance; batch UDP; if it's a DNS flood, add client-side caching.</p>
 </div>
 </section>
 <!-- 5 -->
@@ -300,7 +300,7 @@ tar czf ../$(basename $D).tgz . &amp;&amp; echo done</pre>
 <ul>
 <li><b>Page DBA</b>——replication lag &gt; 30s, more deadlocks,<code>pg_stat_activity</code> All <code>idle in transaction</code>.</li>
 <li><b>Failover</b>— node unreachable &gt; 2 min, disk read errors in dmesg,<code>EBSByteBalance%</code> Still 0 after tuning.</li>
-<li><b>Scale out</b>——all cores &gt; 80% sustained for 10 min <b>and</b> The ALB queue is still growing.<b>Don't scale up when you suspect a memory leak</b>— that's just feeding the leak.</li>
+<li><b>Scale out</b>——all cores &gt; 80% sustained for 10 min <b>and</b> The ALB queue is still growing.<b>Don't scale up when you suspect a memory leak</b> — adding memory only feeds the leak.</li>
 <li><b>Roll back</b>——the p99 regression timeline lines up with a deploy. Roll back first, then find the root cause.</li>
 </ul>
 </section>

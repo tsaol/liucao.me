@@ -1687,7 +1687,7 @@
 <div>
 <div class="hd-evolve-title">AI auto-evolves the harness</div>
 <div class="hd-evolve-sub">
-                                AI <b>Read last round's list of missed questions → write new code → score it on 31 questions → decide whether to "promote" it</b>. 3 rounds take about 60~120 seconds; the code is generated live by AI each time and is different every run.
+                                AI <b>Read last round's list of failed problems → write new code → run and score 31 problems → decide whether to “promote” it</b>. 3 rounds take about 60~120 seconds. The code is generated live by the AI each time, so it's different every run.
                             </div>
 </div>
 <div style="display:flex;gap:8px;align-items:center;">
@@ -1696,7 +1696,7 @@
 <option value="opus47">Opus 4.7 · Strong · $0.08/run</option>
 <option selected="" value="opus48">Opus 4.8 · Strongest · $0.10/run</option>
 </select>
-<button class="hd-btn" id="hd-evolve-go">Start evolving (3 rounds)</button>
+<button class="hd-btn" id="hd-evolve-go">Start evolution (3 rounds)</button>
 </div>
 </div>
 <details class="hd-glossary">
@@ -1718,7 +1718,7 @@
 <b><span class="tier tE">E · Easy</span> · 8 questions</b>: solvable with BM25 weighting alone (<code>apple 128gb latest → iPhone 15 128GB</code>, <code>usbc charger 65w</code>).
                                     <br/><b><span class="tier tM">M · Medium</span> · 8 questions</b>: Ones with exclusion terms or mixed Chinese and English (<code>queen sheets no polyester → 100% cotton options</code>, <code>iphone 15 but not pro</code>).
                                     <br/><b><span class="tier tH">H · Hardest</span> · 15 questions</b>: Functional intent, without a single product term in the sentence (<code>A quiet gift for long-haul flyers → noise-canceling headphones</code>, <code>warm clothes for winter hiking → down jacket</code>, <code>Listening to music with friends at the beach → Bluetooth speaker</code>).
-                                    <br/>Also <b>5 hold-out problems</b>: The AI never sees these 5 queries at any point; they're used to quietly check whether it truly generalizes.
+                                    <br/>Also <b>5 hold-out problems</b>: the AI never sees the content of these 5 problems at any point; they're used to quietly check whether it really generalizes.
                                     <br/><span style="color:var(--text-mute);font-size:0.72rem;">⚠️ Toy-scale concept demo · not a production benchmark · for real deployment use N ≥ 200 per tier</span>
 </div>
 </div>
@@ -1729,16 +1729,16 @@
                                     <br/>· Correct answer ranked <b>Rank 1 → 1.00</b>
 <br/>· Ranked #2 → 0.63　·　Ranked #3 → 0.50　·　Ranked #5 → 0.39
                                     <br/>· Top 5 are all wrong → 0.00
-                                    <br/>We use a continuous score so every small improvement shows up. Otherwise, even as Sonnet slowly improves, the score just jumps between 0 and 1 and looks stuck.
+                                    <br/>Continuous scores are used so that every small improvement is visible. Otherwise Sonnet would be improving bit by bit while the score just jumps between 0 and 1, making it look stuck.
                                 </div>
 </div>
 <div class="hd-glossary-block">
 <div class="hd-glossary-h">The 6 numbers in the verdict row</div>
 <div class="hd-glossary-p" style="font-family:var(--mono);font-size:0.73rem;">
 <b>NDCG</b> — Average ranking score across the 31 questions.<br/>
-<b>E / M / H</b> — Average NDCG across the 3 difficulty tiers (lower scores on harder tiers indicate a weaker model).<br/>
+<b>E / M / H</b> — Average NDCG for each of the 3 tiers (a low score in a tier means the model is weak on that type of question).<br/>
 <b>heldout</b> — NDCG on 5 questions the AI has never seen.<b>Overfit models break down here</b>.<br/>
-<b>perturbed</b> — The 31 questions rerun with typos added (<code>apple → aplpe</code>). Anything that cheats with a lookup table gets exposed.<br/>
+<b>perturbed</b> — The 31 questions rerun with typos added (<code>apple → aplpe</code>). Code that cheats with lookup tables gets exposed.<br/>
 <b>combined</b> — Final fitness score; &gt; 0 means promotion. The formula includes E/M/H weighting + hold-out 20% + perturbed 10%.
                                 </div>
 </div>
@@ -1766,7 +1766,7 @@
                              loop. Colors match the per-node badges below.
                         -->
 <div class="hd-verbs">
-<div class="hd-verbs-h">Methodology · 5 verbs · <span style="color:var(--text-mute);font-weight:400;">The whole field boiled down to these 5 steps · looped every generation</span></div>
+<div class="hd-verbs-h">Methodology · 5 verbs · <span style="color:var(--text-mute);font-weight:400;">The whole field, compressed into these 5 steps · looped every generation</span></div>
 <div class="hd-verbs-row">
 <span class="hd-verb v-run">Run</span><span class="hd-verb-arrow">→</span>
 <span class="hd-verb v-observe">Observe</span><span class="hd-verb-arrow">→</span>
@@ -1932,7 +1932,7 @@
 <div class="hd-compare-h"><span class="num">A</span> · Same query: what it returns before vs. after</div>
 <div class="hd-cmp-flips" id="hd-cmp-flips"></div>
 <details class="hd-cmp-matrix">
-<summary><span class="hd-compare-h" style="display:inline;"><span class="num">D</span> · Per-Gen results for all 31 questions (tier-marked)</span></summary>
+<summary><span class="hd-compare-h" style="display:inline;"><span class="num">D</span> · Results for all 31 questions in every generation (difficulty tier marked)</span></summary>
 <div class="hd-matrix-scroll">
 <table class="hd-matrix" id="hd-matrix"></table>
 </div>
@@ -1990,8 +1990,7 @@
 <div class="hd-refs">
 <p>Method references: ACE (arXiv:2510.04618) · Meta-Harness (arXiv:2603.28052) · DGM (arXiv:2505.22954) · <a href="https://github.com/SakanaAI/ShinkaEvolve" rel="noopener" style="color:var(--accent);" target="_blank">ShinkaEvolve</a></p>
 <p>
-                    Every time you click "Start Evolution" it's<b> Actually calls Bedrock</b>(proposer: Sonnet 4.5 / Opus 4.7 / 4.8). The eval set has 31 e-commerce search questions (8 easy + 8 medium + 15 hardest) plus 5 hold-out + 31 typo questions;
-                    the proposer generates 3 versions of harness code live, with different results each time. When the run finishes, it automatically shows a score bar chart, before/after comparisons of typical queries, and the full 31-question matrix.
+                    Every time you click "Start Evolution" it's<b> Actually calls Bedrock</b>(proposer: Sonnet 4.5 / Opus 4.7 / 4.8). The evaluation set has 31 e-commerce search questions (8 easy + 8 medium + 15 hardest), plus 5 hold-out questions and 31 typo questions. The proposer generates 3 versions of harness code live, with different results each time. After the run, it automatically shows a bar chart of scores, before/after comparisons for typical queries, and a matrix of all 31 questions.
                 </p>
 </div>
 </div>
