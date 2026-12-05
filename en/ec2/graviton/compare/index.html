@@ -102,9 +102,9 @@
 <li>Instruction set <b>Armv9.0-A</b>, which mandates SVE2, Pointer Authentication (PAC), and Branch Target Identification (BTI).</li>
 <li>Pipeline: 6-wide decode, 8-wide rename/dispatch, 320-entry ROB, 15 execution ports, 1536-entry micro-op cache.</li>
 <li>Per-core cache:<b>L1 64 KB I + 64 KB D · L2 2 MB</b>(twice that of Graviton3). L3 is a shared <b>CMN-700 mesh SLC</b>— up to 512 MB per die.</li>
-<li>96 physical cores / socket, up to 2 sockets per machine (<code>48xlarge</code> and <code>metal-48xl</code> have 192 vCPUs).<b> No SMT</b>— 1 vCPU is 1 physical core.</li>
+<li>96 physical cores / socket, up to 2 sockets per machine (<code>48xlarge</code> and <code>metal-48xl</code> have 192 vCPUs). <b>No SMT</b>— 1 vCPU is 1 physical core.</li>
 <li>Memory: M8g is <b>12-channel DDR5-5600</b>; the M8gn / M8gb variants move up to DDR5-6400.</li>
-<li>Fixed clock speed: 2.8 GHz (<code>48xlarge</code> is 2.7 GHz).<b> No Turbo Boost.</b></li>
+<li>Fixed clock speed: 2.8 GHz (<code>48xlarge</code> is 2.7 GHz). <b>No Turbo Boost.</b></li>
 <li>Always-on memory encryption; dedicated L1/L2 per vCPU; PAC + BTI hardware anti-ROP.<sup>[4]</sup></li>
 </ul>
 <h3 class="sub-h">M7i — Intel Xeon Scalable 4th gen "Sapphire Rapids" (custom AWS SKU)</h3>
@@ -115,13 +115,13 @@
 <li><b>SMT enabled</b>— 2 threads per core; the 16 vCPUs of<code>m7i.4xlarge</code> are actually <b>8 physical cores + 8 SMT threads</b>. This is the biggest source of the "Graviton is 30% faster" illusion.<sup>[3]</sup></li>
 </ul>
 <h3 class="sub-h">What SVE2 actually brings</h3>
-<p>SVE2 is a "vector-length agnostic" instruction set: the same binary auto-vectorizes on 128-bit V2 cores and future 256-bit cores without recompiling.<b> SVE2 on Graviton4 is 128-bit wide</b>(Graviton3's SVE1 is 256-bit; V2 switched to two narrower SVE units).<sup>[2]</sup> Real-world gains: memcpy / memcmp / strlen (glibc 2.35+), zlib-ng, ChaCha and AES-GCM in OpenSSL 3.2+, and FFmpeg's h.264 / AV1 dsputil.</p>
+<p>SVE2 is a "vector-length agnostic" instruction set: the same binary auto-vectorizes on 128-bit V2 cores and future 256-bit cores without recompiling. <b>SVE2 on Graviton4 is 128-bit wide</b>(Graviton3's SVE1 is 256-bit; V2 switched to two narrower SVE units).<sup>[2]</sup> Real-world gains: memcpy / memcmp / strlen (glibc 2.35+), zlib-ng, ChaCha and AES-GCM in OpenSSL 3.2+, and FFmpeg's h.264 / AV1 dsputil.</p>
 <p><b>Where AVX-512 still leads</b> is dense linear algebra and CPU-side LLM inference, with roughly a 4x gap in vector width; AMX widens the gap further on INT8 matrix multiplication.</p>
-<div class="callout warn"><b>Two easy-to-miss "not available" pitfalls:</b> Graviton4 has no Turbo Boost, and it<b> no longer supports 32-bit userspace</b>. Any single-threaded x86 code that relies on high clock speeds, or old programs running 32-bit ELF binaries, will regress when moved to M8g.<sup>[1]</sup></div>
+<div class="callout warn"><b>Two easy-to-miss "not available" pitfalls:</b> Graviton4 has no Turbo Boost, and it <b>no longer supports 32-bit userspace</b>. Any single-threaded x86 code that relies on high clock speeds, or old programs running 32-bit ELF binaries, will regress when moved to M8g.<sup>[1]</sup></div>
 </section>
 <!-- 2. sizes -->
 <section class="content-section" id="sizes">
-<h2 class="section-title">2 · Full<span> spec sheet</span></h2>
+<h2 class="section-title">2 · Full <span>spec sheet</span></h2>
 <p>M8g has four sub-families: standard,<b>M8gd</b>(with local NVMe),<b>M8gn</b>(600 Gbps networking),<b>M8gb</b>(EBS 300 Gbps). M7i only has base + m7i-flex.</p>
 <table class="cmp">
 <thead>
@@ -143,16 +143,16 @@
 <tr><td><span class="pill i">m7i.metal-48xl</span></td><td>192 / 768</td><td>50</td><td>40</td><td>2</td></tr>
 </tbody>
 </table>
-<p><b>Key points on M8g's special sub-families:</b> M8gd: up to 6×1.9 TB NVMe;<b> M8gn.48xlarge network peak 600 Gbps</b>(highest of all non-accelerated instances);<b> M8gb.48xlarge EBS peak 300 Gbps · 1.44M IOPS</b>.</p>
+<p><b>Key points on M8g's special sub-families:</b> M8gd: up to 6×1.9 TB NVMe; <b>M8gn.48xlarge network peak 600 Gbps</b>(highest of all non-accelerated instances); <b>M8gb.48xlarge EBS peak 300 Gbps · 1.44M IOPS</b>.</p>
 <p><b>M7i's unique advantage:</b> the EBS volume attachment limit jumps from 28 volumes on M6i to <b>128 volumes</b>; workloads that need many attached volumes are currently easier to run on M7i.<sup>[3]</sup></p>
 </section>
 <!-- 3. perf -->
 <section class="content-section" id="perf">
 <h2 class="section-title">3 · <span>Performance</span>— self-reported by AWS and customers</h2>
 <ul>
-<li>AWS claims that, compared with M7g (Graviton3), M8g has<b> 30% faster compute</b>; vCPU / memory limits are 3× higher than M7g.<sup>[4]</sup></li>
+<li>AWS claims that, compared with M7g (Graviton3), M8g has <b>30% faster compute</b>; vCPU / memory limits are 3× higher than M7g.<sup>[4]</sup></li>
 <li>Compared with same-generation x86, the Graviton family is <b>about 20% cheaper and uses about 60% less energy</b>.<sup>[4]</sup></li>
-<li>M7i vs M6i:<b> 15% better price-performance</b>; M7i-flex: 19% better.<sup>[3]</sup></li>
+<li>M7i vs M6i: <b>15% better price-performance</b>; M7i-flex: 19% better.<sup>[3]</sup></li>
 <li><b>Salesforce</b>(M7i): throughput <b>+25%</b>, response <b>11% faster</b>.<sup>[3]</sup></li>
 <li><b>Tufts Medicine</b>(M7i): performance <b>+68%</b>, cost <b>-64%</b>($1.2M/year).<sup>[3]</sup></li>
 <li><b>Bright Data</b>(M6g → M8g):<b>+66%</b> performance.<sup>[4]</sup></li>
@@ -165,16 +165,16 @@
 </section>
 <!-- 4. ecosystem -->
 <section class="content-section" id="ecosystem">
-<h2 class="section-title">4 · Ecosystem<span> Compatibility</span> Quick reference</h2>
+<h2 class="section-title">4 · Ecosystem <span>Compatibility</span> Quick reference</h2>
 <table class="cmp">
 <thead><tr><th>Tech stack</th><th> arm64 status</th><th> Pitfalls</th></tr></thead>
 <tbody>
 <tr><td>Node.js</td><td>Native (≥16)</td><td>None</td></tr>
-<tr><td>Python</td><td>Native</td><td><b> pip must be ≥ 19.3</b> before manylinux2014-aarch64 wheels can be installed.<code>psycopg2-binary</code> and older cryptography versions may fall back to building from source</td></tr>
-<tr><td>Java (Corretto)</td><td>First-class citizen</td><td> Use Corretto 11.0.20+ / 17.0.8+ / 21+; older versions statically link zlib and don't get zlib-ng acceleration.<b> Exception throwing is 2× slower than on x86</b> <sup>[5]</sup></td></tr>
+<tr><td>Python</td><td>Native</td><td> <b>pip must be ≥ 19.3</b> before manylinux2014-aarch64 wheels can be installed.<code>psycopg2-binary</code> and older cryptography versions may fall back to building from source</td></tr>
+<tr><td>Java (Corretto)</td><td>First-class citizen</td><td> Use Corretto 11.0.20+ / 17.0.8+ / 21+; older versions statically link zlib and don't get zlib-ng acceleration. <b>Exception throwing is 2× slower than on x86</b> <sup>[5]</sup></td></tr>
 <tr><td>Go</td><td>Native</td><td><code>GOARCH=arm64</code>. Go 1.16+ uses Armv8.1 atomic instructions; in containers, manually set <code>GOMAXPROCS</code>——CFS quota doesn't shrink the visible CPU count<sup>[7]</sup></td></tr>
 <tr><td>Rust</td><td>Native</td><td><code>aarch64-unknown-linux-gnu</code> is the default rustup target</td></tr>
-<tr><td>PostgreSQL</td><td> 15+ perfect</td><td><b> Ubuntu's official apt postgresql is not built with <code>-moutline-atomics</code></b>, so LSE isn't used; switch to the PGDG PPA or RDS</td></tr>
+<tr><td>PostgreSQL</td><td> 15+ perfect</td><td> <b>Ubuntu's official apt postgresql is not built with <code>-moutline-atomics</code></b>, so LSE isn't used; switch to the PGDG PPA or RDS</td></tr>
 <tr><td>MySQL</td><td>8.0.23+</td><td>If you compile it yourself, add <code>-moutline-atomics</code></td></tr>
 <tr><td>nginx</td><td>Native</td><td> Use <code>-mcpu=neoverse-512tvb</code> when compiling to push peak throughput up another notch</td></tr>
 <tr><td>HAProxy</td><td>2.4+</td><td>Recompile with <code>CPU=armv81</code> ; the official benchmark reports a <b>~4× speedup</b></td></tr>
@@ -233,7 +233,7 @@ find / -name '*.whl' 2&gt;/dev/null | grep -E 'x86_64|manylinux.*x86'</pre>
 </section>
 <!-- 6. stay -->
 <section class="content-section" id="stay">
-<h2 class="section-title">6 · When<span> not to migrate</span></h2>
+<h2 class="section-title">6 · When <span>not to migrate</span></h2>
 <ol>
 <li><b>x86-only commercial software</b>——Oracle DB, some SAS/SPSS/MATLAB, older Splunk agents, IBM MQ's JNI libraries.<sup>[1]</sup></li>
 <li><b>CPU-side LLM / traditional ML inference</b>— AVX-512 + AMX leads Graviton4's 128-bit SVE2 by a wide margin on INT8/BF16 GEMM. Unless you move to GPU / Inferentia, stay on M7i / C7i / R7iz.</li>
@@ -264,7 +264,7 @@ find / -name '*.whl' 2&gt;/dev/null | grep -E 'x86_64|manylinux.*x86'</pre>
 <section class="content-section" id="family">
 <h2 class="section-title">8 · Graviton <span>family:</span> a brief history</h2>
 <p>Graviton1 (2018, EC2 A1) was a trial run with 16 Cortex-A72 cores and modest performance. Graviton2 (2019, M6g/C6g/R6g) jumped to 64 Neoverse N1 cores, 7nm, and DDR4, bringing Arm on AWS into the mainstream. Graviton3 (2022, M7g/C7g) moved to Neoverse V1, Armv8.4, SVE1, and DDR5.</p>
-<p><b>Graviton4 (2024, R8g / M8g / C8g)</b>— Neoverse V2, Armv9.0, SVE2, 96 cores, 12-channel DDR5.<b> Graviton5 (Neoverse V3, 192 cores, PCIe Gen 6, 3 nm) reaches GA in June 2026</b>, available in M9g / M9gd; AWS claims it is another ~25% faster than M8g. This means <b>M8g is now the "middle generation"</b>— not cutting-edge, but with the most mature ecosystem.</p>
+<p><b>Graviton4 (2024, R8g / M8g / C8g)</b>— Neoverse V2, Armv9.0, SVE2, 96 cores, 12-channel DDR5. <b>Graviton5 (Neoverse V3, 192 cores, PCIe Gen 6, 3 nm) reaches GA in June 2026</b>, available in M9g / M9gd; AWS claims it is another ~25% faster than M8g. This means <b>M8g is now the "middle generation"</b>— not cutting-edge, but with the most mature ecosystem.</p>
 </section>
 <!-- refs -->
 <div class="refs">

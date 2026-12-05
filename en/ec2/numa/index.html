@@ -102,8 +102,8 @@
 <div class="tldr">
 <div class="lead">NUMA in three sentences</div>
 <ol>
-<li>A large server has several CPUs,<b> and each CPU manages its own set of memory</b>. A CPU plus its memory is called a NUMA node.</li>
-<li>Reading your own node's memory is fast; reading another node's memory<b> is about twice as slow</b>.</li>
+<li>A large server has several CPUs, <b>and each CPU manages its own set of memory</b>. A CPU plus its memory is called a NUMA node.</li>
+<li>Reading your own node's memory is fast; reading another node's memory <b>is about twice as slow</b>.</li>
 <li>So on large machines, besides looking at "how much memory is used", you also need to look at<b>"which node the memory is placed on"</b>. Small instances (single node) don't need to worry about this at all.</li>
 </ol>
 </div>
@@ -113,7 +113,7 @@
 <p>Let's start with an analogy. A company rents two buildings, and each building has its own file room. Employees who need a file from their own building's file room just walk a few steps. To get a file from the other building, they have to cross the skybridge between the two. The route is longer, the skybridge is only so wide, and when it gets crowded they have to queue.</p>
 <p>This is exactly how memory is laid out in a server:</p>
 <ol>
-<li><b>Building = CPU socket</b>(a CPU socket holds one CPU; it can also be a CCD / tile within a chip, i.e. a group of cores inside the chip). Each socket has its own<b> memory controller</b>(the circuitry that reads and writes the memory DIMMs).</li>
+<li><b>Building = CPU socket</b>(a CPU socket holds one CPU; it can also be a CCD / tile within a chip, i.e. a group of cores inside the chip). Each socket has its own <b>memory controller</b>(the circuitry that reads and writes the memory DIMMs).</li>
 <li><b>Records room = DIMM memory module</b>. Each DIMM connects to a specific memory controller, so it "belongs" to a particular socket.</li>
 <li><b>Corridor = interconnect between sockets</b>. Intel calls it UPI (earlier QPI), AMD calls it Infinity Fabric, and Arm Neoverse platforms use a CMN mesh (an on-chip mesh network) plus chip-to-chip coherent links. These interconnects have limited bandwidth and add extra latency.</li>
 </ol>
@@ -171,12 +171,12 @@
 <tr><td>Remote DRAM (cross-socket)</td><td>~150–200 ns</td></tr>
 </tbody>
 </table>
-<p>Cross-socket latency is roughly<b> 2x that of local access</b>. In other words, for the same memory read, if the data is on the wrong node, you wait twice as long. Multiply that by billions of memory accesses per second and you get a performance gap you can actually feel.</p>
+<p>Cross-socket latency is roughly <b>2x that of local access</b>. In other words, for the same memory read, if the data is on the wrong node, you wait twice as long. Multiply that by billions of memory accesses per second and you get a performance gap you can actually feel.</p>
 </section>
 <!-- 2 -->
 <section class="content-section" id="name">
 <h2 class="section-title">2 · Why it's called <span>NUMA</span></h2>
-<p>NUMA stands for <b>Non-Uniform Memory Access</b> . “Non-uniform” refers to the behavior described in the previous section:<b> how long a memory read takes depends on where the memory is</b>. Local is fast, remote is slow; the time isn't fixed.</p>
+<p>NUMA stands for <b>Non-Uniform Memory Access</b> . “Non-uniform” refers to the behavior described in the previous section: <b>how long a memory read takes depends on where the memory is</b>. Local is fast, remote is slow; the time isn't fixed.</p>
 <p>Where there's "non-uniform", there's "uniform". Its opposite is called <b>UMA</b>(Uniform Memory Access):</p>
 <figure class="fig">
 <svg aria-label="Left, UMA: multiple CPUs share one bus and one memory controller; right, NUMA: each CPU has its own memory controller and memory" role="img" viewbox="0 0 720 272">
@@ -215,12 +215,12 @@
 <figcaption>Figure 3: On the left is the early UMA design: all CPUs share one bus and read memory through the single memory controller in the northbridge, so it's equally far for everyone. On the right is today's NUMA: each CPU has its own memory controller and memory, so total bandwidth grows with the number of CPUs, at the cost of slower remote access.</figcaption>
 </figure>
 <p>Back to the archive room analogy: UMA is like a company with only one archive room. It's equally far for everyone, so access time is "uniform." That's fine when there are few people, but once there are many, everyone crowds into the same hallway, and the hallway becomes the bottleneck.</p>
-<p>The fix is to give each building its own records room, that is, to<b> move the memory controller into the CPU</b>. AMD did this first with Opteron in 2003, and Intel followed with the Nehalem architecture in 2008 (the server Xeon 5500 launched in 2009). Since then, almost every dual-socket server has been NUMA.</p>
+<p>The fix is to give each building its own records room, that is, to <b>move the memory controller into the CPU</b>. AMD did this first with Opteron in 2003, and Intel followed with the Nehalem architecture in 2008 (the server Xeon 5500 launched in 2009). Since then, almost every dual-socket server has been NUMA.</p>
 <p>NUMA as a design actually goes back further: in the 1990s, large machines like Sequent's NUMA-Q and SGI's Origin already used it. Back then it was limited to expensive specialized machines. Only once the memory controller moved into the CPU did it become something any developer might run into.<sup>[10]</sup></p>
 </section>
 <!-- 3 -->
 <section class="content-section" id="inspect">
-<h2 class="section-title">3 · Look at<span> the topology</span></h2>
+<h2 class="section-title">3 · Look at <span>the topology</span></h2>
 <p>Before tuning, look at the "floor plan": how many buildings this machine has, and which CPUs and how much memory each building holds. The most common command is <code>numactl -H</code>. Below is the output from a dual-socket x86 machine (<code>m7i.48xlarge</code>, 192 vCPU, 768 GiB):</p>
 <pre><span class="c">$ numactl -H</span>
 available: 2 nodes (0-1)
@@ -240,7 +240,7 @@ node   0   1
 <li><b>node distances</b>:<code>10</code> means local,<code>21</code> denotes crossing one hop. The ratio is about 2.1, which matches the latency table in the previous section.</li>
 </ul>
 <h3 class="sub-h">Where do numbers like node 0 and node 1 come from</h3>
-<p>It's not Linux guessing on its own; it's<b> what the firmware tells it</b>. At boot, the BIOS / UEFI places two tables in ACPI:</p>
+<p>It's not Linux guessing on its own; it's <b>what the firmware tells it</b>. At boot, the BIOS / UEFI places two tables in ACPI:</p>
 <ul>
 <li><b>SRAT</b>(System Resource Affinity Table): lists which CPUs and which ranges of physical memory belong to the same proximity domain.</li>
 <li><b>SLIT</b>(System Locality Information Table): lists the relative distances between these domains, i.e. the 10 / 21 table above.</li>
@@ -283,7 +283,7 @@ node   0   1
 </figure>
 <div class="callout warn">
 <div class="lead">A node is a logical concept and doesn't necessarily map to a socket</div>
-                A single CPU can also be split into several nodes: AMD EPYC can set NPS (Nodes Per Socket) = 1 / 2 / 4 in BIOS; Intel has SNC (Sub-NUMA Clustering). Conversely, CXL-expanded memory often shows up as a<b> CPU-less node</b>. So always go by the <code>numactl -H</code> output; don't just count CPUs.
+                A single CPU can also be split into several nodes: AMD EPYC can set NPS (Nodes Per Socket) = 1 / 2 / 4 in BIOS; Intel has SNC (Sub-NUMA Clustering). Conversely, CXL-expanded memory often shows up as a <b>CPU-less node</b>. So always go by the <code>numactl -H</code> output; don't just count CPUs.
             </div>
 <h3 class="sub-h">See other details</h3>
 <pre><span class="c">$ lscpu | grep NUMA</span>
@@ -315,7 +315,7 @@ Private          14200    22103   36303</pre>
 <!-- 4 -->
 <section class="content-section" id="policy">
 <h2 class="section-title">4 · Where to put memory:<span>mempolicy</span></h2>
-<p>Let's start with the most important default behavior:<b>first-touch</b>. When the program calls <code>malloc</code> for a large chunk of memory, the kernel doesn't actually allocate it right away; only when some thread<b> first writes to</b> a page (the smallest unit of memory allocation, usually 4 KB) is that page actually allocated, and it is placed on<b> the node that thread was on at the time</b>.</p>
+<p>Let's start with the most important default behavior:<b>first-touch</b>. When the program calls <code>malloc</code> for a large chunk of memory, the kernel doesn't actually allocate it right away; only when some thread <b>first writes to</b> a page (the smallest unit of memory allocation, usually 4 KB) is that page actually allocated, and it is placed on <b>the node that thread was on at the time</b>.</p>
 <p>It's like parking: spaces aren't assigned in advance. Whoever drives in first parks in the lot closest to them. Many problems later on happen because "the first one to drive in" isn't the one who actually uses that memory most afterward.</p>
 <p>If you don't want the default behavior, you can set a policy (mempolicy) on a process or a memory range. The most commonly used ones in the kernel docs are <sup>[1]</sup>:</p>
 <figure class="fig">
@@ -427,8 +427,8 @@ Private          14200    22103   36303</pre>
 <ul>
 <li><b>MPOL_DEFAULT</b>: not set separately; it inherits the policy from the level above and ultimately falls back to the system default, which is local.</li>
 <li><b>MPOL_LOCAL</b>: Place it on the node of the CPU doing the allocation. This is first-touch.</li>
-<li><b>MPOL_BIND</b>: Allocate only from the specified set of nodes. If the set has multiple nodes, pick the one closest to the allocating point that has enough free memory. If all are full, it<b> fails outright</b>, and doesn't borrow from elsewhere.</li>
-<li><b>MPOL_PREFERRED</b>: prefer allocating from the specified<b> single node</b> ; if that fails, try other nodes from nearest to farthest.</li>
+<li><b>MPOL_BIND</b>: Allocate only from the specified set of nodes. If the set has multiple nodes, pick the one closest to the allocating point that has enough free memory. If all are full, it <b>fails outright</b>, and doesn't borrow from elsewhere.</li>
+<li><b>MPOL_PREFERRED</b>: prefer allocating from the specified <b>single node</b> ; if that fails, try other nodes from nearest to farthest.</li>
 <li><b>MPOL_INTERLEAVE</b>: Interleave allocation page by page across the specified nodes. Good for large shared memory regions that "everyone reads", such as database caches.</li>
 </ul>
 <p>Newer kernels add two more:<code>MPOL_PREFERRED_MANY</code>(since 5.15, can prefer a set of nodes) and <code>MPOL_WEIGHTED_INTERLEAVE</code>(since 6.9, interleaves pages by weight, often used with CXL memory).</p>
@@ -441,7 +441,7 @@ numactl --interleave=all ./mysqld
 numactl --preferred=1 ./batch-job</pre>
 <div class="callout warn">
 <div class="lead">The sentence people trip over most</div>
-                The kernel docs say it verbatim: "pages already faulted in ... remain where they were allocated based on the policy at the time." In other words, changing the policy<b> does not</b> move memory that has already been allocated, unless you explicitly call <code>mbind()</code> or <code>migrate_pages()</code>. So changing the policy after the service has already warmed up is basically useless; set it at startup.<sup>[1]</sup>
+                The kernel docs say it verbatim: "pages already faulted in ... remain where they were allocated based on the policy at the time." In other words, changing the policy <b>does not</b> move memory that has already been allocated, unless you explicitly call <code>mbind()</code> or <code>migrate_pages()</code>. So changing the policy after the service has already warmed up is basically useless; set it at startup.<sup>[1]</sup>
 </div>
 </section>
 <!-- 5 -->
@@ -453,7 +453,7 @@ numactl --preferred=1 ./batch-job</pre>
 <tbody>
 <tr><td><code>numa_hit</code></td><td> Meant to land on this node, and it did land on this node.</td></tr>
 <tr><td><code>numa_miss</code></td><td> The process wanted another node but ended up on this node.</td></tr>
-<tr><td><code>numa_foreign</code></td><td> Meant to go on this node, but ended up on another node.<b> Every miss on one node corresponds to a foreign on another node.</b></td></tr>
+<tr><td><code>numa_foreign</code></td><td> Meant to go on this node, but ended up on another node. <b>Every miss on one node corresponds to a foreign on another node.</b></td></tr>
 <tr><td><code>interleave_hit</code></td><td> Placed on this node as planned under the interleave policy.</td></tr>
 <tr><td><code>local_node</code></td><td> The process runs on this node, and its memory is also allocated on this node.</td></tr>
 <tr><td><code>other_node</code></td><td> The process runs on another node, but its memory is allocated on this node.</td></tr>
@@ -488,7 +488,7 @@ numactl --preferred=1 ./batch-job</pre>
 </svg>
 <figcaption>Figure 6: One "misplaced" allocation is recorded twice. Process P wants to allocate on node 1, but node 1 is full, so the page lands on node 0. As a result, node 0's numa_miss goes up by 1 and node 1's numa_foreign goes up by 1.</figcaption>
 </figure>
-<p>The most common rule of thumb: if<b> node A's <code>numa_miss</code> is high, while node B's <code>numa_foreign</code> is also high</b>, it means B has run out of memory, and memory that should have been on B got pushed to A. Next, check which process on B is using the most (<code>numastat -p</code>).</p>
+<p>The most common rule of thumb: if <b>node A's <code>numa_miss</code> is high, while node B's <code>numa_foreign</code> is also high</b>, it means B has run out of memory, and memory that should have been on B got pushed to A. Next, check which process on B is using the most (<code>numastat -p</code>).</p>
 <p>Note that these are all cumulative values since boot. To see what's happening "now", sample twice a few seconds apart and look at the difference.</p>
 </section>
 <!-- 6 -->
@@ -525,7 +525,7 @@ numactl --preferred=1 ./batch-job</pre>
 </svg>
 <figcaption>Figure 7: The NUMA balancing loop. It doesn't move everything at once; it keeps sampling, tracking, and migrating.</figcaption>
 </figure>
-<p>The kernel docs put it bluntly: these unmappings and faults add overhead, in the hope of earning it back through better locality, but<b> there is no guarantee it will pay off</b>; if the workload is already manually pinned to a node, turn it off.<sup>[2]</sup></p>
+<p>The kernel docs put it bluntly: these unmappings and faults add overhead, in the hope of earning it back through better locality, but <b>there is no guarantee it will pay off</b>; if the workload is already manually pinned to a node, turn it off.<sup>[2]</sup></p>
 <p>To tell whether it's helping, look at <code>/proc/vmstat</code>:</p>
 <pre>numa_pte_updates          <span class="c">← pages sampled</span>
 numa_hint_faults          <span class="c">← hint faults triggered</span>
@@ -540,7 +540,7 @@ pgmigrate_success/fail    <span class="c">← migration succeeded / failed</span
 <h2 class="section-title">7 · <span>Real failure</span>: MySQL "swap insanity"</h2>
 <p>Here's a classic case. In 2010, Jeremy Cole (then at Twitter) wrote a postmortem <sup>[3]</sup>:</p>
 <ul>
-<li>Machine: dual-socket,<b> 64 GB memory</b>, i.e. about 32 GB per node.</li>
+<li>Machine: dual-socket, <b>64 GB memory</b>, i.e. about 32 GB per node.</li>
 <li>MySQL's InnoDB buffer pool set to <b>48 GB</b>, actually using about 51 GB.</li>
 <li>Strange: the machine clearly still has free memory, yet MySQL keeps swapping (moving memory pages to disk and back), and performance is poor.</li>
 </ul>
@@ -585,13 +585,13 @@ pgmigrate_success/fail    <span class="c">← migration succeeded / failed</span
 <p>Why does this happen? It's the first-touch behavior described earlier: most of the buffer pool was first written by threads running on node 0, so it all landed on node 0. On top of that, when local node memory ran short, the kernel at the time tended to reclaim local memory first (including swapping) rather than immediately allocating on a remote node.</p>
 <p>The fix is just one line. In <code>mysqld_safe</code> , add:</p>
 <pre>cmd=<span class="k">"/usr/bin/numactl --interleave all $cmd"</span></pre>
-<p>After that, the buffer pool had<b> 26.00 GB on each node</b>, and swap disappeared.</p>
+<p>After that, the buffer pool had <b>26.00 GB on each node</b>, and swap disappeared.</p>
 <p>MySQL 5.7 later simply added the <code>innodb_numa_interleave</code> parameter to do this <sup>[9]</sup>; for another related switch, <code>vm.zone_reclaim_mode</code>, the common advice for databases is to set it to 0 (the default since Linux 3.16).</p>
 </section>
 <!-- 8 -->
 <section class="content-section" id="traps">
 <h2 class="section-title">8 · Common <span>performance pitfalls</span></h2>
-<p>The pitfalls below almost all share the same root cause:<b> The thread that first writes the memory and the threads that later use it most are not on the same node</b>.</p>
+<p>The pitfalls below almost all share the same root cause: <b>The thread that first writes the memory and the threads that later use it most are not on the same node</b>.</p>
 <figure class="fig">
 <svg aria-label="The init thread writes the data first on node 0, but the worker doing the job is on node 1, so it keeps reading remotely" role="img" viewbox="0 0 720 210">
 <defs>
@@ -633,7 +633,7 @@ pgmigrate_success/fail    <span class="c">← migration succeeded / failed</span
 <p><code>Pool(64)</code> forks a batch of workers, and the scheduler spreads them across nodes; but large arrays built in the parent process before the fork live only on the parent's node. As a result, half the workers keep reading remote memory.</p>
 <p>Fix: bind both the parent process and the workers to the same node, or have each worker load its own data after fork.</p>
 <h3 class="sub-h">Docker container</h3>
-<p>Containers without <code>--cpuset-cpus</code> and <code>--cpuset-mems</code> set leave every scheduling decision to chance. Setting only CPU without memory only counts as<b> half fixed</b>: the CPU is on node 0, but the memory may be entirely on node 1.</p>
+<p>Containers without <code>--cpuset-cpus</code> and <code>--cpuset-mems</code> set leave every scheduling decision to chance. Setting only CPU without memory only counts as <b>half fixed</b>: the CPU is on node 0, but the memory may be entirely on node 1.</p>
 <h3 class="sub-h">NIC queues (ENA)</h3>
 <p>The NIC also belongs to a node. ENA has multiple TX/RX queues, and each queue has an interrupt (an MSI-X IRQ, the signal the NIC uses to "wake up" a CPU). Packets are processed on whichever CPU the interrupt is pinned to.</p>
 <p>If your application runs on node 1 but the receive interrupts land on node 0, every packet has to cross the socket interconnect. AWS's ENA best practices recommend placing the application and the queues it uses on the same node <sup>[7]</sup>.</p>
@@ -651,9 +651,9 @@ cat /sys/class/net/eth0/device/numa_node</pre>
 <div class="photo">
 <img alt="A dual-socket server with two AMD EPYC 9754 CPUs, with memory slots fully populated on both sides of each CPU" height="619" loading="lazy" src="../../../ec2/numa/img/amd-epyc-9754-dual.jpg" width="1100"/>
 </div>
-<figcaption>Figure 10: Today's large machines still look like this. This server has two AMD EPYC 9754 processors (128 cores each), and each CPU has its own row of DDR5 DIMMs next to it. The largest instances in the cloud are often backed by this kind of two-socket machine. Photo:<a href="https://commons.wikimedia.org/wiki/File:AMD_Epyc_9754_in_Dual-CPU-Socket-Serversystem_(%E6%9E%81%E5%AE%A2%E6%B9%BEGeekerwan)_07.png" rel="noopener" target="_blank"> Geekerwan / Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by/3.0/" rel="noopener" target="_blank">CC BY 3.0</a>.</figcaption>
+<figcaption>Figure 10: Today's large machines still look like this. This server has two AMD EPYC 9754 processors (128 cores each), and each CPU has its own row of DDR5 DIMMs next to it. The largest instances in the cloud are often backed by this kind of two-socket machine. Photo: <a href="https://commons.wikimedia.org/wiki/File:AMD_Epyc_9754_in_Dual-CPU-Socket-Serversystem_(%E6%9E%81%E5%AE%A2%E6%B9%BEGeekerwan)_07.png" rel="noopener" target="_blank">Geekerwan / Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by/3.0/" rel="noopener" target="_blank">CC BY 3.0</a>.</figcaption>
 </figure>
-<p>Many people assume the rule is simple: "it only becomes two nodes when one CPU can't fit everything." That's true for m8g and m8a. But the newer m8i and m9g are different:<b> a single CPU can also contain several nodes</b>. First, the big picture:</p>
+<p>Many people assume the rule is simple: "it only becomes two nodes when one CPU can't fit everything." That's true for m8g and m8a. But the newer m8i and m9g are different: <b>a single CPU can also contain several nodes</b>. First, the big picture:</p>
 <figure class="fig">
 <svg aria-label="NUMA node count for each m8g, m8a, m8i, and m9g size" role="img" viewbox="0 0 720 274">
 <text fill="#9aa7b4" font-size="11" text-anchor="middle" x="197.5" y="26">≤12xlarge</text>
@@ -719,31 +719,31 @@ cat /sys/class/net/eth0/device/numa_node</pre>
 <h3 class="sub-h">m8g (Graviton4): the simplest</h3>
 <p>Each Graviton4 has 96 cores and no hyperthreading, so one vCPU is one physical core. Each CPU has 12 DDR5 channels.</p>
 <ul>
-<li><b>medium to 24xlarge</b>(up to 96 vCPU): uses only one CPU,<b> 1 node</b>.</li>
-<li><b>48xlarge / metal-48xl</b>(192 vCPU, 768 GiB): two CPUs,<b> 2 nodes</b>, each node has about 372 GiB, and the node distance is 10 / 20.</li>
+<li><b>medium to 24xlarge</b>(up to 96 vCPU): uses only one CPU, <b>1 node</b>.</li>
+<li><b>48xlarge / metal-48xl</b>(192 vCPU, 768 GiB): two CPUs, <b>2 nodes</b>, each node has about 372 GiB, and the node distance is 10 / 20.</li>
 </ul>
 <p>AWS's Graviton documentation is also clear on this: the number of NUMA nodes is 1, and only 48xlarge has 2.<sup>[12]</sup></p>
 <h3 class="sub-h">m8a (AMD EPYC Turin): same as m8g</h3>
 <p>Each EPYC 9R45 has 96 cores and no hyperthreading. AMD can use NPS to split one CPU into multiple nodes, but AWS uses NPS1 on m8a, meaning one node per CPU.</p>
 <ul>
-<li><b>medium to 24xlarge</b>:<b> 1 node</b>.</li>
-<li><b>48xlarge / metal-48xl</b>: two CPUs,<b> 2 nodes</b>. m8a has no 32xlarge.</li>
+<li><b>medium to 24xlarge</b>: <b>1 node</b>.</li>
+<li><b>48xlarge / metal-48xl</b>: two CPUs, <b>2 nodes</b>. m8a has no 32xlarge.</li>
 </ul>
 <h3 class="sub-h">m8i (Intel Xeon 6, Granite Rapids): one CPU split into three</h3>
 <p>This is the generation where it's easiest to trip up. Each CPU has 96 physical cores (192 vCPUs with Hyper-Threading), but AWS enabled Intel's <b>SNC</b>(Sub-NUMA Clustering), which splits one CPU into <b>3 nodes, 32 cores per node</b>.<sup>[13]</sup></p>
 <p>Think of it this way: it's still the same building, but the building is split into three zones, each with its own records room. Getting files from another zone is quicker than going to another building, but still slower than your own zone.</p>
 <ul>
-<li><b>large to 16xlarge</b>(up to 64 vCPU, i.e. 32 cores): fits exactly into one domain,<b> 1 node</b>. m8i-flex tops out at 16xlarge, so flex is always single-node.</li>
-<li><b>24xlarge</b>(96 vCPU, 48 cores) and <b>32xlarge</b>(128 vCPU, 64 cores): still on one CPU, but already spans regions,<b> 2 nodes</b>.</li>
-<li><b>48xlarge / metal-48xl</b>(192 vCPU): one whole CPU,<b> 3 nodes</b>.</li>
-<li><b>96xlarge / metal-96xl</b>(384 vCPU, 1536 GiB): two CPUs,<b> 6 nodes</b>.</li>
+<li><b>large to 16xlarge</b>(up to 64 vCPU, i.e. 32 cores): fits exactly into one domain, <b>1 node</b>. m8i-flex tops out at 16xlarge, so flex is always single-node.</li>
+<li><b>24xlarge</b>(96 vCPU, 48 cores) and <b>32xlarge</b>(128 vCPU, 64 cores): still on one CPU, but already spans regions, <b>2 nodes</b>.</li>
+<li><b>48xlarge / metal-48xl</b>(192 vCPU): one whole CPU, <b>3 nodes</b>.</li>
+<li><b>96xlarge / metal-96xl</b>(384 vCPU, 1536 GiB): two CPUs, <b>6 nodes</b>.</li>
 </ul>
 <p>Supporting evidence: when you customize the core count via CPU options, m8i.48xlarge only allows multiples of 3, and 96xlarge only multiples of 6, matching exactly 3 and 6 nodes.</p>
 <h3 class="sub-h">m9g (Graviton5): one chip, two halves</h3>
-<p>Graviton5 packs 192 cores into a single package, with no hyperthreading and 2 × 96 MB of L3 cache. Judging from the measured topology, the chip looks like<b> two 96-core halves</b> joined together; each half is one node.<sup>[12]</sup><sup>[14]</sup></p>
+<p>Graviton5 packs 192 cores into a single package, with no hyperthreading and 2 × 96 MB of L3 cache. Judging from the measured topology, the chip looks like <b>two 96-core halves</b> joined together; each half is one node.<sup>[12]</sup><sup>[14]</sup></p>
 <ul>
-<li><b>medium to 12xlarge</b>(up to 48 vCPU):<b> 1 node</b>.</li>
-<li><b>16xlarge</b>(64 vCPU):<b> 2 nodes</b>, each side with 32 cores and about 124 GiB. AWS's Graviton docs also state that "16xlarge and 48xlarge have 2 nodes".</li>
+<li><b>medium to 12xlarge</b>(up to 48 vCPU): <b>1 node</b>.</li>
+<li><b>16xlarge</b>(64 vCPU): <b>2 nodes</b>, each side with 32 cores and about 124 GiB. AWS's Graviton docs also state that "16xlarge and 48xlarge have 2 nodes".</li>
 <li><b>24xlarge</b>(96 vCPU): back to <b>1 node</b>, exactly filling one half.</li>
 <li><b>48xlarge / metal-48xl</b>(192 vCPU, 768 GiB): only one chip, but <b>2 nodes</b>, distance 10 / 20.</li>
 </ul>
@@ -765,7 +765,7 @@ cat /sys/class/net/eth0/device/numa_node</pre>
 <!-- 10 -->
 <section class="content-section" id="k8s">
 <h2 class="section-title">10 · <span>Kubernetes</span> 's NUMA trio</h2>
-<p>In Kubernetes, the kubelet handles this. Think of it like arranging seats at a banquet: the CPU, memory, NIC, or GPU a Pod uses should ideally sit in<b> the same hall</b>, not split across two buildings. Inside kubelet there are three components working together <sup>[6]</sup>:</p>
+<p>In Kubernetes, the kubelet handles this. Think of it like arranging seats at a banquet: the CPU, memory, NIC, or GPU a Pod uses should ideally sit in <b>the same hall</b>, not split across two buildings. Inside kubelet there are three components working together <sup>[6]</sup>:</p>
 <ul>
 <li><b>CPU Manager</b>(<code>static</code> policy): gives Pods with Guaranteed QoS (requests equal to limits) and integer CPU requests <b>exclusive use of</b> a group of cores.</li>
 <li><b>Memory Manager</b>(<code>Static</code> policy): reserves memory for these Pods on the specified NUMA node.</li>
@@ -773,7 +773,7 @@ cat /sys/class/net/eth0/device/numa_node</pre>
                     <ul>
 <li><code>none</code>: the default; alignment is ignored.</li>
 <li><code>best-effort</code>: Align if possible; if not, still let the Pod start.</li>
-<li><code>restricted</code>: Align if possible; if not,<b> reject</b> this Pod.</li>
+<li><code>restricted</code>: Align if possible; if not, <b>reject</b> this Pod.</li>
 <li><code>single-numa-node</code>: CPU, memory, and devices must all be on the same node, or the request is rejected.</li>
 </ul>
 </li>
@@ -815,14 +815,14 @@ cat /sys/class/net/eth0/device/numa_node</pre>
 </section>
 <!-- 11 -->
 <section class="content-section" id="skip">
-<h2 class="section-title">11 · When<span> you don't need to worry about it</span></h2>
+<h2 class="section-title">11 · When <span>you don't need to worry about it</span></h2>
 <ul>
 <li><b>Single-node instances</b>: for example, <code>m8g</code> / <code>m8a</code> at 24xlarge and below,<code>m8i</code> at 16xlarge and below,<code>m9g</code> at 12xlarge and below (plus m9g.24xlarge). If<code>numactl -H</code> shows only one node, this article doesn't apply to you.</li>
 <li><b>Stateless, horizontally scalable services</b>: Running several small instances or small Pods is simpler than using one huge instance.</li>
 <li><b>The bottleneck isn't memory at all</b>: What actually bottlenecks you is disk, network, or a downstream API.</li>
 </ul>
-<div class="callout"><b>To be honest:</b> if your stack isn't NUMA-friendly (a JVM with default settings, single-process Python, untuned Postgres),<b> don't buy large dual-socket instances</b>. Two <code>m8g.24xlarge</code> instances behind an ALB are usually more practical than a single <code>m8g.48xlarge</code> instance, and easier to operate.</div>
-<p>NUMA isn't black magic — it's just the physical shape of the machine you're renting.<b> First run <code>numactl -H</code> to check the topology once, then pick one of three approaches ("pin, interleave, or leave it alone") and you never have to think about it again.</b></p>
+<div class="callout"><b>To be honest:</b> if your stack isn't NUMA-friendly (a JVM with default settings, single-process Python, untuned Postgres), <b>don't buy large dual-socket instances</b>. Two <code>m8g.24xlarge</code> instances behind an ALB are usually more practical than a single <code>m8g.48xlarge</code> instance, and easier to operate.</div>
+<p>NUMA isn't black magic — it's just the physical shape of the machine you're renting. <b>First run <code>numactl -H</code> to check the topology once, then pick one of three approaches ("pin, interleave, or leave it alone") and you never have to think about it again.</b></p>
 </section>
 <div class="refs">
 <h4>Sources</h4>

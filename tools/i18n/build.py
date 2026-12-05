@@ -294,6 +294,9 @@ def build(toggles_only=False):
                 prev = n.find_previous(string=True)
                 pt = str(prev) if prev is not None else ''
                 if pt[-1:].isalnum() or (pt[-1:] in ',.;:!?%)]' and prev is not None and (n.parent is block_of(n) or (n.parent.name in ('b','strong','mark','a','em','i','code') and not n.parent.get('class'))) and block_of(prev) is block_of(n)): a = ' '
+            par = n.parent
+            if a == ' ' and par is not None and par.name in ('b','strong','mark','a','em','i','code','span') and par.contents and par.contents[0] is n:
+                par.insert_before(NavigableString(' ')); a = ''   # space before <b>/<a>, not inside it (no underlined blank)
             n.replace_with(NavigableString(a + t + b))
         def fa(tag, at): tag[at] = tr(d, tag[at].strip())
         def js_safe(q, x):

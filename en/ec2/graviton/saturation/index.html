@@ -78,7 +78,7 @@
 <main class="wrap">
 <div class="gv-hero">
 <div class="crumb"><a href="../">Graviton Guide</a> · 03 / 04 · Saturation check</div>
-<h1>Detecting<span class="g"> resource saturation on ARM</span></h1>
+<h1>Detecting <span class="g">resource saturation on ARM</span></h1>
 <p class="sub">99% is the same as x86, thanks to a good Linux abstraction layer. The 1% is the <code>armv8_pmuv3</code> PMU, alternatives to Intel-only tools, and ENA's 6 unique "throttling" counters.</p>
 <nav class="toc">
 <a href="#same">1 · 99% the same</a>
@@ -98,7 +98,7 @@
 <!-- 1 -->
 <section class="content-section" id="same">
 <h2 class="section-title">1 · <span>99%</span> the same as x86</h2>
-<p>The Linux kernel absorbs most of the differences between chips.<code>/proc</code>, <code>/sys</code>, <code>top</code>, <code>htop</code>, <code>iostat</code>, <code>vmstat</code>, <code>sar</code>, <code>dmesg</code>, <code>journalctl</code>— all work exactly the same way on Graviton.<b> Your x86 muscle memory still applies.</b> The rest of this page covers only the 1% that needs attention.</p>
+<p>The Linux kernel absorbs most of the differences between chips.<code>/proc</code>, <code>/sys</code>, <code>top</code>, <code>htop</code>, <code>iostat</code>, <code>vmstat</code>, <code>sar</code>, <code>dmesg</code>, <code>journalctl</code>— all work exactly the same way on Graviton. <b>Your x86 muscle memory still applies.</b> The rest of this page covers only the 1% that needs attention.</p>
 </section>
 <!-- 2 -->
 <section class="content-section" id="diff">
@@ -120,10 +120,10 @@
 <p>Common events (<code>cycles</code>, <code>instructions</code>, <code>cache-misses</code>) use the same symbols on both platforms. Intel-specific ones (<code>uops_retired</code>, <code>mem_load_uops_retired</code>) simply don't exist.</p>
 <div class="callout warn"><b>PMU works on small sizes too, but with fewer counters — verified by testing</b>(2026-09-22, AL2023 kernel 6.12, Tokyo):
                 <ul style="margin-top:0.5rem; margin-bottom:0.2rem; padding-left:1.1rem;">
-<li><code>m8g.medium</code>(1 vCPU):<b> 3 hardware counters</b>, exposing 43 <code>armv8_pmuv3</code> events</li>
-<li><code>m8g.24xlarge</code>(96 vCPU):<b> 6 hardware counters</b>, exposing 68 events</li>
+<li><code>m8g.medium</code>(1 vCPU): <b>3 hardware counters</b>, exposing 43 <code>armv8_pmuv3</code> events</li>
+<li><code>m8g.24xlarge</code>(96 vCPU): <b>6 hardware counters</b>, exposing 68 events</li>
 <li>More events observed at once than there are counters → the kernel automatically uses <b>event multiplexing</b>(perf output will show <code>(50.09%)</code> and similar sampling shares); the values are still statistically valid but less precise</li>
-<li><b>ARM SPE</b>(Statistical Profiling Extension, per-instruction sampling) and <code>arm_cmn</code> mesh events<b> are not exposed on either size</b>— these require <code>metal</code> instances</li>
+<li><b>ARM SPE</b>(Statistical Profiling Extension, per-instruction sampling) and <code>arm_cmn</code> mesh events <b>are not exposed on either size</b>— these require <code>metal</code> instances</li>
 <li>Basic <code>cycles</code> + <code>instructions</code> IPC measurement works even on the smallest <code>m8g.medium</code> instance</li>
 </ul>
                 So for IPC checks any size works; only deep top-down microarchitecture analysis (many events at once, SPE, mesh bandwidth) requires a large size or metal.<sup>[6]</sup>
@@ -146,7 +146,7 @@
 <!-- 2.5 · empirical PMU test -->
 <section class="content-section" id="empirical">
 <h2 class="section-title">2.5 · <span>Measured</span> — m8g.medium vs m8g.24xlarge PMU comparison</h2>
-<p>To verify the claim that "PMU is usable on small sizes", I spun up two M8g instances to test it.<b> Conclusion: the PMU on small sizes works fine; it just has fewer hardware counters</b>; when an observation exceeds the counter limit, the kernel automatically performs <b>event multiplexing</b>— in the perf output, the <code>(50.09%)</code> suffixes mean "this event only ran in ~50% of the sampling windows". SPE and CMN mesh events are not visible on either size and require <code>metal</code> instances.</p>
+<p>To verify the claim that "PMU is usable on small sizes", I spun up two M8g instances to test it. <b>Conclusion: the PMU on small sizes works fine; it just has fewer hardware counters</b>; when an observation exceeds the counter limit, the kernel automatically performs <b>event multiplexing</b>— in the perf output, the <code>(50.09%)</code> suffixes mean "this event only ran in ~50% of the sampling windows". SPE and CMN mesh events are not visible on either size and require <code>metal</code> instances.</p>
 <table class="cmp">
 <thead><tr><th>Dimension</th><th>m8g.medium (1 vCPU)</th><th>m8g.24xlarge (96 vCPU)</th></tr></thead>
 <tbody>
@@ -193,7 +193,7 @@ ls /sys/devices/ | grep -i arm_cmn || echo "arm_cmn not present"</pre>
        2.001080826 seconds time elapsed</pre>
 <p><b>How to read it:</b> Right side <code>(49.59%)</code> = this counter was enabled for only 49.59% of this 2-second sample; the value is what was measured during that 49%, and the kernel scales it to estimate the full-window value — statistically valid, but less precise.</p>
 <h3 class="sub-h">Real perf output: m8g.24xlarge (6 counters)</h3>
-<p>The same 6 events exactly fill the 6 counters,<b> so there is no multiplexing</b>:</p>
+<p>The same 6 events exactly fill the 6 counters, <b>so there is no multiplexing</b>:</p>
 <pre> <span class="c">Performance counter stats for 'system wide':</span>
 
          179177719      cycles
@@ -228,15 +228,15 @@ ls /sys/devices/ | grep -i arm_cmn || echo "arm_cmn not present"</pre>
 </div>
 <h3 class="sub-h">How to interpret these results</h3>
 <p><b>1️⃣ "Counters are hidden on small sizes" is wrong, but "small sizes are weaker" is right.</b><br/>
-            What I originally said was "on small sizes the PMU is hidden by the hypervisor, so<code>perf stat</code> can't get complete data". Testing shows a more precise way to put it is:<b> the PMU is always exposed</b>(on AL2023 kernel 6.12,<code>m8g.medium</code> 's dmesg also shows <code>armv8_pmuv3_0 PMU driver, 3 counters available</code>), but there are <b>only 3 hardware counters</b>, while <code>m8g.24xlarge</code> has 6. The number of hardware counters = the number of physical registers fixed inside the ARM Neoverse V2 core, not something cut down by the virtualization layer.</p>
+            What I originally said was "on small sizes the PMU is hidden by the hypervisor, so<code>perf stat</code> can't get complete data". Testing shows a more precise way to put it is: <b>the PMU is always exposed</b>(on AL2023 kernel 6.12,<code>m8g.medium</code> 's dmesg also shows <code>armv8_pmuv3_0 PMU driver, 3 counters available</code>), but there are <b>only 3 hardware counters</b>, while <code>m8g.24xlarge</code> has 6. The number of hardware counters = the number of physical registers fixed inside the ARM Neoverse V2 core, not something cut down by the virtualization layer.</p>
 <p><b>2️⃣ Multiplexing is "time-sharing", not "dropping data".</b><br/>
-            When you ask the kernel to monitor 10 events at once but there are only 3 physical counters, the kernel puts those 10 events<b> in turn</b> into those 3 slots, switching every few milliseconds. The fraction of time each event is enabled is the number on the right <code>(30.05%)</code>. perf uses this ratio to extrapolate "what the count would be if it were enabled for the whole window" — so <b>the numbers are still credible estimates</b>, but variance increases, and short spikes (bursts lasting tens of microseconds) may happen to be missed by the sampling window.</p>
+            When you ask the kernel to monitor 10 events at once but there are only 3 physical counters, the kernel puts those 10 events <b>in turn</b> into those 3 slots, switching every few milliseconds. The fraction of time each event is enabled is the number on the right <code>(30.05%)</code>. perf uses this ratio to extrapolate "what the count would be if it were enabled for the whole window" — so <b>the numbers are still credible estimates</b>, but variance increases, and short spikes (bursts lasting tens of microseconds) may happen to be missed by the sampling window.</p>
 <p><b>3️⃣ IPC is the single most useful metric on Graviton.</b><br/>
-            Running <code>dd if=/dev/urandom of=/dev/null</code> on both machines gives an IPC of <b>4.05</b>— that's a high number for the Neoverse V2's 6-wide front end. Conversely, if your service's IPC is &lt; 1.0, it's being held back by memory latency (cache misses, TLB misses, cross-NUMA memory access). At that point, adding CPU cores or moving to a bigger instance<b> will not</b> make it faster; you need to fix the algorithm or change data structures. You can make this diagnosis on <code>m8g.medium</code> — no need to wait for a big machine.</p>
+            Running <code>dd if=/dev/urandom of=/dev/null</code> on both machines gives an IPC of <b>4.05</b>— that's a high number for the Neoverse V2's 6-wide front end. Conversely, if your service's IPC is &lt; 1.0, it's being held back by memory latency (cache misses, TLB misses, cross-NUMA memory access). At that point, adding CPU cores or moving to a bigger instance <b>will not</b> make it faster; you need to fix the algorithm or change data structures. You can make this diagnosis on <code>m8g.medium</code> — no need to wait for a big machine.</p>
 <p><b>4️⃣ What the absence of SPE and arm_cmn means.</b><br/>
-<b>SPE (Statistical Profiling Extension)</b> is a feature introduced in ARM v8.2: unlike traditional <code>perf record</code> , which only captures the IP at sample points, SPE can<b> record, for every sampled instruction,</b> its memory address, cache hit/miss, and latency. It is essentially an ARM version of Intel PEBS.<b>arm_cmn</b> refers to Coherent Mesh Network events, which show DRAM bandwidth utilization across the whole die. Neither is available inside a VM, because the information they expose could leak details about neighboring workloads on the physical host. AWS only provides them on <code>*.metal</code> instances. For this kind of deep analysis, renting <code>m8g.metal-24xl</code> for one hour (about $5.7/hour in the Tokyo Region) is enough.</p>
+<b>SPE (Statistical Profiling Extension)</b> is a feature introduced in ARM v8.2: unlike traditional <code>perf record</code> , which only captures the IP at sample points, SPE can <b>record, for every sampled instruction,</b> its memory address, cache hit/miss, and latency. It is essentially an ARM version of Intel PEBS.<b>arm_cmn</b> refers to Coherent Mesh Network events, which show DRAM bandwidth utilization across the whole die. Neither is available inside a VM, because the information they expose could leak details about neighboring workloads on the physical host. AWS only provides them on <code>*.metal</code> instances. For this kind of deep analysis, renting <code>m8g.metal-24xl</code> for one hour (about $5.7/hour in the Tokyo Region) is enough.</p>
 <p><b>5️⃣ Direct guidance for readers of this page.</b><br/>
-            If you just want to know whether a service is "really busy" or "just waiting on IO / memory", any M8g size will do; just run <code>perf stat -a -e cycles,instructions -- sleep 10</code> to get IPC.<b> Don't give up on performance analysis on small machines because of the assumption that “only big machines have a PMU.”</b>Only if you want to see all four top-down bottleneck types (front-end stall, back-end stall, bad speculation, retiring) at once do you need at least the <code>24xlarge</code> with its 6 counters; you only need metal for instruction-level attribution or measuring memory bandwidth.</p>
+            If you just want to know whether a service is "really busy" or "just waiting on IO / memory", any M8g size will do; just run <code>perf stat -a -e cycles,instructions -- sleep 10</code> to get IPC. <b>Don't give up on performance analysis on small machines because of the assumption that “only big machines have a PMU.”</b>Only if you want to see all four top-down bottleneck types (front-end stall, back-end stall, bad speculation, retiring) at once do you need at least the <code>24xlarge</code> with its 6 counters; you only need metal for instruction-level attribution or measuring memory bandwidth.</p>
 <p><b>6️⃣ How current these results are.</b><br/>
             Measured on 2026-09-22, AL2023 kernel 6.12. The number of hardware counters is a fixed property of the Neoverse V2 chip and won't change; whether SPE / CMN are exposed is up to AWS and could in theory be relaxed in future kernel/hypervisor versions — so this page will go stale over time. Before making important decisions, run the reproduction steps above yourself.</p>
 <p style="margin-top:0.8rem; font-size:0.83rem; color:var(--text-mute);">
@@ -248,8 +248,8 @@ ls /sys/devices/ | grep -i arm_cmn || echo "arm_cmn not present"</pre>
 <!-- 3 -->
 <section class="content-section" id="loadavg">
 <h2 class="section-title">3 · <span>Load average</span> — the truth</h2>
-<p>Linux load average <b>is not</b> pure CPU load. Since Matthias Urlichs's 1993 patch, it has counted both<b> runnable</b> threads and tasks in <code>TASK_UNINTERRUPTIBLE</code>(D state, usually disk IO or certain kernel locks). Urlichs's original words: "the load average goes down when you replace your fast swap disk with a slow swap disk" — this counterintuitive behavior was his motivation for the change. Other Unixes still use a CPU-only version.<sup>[3]</sup></p>
-<p>The three numbers (1 / 5 / 15 min) are<b> exponentially decaying moving averages</b>— watch the trend, not the absolute value, and always compare it against the vCPU count.</p>
+<p>Linux load average <b>is not</b> pure CPU load. Since Matthias Urlichs's 1993 patch, it has counted both <b>runnable</b> threads and tasks in <code>TASK_UNINTERRUPTIBLE</code>(D state, usually disk IO or certain kernel locks). Urlichs's original words: "the load average goes down when you replace your fast swap disk with a slow swap disk" — this counterintuitive behavior was his motivation for the change. Other Unixes still use a CPU-only version.<sup>[3]</sup></p>
+<p>The three numbers (1 / 5 / 15 min) are <b>exponentially decaying moving averages</b>— watch the trend, not the absolute value, and always compare it against the vCPU count.</p>
 <p>A more accurate saturation signal:</p>
 <ul>
 <li><code>runqlat</code>(bcc) — run-queue wait time histogram.</li>
@@ -260,7 +260,7 @@ ls /sys/devices/ | grep -i arm_cmn || echo "arm_cmn not present"</pre>
 <!-- 4 -->
 <section class="content-section" id="ipc">
 <h2 class="section-title">4 · <span>CPU utilization ≠ busy</span></h2>
-<p><code>%CPU</code> = "non-idle time". It<b> does not tell you</b> whether those cycles are executing instructions or waiting on DRAM. DRAM latency hasn't kept up with core-count growth over the years, so many hot loops, even at <code>%CPU</code> 100%, are still<b> waiting on memory</b>.<sup>[4]</sup></p>
+<p><code>%CPU</code> = "non-idle time". It <b>does not tell you</b> whether those cycles are executing instructions or waiting on DRAM. DRAM latency hasn't kept up with core-count growth over the years, so many hot loops, even at <code>%CPU</code> 100%, are still <b>waiting on memory</b>.<sup>[4]</sup></p>
 <p>Use <code>perf stat</code> to measure <b>IPC (Instructions Per Cycle)</b>:</p>
 <pre>sudo perf stat -a -- sleep 10
 <span class="c"># Focus on the insns per cycle line</span></pre>
@@ -333,7 +333,7 @@ ls /sys/devices/ | grep -i arm_cmn || echo "arm_cmn not present"</pre>
 <!-- 8 -->
 <section class="content-section" id="net">
 <h2 class="section-title">8 · <span>Network</span> Saturation &amp; ENA counters explained</h2>
-<p>Basic tools (<code>sar -n DEV 1</code>, <code>ip -s link</code>, <code>nstat -a</code>) are the same as on x86.<b> The one key command</b>— ENA driver throttling counters:</p>
+<p>Basic tools (<code>sar -n DEV 1</code>, <code>ip -s link</code>, <code>nstat -a</code>) are the same as on x86. <b>The one key command</b>— ENA driver throttling counters:</p>
 <pre>ethtool -S ens5 | grep -E 'exceeded|conntrack|linklocal'</pre>
 <h3 class="sub-h">Six <code>*_allowance_exceeded</code>(verbatim from the AWS UserGuide)<sup>[8]</sup></h3>
 <table class="cmp">
@@ -342,7 +342,7 @@ ls /sys/devices/ | grep -i arm_cmn || echo "arm_cmn not present"</pre>
 <tr><td><code>bw_in_allowance_exceeded</code></td><td> Inbound bandwidth exceeds the instance limit, so packets are queued or dropped</td></tr>
 <tr><td><code>bw_out_allowance_exceeded</code></td><td> Egress bandwidth exceeds the instance limit</td></tr>
 <tr><td><code>pps_allowance_exceeded</code></td><td> Bidirectional PPS exceeds the instance limit — small instances hit this first</td></tr>
-<tr><td><code>conntrack_allowance_exceeded</code></td><td> Connection tracking entries exceed the limit,<b> so new connections fail to establish</b>——silent killer</td></tr>
+<tr><td><code>conntrack_allowance_exceeded</code></td><td> Connection tracking entries exceed the limit, <b>so new connections fail to establish</b>——silent killer</td></tr>
 <tr><td><code>linklocal_allowance_exceeded</code></td><td> PPS to link-local services (DNS / IMDS / Time Sync) exceeds the limit — SDK metadata retry loop</td></tr>
 <tr><td><code>conntrack_allowance_available</code></td><td> How many more connections can be established (Nitro-only, requires driver ≥ 2.8.1)</td></tr>
 </tbody>
@@ -359,7 +359,7 @@ ls /sys/devices/ | grep -i arm_cmn || echo "arm_cmn not present"</pre>
 </tbody>
 </table>
 <h3 class="sub-h">ENA queue affinity</h3>
-<p>ENA uses one MSI-X IRQ per RX/TX queue, named <code>&lt;iface&gt;-Tx-Rx-&lt;idx&gt;</code>. AWS ENA best practices recommend: pin the app to<b> the same vCPU as the IRQ</b>; place RPS cores on<b> the same NUMA node</b>;<b> don't disable <code>irqbalance</code></b>; instead, use <code>IRQBALANCE_BANNED_CPUS</code> to make it skip your NAPI cores.<sup>[7]</sup></p>
+<p>ENA uses one MSI-X IRQ per RX/TX queue, named <code>&lt;iface&gt;-Tx-Rx-&lt;idx&gt;</code>. AWS ENA best practices recommend: pin the app to <b>the same vCPU as the IRQ</b>; place RPS cores on <b>the same NUMA node</b>; <b>don't disable <code>irqbalance</code></b>; instead, use <code>IRQBALANCE_BANNED_CPUS</code> to make it skip your NAPI cores.<sup>[7]</sup></p>
 <p>On multi-NUMA Graviton, the default affinity spreads IRQs across both nodes, causing pages to be allocated on the wrong node. Check <code>rx_queue#_lpc_wrong_numa</code> counters; if non-zero, pin manually.</p>
 </section>
 <!-- 9 -->
