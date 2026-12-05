@@ -151,6 +151,13 @@ def translate_all(direction, segs):
                 for s, x in zip(b, t): _cache[ck(direction, s)] = x
             json.dump(_cache, open(CACHE, 'w'), ensure_ascii=False, indent=0, sort_keys=True)
 def tr(direction, s): return _cache.get(ck(direction, s), s)
+# Fixes for one paragraph: key '<dir>@<hash of the paragraph's source text>:<segment>'. A text node is translated
+# on its own, so a phrase cut by <b>/<a>/... can read wrong in context; such a key wins over the shared one.
+BLOCK_TAGS = {'p','li','td','th','h1','h2','h3','h4','h5','h6','dd','dt','figcaption','blockquote','caption','summary',
+    'label','button','div','section','article','main','body'}
+def block_hash(n):
+    blk = next((a for a in n.parents if a.name in BLOCK_TAGS), None)
+    return hashlib.sha1(blk.get_text().encode()).hexdigest()[:12] if blk is not None else ''
 
 # ---------- extraction ----------
 def need(s, lang):
@@ -278,8 +285,10 @@ def build(toggles_only=False):
         if toggles_only: continue
         out = counterpart(p, lang); lo = other(lang)
         soup = BeautifulSoup(src, 'html.parser')
+        hmap = {id(n): block_hash(n) for n in soup.find_all(string=True)}   # before any text is replaced
         def ft(n):
-            a, core, b = split_ws(str(n)); t = tr(d, core)
+            a, core, b = split_ws(str(n))
+            t = _cache.get(ck(d + '@' + hmap.get(id(n), ''), core)) or tr(d, core)
             if lo == 'en' and not a and t[:1].isalnum():
                 prev = n.find_previous(string=True)
                 pt = str(prev) if prev is not None else ''

@@ -96,7 +96,7 @@
 </div>
 <!-- 1 -->
 <section class="content-section" id="60s">
-<h2 class="section-title">1 · Netflix <span>60 seconds</span> checklist</h2>
+<h2 class="section-title">1 · Netflix <span>60-second</span> checklist</h2>
 <p>SSH in and run these 10 commands in order, ~1 second each. After 60 seconds you'll know whether it's CPU / memory / disk / network / none of these.<sup>[6]</sup></p>
 <table class="cmp">
 <thead><tr><th>#</th><th>Command</th><th> What it tells you</th></tr></thead>
@@ -107,7 +107,7 @@
 <tr><td>4</td><td><code>mpstat -P ALL 1 5</code></td><td> Per-vCPU imbalance — one hot core = single-thread bottleneck</td></tr>
 <tr><td>5</td><td><code>pidstat 1 5</code></td><td> Rolling per-process CPU delta, better than top for catching spikes</td></tr>
 <tr><td>6</td><td><code>iostat -xz 1 5</code></td><td> Per-device %util / await / queue — check EBS latency here</td></tr>
-<tr><td>7</td><td><code>free -m</code></td><td> free / buff / cache — look at <b>available</b> Don't look at free</td></tr>
+<tr><td>7</td><td><code>free -m</code></td><td> free / buff / cache — look at <b>available</b> , not free</td></tr>
 <tr><td>8</td><td><code>sar -n DEV 1 5</code></td><td> Per-NIC packets / bytes vs. instance limits</td></tr>
 <tr><td>9</td><td><code>sar -n TCP,ETCP 1 5</code></td><td><code>active/s</code>, <code>retrans/s</code>— retransmits &gt; 0.1% means network pain</td></tr>
 <tr><td>10</td><td><code>top</code></td><td> Sanity check — sort by RES to find leaks</td></tr>
@@ -142,7 +142,7 @@
 <tr>
 <td>Network (ENA)</td>
 <td><code>sar -n DEV 1</code></td>
-<td><code>ethtool -S</code> 's <code>*_allowance_exceeded</code></td>
+<td><code>ethtool -S</code> output: <code>*_allowance_exceeded</code></td>
 <td><code>netstat -s</code> retransmits; ifconfig drop</td>
 </tr>
 <tr>
@@ -156,19 +156,19 @@
 </section>
 <!-- 3 -->
 <section class="content-section" id="sre">
-<h2 class="section-title">3 · Google SRE's <span>Key principles</span></h2>
+<h2 class="section-title">3 · Google SRE's <span>key principles</span></h2>
 <p>The 5 most useful tips from the “Effective Troubleshooting” chapter of the SRE Book:<sup>[3]</sup></p>
 <ul>
-<li><b>Fly the airplane first</b>——stop the bleeding first (drain, roll back, shift traffic), then find the root cause. Don't debug while users are bleeding.</li>
-<li><b>Horses, not zebras</b>——the latest deploy / config push is always suspect #1. Mark deploy timestamps on the dashboard.</li>
-<li><b>Simplify, reduce, bisect</b>——inject known inputs between layers and bisect.</li>
+<li><b>Fly the airplane first</b>— stop the bleeding first (drain, roll back, shift traffic), then find the root cause. Don't debug while users are bleeding.</li>
+<li><b>Horses, not zebras</b>— the latest deploy / config push is always suspect #1. Mark deploy timestamps on the dashboard.</li>
+<li><b>Simplify, reduce, bisect</b>— inject known inputs between layers and bisect.</li>
 <li>Test hypotheses in order of<b> likelihood × cost</b>; write every step into a shared doc with a timestamp.</li>
 <li><b>A sudden latency jump usually means "the type of work changed," not "the traffic changed"</b>— see War Story #1.</li>
 </ul>
 </section>
 <!-- 4 -->
 <section class="content-section" id="scenarios">
-<h2 class="section-title">4 · 10 <span>Failure signature</span></h2>
+<h2 class="section-title">4 · 10 <span>failure signatures</span></h2>
 <div class="scenario">
 <h4><span class="n">01</span> ALB returns 502 but the target shows "healthy"</h4>
 <p><b>Diagnosis</b>: the app is stuck in IO wait, but the health check still passes because it's lightweight.</p>
@@ -182,13 +182,13 @@
 </div>
 <div class="scenario">
 <h4><span class="n">03</span><code>linklocal_allowance_exceeded</code> &gt; 0</h4>
-<p><b>Diagnosis</b>: the SDK is hammering IMDS (169.254.169.254) with retries — usually a misattached IAM role or IMDSv1 hammering.</p>
+<p><b>Diagnosis</b>: the SDK is calling IMDS (169.254.169.254) with endless retries — usually a misattached IAM role or IMDSv1 hammering.</p>
 <span class="diag">ethtool -S eth0 | grep linklocal · aws sts get-caller-identity to verify the role</span>
 <p><b>Fix</b>: Have AWS SDK v2 cache the IMDSv2 token; switch to IMDSv2; set the hop limit to 2 so Pods can reach it too.</p>
 </div>
 <div class="scenario">
-<h4><span class="n">04</span><code>conntrack_allowance_exceeded</code> Climbing</h4>
-<p><b>Diagnosis</b>: A flood of short-lived connections, or the client not using keep-alive. This is<b> ENA instance-level</b> limit, not the kernel <code>nf_conntrack</code>.</p>
+<h4><span class="n">04</span><code>conntrack_allowance_exceeded</code> climbing</h4>
+<p><b>Diagnosis</b>: A flood of short-lived connections, or the client not using keep-alive. This is an<b> ENA instance-level</b> limit, not the kernel <code>nf_conntrack</code>.</p>
 <span class="diag">ethtool -S eth0 | grep conntrack</span>
 <p><b>Fix</b>: Enable HTTP keep-alive on the client; upsize (bigger instance = bigger conntrack allowance); route heavy egress traffic through a NAT Gateway rather than a NAT instance.</p>
 </div>
@@ -211,7 +211,7 @@
 </div>
 <div class="scenario">
 <h4><span class="n">08</span> CPU steal on M8g <code>%st</code> &gt; 5</h4>
-<p><b>Diagnosis</b>: M8g isn't burstable; high %st usually means contention from bare-metal neighbors — very rare, so open an AWS Support case. On t3/t4g, %st is<b> Normal</b>— the credit balance is used up.</p>
+<p><b>Diagnosis</b>: M8g isn't burstable; high %st usually means contention from bare-metal neighbors — very rare, so open an AWS Support case. On t3/t4g, %st is<b> normal</b>— the credit balance is used up.</p>
 <span class="diag">mpstat 1 · aws cloudwatch get-metric CPUCreditBalance (t family only)</span>
 </div>
 <div class="scenario">
@@ -220,7 +220,7 @@
 <span class="diag">tracepath &lt;dest&gt; · check SG entries + jumbo frame compatibility</span>
 </div>
 <div class="scenario">
-<h4><span class="n">10</span> Small instances <code>pps_allowance_exceeded</code> Starts to emerge</h4>
+<h4><span class="n">10</span> On small instances, <code>pps_allowance_exceeded</code> starts to appear</h4>
 <p><b>Diagnosis</b>: floods of small packets (DNS queries, cache misses, heartbeats) hit the PPS limit first, while bandwidth is not yet saturated.</p>
 <span class="diag">ethtool -S eth0 | grep pps</span>
 <p><b>Fix</b>: Upsize the instance; batch UDP; if it's a DNS flood, add client-side caching.</p>
@@ -243,7 +243,7 @@ coredumpctl dump &lt;PID&gt; -o /tmp/core.$PID</pre>
 </section>
 <!-- 6 -->
 <section class="content-section" id="snapshot">
-<h2 class="section-title">6 · <span>Rescue before reboot</span>——preserve the evidence</h2>
+<h2 class="section-title">6 · <span>Rescue before reboot</span>— preserve the evidence</h2>
 <pre>D=/tmp/oncall-$(hostname)-$(date +%s); mkdir -p $D
 dmesg -T                       &gt; $D/dmesg.txt
 journalctl -b --no-pager       &gt; $D/journal.txt
@@ -270,7 +270,7 @@ aws s3 cp /root/oncall-snapshot.tgz s3://$FORENSICS_BUCKET/</pre>
 </section>
 <!-- 8 -->
 <section class="content-section" id="runbook">
-<h2 class="section-title">8 · 20 commands <span>runbook</span>(copy-paste ready)</h2>
+<h2 class="section-title">8 · 20-command <span>runbook</span>(copy-paste ready)</h2>
 <pre>D=/var/tmp/incident-$(date +%Y%m%d-%H%M%S); mkdir -p $D; cd $D
 uptime                                              &gt; 01_uptime
 w                                                   &gt; 02_who
@@ -296,11 +296,11 @@ tar czf ../$(basename $D).tgz . &amp;&amp; echo done</pre>
 </section>
 <!-- 9 -->
 <section class="content-section" id="escalate">
-<h2 class="section-title">9 · <span>Upgrade</span> Trigger conditions</h2>
+<h2 class="section-title">9 · <span>Escalation</span> triggers</h2>
 <ul>
-<li><b>Page DBA</b>——replication lag &gt; 30s, more deadlocks,<code>pg_stat_activity</code> All <code>idle in transaction</code>.</li>
-<li><b>Failover</b>— node unreachable &gt; 2 min, disk read errors in dmesg,<code>EBSByteBalance%</code> Still 0 after tuning.</li>
-<li><b>Scale out</b>——all cores &gt; 80% sustained for 10 min <b>and</b> The ALB queue is still growing.<b>Don't scale up when you suspect a memory leak</b> — adding memory only feeds the leak.</li>
+<li><b>Page DBA</b>——replication lag &gt; 30s, more deadlocks,<code>pg_stat_activity</code> shows all sessions <code>idle in transaction</code>.</li>
+<li><b>Failover</b>— node unreachable &gt; 2 min, disk read errors in dmesg,<code>EBSByteBalance%</code> still 0 after tuning.</li>
+<li><b>Scale out</b>——all cores &gt; 80% sustained for 10 min <b>and</b> the ALB queue is still growing.<b>Don't scale up when you suspect a memory leak</b> — adding memory only feeds the leak.</li>
 <li><b>Roll back</b>——the p99 regression timeline lines up with a deploy. Roll back first, then find the root cause.</li>
 </ul>
 </section>

@@ -1672,7 +1672,7 @@
 </div>
 <div class="hd-subject-row" style="border-top: 1px dashed var(--border); padding-top: 8px; margin-top: 6px;">
 <span class="hd-subject-k">Method</span>
-<span class="hd-subject-v"><b>Harness Self-Evolution</b> · Freeze the LLM weights · let AI rewrite it generation by generation <code>search()</code> function</span>
+<span class="hd-subject-v"><b>Harness Self-Evolution</b> · Freeze the LLM weights · let AI rewrite, generation by generation, the <code>search()</code> function</span>
 </div>
 <div class="hd-subject-row">
 <span class="hd-subject-k">Engine</span>
@@ -1687,7 +1687,7 @@
 <div>
 <div class="hd-evolve-title">AI auto-evolves the harness</div>
 <div class="hd-evolve-sub">
-                                AI <b>Read last round's list of failed problems → write new code → run and score 31 problems → decide whether to “promote” it</b>. 3 rounds take about 60~120 seconds. The code is generated live by the AI each time, so it's different every run.
+                                AI <b>reads last round's list of failed problems → writes new code → runs and scores 31 problems → decides whether to “promote” it</b>. 3 rounds take about 60~120 seconds. The code is generated live by the AI each time, so it's different every run.
                             </div>
 </div>
 <div style="display:flex;gap:8px;align-items:center;">
@@ -1726,7 +1726,7 @@
 <div class="hd-glossary-h">What is NDCG (scoring method)</div>
 <div class="hd-glossary-p">
                                     Not "did it get it right" (binary right/wrong), but "how good is the ranking" (a continuous 0~1 value). For each question, the AI returns its top 5 candidates:
-                                    <br/>· Correct answer ranked <b>Rank 1 → 1.00</b>
+                                    <br/>· Correct answer ranked <b>#1 → 1.00</b>
 <br/>· Ranked #2 → 0.63　·　Ranked #3 → 0.50　·　Ranked #5 → 0.39
                                     <br/>· Top 5 are all wrong → 0.00
                                     <br/>Continuous scores are used so that every small improvement is visible. Otherwise Sonnet would be improving bit by bit while the score just jumps between 0 and 1, making it look stuck.
@@ -1815,8 +1815,8 @@
                                       Higher scores are more likely to be selected · <b>but not exclusive</b>(leaves room for exploration) · strategy:<code>weighted</code> (power-law)
                                     </div>
 </div>
-<b>Action B · Pull the scorecard</b>: Attach this version of the code's results on <b>The questions it got wrong out of the 31</b> · The AI makes targeted fixes.<br/>
-<b>Why merge into one step</b>: Right after selecting, it must look at its failures · the AI can't make blind changes — this is<b> Evaluation first</b>.
+<b>Action B · Pull the scorecard</b>: Attach the <b>questions this version of the code got wrong out of the 31</b> · The AI makes targeted fixes.<br/>
+<b>Why merge into one step</b>: Right after selecting, it must look at its failures · the AI can't make blind changes — this is<b> evaluation first</b>.
                                 </div>
 </div>
 </li>
@@ -1844,8 +1844,8 @@
 <span class="hd-wf-spinner" id="hd-wf-spinner"></span>
 </div>
 <div style="margin-top:4px;">
-<b>Three sub-actions</b>:<b>a</b> Opus first<b> Inference</b>(10-20 s) · <b>b</b> Output diff · <b>c</b> The system applies the diff to the parent file to produce new Python.<br/>
-<b>Key</b>: This step is only<b> Propose</b> —— the later Verify + Commit steps decide whether to adopt it.
+<b>Three sub-actions</b>:<b>a</b> Opus first<b> reasons</b>(10-20 s) · <b>b</b> Output diff · <b>c</b> The system applies the diff to the parent file to produce new Python.<br/>
+<b>Key</b>: This step is only<b> a proposal</b> — the later Verify + Commit steps decide whether to adopt it.
                                   </div>
 <!-- AI Reasoning · surfaces WHY the AI proposed the change -->
 <div class="hd-reasoning" id="hd-reasoning-panel" style="display:none;">
@@ -1882,8 +1882,8 @@
 <span class="v"><span id="hd-wf-eval-elapsed">0</span>s</span>
 </div>
 <div style="margin-top:4px;">
-<b>What the system is doing</b>: Run the new code<b> Three test suites</b> —— 31 public questions · 5 questions the AI has never seen · 31 questions with typos added.<br/>
-<b>Why</b>: Anti-cheating. Code that memorizes answers will, on the last two sets,<b>Collapse</b>.
+<b>What the system is doing</b>: The new code runs<b> three test suites</b> — 31 public questions · 5 questions the AI has never seen · 31 questions with typos added.<br/>
+<b>Why</b>: Anti-cheating. Code that memorizes answers will<b> collapse</b> on the last two sets.
                                   </div>
 <!-- Per-question grid · shows all 31 public queries with hit/miss + score -->
 <div class="hd-perq" id="hd-perq-panel" style="display:none;">
@@ -1913,7 +1913,7 @@
 <span class="hd-wf-verdict" id="hd-wf-verdict"></span>
 </div>
 <div style="margin-top:4px;">
-<b>What the system is doing</b>: Weight the four scores (public · spot-check · robustness · code simplicity) into a composite score · <b>&gt; 0 required for promotion</b> Archived.<br/>
+<b>What the system is doing</b>: Weight the four scores (public · spot-check · robustness · code simplicity) into a composite score · <b>&gt; 0 is required to be promoted</b> into the archive.<br/>
 <b>Loop</b>: After Commit, go back to step 1 (Run) · using the newly promoted candidate as the parent of the next generation.<br/>
 <span style="color:var(--text-mute);">Rejected changes are simply discarded · git reset semantics</span>
 </div>
@@ -1990,7 +1990,7 @@
 <div class="hd-refs">
 <p>Method references: ACE (arXiv:2510.04618) · Meta-Harness (arXiv:2603.28052) · DGM (arXiv:2505.22954) · <a href="https://github.com/SakanaAI/ShinkaEvolve" rel="noopener" style="color:var(--accent);" target="_blank">ShinkaEvolve</a></p>
 <p>
-                    Every time you click "Start Evolution" it's<b> Actually calls Bedrock</b>(proposer: Sonnet 4.5 / Opus 4.7 / 4.8). The evaluation set has 31 e-commerce search questions (8 easy + 8 medium + 15 hardest), plus 5 hold-out questions and 31 typo questions. The proposer generates 3 versions of harness code live, with different results each time. After the run, it automatically shows a bar chart of scores, before/after comparisons for typical queries, and a matrix of all 31 questions.
+                    Every time you click "Start Evolution", it<b> really calls Bedrock</b>(proposer: Sonnet 4.5 / Opus 4.7 / 4.8). The evaluation set has 31 e-commerce search questions (8 easy + 8 medium + 15 hardest), plus 5 hold-out questions and 31 typo questions. The proposer generates 3 versions of harness code live, with different results each time. After the run, it automatically shows a bar chart of scores, before/after comparisons for typical queries, and a matrix of all 31 questions.
                 </p>
 </div>
 </div>

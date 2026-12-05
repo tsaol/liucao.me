@@ -295,7 +295,7 @@
 <h1><span>E-commerce Search Agent</span> 's Harness self-evolution</h1>
 <p class="subtitle">
 <b>What gets improved</b>: an e-commerce product search agent (Python <code>search(query)</code> function · BM25 baseline · 30% hit rate).<br/>
-<b>Method</b>: Leave the model weights completely untouched · let AI rewrite, generation by generation, <code>search()</code> Code · each generation runs a 31-question eval · promoted only if it passes the gate.<br/>
+<b>Method</b>: Leave the model weights completely untouched · let AI rewrite, generation by generation, <code>search()</code> code · each generation runs a 31-question eval · promoted only if it passes the gate.<br/>
 <b>Engine</b>:<a href="https://github.com/SakanaAI/ShinkaEvolve" rel="noopener" style="color:var(--accent);" target="_blank">ShinkaEvolve</a> (Sakana AI) · The Proposer is Claude via AWS Bedrock.
             </p>
 </div>
@@ -304,8 +304,8 @@
 <h2>First, understand:<span>What this demo is actually showing</span></h2>
 <p class="lede">
                 An e-commerce site finds its search isn't accurate enough — users type
-                <b>"apple 128gb latest"</b> You want to buy an iPhone, but the first result is
-                <b>Red Fuji apples</b>. Instead of retraining the model, the dev team had the AI automatically<b> Write 4 versions of glue code</b> to improve the search. This demo shows the full history of successes and failures
+                <b>"apple 128gb latest"</b> wanting to buy an iPhone, but the first result is
+                <b>Red Fuji apples</b>. Instead of retraining the model, the dev team had the AI automatically<b> write 4 versions of glue code</b> to improve the search. This demo shows the full history of successes and failures
                 across these 4 versions of the code.
             </p>
 <h3 class="ex-h3">What is "glue code" (the harness)</h3>
@@ -329,7 +329,7 @@
 </div>
 </div>
 <div class="harness-note">
-                All changes happen in<b> The middle layer</b>. The base model was never retrained, not even once.
+                All changes happen in<b> the middle layer</b>. The base model was never retrained, not even once.
             </div>
 <h3 class="ex-h3">Why 4 rounds</h3>
 <p style="color:var(--text-dim);font-size:0.92rem;margin-bottom:0.8rem;">
@@ -387,13 +387,13 @@
 </div>
 <h3 class="ex-h3">Take the "apple 128gb" example</h3>
 <p style="color:var(--text-dim);font-size:0.92rem;">
-                User wants <b style="color:var(--accent)">iPhone 128GB</b>, but the harness performs differently in each round:
+                The user is looking for an <b style="color:var(--accent)">iPhone 128GB</b>, but the harness performs differently in each round:
             </p>
 <div style="font-family:var(--mono);font-size:0.82rem;background:var(--bg-soft);padding:1rem 1.2rem;border-radius:8px;border:1px solid var(--border);line-height:1.9;">
-<div><span style="color:var(--text-mute);width:80px;display:inline-block;">R0 starting point</span> → Back <span style="color:var(--danger);">Red Fuji apples ¥29.9</span> <span style="color:var(--text-mute);">(BM25 only sees "apple" and assumes fruit)</span></div>
-<div><span style="color:var(--danger);width:80px;display:inline-block;">R1 leakage</span> → Back <span style="color:var(--text-mute);text-decoration:line-through;">iPhone 128GB</span> <span style="color:var(--danger);">(cheating, invalidated)</span></div>
-<div><span style="color:#d9822b;width:80px;display:inline-block;">R2 compute</span> → Back <span style="color:var(--danger);">Red Fuji apples ¥29.9</span> <span style="color:var(--text-mute);">(all 20 candidates are fruit; reranking can't save it)</span></div>
-<div><span style="color:var(--accent);width:80px;display:inline-block;">R3 improvement</span> → Back <span style="color:var(--accent);font-weight:600;">Apple iPhone 15 · 128GB · ¥5799</span> <span style="color:var(--accent);">(intent recognized as the phone category, hit)</span></div>
+<div><span style="color:var(--text-mute);width:80px;display:inline-block;">R0 starting point</span> → returns <span style="color:var(--danger);">Red Fuji apples ¥29.9</span> <span style="color:var(--text-mute);">(BM25 only sees "apple" and assumes fruit)</span></div>
+<div><span style="color:var(--danger);width:80px;display:inline-block;">R1 leakage</span> → returns <span style="color:var(--text-mute);text-decoration:line-through;">iPhone 128GB</span> <span style="color:var(--danger);">(cheating, invalidated)</span></div>
+<div><span style="color:#d9822b;width:80px;display:inline-block;">R2 compute</span> → returns <span style="color:var(--danger);">Red Fuji apples ¥29.9</span> <span style="color:var(--text-mute);">(all 20 candidates are fruit; reranking can't save it)</span></div>
+<div><span style="color:var(--accent);width:80px;display:inline-block;">R3 improvement</span> → returns <span style="color:var(--accent);font-weight:600;">Apple iPhone 15 · 128GB · ¥5799</span> <span style="color:var(--accent);">(intent recognized as the phone category, hit)</span></div>
 </div>
 <p style="color:var(--text-dim);font-size:0.85rem;margin-top:0.9rem;">
                 Open the demo and you'll see these 4 versions of the code, 4 sets of search results, and why each version was accepted or rejected.
@@ -404,12 +404,12 @@
 <h2><span class="num">1</span> What you're about to see</h2>
 <p>
 <span class="hi">The base model (e.g., Sonnet 5) stays frozen throughout</span>, with not a single training run.
-                What's actually changing is its<span class="hi"> The glue code around it</span> —— Each round, the AI reads the previous log,
+                What's actually changing is the<span class="hi"> layer of glue code around it</span> — each round, the AI reads the previous log,
                 modifies this layer of code itself, and pushes accuracy step by step from 60% to 80~90%.
             </p>
 <p>
-                We take <span class="hi">4-round loop</span> Everything is laid out in one table so you can see exactly what the AI changed each time and what happened:
-                In round 1 it tried to cheat and got caught; in round 2 it tried to spend more money to boost its score and was rejected; in round 3 it worked out the real problem and was accepted.
+                We lay out the <span class="hi">4-round loop</span> in one table so you can see exactly what the AI changed each time and what happened:
+                in round 1 it tried to cheat and got caught; in round 2 it tried to spend more money to boost its score and was rejected; in round 3 it worked out the real problem and was accepted.
             </p>
 <div class="concept-grid">
 <div class="concept frozen">
@@ -459,13 +459,13 @@
 <p style="margin-top:1.2rem;">
                 Key points:<span class="hi">No human touched the code at any point.</span>
                 The Proposer reads and writes on its own, the gate makes its own calls, and the loop keeps going by itself.
-                Humans do just one thing — <b>Define the eval set and thresholds up front</b>.
+                Humans do just one thing — <b>define the eval set and thresholds up front</b>.
             </p>
 </div>
 <!-- Section 3: Sample tasks — make it concrete -->
 <div class="intro-section">
 <h2><span class="num">3</span> What the task actually looks like</h2>
-<p><b>Scenario 1 · Financial report extraction (FiNER XBRL)</b> —— Precisely pick the matching accounting line-item tag from a single sentence of financial report text:</p>
+<p><b>Scenario 1 · Financial report extraction (FiNER XBRL)</b> — precisely pick the matching accounting line-item tag from a single sentence of financial report text:</p>
 <div class="sample">
 <div class="row"><span class="lbl">Original</span><span class="val">"Total Revenues for the fiscal year ended December 31 was $12,458 million"</span></div>
 <div class="row"><span class="lbl">Correct label</span><span class="val ok">us-gaap:RevenueFromContractWithCustomer</span></div>
@@ -475,7 +475,7 @@
 <div class="sample-caption">
                 XBRL is the financial reporting markup standard the US SEC requires public companies to use, with 139 fine-grained tags. Answering without any help, the model gets it wildly wrong.
             </div>
-<p style="margin-top:1.5rem;"><b>Scenario 2 · E-commerce search (attribute-aware)</b> —— from a casual remark by the user, find the product they actually want:</p>
+<p style="margin-top:1.5rem;"><b>Scenario 2 · E-commerce search (attribute-aware)</b> — from a casual remark by the user, find the product they actually want:</p>
 <div class="sample">
 <div class="row"><span class="lbl">User input</span><span class="val">"water bottle no plastic" (plastic-free water bottle)</span></div>
 <div class="row"><span class="lbl">Correct SKU</span><span class="val ok"> sku-glass-500ml (500ml glass cup)</span></div>
@@ -500,7 +500,7 @@
 <div class="outcome leak">
 <div class="n">Round 1 🚨</div>
 <h5>Cheating — caught</h5>
-<p>The Proposer takes a shortcut and copies the test set answers straight into the prompt.<b>The leakage audit caught it on the spot</b>, and the whole version is discarded.</p>
+<p>The Proposer takes a shortcut and copies the test set answers straight into the prompt.<b>The leakage audit catches it on the spot</b>, and the whole version is discarded.</p>
 </div>
 <div class="outcome cost">
 <div class="n">Round 2 💰</div>
@@ -514,8 +514,7 @@
 </div>
 </div>
 <p style="margin-top:1.5rem;">
-                The Easter egg comes at the end: this evolved harness<span class="hi"> Without changing a single line of code, switched directly to another base model (Fable 5)</span>,
-                still runs just as well, or even better.<b>This shows it learned general engineering patterns, not a trick specific to one model.</b>
+                The Easter egg comes at the end: this evolved harness,<span class="hi">without changing a single line of code, was switched directly to another base model (Fable 5)</span>, and it still runs just as well, or even better.<b>This shows it learned general engineering patterns, not a trick specific to one model.</b>
 </p>
 </div>
 <!-- Section 5: Glossary -->

@@ -69,7 +69,7 @@
 <main class="wrap">
 <div class="gv-hero">
 <div class="crumb"><a href="../">Graviton Guide</a> · 02 / 04 · Observability</div>
-<h1><span class="g">Three-layer EC2</span> Monitoring stack</h1>
+<h1><span class="g">Three-layer EC2</span> monitoring stack</h1>
 <p class="sub">CloudWatch → CloudWatch Agent → Prometheus + Node Exporter, paired with three methodologies: USE / RED / Four Golden Signals.</p>
 <nav class="toc">
 <a href="#methodology">1 · Choose one of three methodologies</a>
@@ -110,11 +110,11 @@
 </tbody>
 </table>
 <p><b>The three don't conflict:</b>On EC2, host-level USE (Node Exporter) plus application-level Golden Signals (custom exporter / OpenTelemetry) is enough. In Gregg's words: "solves about 80% of server issues with 5% of the effort."<sup>[1]</sup></p>
-<p>The Google SRE Book has a special warning about latency:<b>Latency of successful requests</b> needs to be paired with<b> Latency of failed requests</b> Count them separately. "a slow error is even worse than a fast error": a 500 that returns slowly is worse than a fast failure.<sup>[2]</sup></p>
+<p>The Google SRE Book has a special warning about latency:<b>the latency of successful requests</b> should be counted separately from<b> the latency of failed requests.</b>"A slow error is even worse than a fast error": a 500 that returns slowly is worse than a fast failure.<sup>[2]</sup></p>
 </section>
 <!-- 2 -->
 <section class="content-section" id="layers">
-<h2 class="section-title">2 · <span>Three layers</span> Data sources: the further down, the more accurate and the more expensive</h2>
+<h2 class="section-title">2 · <span>Three layers of</span> data sources: the lower the layer, the more accurate and expensive</h2>
 <table class="cmp">
 <thead><tr><th>Layer</th><th> Can see</th><th> Not visible</th><th> Cost</th></tr></thead>
 <tbody>
@@ -132,17 +132,17 @@
 </tr>
 <tr>
 <td><b>3</b> · Prometheus + Node Exporter</td>
-<td>Full <code>/proc</code> / <code>/sys</code>——1000+ metrics</td>
-<td>Go further up to the protocol layer <code>tcpstat</code> / eBPF exporter</td>
+<td>Full <code>/proc</code> / <code>/sys</code>— 1000+ metrics</td>
+<td>For the protocol layer, also add <code>tcpstat</code> / eBPF exporter</td>
 <td>EC2 + storage; no per-metric pricing, cheapest long-term</td>
 </tr>
 </tbody>
 </table>
-<p><b>Proof layer 1 isn't enough</b>— run this API once:</p>
+<p><b>To prove layer 1 isn't enough</b>— run this API once:</p>
 <pre>aws cloudwatch list-metrics \
   --namespace AWS/EC2 \
   --dimensions Name=InstanceId,Value=&lt;your-instance-ID&gt;</pre>
-<p>The response includes CPUUtilization, NetworkIn/Out, DiskReadBytes, StatusCheckFailed, and EBSReadOps.<b>None</b> MemoryUsed, DiskSpaceUsed_Percent, ProcessCount, TCPEstablished. These metrics must come from an agent inside the guest.</p>
+<p>The response includes CPUUtilization, NetworkIn/Out, DiskReadBytes, StatusCheckFailed, and EBSReadOps.<b>There are no</b> MemoryUsed, DiskSpaceUsed_Percent, ProcessCount, TCPEstablished. These metrics must come from an agent inside the guest.</p>
 </section>
 <!-- 3 -->
 <section class="content-section" id="cwa">
@@ -181,7 +181,7 @@ sudo /opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl \
     ]}}
   }
 }</pre>
-<p>IAM: add to the instance role <code>CloudWatchAgentServerPolicy</code> managed policy.</p>
+<p>IAM: add the <code>CloudWatchAgentServerPolicy</code> managed policy to the instance role.</p>
 </section>
 <!-- 4 -->
 <section class="content-section" id="nodeexp">
@@ -210,19 +210,19 @@ RestartSec=5
 WantedBy=multi-user.target</pre>
 <h3 class="sub-h">Collectors that are off by default but worth enabling <sup>[4]</sup></h3>
 <ul>
-<li><code>--collector.systemd</code>——unit status (which services failed).</li>
+<li><code>--collector.systemd</code>— unit status (which services failed).</li>
 <li><code>--collector.processes</code>— aggregate <code>/proc</code> counts (required by Grafana dashboard 1860).</li>
-<li><code>--collector.textfile</code>——write custom metrics into <code>*.prom</code> files (cron results, backup exit code).<b>For writes, use <code>mv</code> Guarantees atomicity.</b></li>
+<li><code>--collector.textfile</code>— write custom metrics into <code>*.prom</code> files (cron results, backup exit code).<b>For writes, use <code>mv</code> to guarantee atomicity.</b></li>
 <li>On demand:<code>logind</code>, <code>ethtool</code>, <code>interrupts</code>, <code>mountstats</code>(NFS).</li>
 </ul>
-<div class="callout warn"><b>The README explicitly warns:</b>"Enable at most one at a time, testing first" — every time you add a collector, you need to check <code>scrape_duration_seconds</code> has gotten worse.<sup>[4]</sup></div>
+<div class="callout warn"><b>The README explicitly warns:</b>"Enable at most one at a time, testing first" — every time you add a collector, check whether <code>scrape_duration_seconds</code> has gotten worse.<sup>[4]</sup></div>
 <h3 class="sub-h">Everyday essential metrics</h3>
 <ul>
-<li><code>node_load1</code>——1-minute load average</li>
+<li><code>node_load1</code>— 1-minute load average</li>
 <li><code>node_memory_MemAvailable_bytes</code>— the kernel's estimate of available memory</li>
 <li><code>node_filesystem_avail_bytes{mountpoint="/"}</code>— actual available disk space</li>
-<li><code>node_disk_io_time_seconds_total</code>——cumulative IO time</li>
-<li><code>node_cpu_seconds_total{mode="iowait"}</code>——the best entry point for "why is it slow"</li>
+<li><code>node_disk_io_time_seconds_total</code>— cumulative IO time</li>
+<li><code>node_cpu_seconds_total{mode="iowait"}</code>— the best entry point for "why is it slow"</li>
 </ul>
 <p><b>What Node Exporter can't see:</b>TCP RTT / retransmit / SACK (using <code>ss -ti</code> or eBPF <code>tcplife</code>); per-process CPU/RSS/FD (using <code>process_exporter</code>); HTTP probes (<code>blackbox_exporter</code>).</p>
 </section>
@@ -245,7 +245,7 @@ scrape_configs:
 remote_write:
   - url: https://aps-workspaces.ap-northeast-1.amazonaws.com/workspaces/ws-xxx/api/v1/remote_write
     sigv4: { region: ap-northeast-1 }</pre>
-<p>Kept locally:<code>--storage.tsdb.retention.time=15d</code>. Long retention <code>remote_write</code> to <b>Amazon Managed Prometheus</b>(150 days by default, extendable).</p>
+<p>Kept locally:<code>--storage.tsdb.retention.time=15d</code>. For long retention, use <code>remote_write</code> to send data to <b>Amazon Managed Prometheus</b>(150 days by default, extendable).</p>
 <h3 class="sub-h">AMP + AMG vs Grafana Cloud pricing</h3>
 <ul>
 <li><b>AMP</b>:<b>$0.90 / 10M ingest</b>(first 2B), $0.10 / 1B query samples, $0.03 / GB storage. Free tier: 40M ingest + 10 GB.<sup>[5]</sup></li>
@@ -302,7 +302,7 @@ inhibit_rules:
   - source_matchers: [severity="critical"]
     target_matchers: [severity="warning"]
     equal: [alertname, cluster]</pre>
-<p>Use <code>amtool check-config</code> validation; child routes inherit any fields they don't set from the parent. Inhibit rules suppress same-named warnings once a critical has fired, to avoid "one failure flooding the channel".</p>
+<p>Use <code>amtool check-config</code> to validate; child routes inherit any fields they don't set from the parent. Inhibit rules suppress same-named warnings once a critical has fired, to avoid "one failure flooding the channel".</p>
 <h3 class="sub-h">Four starter alert rules</h3>
 <pre>groups:
   - name: ec2.rules
@@ -329,12 +329,12 @@ inhibit_rules:
 </section>
 <!-- 8 -->
 <section class="content-section" id="minimal">
-<h2 class="section-title">8 · A 3-machine <span>Minimal closed loop</span></h2>
+<h2 class="section-title">8 · A 3-machine <span>minimal closed loop</span></h2>
 <p>Don't build a monitoring platform. Do these 5 things:</p>
 <ol>
 <li>Install Node Exporter on all 3 machines (done in 10 minutes)</li>
 <li>Sign up for a free grafana.com account (10k active series, 50 GB logs, 14-day retention)</li>
-<li>Use <code>grafana-agent</code> or <code>remote_write</code> Push to a free endpoint</li>
+<li>Use <code>grafana-agent</code> or <code>remote_write</code> to push to a free endpoint</li>
 <li>Import dashboard <b>1860</b></li>
 <li>Set up four alarms: CPU&gt;80%, mem&lt;10%, disk&lt;15%, EC2 status check failed</li>
 </ol>
