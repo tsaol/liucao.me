@@ -279,6 +279,13 @@ table.mx td.zero{color:var(--rs-line)}
 </ul>
 <div class="key"><span class="kl">Key points</span><ul><li> <mark>You may already be using a harness.</mark> When you use tools like Claude Code or Codex CLI to have AI edit code and run commands, the model does the thinking and the tool itself is the harness.</li></ul></div>
 <p>So the question is not "should I use a harness?" but "which harness should I use?" That is exactly what this evaluation sets out to answer.</p>
+<h3>Why choose an open-source harness</h3>
+<p>Since finished products like Claude Code already work well, why do some people choose an open-source harness? There are three main reasons:<span class="src op">Interpretation</span></p>
+<div class="ev">
+<div class="evc"><div class="evt">1. Embed it in your own product</div><p> This is the main reason. A finished harness is a complete tool; an open-source harness can be taken apart, restructured, and embedded in your own system. deepagents is designed for exactly this: it's a Python library you call directly from your code.</p></div>
+<div class="evc"><div class="evt">2. Full control</div><p> You want to see every step and decide for yourself which tools and workflows to use, without being limited by a vendor's product design. pi has a small core with only 4 tools, which fits this need.</p></div>
+<div class="evc"><div class="evt">3. Swap models</div><p> Claude Code is built mainly for Claude models. Open-source harnesses can connect to other models, including cheaper ones. dsh is developed by DeepSeek and connects directly to DeepSeek models.</p></div>
+</div>
 </section>
 <section id="s3">
 <h2>3. The questions this evaluation answers</h2>
@@ -429,6 +436,13 @@ table.mx td.zero{color:var(--rs-line)}
 <div class="evc"><div class="evt">deepagents: demos and sample code</div><p> It's a Python library built on LangChain that you can embed directly in your own programs. Many teams already use LangChain. Its built-in "plan first, then delegate to sub-agents" workflow is well suited for demoing multi-step tasks.</p></div>
 <div class="evc"><div class="evt">dsh: improving the harness itself</div><p> Every component is a plugin, and even the main loop can be swapped out. Good for research: swap one component at a time and compare scores and costs on the same set of tasks. For where this design fits, see <a href="../harness-spectrum/">The harness spectrum</a>.</p></div>
 </div>
+<h3>How much you can save</h3>
+<ul>
+<li><mark>Same model, different harness: scores are nearly identical, and pi is about 20%–40% cheaper per task (about 20% on Harness-Bench, about 40% on Terminal-Bench 2.0).</mark> For example, on Terminal-Bench 2.0, pi costs $0.138 per run, versus $0.225 and $0.246 for the other two.</li>
+<li>The savings come from lower token usage, so they apply no matter which model you use. The difference is only about $0.1 per run, and only becomes noticeable at large scale.</li>
+<li>The bigger cost difference comes from the model itself: model prices often differ by several times. So switching the harness saves some, switching the model saves more, and the two savings stack.<span class="src op">Interpretation</span></li>
+<li><b>Test before switching models.</b> Only one model was tested this time, so it's unclear whether scores would drop with a cheaper model. Paper [1] also found that switching models can reverse which harness performs better.</li>
+</ul>
 <h3>When it's not a good fit</h3>
 <ul>
 <li>We don't recommend replacing a mature harness you already use (such as Claude Code) with them for daily development: this evaluation found no evidence that they do better.</li>
