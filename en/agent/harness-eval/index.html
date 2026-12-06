@@ -391,7 +391,7 @@ table.mx td.zero{color:var(--rs-line)}
 </section>
 <section id="s11">
 <h2>11. Conclusions: what this shows and how to choose</h2>
-<div class="key"><span class="kl">Key points</span><ul><li> <mark>With this model and these two task types, the three harnesses' scores can't be told apart; if cost and speed matter, choose pi.</mark></li></ul></div>
+<div class="key"><span class="kl">Key points</span><ul><li> <mark>On this model and these two types of problems, the three harnesses scored about the same; we recommend pi: cheapest, fastest, and simplest.</mark></li></ul></div>
 <h3>What it shows</h3>
 <ul>
 <li><b>The scores don't separate them</b>: Terminal-Bench 2.0 pass rates are all around 80%, and Harness-Bench average scores are all around 0.65. Every pairwise difference has a confidence interval that crosses 0. Gaps this small may just be random noise: the same harness can get a different result when it runs the same task again.</li>
@@ -402,12 +402,23 @@ table.mx td.zero{color:var(--rs-line)}
 <li>It does not show that “one harness is stronger”: the score gaps are within the margin of error.</li>
 <li>These results do not generalize to other models or task types (such as long-form writing or web development), nor to harnesses with tuned settings. See <a href="#s12">Section 12</a>.</li>
 </ul>
-<h3>How to choose</h3>
-<p>When the scores don't separate them, choose by other criteria:<span class="src op">Interpretation</span></p>
+<h3>Which one we recommend</h3>
+<p><mark>We recommend pi.</mark><span class="src op">Interpretation</span> Three reasons:</p>
 <ul>
-<li><b>If cost and speed matter</b>: pi.</li>
-<li><b>If you need planning and subtask delegation</b>: deepagents.</li>
-<li><b>If you need to deeply customize the harness itself</b>: dsh, where every component can be replaced.</li>
+<li>Its scores are on par with the other two, but it was the cheapest and fastest on both benchmarks.</li>
+<li>Simplest structure: only 4 tools and a small core, so issues are easy to troubleshoot.</li>
+<li>Built-in Bedrock support, with no patches needed and no extra framework in between.</li>
+</ul>
+<h3>When to use which</h3>
+<div class="ev">
+<div class="evc"><div class="evt">pi: batch automated tasks</div><p> Unattended tasks that run repeatedly, such as scheduled data cleanup, batch file edits, or calling an agent for one step in a script. The more runs, the more you save.</p></div>
+<div class="evc"><div class="evt">deepagents: demos and sample code</div><p> It's a Python library built on LangChain that you can embed directly in your own programs. Many teams already use LangChain. Its built-in "plan first, then delegate to sub-agents" workflow is well suited for demoing multi-step tasks.</p></div>
+<div class="evc"><div class="evt">dsh: improving the harness itself</div><p> Every component is a plugin, and even the main loop can be swapped out. Good for research: swap one component at a time and compare scores and costs on the same set of tasks. For where this design fits, see <a href="../harness-spectrum/">The harness spectrum</a>.</p></div>
+</div>
+<h3>When it's not a good fit</h3>
+<ul>
+<li>We don't recommend replacing a mature harness you already use (such as Claude Code) with them for daily development: this evaluation found no evidence that they do better.</li>
+<li>pi has no sandbox by design, and none of the three ran in a real sandbox in this evaluation. Commands written by the model run directly on the machine, so run it on a separate machine or in a container, not on a machine with your personal configuration and credentials.</li>
 </ul>
 </section>
 <section id="s12">
