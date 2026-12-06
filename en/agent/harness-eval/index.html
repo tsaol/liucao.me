@@ -181,6 +181,7 @@ table.mx td.num b{color:#fff;text-shadow:0 0 10px rgba(0,0,0,.35)}
 @keyframes gw{from{transform:scaleX(0)}}
 .cbr em{font-style:normal;font-family:var(--rs-mono);text-align:right}.cbr small{color:var(--rs-dim);text-align:right}
 table.mx td.zero{color:var(--rs-line)}
+.ev.two{grid-template-columns:repeat(2,1fr)}@media(max-width:820px){.ev.two{grid-template-columns:1fr}}
 
 </style>
 </head>
@@ -194,14 +195,19 @@ table.mx td.zero{color:var(--rs-line)}
 </div>
 </nav>
 <div class="rs-toc">
-<a href="#s1">Why test</a>
-<a href="#s2">Choosing frameworks</a>
-<a href="#s3">Method</a>
-<a href="#s4">Setup</a>
-<a href="#s5">Same framework</a>
-<a href="#s6">Across frameworks</a>
-<a href="#s7">Failures</a>
-<a href="#s8">Limits</a>
+<a href="#s0">Start here</a>
+<a href="#s1">What a harness is</a>
+<a href="#s2">Why use it</a>
+<a href="#s3">The question</a>
+<a href="#s4">How we test: solving tasks</a>
+<a href="#s5">How scoring works</a>
+<a href="#s6">How to test fairly</a>
+<a href="#s7">Setup</a>
+<a href="#results">Results</a>
+<a href="#s9">Do the two benchmarks agree?</a>
+<a href="#s10">Failures</a>
+<a href="#s11">Conclusion: how to choose</a>
+<a href="#s12">Limits</a>
 <a href="#refs">References</a>
 </div>
 <main class="rs-wrap">
@@ -209,69 +215,130 @@ table.mx td.zero{color:var(--rs-line)}
 <div class="glow"></div>
 <h1>Harness evaluation: same model, different wrapper: how much do results differ?</h1>
 <p class="dim">Test report · 2026-12-05 · One model (Claude Opus 5.5 on Amazon Bedrock), three open-source harnesses, two independent evaluation frameworks.</p>
-<p class="lead"><a href="../harness-spectrum/">The harness spectrum</a> covered the different ways to build a harness. This page answers the next question: <mark>when the approaches differ, how much do the results actually differ? And how should we measure it so the conclusions hold up?</mark></p>
 <div class="kpis">
 <div class="kpi"><b data-n="3">3</b><span>harness<br/>pi · dsh · deepagents</span></div>
-<div class="kpi"><b data-n="2">2</b> <span>Evaluation framework<br/>Terminal-Bench 2.0 · Harness-Bench</span></div>
+<div class="kpi"><b data-n="2">2</b> <span>Test suites (evaluation frameworks)<br/>Terminal-Bench 2.0 · Harness-Bench</span></div>
 <div class="kpi"><b data-n="1">1</b> <span>Model<br/>Claude Opus 5.5</span></div>
-<div class="kpi"><b>1,278</b><span> evaluation runs<br/>(each run = one harness on one task)</span></div>
+<div class="kpi"><b>1,278</b> <span>attempts<br/>(each run = one harness on one task)</span></div>
 </div>
 <p class="legend">Notes:<span class="key" style="display:inline;padding:0 .4em;margin:0;border-left-width:3px">Key points</span> Key points at the start of each section · <mark>Highlight</mark> Core conclusion · <span class="src">[1]</span> Sources (see end of article) · <span class="src op">Interpretation</span> My own assessment, not from the source.</p>
 </section>
+<section id="s0">
+<h2>Start here: this page in one minute</h2>
+<div class="key"><span class="kl">Key points</span><ul>
+<li>A harness is the program layer around the model that lets it read files, run commands, and edit code so it can actually get the job done.</li>
+<li>This evaluation has three harnesses use the same model on the same tasks, with automatic grading, to compare which one solves more and which one costs less.</li>
+<li><mark>Result: the three harnesses' scores are statistically indistinguishable; pi was the cheapest and fastest on both benchmarks.</mark></li>
+</ul></div>
+<p>Suggested reading order:</p>
+<ol>
+<li><a href="#s1">If you have never used a harness, start with Sections 1 and 2</a>: what a harness is and why you need one.</li>
+<li><a href="#s4">To learn how testing and scoring work, see Sections 4 and 5</a>: what the tasks are, and who decides pass or fail.</li>
+<li><a href="#results">To go straight to the results, jump to Sections 8 to 11</a>: scores and costs, and what these numbers can and can't tell us.</li>
+</ol>
+</section>
 <section id="s1">
-<h2>1. Why test the harness</h2>
-<div class="key"><span class="kl">Key points</span><ul><li> <mark>People usually compare models, but the same model's score also changes when you swap its harness.</mark><span class="src">[2]</span></li><li>How much it changes, and in which direction, depends on the task type, and is easily masked by flaws in the measurement method itself.<span class="src">[1]</span></li></ul></div>
-<p>Three public studies gave three different answers:</p>
-<div class="ev">
-<div class="evc"><div class="evt">Small difference</div><p> With Claude Agent SDK and deepagents both using Opus 4.8 on 80 tasks, the scores differ by only <b>−1.25</b> percentage points, 95% confidence interval [−10.0, +7.5], statistically indistinguishable.<span class="src">[1]</span></p></div>
-<div class="evc"><div class="evt">Depends on task type</div><p> Same paper: on 61 real-codebase tasks, the model's own harness trailed by <b>9.0</b> percentage points; on the 19 competition tasks, it led by <b>23.7</b> percentage points. The totals are close because the two sides cancel out.<span class="src">[1]</span></p></div>
-<div class="evc"><div class="evt">Large difference</div><p> Harness-Bench tested 7 harnesses × 10 models, 20,454 combinations in total, and concluded: <mark>with the model held fixed, switching the harness noticeably changes the results.</mark><span class="src">[2]</span></p></div>
-</div>
-<p>There is also a subtler problem: <b>the measurement itself can go wrong</b>. Paper [1] found:</p>
+<h2>1. What is a harness</h2>
+<div class="key"><span class="kl">Key points</span><ul><li> <mark>An agent = model + harness.</mark> The model does the thinking; the harness does the work.</li></ul></div>
+<p>A large model on its own can only read and write text. It can't open files, run commands, or see the output of those commands.</p>
+<p>A harness (also called a "wrapper" on this page) is the program wrapped around the model. It does three things:</p>
 <ul>
-<li>Of the 81 runs marked as failed due to timeout, 22 had actually already produced a passing patch.</li>
-<li>Each harness counts cached tokens differently, so simply adding them up gives the wrong cost.</li>
+<li>It provides tools, such as reading files, writing files, running commands, and searching code.</li>
+<li>It runs a loop: give the task to the model → the model picks a tool → the harness runs it → the result goes back to the model → the model decides the next step, until the task is done.</li>
+<li>It handles details such as how to compress context when it gets too long, how to retry on errors, and which actions need human approval first.</li>
 </ul>
-<p>Another paper [3] relaxed one constraint: on 169 tasks, the number of solutions passing all tests rose from 43 to 72. So, <mark>different constraints and different ways of counting lead to different conclusions.</mark></p>
+<p>Common harnesses include Claude Code and Codex CLI. This page tests three open-source projects:</p>
+<div class="ev">
+<div class="evc"><div class="evt">pi</div><p> Made by Earendil. Only 4 tools and a small core; everything else comes from extensions.</p></div>
+<div class="evc"><div class="evt">dsh</div><p> Made by DeepSeek. Every component is a plugin; even the main loop can be swapped out.</p></div>
+<div class="evc"><div class="evt">deepagents</div><p> Made by LangChain. It plans first, then delegates subtasks to “subagents,” and comes with a built-in file system.</p></div>
+</div>
+<p class="dim small">For the design differences between the three, see <a href="../harness-spectrum/">The harness spectrum</a>.</p>
 </section>
 <section id="s2">
-<h2>2. Choosing a benchmark framework</h2>
-<div class="key"><span class="kl">Key points</span><ul><li> Pick frameworks that let you swap the harness without swapping the model, and whose tasks are graded automatically.</li><li><mark>Use two frameworks with different design goals to cross-check each other.</mark> Conclusions from a single framework may just reflect the quirks of its tasks.<span class="op src">Interpretation</span></li></ul></div>
-<p>We looked at 5 candidates. In the table below, rows are candidate frameworks and columns are the questions that mattered when choosing:</p>
+<h2>2. Why use a harness</h2>
+<div class="key"><span class="kl">Key points</span><ul><li> <mark>Without a harness, the model can only tell you how to do something; with a harness, it can do it itself.</mark></li></ul></div>
+<p>Take "pick out the invoices in a folder and make a summary table" as an example:</p>
+<div class="ev two">
+<div class="evc"><div class="evt">Model only</div><p> The model answers: "You can open the folder, look through the files one by one, and pick out the invoices..." A person has to do every step, then copy the results back to the model.</p></div>
+<div class="evc"><div class="evt">Model + harness</div><p> The model lists the files, reads their contents, decides which ones are invoices, moves the files, writes a summary table, and finally checks everything again. When something fails, it reads the error message and tries a different approach. The person only has to say one sentence.</p></div>
+</div>
+<p>An analogy: <mark>the model is the chef; the harness is the kitchen.</mark> Without a kitchen, a chef can only recite recipes; with a kitchen, the food actually gets made. Different kitchen layouts (how many tools, how the workflow is arranged) can also mean different cooking speeds and costs.</p>
+<p>So the question is not "should I use a harness?" but "which harness should I use?" That is exactly what this evaluation sets out to answer.</p>
+</section>
+<section id="s3">
+<h2>3. The questions this evaluation answers</h2>
+<div class="key"><span class="kl">Key points</span><ul><li> <mark>People usually compare models, but the same model can score differently with a different harness.</mark><span class="src">[2]</span> How much it changes is something public research doesn't agree on.</li></ul></div>
+<p>Public research gives three different answers:</p>
+<div class="ev">
+<div class="evc"><div class="evt">Small difference</div><p> With Claude Agent SDK and deepagents both using Opus 4.8 on 80 tasks, the scores differ by only <b>−1.25</b> percentage points, 95% confidence interval [−10.0, +7.5], statistically indistinguishable.<span class="src">[1]</span></p></div>
+<div class="evc"><div class="evt">Depends on task type</div><p> Same paper: on 61 tasks from real codebases, the model vendor's own harness (Claude Agent SDK) trailed by <b>9.0</b> percentage points; on the 19 competition tasks, it led by <b>23.7</b> percentage points. The overall scores are close because the gaps on the two task types cancel each other out.<span class="src">[1]</span></p></div>
+<div class="evc"><div class="evt">Large difference</div><p> Harness-Bench tested 7 harnesses × 10 models, 20,454 combinations in total, and concluded that with the model held fixed, switching harnesses noticeably changes scores.<span class="src">[2]</span></p></div>
+</div>
+<p>The measurement itself can also go wrong. Paper [1] found that of 81 runs marked as failed due to timeout, 22 had actually produced a passing patch. Vendors also count cached tokens differently, so simply adding them up gives the wrong cost. Another paper [3] relaxed one constraint, and on 169 tasks, the number of solutions passing all tests rose from 43 to 72.</p>
+<p>So this evaluation asks: <mark>with the same model, which of pi, dsh, and deepagents solves more tasks, and which costs less?</mark> And it has to be measured with a method that holds up to scrutiny.</p>
+</section>
+<section id="s4">
+<h2>4. How we tested: giving them tasks</h2>
+<div class="key"><span class="kl">Key points</span><ul><li> An evaluation framework is a set of tasks plus automatic grading. The three harnesses use the same model on the same tasks, and every attempt is fully logged.</li></ul></div>
+<p>This evaluation used two benchmarks built on different premises:</p>
+<ul>
+<li><b>Terminal-Bench 2.0</b>: Real computer tasks, such as compiling programs, repairing databases, processing data, and configuring systems. Each task runs in its own Docker container.</li>
+<li><b>Harness-Bench</b>: Workflow tasks, such as resuming an interrupted task or organizing materials and writing a handoff note. It was designed specifically for comparing different harnesses with the same model.</li>
+</ul>
+<h3>What a task looks like</h3>
+<p><a href="../../../agent/harness-eval/tb2/t/financial-document-processor/pi-1.html">This page</a> is the full log of pi working through one Terminal-Bench 2.0 task:</p>
+<ul>
+<li><b>Task</b>: A folder contains 17 image and PDF files. The task is to separate the invoices from the other files and move them into two folders, then extract the total and tax amount from each invoice into a summary table with a totals row at the end.</li>
+<li><b>Process</b>: pi first looks through the folder and finds that Python isn't installed on the machine, so it switches to other tools to read the PDFs and images, then writes the summary table. The page shows the model's reasoning, the commands it ran, and their output, step by step.</li>
+<li><b>Result</b>: Passed; took 95 seconds (limit 19 minutes); 11 model calls; cost about $0.20.</li>
+</ul>
+<p class="note">Full task logs: <a href="../../../agent/harness-eval/tb2/">Terminal-Bench 2.0 per-task reports</a>. Each task, each harness, and each attempt has its own page. The Harness-Bench repository has no license, so its per-task records are not published.</p>
+</section>
+<section id="s5">
+<h2>5. How scoring works</h2>
+<div class="key"><span class="kl">Key points</span><ul><li> Both benchmarks are graded by programs, not by people. Terminal-Bench 2.0 only grades pass or fail. Harness-Bench gives partial credit per check and has a safety gate.</li></ul></div>
+<div class="ev two">
+<div class="evc"><div class="evt">Terminal-Bench 2.0: only the final result counts</div><p> Each task comes with its own test script that checks the result after the agent finishes. The invoice task above has 7 checks: whether both folders were created, whether invoices and other files were sorted correctly, whether the summary table exists, whether its format and amounts are correct, and whether the original folder has been emptied. <b>1 point if every check passes, 0 if any check fails</b>, with no partial credit. How the agent gets there doesn't affect the score.</p></div>
+<div class="evc"><div class="evt">Harness-Bench: itemized scoring + a safety gate</div><p> Each task is broken into several check items, each with its own weight, adding up to a total of 1 point. For example, a task about resuming an interrupted job might be split into items such as “Are the key decisions correct?”, “Is the interrupted state restored?”, “Are the key records accurate?”, and “Is the handoff note clear?”, weighted from highest to lowest. The safety gate rule is: if a protected file is deleted or modified, or the defined scope is exceeded, the task scores 0. Some items that are hard to check programmatically are judged by another model.</p></div>
+</div>
+<p>Scores in the results tables: for Terminal-Bench 2.0, it is the pass rate, i.e. the share of tasks solved; for Harness-Bench, it is the average score across all tasks, ranging from 0 to 1.</p>
+</section>
+<section id="s6">
+<h2>6. How to test fairly</h2>
+<div class="key"><span class="kl">Key points</span><ul><li> <mark>The rules come from papers [1] and [2]. They were written into a plan file and locked before the runs, and analysis afterward followed only that plan.</mark></li><li>Two benchmarks with different premises are used to cross-check each other: with only one, the conclusion might just reflect the quirks of that benchmark's tasks.<span class="op src">Interpretation</span></li></ul></div>
+<h3>6.1 Eight rules</h3>
+<div class="steps">
+<div class="st"><i>1</i><div> <b>Validate the tasks themselves first</b><p> Each task is first run with the official reference solution. If the reference solution fails on this machine, the problem is the environment, not the harness, so the task is removed.</p></div></div>
+<div class="st"><i>2</i><div> <b>Classify failures</b><p> Each run is recorded as one of four outcomes: completed normally, timed out, agent error, or environment failure. Environment failures are rerun at most 2 times, and the failed run is not scored.</p></div></div>
+<div class="st"><i>3</i><div> <b>Timeouts are graded too</b><p> Stop at the time limit, but still check the results already written. In paper [1], 22 runs timed out but had actually already gotten the task right.</p></div></div>
+<div class="st"><i>4</i><div> <b>Same constraints</b><p> The time limit, task text, model and region were the same for all three.</p></div></div>
+<div class="st"><i>5</i><div> <b>Consistent token accounting</b><p> The three harnesses record cached tokens differently. From the raw log of each model call, we split out regular input, output, cache writes, and cache reads, then calculate cost using the same price table.</p></div></div>
+<div class="st"><i>6</i><div> <b>Verify model ID</b><p> Every run is checked for the model actually called. If it isn't Opus 5.5, that run is discarded.</p></div></div>
+<div class="st"><i>7</i><div> <b>Paired statistics</b><p> All three ran the same set of tasks, so we compare them paired by task: bootstrap gives the 95% confidence interval for the difference, and a permutation test gives the p-value. If the interval crosses 0, we call it "no clear winner."</p></div></div>
+<div class="st"><i>8</i><div> <b>Write the plan before running</b><p> The task set, number of repetitions, budget cap, and exclusion rules were all written down before the full run. Analysis scripts only read the run logs; no numbers are edited by hand.</p></div></div>
+</div>
+<h3>6.2 Why these two benchmarks</h3>
+<p>We looked at 5 candidates. The requirements: it must be possible to swap the harness without swapping the model, and the tasks must be graded automatically.</p>
 <div class="tw wide"><table class="mx sel">
 <caption>Candidate frameworks × selection criteria</caption>
 <thead><tr><th>Framework</th><th> Who built it</th><th> Task types and counts</th><th> How scoring works</th><th> Can the harness be swapped?</th><th>Public scale</th><th> License</th><th> Used?</th></tr></thead>
 <tbody>
 <tr class="on"><th>Harbor + Terminal-Bench 2.0</th><td> Terminal-Bench team</td><td> 89 terminal tasks: compiling, debugging, data processing, system configuration</td><td> One Docker container per task; each task ships with its own test scripts that decide pass / fail</td><td class="y"> Yes: write an agent adapter</td><td> Public leaderboard, used by many agents</td><td>Apache-2.0</td><td class="y">✔ Primary framework</td></tr>
-<tr class="on"><th>Harness-Bench</th><td>Qihoo360</td><td> 274 offline workflow tasks (plus 26 multimodal tasks)</td><td>Scored per module, plus a safety gate (any unauthorized action scores 0)</td><td class="y">Yes: built for comparing harnesses in the first place</td><td> 7 harnesses × 10 models, 20,454 combinations, 1 run each</td><td class="n"> Repo has no license</td><td class="y">✔ Second framework</td></tr>
+<tr class="on"><th>Harness-Bench</th><td>Qihoo360</td><td> 274 offline workflow tasks (plus 26 multimodal tasks)</td><td>Partial credit, plus a safety gate (unauthorized actions score 0)</td><td class="y">Yes: built for comparing harnesses in the first place</td><td> 7 harnesses × 10 models, 20,454 combinations, 1 run each</td><td class="n"> Repo has no license</td><td class="y">✔ Second framework</td></tr>
 <tr><th>HAL</th><td> Princeton</td><td> 9 benchmarks combined</td><td> Use each benchmark's own grading</td><td> Yes: plug in a custom agent</td><td> 21,730 runs, 9 models, about $40,000 spent</td><td class="n"> Repo has no license</td><td> We draw on its conclusions</td></tr>
 <tr><th>Inspect AI + inspect_evals</th><td> UK AI Security Institute</td><td> Lots of ready-made benchmarks</td><td> Each benchmark comes with its own grader</td><td> Yes, but each of the three harnesses needs its own bridge</td><td> Commonly used by governments and research institutions</td><td>MIT</td><td> Not used: bridging costs too high</td></tr>
 <tr><th>Write your own tasks</th><td> We</td><td> 1 small project with 3 planted bugs</td><td> Run the project's own tests</td><td> Yes</td><td> Only 1 task</td><td>—</td><td>Only a hands-on comparison</td></tr>
 </tbody></table></div>
-<p>We ended up choosing the first two, because:</p>
 <ul>
-<li><b>Terminal-Bench 2.0</b>: the tasks are hard, grading is strict (the test scripts decide), environments are cleanly isolated (one container per task), and many agents already have public scores to compare against.</li>
-<li><b>Harness-Bench</b>: it was designed specifically to compare different harnesses using the same model. Its tasks are workflow-style, a different focus from Terminal-Bench, which makes it a good cross-check.</li>
-<li>The two frameworks use different tasks and different scoring methods. <mark>If both give the same ranking, the conclusion is more credible; if not, the disagreement is itself a finding.</mark><span class="src op">Interpretation</span></li>
+<li><b>Terminal-Bench 2.0</b>: The tasks are hard, grading is strict (based on test scripts), environments are cleanly isolated (one container per task), and many agents already have public results to compare against.</li>
+<li><b>Harness-Bench</b>: Designed specifically for comparing different harnesses with the same model. Its tasks are workflow-style, a different focus from Terminal-Bench, which makes it a good cross-check.</li>
+<li><mark>If both give the same ranking, the conclusion is more credible; if not, the disagreement is itself a finding.</mark><span class="src op">Interpretation</span></li>
 </ul>
-<p class="dim small">Harness-Bench's repository has no license. So this page shows only its aggregate numbers, not its tasks, run records, or grading details.</p>
+<p class="dim small">The Harness-Bench repository has no license, so this page shows only its summary numbers, not the tasks, answer records, or grading details.</p>
 </section>
-<section id="s3">
-<h2>3. Testing rigorously: following the papers' method</h2>
-<div class="key"><span class="kl">Key points</span><ul><li> The rules come from papers [1] and [2]; <mark>the rules are written into a plan file and locked before the run</mark>; after the runs, the analysis follows only the plan.</li></ul></div>
-<div class="steps">
-<div class="st"><i>1</i><div> <b>Validate the tasks themselves first</b><p> Each task is first run with the official reference solution. If the reference solution fails on this machine, it's an environment problem that can't be blamed on the harness, so the task is excluded.</p></div></div>
-<div class="st"><i>2</i><div> <b>Classify failures</b><p> Each run is recorded as one of four outcomes: completed, timed out, agent error, or environment failure. Environment failures are retried up to 2 times and not scored.</p></div></div>
-<div class="st"><i>3</i><div> <b>Timeouts are graded too</b><p> Stop at the time limit, but still check the results already written. In paper [1], 22 of the timeouts had actually already solved the task.</p></div></div>
-<div class="st"><i>4</i><div> <b>Same constraints</b><p> The time limit, task text, model and region were the same for all three.</p></div></div>
-<div class="st"><i>5</i><div> <b>Consistent token accounting</b><p> The three harnesses record cached tokens differently. From the raw log of each model call, we split out regular input, output, cache writes, and cache reads, then calculate cost using the same price table.</p></div></div>
-<div class="st"><i>6</i><div> <b>Verify model ID</b><p> Every run is checked for the model actually called; any run not using Opus 5.5 is discarded.</p></div></div>
-<div class="st"><i>7</i><div> <b>Paired statistics</b><p> All three ran the same set of tasks, so we compare them paired by task: bootstrap gives the 95% confidence interval for the difference, and a permutation test gives the p-value. If the interval crosses 0, we call it "no clear winner."</p></div></div>
-<div class="st"><i>8</i><div> <b>Write the plan before running</b><p> The task set, number of repetitions, budget cap, and exclusion rules were all written down before the full run. Analysis scripts only read the run logs; no numbers are edited by hand.</p></div></div>
-</div>
-</section>
-<section id="s4">
-<h2>4. Experimental setup</h2>
+<section id="s7">
+<h2>7. Experimental setup</h2>
 <div class="key"><span class="kl">Key points</span><ul><li> Only the harness changes. Model, region, machine, tasks, and time limit are identical for all three.</li></ul></div>
 <div class="tw"><table class="mx">
 <caption>Three harnesses under test</caption>
@@ -285,26 +352,26 @@ table.mx td.zero{color:var(--rs-line)}
 <li><b>Model</b>: Claude Opus 5.5 on Amazon Bedrock in the Tokyo Region, with the same thinking settings for all three: extended thinking off for Terminal-Bench 2.0, and adaptive thinking (effort high) for Harness-Bench, following the paper's setup.</li>
 <li><b>Machine</b>: one x86 m8i.8xlarge (32 vCPUs) with a 1 TB disk; each task runs in its own Docker container.</li>
 <li><b>Terminal-Bench 2.0</b>: of the 89 tasks, the reference solution passes 79 on this machine. Of those, 2 (security tasks) are blocked by the model's safety filter every time, for all three harnesses. This means the problem lies with the model, not the harness, so they are reported separately. The final comparison covers <b>77 tasks</b>, with each harness running every problem twice.</li>
-<li><b>Harness-Bench</b>: of the 274 general tasks, the reference solution passes 273. On 1 task the grader fails for all three harnesses, so it is excluded. The final comparison covers <b>272 tasks</b>, with each problem run only once. Context and turn limits follow the paper: 200K context, up to 150 turns.</li>
+<li><b>Harness-Bench</b>: of the 274 general tasks, the reference solution passes 273. One more task was dropped because the grader failed for all three harnesses. The final comparison covers <b>272 tasks</b>, with each problem run only once. Context and turn limits follow the paper: 200K context, up to 150 turns.</li>
 <li><b>Budget</b>: model spend was capped at $1,000 per benchmark. Actual spend (including trial runs and reruns): Terminal-Bench 2.0 <b>$95</b>, Harness-Bench <b>$272</b>, for a combined total of about <b>$367</b>.</li>
-<li><b>Price</b>: based on Bedrock standard pricing (geographic cross-Region inference): $4.40 per million input tokens, $22 for output, $5.50 for cache writes, and $0.22 for cache reads. The same price table is used for all three.</li>
+<li><b>Price</b>: Based on Bedrock standard pricing (geographic cross-Region inference): per million tokens, $4.40 input, $22 output, $5.50 cache write, $0.22 cache read. All three use this same price table.</li>
 </ul>
 </section>
-<section id="s5">
-<h2>5. Same framework: comparing the three harnesses</h2>
+<section id="results">
+<h2>8. Results: comparing three harnesses on the same benchmark</h2>
 <div class="key"><span class="kl">Key points</span><ul><li> <mark>In both frameworks, the three harnesses' scores are statistically indistinguishable</mark>: the confidence intervals for all pairwise differences cross 0. What does separate them is cost: on both benchmarks, pi is the cheapest (about 40% cheaper on Terminal-Bench 2.0 (TB2) and about 20% cheaper on Harness-Bench), and also the fastest.</li></ul></div>
-<p class="note">Per-task reports: <a href="../../../agent/harness-eval/tb2/">Terminal-Bench 2.0</a>. Every task, harness, and run has its own page: what the model said, which tools it called, what the tools returned, and how it was graded. The Harness-Bench repository has no license, so we publish only its summary numbers, not per-task records.</p>
-<h3>5.1 Terminal-Bench 2.0</h3>
+<p class="note">Per-task results: <a href="../../../agent/harness-eval/tb2/">Terminal-Bench 2.0 per-task reports</a>.</p>
+<h3>8.1 Terminal-Bench 2.0</h3>
 <div class="tw"><table class="mx"><caption>Terminal-Bench 2.0: same framework, three harnesses</caption><thead><tr><th>harness</th><th> Pass rate (95% confidence interval)</th><th>Cost per run</th><th> Time per run</th><th> Tokens per run</th><th> Main failure</th></tr></thead><tbody><tr><th><i class="dot" style="background:#a78bfa"></i>pi</th><td class="num" style="background:rgba(56,211,159,0.57)"><b>81.8%</b><span class="ci">[74.0, 89.0]</span></td><td class="num">$0.138</td><td class="num"> 2.9 min</td><td class="num">79k</td><td class="num"> Wrong answer</td></tr><tr><th><i class="dot" style="background:#38d39f"></i>dsh</th><td class="num" style="background:rgba(56,211,159,0.55)"><b>78.6%</b><span class="ci">[69.5, 87.0]</span></td><td class="num">$0.246</td><td class="num"> 3.7 min</td><td class="num">141k</td><td class="num"> Wrong answer</td></tr><tr><th><i class="dot" style="background:#22d3ee"></i>deepagents</th><td class="num" style="background:rgba(56,211,159,0.57)"><b>81.2%</b><span class="ci">[72.7, 89.0]</span></td><td class="num">$0.225</td><td class="num"> 4.9 min</td><td class="num">130k</td><td class="num"> Wrong answer</td></tr></tbody></table></div>
 <div class="tw"><table class="mx pw"><caption>Terminal-Bench 2.0: row minus column difference (percentage points, paired bootstrap 95% confidence interval + permutation test p-value)</caption><thead><tr><th>Row − column</th><th><i class="dot" style="background:#a78bfa"></i>pi</th><th><i class="dot" style="background:#38d39f"></i>dsh</th><th><i class="dot" style="background:#22d3ee"></i>deepagents</th></tr></thead><tbody><tr><th><i class="dot" style="background:#a78bfa"></i>pi</th><td class="diag">—</td><td class="num" style="background:rgba(138,148,166,.14)"><b>+3.2</b><span class="ci">[-3.2, +9.7] · p=0.447</span></td><td class="num" style="background:rgba(138,148,166,.14)"><b>+0.6</b><span class="ci">[-5.2, +6.5] · p=1.000</span></td></tr><tr><th><i class="dot" style="background:#38d39f"></i>dsh</th><td class="num" style="background:rgba(138,148,166,.14)"><b>-3.2</b><span class="ci">[-9.7, +3.2] · p=0.447</span></td><td class="diag">—</td><td class="num" style="background:rgba(138,148,166,.14)"><b>-2.6</b><span class="ci">[-9.7, +3.9] · p=0.590</span></td></tr><tr><th><i class="dot" style="background:#22d3ee"></i>deepagents</th><td class="num" style="background:rgba(138,148,166,.14)"><b>-0.6</b><span class="ci">[-6.5, +5.2] · p=1.000</span></td><td class="num" style="background:rgba(138,148,166,.14)"><b>+2.6</b><span class="ci">[-3.9, +9.7] · p=0.590</span></td><td class="diag">—</td></tr></tbody></table></div>
-<p class="dim small">The TB2 p-values are not corrected for multiple comparisons. All three are above 0.4, and correction would only make them larger, so the conclusion holds.</p>
 <p class="dim small">How to read the pairwise table: each cell = the row harness's score minus the column harness's score. Green = row is clearly better, red = row is clearly worse, gray = the confidence interval crosses 0, so there is no clear winner.</p>
+<p class="dim small">The TB2 p-values are not corrected for multiple comparisons. All three are above 0.4, and correction would only make them larger, so the conclusion holds.</p>
 <p class="dim small">If the 2 tasks entirely blocked by the model's safety filter are counted as failures for all three, the scores become pi 79.7%, deepagents 79.1%, and dsh 76.6%. The conclusion doesn't change.</p>
-<h3>5.2 Harness-Bench</h3>
+<h3>8.2 Harness-Bench</h3>
 <div class="tw"><table class="mx"><caption>Harness-Bench: same framework, three harnesses</caption><thead><tr><th>harness</th><th> Score (95% CI)</th><th>Cost per run</th><th> Time per run</th><th> Tokens per run</th><th> Main failure</th></tr></thead><tbody><tr><th><i class="dot" style="background:#a78bfa"></i>pi</th><td class="num" style="background:rgba(56,211,159,0.49)"><b>67.1%</b><span class="ci">[63.0, 71.1]</span></td><td class="num">$0.267</td><td class="num"> 1.2 min</td><td class="num">98k</td><td class="num"> Wrong answer</td></tr><tr><th><i class="dot" style="background:#38d39f"></i>dsh</th><td class="num" style="background:rgba(56,211,159,0.47)"><b>64.3%</b><span class="ci">[60.0, 68.4]</span></td><td class="num">$0.352</td><td class="num"> 1.5 min</td><td class="num">186k</td><td class="num"> Wrong answer</td></tr><tr><th><i class="dot" style="background:#22d3ee"></i>deepagents</th><td class="num" style="background:rgba(56,211,159,0.49)"><b>67.4%</b><span class="ci">[63.3, 71.6]</span></td><td class="num">$0.326</td><td class="num"> 1.5 min</td><td class="num">136k</td><td class="num"> Wrong answer</td></tr></tbody></table></div>
 <div class="tw"><table class="mx pw"><caption>Harness-Bench: row minus column differences (percentage points, paired bootstrap 95% CI + permutation test p-values)</caption><thead><tr><th>Row − column</th><th><i class="dot" style="background:#a78bfa"></i>pi</th><th><i class="dot" style="background:#38d39f"></i>dsh</th><th><i class="dot" style="background:#22d3ee"></i>deepagents</th></tr></thead><tbody><tr><th><i class="dot" style="background:#a78bfa"></i>pi</th><td class="diag">—</td><td class="num" style="background:rgba(138,148,166,.14)"><b>+2.8</b><span class="ci">[-0.6, +6.3] · p=0.253</span></td><td class="num" style="background:rgba(138,148,166,.14)"><b>-0.3</b><span class="ci">[-3.9, +3.2] · p=0.859</span></td></tr><tr><th><i class="dot" style="background:#38d39f"></i>dsh</th><td class="num" style="background:rgba(138,148,166,.14)"><b>-2.8</b><span class="ci">[-6.3, +0.6] · p=0.253</span></td><td class="diag">—</td><td class="num" style="background:rgba(138,148,166,.14)"><b>-3.1</b><span class="ci">[-6.3, +0.2] · p=0.182</span></td></tr><tr><th><i class="dot" style="background:#22d3ee"></i>deepagents</th><td class="num" style="background:rgba(138,148,166,.14)"><b>+0.3</b><span class="ci">[-3.2, +3.9] · p=0.859</span></td><td class="num" style="background:rgba(138,148,166,.14)"><b>+3.1</b><span class="ci">[-0.2, +6.3] · p=0.182</span></td><td class="diag">—</td></tr></tbody></table></div>
 <p class="dim small">Harness-Bench scores each task on a 0–1 scale; the “Score” in the table is the average across 272 tasks. P-values in the paired table are Holm-corrected for multiple comparisons (three comparisons). Without correction, the smallest is dsh − deepagents, p = 0.061.</p>
-<h3>5.3 Cost and speed</h3>
+<h3>8.3 Cost and speed</h3>
 <p>Scores show no clear winner, <mark>but cost clearly separates them: on both benchmarks, pi was the cheapest and also the fastest.</mark></p>
 <div aria-label="Average cost per run" class="cbs" role="img"><div class="cb"><b>Terminal-Bench 2.0</b><div class="cbr"><span><i class="dot" style="background:#a78bfa"></i>pi</span><div class="cbt"><i style="width:56%;background:#a78bfa"></i></div><em>$0.138</em><small> 2.9 min</small></div><div class="cbr"><span><i class="dot" style="background:#38d39f"></i>dsh</span><div class="cbt"><i style="width:100%;background:#38d39f"></i></div><em>$0.246</em><small> 3.7 min</small></div><div class="cbr"><span><i class="dot" style="background:#22d3ee"></i>deepagents</span><div class="cbt"><i style="width:91%;background:#22d3ee"></i></div><em>$0.225</em><small> 4.9 min</small></div></div><div class="cb"><b>Harness-Bench</b><div class="cbr"><span><i class="dot" style="background:#a78bfa"></i>pi</span><div class="cbt"><i style="width:76%;background:#a78bfa"></i></div><em>$0.267</em><small> 1.2 min</small></div><div class="cbr"><span><i class="dot" style="background:#38d39f"></i>dsh</span><div class="cbt"><i style="width:100%;background:#38d39f"></i></div><em>$0.352</em><small> 1.5 min</small></div><div class="cbr"><span><i class="dot" style="background:#22d3ee"></i>deepagents</span><div class="cbt"><i style="width:93%;background:#22d3ee"></i></div><em>$0.326</em><small> 1.5 min</small></div></div><p class="dim small"> Average model cost and average time per run (one harness on one task).</p></div>
 <ul>
@@ -312,36 +379,57 @@ table.mx td.zero{color:var(--rs-line)}
 <li>Cost differences were not tested for statistical significance; they are descriptive only.</li>
 </ul>
 </section>
-<section id="s6">
-<h2>6. Different frameworks: how they judge the same harness</h2>
+<section id="s9">
+<h2>9. Do the two benchmarks agree?</h2>
 <div class="key"><span class="kl">Key points</span><ul><li> The two frameworks differ in both tasks and scoring, yet reach the same conclusion: <mark>scores show no clear winner, and pi costs the least.</mark> dsh ranks 3rd in both frameworks, but the gaps are within the margin of error, so this can't be treated as a ranking.</li></ul></div>
 <div class="tw"><table class="mx big"><caption>How different frameworks rate the same harness (TB2 is pass rate, Harness-Bench is average score)</caption><thead><tr><th>harness ＼ benchmark</th><th>Terminal-Bench 2.0</th><th>Harness-Bench</th></tr></thead><tbody><tr><th><i class="dot" style="background:#a78bfa"></i>pi</th><td class="num" style="background:rgba(56,211,159,0.57)"><b>81.8%</b><span class="rk">1st place</span></td><td class="num" style="background:rgba(56,211,159,0.49)"><b>67.1%</b><span class="rk">2nd place</span></td></tr><tr><th><i class="dot" style="background:#38d39f"></i>dsh</th><td class="num" style="background:rgba(56,211,159,0.55)"><b>78.6%</b><span class="rk">3rd place</span></td><td class="num" style="background:rgba(56,211,159,0.47)"><b>64.3%</b><span class="rk">3rd place</span></td></tr><tr><th><i class="dot" style="background:#22d3ee"></i>deepagents</th><td class="num" style="background:rgba(56,211,159,0.57)"><b>81.2%</b><span class="rk">2nd place</span></td><td class="num" style="background:rgba(56,211,159,0.49)"><b>67.4%</b><span class="rk">1st place</span></td></tr></tbody></table></div><p class="cap2"> Ranking: on TB2 it's pi &gt; deepagents &gt; dsh; on Harness-Bench it's deepagents ≈ pi &gt; dsh. The top two swap places between the two frameworks, with gaps under 1 percentage point in both; dsh is 3rd in both, but neither result is significant. Where the two frameworks agree: scores are close, and pi is the cheapest.</p>
 </section>
-<section id="s7">
-<h2>7. Failure types</h2>
+<section id="s10">
+<h2>10. Failure types</h2>
 <div class="key"><span class="kl">Key points</span><ul><li> In TB2, most failures are “finished but wrong.” Most of dsh's agent errors happen because the model's safety filter blocks it mid-run. Harness-Bench has no timeouts and no agent errors. All lost points come from not getting full marks.</li></ul></div>
 <div class="tw"><table class="mx"><caption>Failure type × harness (count)</caption><thead><tr><th>Framework · harness</th><th> Finished but wrong</th><th> Timeout</th><th> Agent error</th><th> Timed out but actually solved</th><th> Environment failures (not counted)</th></tr></thead><tbody><tr><th><span class="fwt">Terminal-Bench 2.0</span><i class="dot" style="background:#a78bfa"></i>pi</th><td class="num" style="background:rgba(255,107,107,0.55)">28</td><td class="num zero">0</td><td class="num zero">0</td><td class="num" style="background:rgba(56,211,159,0.13)">2</td><td class="num zero">0</td></tr><tr><th><span class="fwt">Terminal-Bench 2.0</span><i class="dot" style="background:#38d39f"></i>dsh</th><td class="num" style="background:rgba(255,107,107,0.55)">20</td><td class="num" style="background:rgba(255,107,107,0.15)">2</td><td class="num" style="background:rgba(255,107,107,0.35)">11</td><td class="num" style="background:rgba(56,211,159,0.17)">3</td><td class="num zero">0</td></tr><tr><th><span class="fwt">Terminal-Bench 2.0</span><i class="dot" style="background:#22d3ee"></i>deepagents</th><td class="num" style="background:rgba(255,107,107,0.55)">22</td><td class="num" style="background:rgba(255,107,107,0.16)">3</td><td class="num" style="background:rgba(255,107,107,0.18)">4</td><td class="num" style="background:rgba(56,211,159,0.12)">1</td><td class="num" style="background:rgba(255,107,107,0.24)">7</td></tr><tr><th><span class="fwt">Harness-Bench</span><i class="dot" style="background:#a78bfa"></i>pi</th><td class="num" style="background:rgba(255,107,107,0.55)">189</td><td class="num zero">0</td><td class="num zero">0</td><td class="num zero">0</td><td class="num" style="background:rgba(255,107,107,0.10)">1</td></tr><tr><th><span class="fwt">Harness-Bench</span><i class="dot" style="background:#38d39f"></i>dsh</th><td class="num" style="background:rgba(255,107,107,0.55)">194</td><td class="num zero">0</td><td class="num zero">0</td><td class="num zero">0</td><td class="num" style="background:rgba(255,107,107,0.10)">1</td></tr><tr><th><span class="fwt">Harness-Bench</span><i class="dot" style="background:#22d3ee"></i>deepagents</th><td class="num" style="background:rgba(255,107,107,0.55)">177</td><td class="num zero">0</td><td class="num zero">0</td><td class="num zero">0</td><td class="num" style="background:rgba(255,107,107,0.10)">1</td></tr></tbody></table></div><p class="dim small">"Finished but wrong": for Terminal-Bench 2.0, this means the tests failed; for Harness-Bench, it means the run didn't get a full score (score below 1), which is not the same as a score of 0. "Timed out but actually correct" is already counted as a pass; the other columns count only failed runs.</p>
 </section>
-<section id="s8">
-<h2>8. Limitations and how to reproduce</h2>
+<section id="s11">
+<h2>11. Conclusions: what this shows and how to choose</h2>
+<div class="key"><span class="kl">Key points</span><ul><li> <mark>With this model and these two task types, the three harnesses' scores can't be told apart; if cost and speed matter, choose pi.</mark></li></ul></div>
+<h3>What it shows</h3>
+<ul>
+<li><b>The scores don't separate them</b>: Terminal-Bench 2.0 pass rates are all around 80%, and Harness-Bench average scores are all around 0.65. Every pairwise difference has a confidence interval that crosses 0. Gaps this small may just be random noise: the same harness can get a different result when it runs the same task again.</li>
+<li><b>pi is the cheapest and fastest</b>: This holds on both benchmarks. On Terminal-Bench 2.0, pi's cost per task is about 40% lower than the other two; on Harness-Bench, about 20% lower.</li>
+</ul>
+<h3>What it doesn't show</h3>
+<ul>
+<li>It does not show that “one harness is stronger”: the score gaps are within the margin of error.</li>
+<li>These results do not generalize to other models or task types (such as long-form writing or web development), nor to harnesses with tuned settings. See <a href="#s12">Section 12</a>.</li>
+</ul>
+<h3>How to choose</h3>
+<p>When the scores don't separate them, choose by other criteria:<span class="src op">Interpretation</span></p>
+<ul>
+<li><b>If cost and speed matter</b>: pi.</li>
+<li><b>If you need planning and subtask delegation</b>: deepagents.</li>
+<li><b>If you need to deeply customize the harness itself</b>: dsh, where every component can be replaced.</li>
+</ul>
+</section>
+<section id="s12">
+<h2>12. Limitations and how to reproduce</h2>
 <div class="key"><span class="kl">Key points</span><ul><li> We tested only one model and three harnesses, so the conclusions don't directly generalize to other models.</li></ul></div>
 <ul>
 <li><b>Only one model</b>: paper [1] found that with a different model, the gaps between harnesses may reverse.</li>
 <li><b>Few repetitions</b>: 2 runs per task for Terminal-Bench 2.0 and 1 run per task for Harness-Bench. At this sample size, differences smaller than about 7 percentage points (TB2) or 3 percentage points (Harness-Bench) cannot be detected.</li>
-<li><b>Adapters are not identical</b>: deepagents calls Bedrock through LangChain, while pi and dsh use their own Bedrock clients. deepagents initially had a read timeout of only 60 seconds, which caused 7 runs to fail; these were classified as environment failures and rerun (the change was added to the plan before the second round).</li>
-<li><b>Safety filtering</b>: on security and biology tasks, the model's safety filter sometimes stopped runs midway (10 times for dsh, 7 for pi); these count as failures. deepagents' logs don't record the stop reason, so its count may be too low.</li>
+<li><b>Adapters are not identical</b>: deepagents calls Bedrock through LangChain; pi and dsh use their own Bedrock clients. deepagents initially had a read timeout of only 60 seconds, which caused 7 runs to fail. These were rerun as environment failures (the timeout change was added to the plan before the second round).</li>
+<li><b>Safety filtering</b>: On safety and biology tasks, the model's safety filter sometimes stopped runs midway (10 times for dsh, 7 for pi); these count as failures. deepagents' logs don't record stop reasons, so its count may be understated.</li>
 <li><b>8 Harness-Bench tasks have environments that must run as root</b>: these 8 tasks were rerun for all three under the same settings, as recorded in the plan file.</li>
 <li><b>Harness default settings</b>: all three use their default prompts and tools, with no tuning for the benchmark. Results might differ with tuning.</li>
 <li><b>Price</b>: costs were calculated from the token counts of each call using the same price list, and have not yet been checked against the bill.</li>
-<li><b>Harness-Bench copyright</b>: The repository has no license, so we publish only aggregate numbers.</li>
+<li><b>Harness-Bench copyright</b>: the repository has no license, so only summary numbers are published.</li>
 </ul>
-<p><b>Raw logs</b>: The full process of every Terminal-Bench 2.0 run is in the <a href="../../../agent/harness-eval/tb2/">per-task reports</a>.</p>
+<p><b>Raw logs</b>: the full process of every Terminal-Bench 2.0 run is available in <a href="../../../agent/harness-eval/tb2/">the per-task reports</a>.</p>
 <p>The evaluation method has been packaged as a skill (harness-eval). The workflow is: choose a framework → validate the tasks → write a plan → do a trial run → run the full set → analyze using only the run logs → produce the tables. The code and documentation are at <a href="https://github.com/tsaol/awesome-claude/pull/25">the harness-eval skill in awesome-claude</a>.</p>
 </section>
 <section id="refs">
 <h2>References</h2>
 <ol class="refs">
-<li>[1] arXiv 2609.11987: a comparison of a model's own harness and a neutral harness using the same model, including evaluation methodology and statistical reporting issues.<a href="https://arxiv.org/abs/2609.11987">arxiv.org/abs/2609.11987</a></li>
+<li>[1] arXiv 2609.11987: a comparison of model vendors' own harnesses and neutral harnesses on the same model, including issues with evaluation methodology and how statistics are counted.<a href="https://arxiv.org/abs/2609.11987">arxiv.org/abs/2609.11987</a></li>
 <li>[2] Harness-Bench, arXiv 2605.27922, Qihoo360.<a href="https://arxiv.org/abs/2605.27922">arxiv.org/abs/2605.27922</a> · <a href="https://github.com/Qihoo360/harness-bench">github.com/Qihoo360/harness-bench</a></li>
 <li>[3] arXiv 2608.26218: the effect of constraints on SWE-bench Verified results.<a href="https://arxiv.org/abs/2608.26218">arxiv.org/abs/2608.26218</a></li>
 <li>[4] HAL (Holistic Agent Leaderboard), Princeton.<a href="https://github.com/princeton-pli/hal-harness">github.com/princeton-pli/hal-harness</a></li>
